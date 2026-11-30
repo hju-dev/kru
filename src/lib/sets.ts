@@ -36,7 +36,7 @@ export interface SetOption {
 }
 
 /** Quiz Island and Point 1-4 pick a "deck"; the Battle games pick a "set". Both are listed here. */
-export const SET_GAMES = ['quiz-island', 'fortress', 'quiz-battle', 'battle-of-readers', 'battle-of-writers']
+export const SET_GAMES = ['quiz-island', 'fortress', 'quiz-battle', 'battle-of-readers']
 
 const cache = new Map<string, Promise<unknown>>()
 function getJson<T>(url: string): Promise<T> {
@@ -94,20 +94,6 @@ export async function loadSets(slug: string, level: Level, className: string, sh
     return out
   }
 
-  if (slug === 'battle-of-writers') {
-    const out: SetOption[] = []
-    for (const { id, unit } of await unitsOf(lv, slug, className)) {
-      if (Array.isArray(unit.scramble) && unit.scramble.some((x) => x && x.text)) {
-        const sents = (unit.scramble ?? []).filter((x) => x && x.text).map((x) => ({ text: x.text }))
-        out.push({ key: 'u-order', unit: id, group: unit.title, label: '🔀 Put the words in order', sub: 'from your lesson', preview: { items: sents, note: 'The students put the words of each sentence in order. These are the sentences:' } })
-        out.push({ key: 'u-punct', unit: id, group: unit.title, label: '❗ Punctuate it', sub: 'from your lesson', preview: { items: sents, note: 'The students add the capital letter and the punctuation to each sentence. These are the sentences:' } })
-      }
-    }
-    out.push({ key: 'mixed', group: 'Built in', label: 'All tasks, mixed', sub: 'a bit of every task', preview: { items: [], note: 'A mix of all six writing tasks: put the words in order, build a sentence, fix the mistake, punctuate it, join two sentences and describe it. Up to 12 of each kind per game.' } })
-    for (const [k, name] of WRITER_KINDS) out.push({ key: k, group: 'Built in', label: name, sub: 'one kind of task', preview: { items: [], note: 'Only this kind of writing task, taken from the built-in tasks for the level.' } })
-    return out
-  }
-
   // Battle of Wits keeps its sets in its own content; Quiz Island / Point 1-4 also use them as decks
   const wits = await getJson<WitsContent>('/games/quiz-battle/content.json')
   const witsSets = (wits[wits[lv] ? lv : 'M.2']?.sets ?? []).filter((s) => s.questions?.length)
@@ -123,6 +109,16 @@ export async function loadSets(slug: string, level: Level, className: string, sh
     }
     out.push({ key: 'all', group: 'Built in', label: 'All topics, shuffled', sub: `${witsAll} questions`, preview: prev(witsSets) })
     witsSets.forEach((s, i) => out.push({ key: `b:${i}`, group: 'Built in', label: s.name ?? 'Questions', sub: `${s.questions?.length ?? 0} questions`, preview: prev([s]) }))
+    // Nov 30: the old Battle of Writers tasks (quiz-battle/writing.js builds them in the game)
+    for (const { id, unit } of units) {
+      if (Array.isArray(unit.scramble) && unit.scramble.some((x) => x && x.text)) {
+        const sents = (unit.scramble ?? []).filter((x) => x && x.text).map((x) => ({ text: x.text }))
+        out.push({ key: 'wu-order', unit: id, group: `${unit.title} (writing)`, label: '🔀 Put the words in order', sub: 'from your lesson', preview: { items: sents, note: 'The students put the words of each sentence in order. These are the sentences:' } })
+        out.push({ key: 'wu-punct', unit: id, group: `${unit.title} (writing)`, label: '❗ Punctuate it', sub: 'from your lesson', preview: { items: sents, note: 'The students add the capital letter and the punctuation to each sentence. These are the sentences:' } })
+      }
+    }
+    out.push({ key: 'w:mixed', group: 'Writing', label: '✍ All writing tasks, mixed', sub: 'a bit of every task', preview: { items: [], note: 'A mix of all six writing tasks: put the words in order, build a sentence, fix the mistake, punctuate it, join two sentences and describe it. Up to 12 of each kind per game.' } })
+    for (const [k, name] of WRITER_KINDS) out.push({ key: `w:${k}`, group: 'Writing', label: name, sub: 'one kind of writing task', preview: { items: [], note: 'Only this kind of writing task, taken from the built-in tasks for the level.' } })
     sheetSets.forEach((s, i) => out.push({ key: `s:${i}`, group: 'From your Sheet', label: s.name, sub: `${s.questions.length} questions`, preview: prev([s]) }))
     return out
   }

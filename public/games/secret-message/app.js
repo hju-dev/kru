@@ -122,7 +122,7 @@
     var left = slots.length;
     slots.forEach(function (el, i) {
       var t = players[Number(el.dataset.ti)], names = (t.members || []).map(function (m) { return m.nick; });
-      var stopAt = Date.now() + 1500 + i * 650, delay = 45, last = '';
+      var stopAt = Date.now() + 1500 + i * (slots.length > 4 ? 380 : 650), delay = 45, last = '';
       el.classList.add('spin');
       var step = function () {
         if (Date.now() >= stopAt) { land(el); if (--left === 0) spinTimers.push(setTimeout(done, 700)); return; }
@@ -213,7 +213,7 @@
     return '<div class="tcard" style="--c:' + color(t.id) + '"><div class="lh" data-tm="' + esc(t.id) + '" role="button" tabindex="0" aria-label="' + esc(t.name) + ': team members">' + Kru.badge(t, color(t.id)) + '<span>' + esc(t.name) + '</span><b class="tscore" aria-label="' + pts(t.id) + ' points">' + pts(t.id) + '</b></div>' +
       slot('f', '👀', 'Messenger', front(t)) + '<div class="whisper" aria-hidden="true"><i></i><i></i><i></i></div>' + slot('b', '🎤', 'Reporter', back(t)) + '</div>';
   }
-  function duoHtml(hide) { return '<div class="duo' + (phase === 'spin' ? ' spinning' : '') + '">' + players.map(function (t, i) { return teamCard(t, i, hide); }).join('') + '</div>'; }
+  function duoHtml(hide) { return '<div class="duo n' + players.length + (phase === 'spin' ? ' spinning' : '') + '">' + players.map(function (t, i) { return teamCard(t, i, hide); }).join('') + '</div>'; }
   function reporterNames() { return players.map(function (t) { return esc(back(t)); }); }
 
   function render() {
@@ -239,7 +239,7 @@
       case 'secret':
         html = '<div class="secret"><div class="kind">' + esc(KIND[p.k]) + ' → ' + (p.answer === p.say ? 'say it ' + esc(TO[p.k]) : 'say it as ' + esc(TO[p.k])) + '</div>' +
           '<div class="phrase" id="phrase">' + esc(p.say) + '</div>' +
-          '<div class="who">Show ONLY the Messenger of each team: <b>' + players.map(function (t) { return esc(front(t)); }).join(' and ') + '</b></div></div>';
+          '<div class="who">Show ONLY the Messenger of each team: <b>' + players.map(function (t) { return esc(front(t)); }).join(', ') + '</b></div></div>';
         go = 'Hide';
         break;
       case 'warn2':
@@ -383,7 +383,7 @@
       var level = c[session.level] ? session.level : 'M.3';
       CONTENT = c[level];
       teams = Kru.allTeams();
-      players = teams.filter(function (t) { return !t.teacher; }).slice(0, 2); // always two teams (the demo has more)
+      players = teams.filter(function (t) { return !t.teacher; }).slice(0, 4); // Nov 30: 2 to 4 teams (the demo can have more)
       var saved = session.resume;
       var wantSet = saved && saved.v === 1 && saved.set ? saved.set : 'reported';
       PHRASES = poolFor(wantSet);

@@ -118,3 +118,11 @@ body .p1 .kp-art { width: min(86px, 100%); }
 @media (prefers-reduced-motion: reduce) { body .kp-lights, body .kp::after { animation: none !important; } }
 .sm .bar .secs, .sm .bar #alt, .sm .bar #go { flex: none; }
 .sm .bar .secs { min-width: 3.4em; text-align: right; }
+/* Nov 30: 3 or 4 teams side by side */
+.duo.n3 { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.duo.n4 { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.duo.n3 .tcard, .duo.n4 .tcard { padding: 6px 8px 8px; border-width: 3px; }
+.duo.n4 .slot .rl { font-size: 14px; letter-spacing: 0.04em; }
+.duo.n4 .tcard .lh { font-size: 18px; gap: 6px; }
+.duo.n4 .tscore { min-width: 36px; font-size: 22px; padding: 2px 6px; }
+.duo.n4 .slot .win { height: 56px; }

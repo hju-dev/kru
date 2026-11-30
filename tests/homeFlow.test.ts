@@ -42,7 +42,7 @@ describe('Home and the steps before the team builder (Henry, Nov 23)', () => {
     expect(sets).toContain("q.set('set', setKey)")
     expect(sets).toContain('Choose a set first')
     const lib = read('src/lib/sets.ts')
-    for (const slug of ['quiz-island', 'fortress', 'quiz-battle', 'battle-of-readers', 'battle-of-writers']) expect(lib).toContain(`'${slug}'`)
+    for (const slug of ['quiz-island', 'fortress', 'quiz-battle', 'battle-of-readers']) expect(lib).toContain(`'${slug}'`)
     expect(read('src/lib/session.ts')).toContain('setKey: s.setKey ?? null')
     expect(read('src/routes/Setup.tsx')).toContain("query.get('set')")
   })

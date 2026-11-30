@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-describe('Battle of Writers / Wits / Readers board handouts (Henry, Nov 24)', () => {
-  for (const f of ['writers', 'wits', 'readers'].flatMap((g) => [`battle-of-${g}-board.html`, `battle-of-${g}-board-2up.html`])) {
+describe('Battle of Wits / Readers board handouts (Henry, Nov 24; the Writers boards went with the game, Nov 30)', () => {
+  for (const f of ['wits', 'readers'].flatMap((g) => [`battle-of-${g}-board.html`, `battle-of-${g}-board-2up.html`])) {
     it(`${f}: a Round field, 5 numbered answer spaces and a tally for the teacher`, () => {
       const html = read(`public/handouts/${f}`)
       const boards = f.includes('2up') ? 2 : 1

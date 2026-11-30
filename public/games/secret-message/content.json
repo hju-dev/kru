@@ -1,5 +1,5 @@
 {
- "about": "Secret Message (Nov 25), a speaking game for two teams: the first student of each line sees a secret sentence (direct or reported statement/question), whispers it down the line, and the last student says it the other way. 60 phrases per level (30 pairs, both directions). Each item: k = ds/dq/rs/rq (what the secret IS), say = the secret, answer = the model conversion (words in brackets are optional). Nov 25: each level also has 50 `twisters` (25 short tongue twisters of at most 5 words, k = tt, and 25 hard words or phrases, k = hw) that are said exactly the same (answer = say); the menu picks Reported speech, Tongue twisters or Both.",
+ "about": "Secret Message (Nov 25), a speaking game for 2 to 4 teams (Nov 30): the first student of each line sees a secret sentence (direct or reported statement/question), whispers it down the line, and the last student says it the other way. 60 phrases per level (30 pairs, both directions). Each item: k = ds/dq/rs/rq (what the secret IS), say = the secret, answer = the model conversion (words in brackets are optional). Nov 25: each level also has 50 `twisters` (25 short tongue twisters of at most 5 words, k = tt, and 25 hard words or phrases, k = hw) that are said exactly the same (answer = say); the menu picks Reported speech, Tongue twisters or Both.",
  "M.1": {
   "phrases": [
    {
@@ -1672,7 +1672,7 @@
   {
    "title": "Secret Message",
    "text": [
-    "Two teams whisper a secret sentence down the line.",
+    "2 to 4 teams whisper a secret sentence down the line.",
     "The first student gets it. The last student must say it the other way!"
    ],
    "example": {

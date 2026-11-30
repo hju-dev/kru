@@ -64,6 +64,7 @@
       (cfg.reading ? '<div class="menu-trow"><span class="menu-label">Time to read the story</span><div class="menu-rounds" id="readRow"></div></div>' : '') +
       '<div class="menu-trow"><span class="menu-label">Time for the final question</span><div class="menu-rounds" id="finalRow"></div></div>' +
       '<div class="menu-row"><button class="btn" id="kbtSet">Choose another set</button><button class="btn" id="kbtRestartRound">Start round again</button></div>' +
+      '<button class="btn gold" id="kbtToFinal">🏆 Skip to the final question</button>' +
       '<button class="btn ghost danger" id="kbtReset">New Game</button>' +
       '<button class="btn" id="howTo">How to play</button>' +
       '<button class="btn ghost" id="menuClose">Close</button></div>';
@@ -502,8 +503,20 @@
       if ($('readRow')) KruMenu.timer($('readRow'), S.readSecs || 60, function (v) { S.readSecs = v; save(); }); // Time to read the story
       KruMenu.timer($('finalRow'), S.finalSecs || FINAL_SECS, function (v) { S.finalSecs = v; save(); }, { min: 30, max: 300 }); // Time for the final question
     }
-    function disarm() { $('kbtReset').classList.remove('armed'); $('kbtReset').textContent = 'New Game'; }
-    $('more').addEventListener('click', function () { renderSecs(); disarm(); $('kbtRestartRound').disabled = !set(); $('menuBack').hidden = false; if (S.running && (S.phase === 'ask' || S.phase === 'read')) pause(); });
+    function disarm() {
+      $('kbtReset').classList.remove('armed'); $('kbtReset').textContent = 'New Game';
+      $('kbtToFinal').classList.remove('armed'); $('kbtToFinal').textContent = '🏆 Skip to the final question';
+    }
+    /** Nov 30 (Henry): jump to the final question at any time (mid-round too: tap again to confirm; points already added stay). */
+    function inFinal() { return /^f/.test(S.phase || '') || S.phase === 'over'; }
+    $('kbtToFinal').addEventListener('click', function () {
+      var btn = this;
+      if (inFinal()) { closeMenu(); return; }
+      var midRound = ['ask', 'gap', 'read', 'pens', 'review', 'bonus', 'tally'].indexOf(S.phase) >= 0;
+      if (midRound && !btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again: this round stops'; setTimeout(disarm, 3500); return; }
+      closeMenu(); unlockAudio(); S.running = false; startFinal();
+    });
+    $('more').addEventListener('click', function () { renderSecs(); disarm(); $('kbtRestartRound').disabled = !set(); $('kbtToFinal').disabled = inFinal() || !set(); $('menuBack').hidden = false; if (S.running && (S.phase === 'ask' || S.phase === 'read')) pause(); });
     $('menuClose').addEventListener('click', closeMenu);
     $('menuBack').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
     $('kbtSet').addEventListener('click', function () { closeMenu(); openSets(); });
