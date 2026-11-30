@@ -59,9 +59,9 @@ describe('Quiz Island fixes', () => {
     expect(read('public/games/quiz-island/art.js')).toContain('window.KruIntroIcons = { coin: A.coin(), chest: A.chest(), pirate: A.pirate()')
     expect(read('public/games/shared/kru-intro.js')).toContain('window.KruIntroIcons')
   })
-  it('fortresses at least 2 islands apart (3 steps), closer only when the map is too small', () => {
-    expect(js).toContain('for (var gap = 3; gap >= 1; gap--)')
-    expect(js).toContain('m.fort = spreadForts(nf, cells);')
+  it('no fortresses any more (Henry, Nov 30)', () => {
+    expect(js).not.toContain('spreadForts')
+    expect(js).toContain('m.fort = [];')
   })
   it('answers are said out loud, never written', () => {
     expect(js).toContain("KruQuiz.shortHint = 'Short answer: say it out loud';")

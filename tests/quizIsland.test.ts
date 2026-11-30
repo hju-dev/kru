@@ -26,11 +26,10 @@ describe('Quiz Island', () => {
     expect(js).toContain("hard: { label: 'Hard', share: 17, pts: 5, reward: true }")
     expect(js).toContain("impossible: { label: 'Impossible', share: 8, pts: 7, reward: true }")
   })
-  it('the map: 30 islands; one fortress per team, 4 treasures (+5), a volcano, a hurricane, a tsunami, 3 pirates, 3 chests (+10), three Krakens, Blackbeard and Captain Kidd (+30), 3 free-raid islands', () => {
+  it('the map: 30 islands; no fortresses (Nov 30), 4 treasures (+5), a volcano, a hurricane, a tsunami, 3 pirates, 3 chests (+10), three Krakens, Blackbeard and Captain Kidd (+30), 3 free-raid islands', () => {
     expect(js).toContain('var COLS = 6, ROWS = 5, CELLS = COLS * ROWS;')
     expect(js).toContain('VOLCANOES = 1, HURRICANES = 1, TSUNAMIS = 1, PIRATES = 3, CHESTS = 3, RAIDS = 3, KRAKENS = 3;')
-    expect(js).toContain('var GEM = 5, CHEST = 10, BEARD = 30, DIG = 10, EMPIRE = 10, NO_ANSWER = 3, BOTTLE = 3;')
-    expect(js).toContain('var nf = Math.min(players.length, 8)')
+    expect(js).toContain('var GEM = 5, CHEST = 10, BEARD = 30, EMPIRE = 10, NO_ANSWER = 3, BOTTLE = 3;')
     expect(js).toContain('m.seaMonster = take(KRAKENS);')
     expect(js).toContain('m.hurricane = take(HURRICANES);'); expect(js).toContain('m.tsunami = take(TSUNAMIS);')
     expect(js).toContain('m.beard = take(1);')
@@ -48,17 +47,24 @@ describe('Quiz Island', () => {
     expect(js).toContain("if (k === 'end') endGame(); else nextTurn();")
     expect(js).toContain("var half = Math.floor(gold(id) / 2)")
   })
-  it("fortresses guard themselves and their owner's neighbors; one fortress per team; a stolen island is locked for a round", () => {
-    expect(js).toContain('if (has(S.map.fort, c)) return true;')
-    expect(js).toContain('return near(c).some(function (n) { return has(S.map.fort, n) && S.map.own[n] === o; });')
-    expect(js).toContain('return emptyCells().filter(function (c) { return !(fort && has(S.map.fort, c)); });')
+  it('no fortresses (Nov 30); a stolen island is locked for a round', () => {
+    expect(js).not.toContain('guarded(')
+    expect(js).not.toContain('ownsFort')
     expect(js).toContain('S.map.lock[c] = S.turn + players.length;')
-    expect(js).toContain('return o && o !== id && !guarded(c) && !locked(c);')
+    expect(js).toContain('return o && o !== id && !locked(c);')
   })
-  it('rewards: Gold Dig, Cannon Fire, Double Claim; Pirate Raid: sink, steal or claim 2, and wrong loses 2 islands', () => {
-    expect(js).toContain("steps = [{ m: 'claim', v: v, dig: true }]")
-    expect(js).toContain("steps = [{ m: 'claim', v: v }, { m: 'sink', announce: true }]")
-    expect(js).toContain("steps = [{ m: 'claim', v: v }, { m: 'claim', v: v, second: true }]")
+  it('Nov 30: REWARD UNLOCKED, claim first, then Cannon Fire / Extra Claim / Plunder; Pirate Raid: sink, steal or claim 2', () => {
+    expect(js).toContain("title: 'REWARD UNLOCKED!'")
+    expect(js).toContain("title: 'CLAIM AN ISLAND!'")
+    expect(js).toContain('if (S.claim) S.claim.rewardAfter = v;')
+    expect(js).toContain("S.choice = { id: cl.id, kind: 'reward', v: cl.rewardAfter, raidAfter: !!cl.raidAfter };")
+    expect(js).toContain("if (k === 'cannon') steps = [{ m: 'sink', announce: true }];")
+    expect(js).toContain("else if (k === 'extra') steps = [{ m: 'claim', v: v, second: true }];")
+    expect(js).toContain("else if (k === 'plunder') steps = [{ m: 'steal' }];")
+    expect(js).toContain("title: '🏝 Extra Claim'")
+    expect(js).not.toContain('Gold Dig')
+    expect(js).not.toContain('Double Claim')
+    expect(js).toContain("steps = [{ m: 'claim', v: v }, { m: 'claim', v: v, second: true }]") // the raid's Claim 2
     expect(js).toContain("var lost = newest(t.id).slice(0, 2)")
     expect(js).toContain("(p.id === 'free' && raid)") // no Free answer with a Pirate Raid
     expect(js).toContain("{ id: 'raid', label: '🏴‍☠️ Pirate Raid' }")
@@ -94,7 +100,7 @@ describe('Quiz Island', () => {
     expect(js).toContain("fetch('content.json')")
     expect(js).toContain('INTRO = KruIntro.forLevel(mine, QZ.level);')
     const c = JSON.parse(read(`${dir}/content.json`)) as { intro: { title: string }[] }
-    expect(c.intro.map((s) => s.title)).toEqual(['Quiz Island', 'Big answers, big rewards', 'Secret islands', '🏰 Fortresses', '🏴‍☠️ Pirate Raid', 'Always guess!'])
+    expect(c.intro.map((s) => s.title)).toEqual(['Quiz Island', 'Big answers, big rewards', 'Secret islands', '💎 Treasure islands', '🏴‍☠️ Pirate Raid', 'Always guess!'])
   })
   it('the optional Who answers spinner is still wired in', () => {
     expect(js).toContain('KruPicker.member({')

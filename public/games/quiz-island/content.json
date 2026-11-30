@@ -31,21 +31,22 @@
   {
    "title": "Big answers, big rewards",
    "text": [
-    "Hard or Impossible right? Your team picks one reward:"
+    "Hard or Impossible right? First claim your island,",
+    "then your team picks one reward:"
    ],
    "example": {
     "rows": [
      [
-      "💰 Gold Dig",
-      "+10 extra gold"
-     ],
-     [
       "[[boom]] Cannon Fire",
-      "claim 1, sink an enemy island"
+      "sink an enemy island"
      ],
      [
-      "[[double]] Double Claim",
-      "claim 2 islands"
+      "[[double]] Extra Claim",
+      "claim one more island"
+     ],
+     [
+      "[[steal]] Plunder",
+      "steal an enemy island"
      ]
     ]
    }
@@ -82,10 +83,10 @@
    }
   },
   {
-   "title": "🏰 Fortresses",
+   "title": "💎 Treasure islands",
    "text": [
-    "One fortress per team. Nobody can sink or steal it,",
-    "or your islands next to it!"
+    "Treasure islands are worth extra gold.",
+    "A stolen island is safe for one round."
    ],
    "example": {
     "rows": [
