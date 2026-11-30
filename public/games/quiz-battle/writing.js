@@ -1,13 +1,11 @@
-/* Battle of Writers (Henry, Nov 19; replaces Sentence Builder and Sentence Scramble Race): the Battle routine with
-   writing tasks, written on one board per team. Six kinds of task:
+/* Battle of Wits: the writing tasks (Henry, Nov 30: Battle of Writers is now a group of question sets in Battle of Wits).
+   Six kinds of task, written on one board per team:
      🔀 put the words in order    ✏️ one sentence with 3 given words    🔧 fix the mistake (from the stories)
      ❗ add capitals and punctuation    🔗 join two sentences with a linking word    🎨 add describing words
-   Sets: "All tasks, mixed" (a few of each kind), one set per kind, and a lesson pack's own scramble sentences. */
+   KruWriting.sets(tasks, stories, unit, seed) -> Battle sets in the "Writing" group: "All writing tasks, mixed", one set per
+   kind, and a lesson pack's own scramble sentences. tasks = content.json writing[level], stories = stories.json[level]. */
 (function () {
   'use strict';
-  var contentReady = fetch('content.json').then(function (r) { return r.json(); });
-  var storiesReady = fetch('/games/shared/stories.json').then(function (r) { return r.json(); });
-
   function seeded(text) {
     var h = 2166136261;
     for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -47,38 +45,30 @@
   };
   var NAMES = { scramble: '🔀 Put the words in order', build: '✏️ Build a sentence', fix: '🔧 Fix the mistake', punctuate: '❗ Punctuate it', combine: '🔗 Join two sentences', describe: '🎨 Describe it' };
 
-  KruBattle.start({
-    theme: 'quill',
-    title: 'Battle of Writers',
-    logo: 'Battle of <b>Writers</b>',
-    load: function (session) {
-      return Promise.all([contentReady, storiesReady, KruQuiz.unit(session)]).then(function (all) {
-        var c = all[0], stories = all[1], unit = all[2];
-        var level = c[session.level] ? session.level : 'M.2', L = c[level];
-        var rand = seeded(String(session.id || '') + level);
-        // "fix the mistake" from the planted mistakes in this level's stories (a sentence with one wrong word)
-        var fixes = [];
-        (stories[level] || []).forEach(function (st) {
-          (st.mistakes || []).forEach(function (m) {
-            var s = st.sentences[m.i];
-            if (s && s.indexOf(m.right) >= 0) fixes.push({ wrong: s.replace(m.right, m.wrong), right: s, bad: m.wrong, good: m.right });
-          });
-        });
-        var src = { scramble: L.scramble, build: L.build, fix: fixes, punctuate: L.scramble, combine: L.combine, describe: L.describe };
-        var make = function (kind, list) { return list.map(function (x) { return KINDS[kind](x, rand); }); };
-        // all tasks, mixed: up to 12 of each kind, so no kind takes over
-        var mixed = [];
-        Object.keys(src).forEach(function (k) { mixed = mixed.concat(make(k, shuffle(src[k], rand).slice(0, 12))); });
-        var sets = [];
-        var mine = unit && Array.isArray(unit.scramble) ? unit.scramble.filter(function (x) { return x && x.text; }) : [];
-        if (mine.length) {
-          sets.push({ key: 'u-order', group: unit.title, name: '🔀 Put the words in order', questions: make('scramble', mine) });
-          sets.push({ key: 'u-punct', group: unit.title, name: '❗ Punctuate it', questions: make('punctuate', mine) });
-        }
-        sets.push({ key: 'mixed', group: 'Built in', name: 'All tasks, mixed', questions: mixed });
-        Object.keys(src).forEach(function (k) { sets.push({ key: k, group: 'Built in', name: NAMES[k], questions: make(k, src[k]) }); });
-        return { sets: sets, hidden: c.hidden, final: (c.final || {})[level] || [], intro: KruIntro.forLevel(c, level) };
+  function sets(L, stories, unit, seed) {
+    L = L || {};
+    var rand = seeded(String(seed || ''));
+    // "fix the mistake" from the planted mistakes in this level's stories (a sentence with one wrong word)
+    var fixes = [];
+    (stories || []).forEach(function (st) {
+      (st.mistakes || []).forEach(function (m) {
+        var s = st.sentences[m.i];
+        if (s && s.indexOf(m.right) >= 0) fixes.push({ wrong: s.replace(m.right, m.wrong), right: s, bad: m.wrong, good: m.right });
       });
-    },
-  });
+    });
+    var src = { scramble: L.scramble || [], build: L.build || [], fix: fixes, punctuate: L.scramble || [], combine: L.combine || [], describe: L.describe || [] };
+    var make = function (kind, list) { return list.map(function (x) { return KINDS[kind](x, rand); }); };
+    var mixed = [];
+    Object.keys(src).forEach(function (k) { mixed = mixed.concat(make(k, shuffle(src[k], rand).slice(0, 12))); });
+    var out = [];
+    var mine = unit && Array.isArray(unit.scramble) ? unit.scramble.filter(function (x) { return x && x.text; }) : [];
+    if (mine.length) {
+      out.push({ key: 'wu-order', group: unit.title + ' (writing)', name: '🔀 Put the words in order', questions: make('scramble', mine) });
+      out.push({ key: 'wu-punct', group: unit.title + ' (writing)', name: '❗ Punctuate it', questions: make('punctuate', mine) });
+    }
+    if (mixed.length) out.push({ key: 'w:mixed', group: 'Writing', name: '✍ All writing tasks, mixed', questions: mixed });
+    Object.keys(src).forEach(function (k) { if (src[k].length) out.push({ key: 'w:' + k, group: 'Writing', name: NAMES[k], questions: make(k, src[k]) }); });
+    return out;
+  }
+  window.KruWriting = { sets: sets, KINDS: Object.keys(KINDS), NAMES: NAMES };
 })();

@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest'
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 type P = { k: string; say: string; answer: string }
 const c = JSON.parse(read('public/games/secret-message/content.json')) as Record<string, { phrases: P[] }>
-const games = JSON.parse(read('games.json')) as { slug: string; twoTeams?: boolean; modes?: string[]; section?: string; levels?: string[] }[]
+const games = JSON.parse(read('games.json')) as { slug: string; teamChoices?: number[]; modes?: string[]; section?: string; levels?: string[] }[]
 const js = read('public/games/secret-message/app.js')
 
 describe('Secret Message', () => {
   it('is a Speaking group game for exactly two teams, all three levels', () => {
     const g = games.find((x) => x.slug === 'secret-message')!
-    expect(g).toMatchObject({ twoTeams: true, section: 'speaking', modes: ['group'], levels: ['M.1', 'M.2', 'M.3'] })
+    expect(g).toMatchObject({ teamChoices: [2, 3, 4], section: 'speaking', modes: ['group'], levels: ['M.1', 'M.2', 'M.3'] })
   })
   for (const lv of ['M.1', 'M.2', 'M.3']) {
     it(`${lv}: 60 phrases, all four kinds, each secret has a different model answer, American spelling`, () => {
@@ -166,7 +166,7 @@ describe('Secret Message: Messenger and Reporter picks (Nov 26)', () => {
   })
   it('the spin is cinematic: four slot machines that stop one after another, a drum roll, a flash on landing', () => {
     expect(js).toContain('function spin()')
-    expect(js).toContain('1500 + i * 650')
+    expect(js).toContain('1500 + i * (slots.length > 4 ? 380 : 650)')
     expect(js).toContain('function drum()')
     const css = read('public/games/secret-message/style.css')
     for (const k of ['@keyframes sm-roll', '@keyframes sm-lock', '@keyframes sm-flash', '@keyframes sm-sweep']) expect(css).toContain(k)

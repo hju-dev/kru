@@ -10,12 +10,6 @@ describe('Phase D podiums (Henry, Nov 23)', () => {
     expect(css).toContain('.kp-step {')
     expect(css).toContain('repeating-linear-gradient(180deg')
   })
-  it('Battle of Writers: bundles of pencils with pointed tips', () => {
-    const css = read('public/games/battle-of-writers/style.css')
-    expect(css).toContain('bundles of pencils and pens')
-    expect(css).toContain('clip-path: polygon(')
-    expect(css).toContain('.p1 .kp-step')
-  })
 
   it('Battle games: the material students look at is black on white; instructions and the yellow lines keep their style (Henry, Nov 24)', () => {
     const css = read('public/games/shared/kru-battle.css')

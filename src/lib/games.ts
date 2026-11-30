@@ -32,6 +32,8 @@ export interface GameInfo {
   units?: boolean
   /** true = Group mode is exactly two teams, and the modes read "Whole class" / "Two teams" (20 Questions) */
   twoTeams?: boolean
+  /** Group mode offers a choice of team counts, e.g. [2, 3, 4] (Secret Message); like fixedTeams, no team size or add/remove buttons */
+  teamChoices?: number[]
   /** a fixed number of teams in Group mode (Fortress: 4); no team size, add or remove buttons */
   fixedTeams?: number
   /** the mode the setup screen opens in (default: group when the game has one) */
@@ -75,6 +77,8 @@ export const RETIRED_GAMES: Record<string, string> = {
   'reading-think-tank': 'Reading Think Tank',
   'sentence-builder': 'Sentence Builder',
   'sentence-scramble': 'Sentence Scramble Race',
+  // Nov 30: its writing tasks are a "Writing" group of question sets in Battle of Wits
+  'battle-of-writers': 'Battle of Writers',
   // Nov 23: removed (Quiz Board was its old name; RENAMED_GAMES still maps it)
   jeopardy: 'Jeopardy',
 }

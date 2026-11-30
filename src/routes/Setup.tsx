@@ -77,7 +77,7 @@ export function Setup() {
         setKey: setQ,
         mode: game.startMode ?? (game.modes.includes('group') ? 'group' : 'solo'),
         size,
-        bins: resizeBins([], game.fixedTeams ?? (game.twoTeams ? 2 : binCountFor(present, size))),
+        bins: resizeBins([], game.fixedTeams ?? (game.twoTeams ? 2 : game.teamChoices?.[0] ?? binCountFor(present, size))),
         absent,
         teacher: false,
         leaveOut: false,
@@ -146,7 +146,8 @@ function SetupBoard({ session: s, roster, gameTitle, modes, slug, patch, onStart
   const [several, setSeveral] = useState(false)
   const [absentMode, setAbsentMode] = useState(false)
   const gameInfo = findGame(slug)
-  const fixedN = gameInfo?.fixedTeams ?? (gameInfo?.twoTeams ? 2 : 0) // 20 Questions: two teams; Fortress: four
+  const choices = gameInfo?.teamChoices // Secret Message: 2, 3 or 4 teams
+  const fixedN = choices ? (choices.includes(s.bins.length) ? s.bins.length : choices[0]) : gameInfo?.fixedTeams ?? (gameInfo?.twoTeams ? 2 : 0) // 20 Questions: two teams; Fortress: four
   const two = fixedN > 0
   const [sheet, setSheet] = useState<'load' | 'save' | null>(null)
 
@@ -304,6 +305,15 @@ function SetupBoard({ session: s, roster, gameTitle, modes, slug, patch, onStart
                 Solo
               </button>
             )}
+          </div>
+        )}
+        {group && choices && (
+          <div className="seg" role="group" aria-label="Number of teams">
+            {choices.map((n) => (
+              <button key={n} aria-pressed={s.bins.length === n} onClick={() => setBins(resizeBins(s.bins, n))}>
+                {n} teams
+              </button>
+            ))}
           </div>
         )}
         {group && !two && (

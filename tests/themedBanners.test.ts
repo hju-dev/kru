@@ -25,7 +25,7 @@ describe('shared banner engine', () => {
 })
 
 describe('games with banners', () => {
-  const pages = ['race-board', 'christmas-race-board', 'think-tank-showdown', 'quiz-battle', 'battle-of-readers', 'battle-of-writers']
+  const pages = ['race-board', 'christmas-race-board', 'think-tank-showdown', 'quiz-battle', 'battle-of-readers']
   it('each page loads the banner engine and its pictures', () => {
     for (const g of pages) {
       const html = read(`public/games/${g}/index.html`)
@@ -53,6 +53,5 @@ describe('games with banners', () => {
     for (const t of ["title: 'ROUND ' + (S.round + 1) + '!'", "title: 'PENS DOWN!'", "' CHAMPION!'"]) expect(engine, t).toContain(t)
     expect(read('public/games/quiz-battle/app.js')).toContain("theme: 'arena',")
     expect(read('public/games/battle-of-readers/app.js')).toContain("theme: 'library',")
-    expect(read('public/games/battle-of-writers/app.js')).toContain("theme: 'quill',")
   })
 })

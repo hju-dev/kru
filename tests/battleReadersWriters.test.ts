@@ -17,11 +17,14 @@ describe('the old games are retired, the new ones are in the library', () => {
       expect(gameTitle(slug)).toBe(title)
     }
   })
-  it('Battle of Readers (Reading) and Battle of Writers (Writing, with lesson packs)', () => {
+  it('Battle of Readers (Reading); Battle of Writers is retired (Nov 30): its tasks are question sets in Battle of Wits', () => {
     expect(games.find((g) => g.slug === 'battle-of-readers')).toMatchObject({ title: 'Battle of Readers', section: 'reading', status: 'ready', modes: ['group'] })
-    expect(games.find((g) => g.slug === 'battle-of-writers')).toMatchObject({ title: 'Battle of Writers', section: 'writing', status: 'ready', units: true })
-    expect(unitsFor('M.3', 'battle-of-writers', 'M.3/2').map((u) => u.id)).toEqual(['m3-u8-l1'])
-    for (const g of ['battle-of-readers', 'battle-of-writers']) expect(read(`public/games/${g}/index.html`), g).toContain('/games/shared/kru-battle.js')
+    expect(games.find((g) => g.slug === 'battle-of-writers')).toBeUndefined()
+    expect(existsSync(new URL('../public/games/battle-of-writers', import.meta.url))).toBe(false)
+    expect(gameTitle('battle-of-writers')).toBe('Battle of Writers')
+    expect(unitsFor('M.3', 'quiz-battle', 'M.3/2').map((u) => u.id)).toContain('m3-u8-l1')
+    for (const g of ['battle-of-readers', 'quiz-battle']) expect(read(`public/games/${g}/index.html`), g).toContain('/games/shared/kru-battle.js')
+    expect(read('public/games/quiz-battle/index.html')).toContain('<script src="writing.js"></script>')
   })
 })
 
@@ -47,9 +50,9 @@ describe('Battle of Readers', () => {
   })
 })
 
-describe('Battle of Writers', () => {
-  const js = read('public/games/battle-of-writers/app.js')
-  const c = JSON.parse(read('public/games/battle-of-writers/content.json'))
+describe('Battle of Wits: the writing tasks (were Battle of Writers)', () => {
+  const js = read('public/games/quiz-battle/writing.js')
+  const c = JSON.parse(read('public/games/quiz-battle/content.json')).writing
   it('six kinds of writing task', () => {
     for (const k of ['scramble:', 'build:', 'fix:', 'punctuate:', 'combine:', 'describe:']) expect(js).toContain(k)
   })
@@ -66,13 +69,18 @@ describe('Battle of Writers', () => {
     }
   })
   it('a lesson pack’s scramble sentences become unit sets', () => {
-    expect(js).toContain("sets.push({ key: 'u-order', group: unit.title, name: '🔀 Put the words in order'")
+    expect(js).toContain("out.push({ key: 'wu-order', group: unit.title + ' (writing)', name: '🔀 Put the words in order'")
+    expect(read('public/games/quiz-battle/app.js')).toContain('KruWriting.sets((content.writing || {})[level], stories[level], unit,')
   })
   it('scrambled words hide the first capital and the end mark; punctuation tasks strip them', () => {
     expect(js).toContain("var words = text.replace(/[.!?]+$/, '').split(/\\s+/);")
     expect(js).toContain("return text.toLowerCase().replace(/[.,!?;:'’\"]/g, '')")
   })
-  it('slides: 5, short, about writing', () => {
-    expect(c.intro.map((s: { title: string }) => s.title)).toEqual(['Battle of Writers', 'Be quick!', 'Write a whole sentence', 'Check together', 'Count your points'])
+  it('the Sets screen lists the Writing sets for Battle of Wits with the same keys the game uses', () => {
+    const sets = read('src/lib/sets.ts')
+    expect(sets).toContain("key: 'w:mixed', group: 'Writing'")
+    expect(sets).toContain("key: `w:${k}`, group: 'Writing'")
+    expect(js).toContain("key: 'w:mixed', group: 'Writing'")
+    expect(js).toContain("key: 'w:' + k, group: 'Writing'")
   })
 })

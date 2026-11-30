@@ -9,7 +9,7 @@ const js = read('public/games/shared/kru-scene.js')
 
 describe('animated pop-up scenes', () => {
   it('every page with the big pop-ups loads the scenes', () => {
-    for (const g of ['race-board', 'christmas-race-board', 'quiz-island', 'quiz-battle', 'battle-of-readers', 'battle-of-writers', 'think-tank-showdown']) {
+    for (const g of ['race-board', 'christmas-race-board', 'quiz-island', 'quiz-battle', 'battle-of-readers', 'think-tank-showdown']) {
       const html = read(`public/games/${g}/index.html`)
       expect(html, g).toContain('<script src="/games/shared/kru-scene.js"></script>')
       expect(html, g).toContain('<link rel="stylesheet" href="/games/shared/kru-scene.css" />')

@@ -32,9 +32,9 @@ describe('games that only save students with points ("results": "scored")', () =
   })
 })
 
-describe('scramble sentences (now in Battle of Writers) match HANDOFF word counts', () => {
+describe('scramble sentences (now Battle of Wits writing tasks) match HANDOFF word counts', () => {
   const read = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'))
-  const c = read('public/games/battle-of-writers/content.json') as Record<string, { scramble: { text: string }[] }>
+  const c = (read('public/games/quiz-battle/content.json') as { writing: Record<string, { scramble: { text: string }[] }> }).writing
   const range: Record<string, [number, number]> = { 'M.1': [5, 7], 'M.2': [8, 10], 'M.3': [11, 14] }
   for (const [level, [min, max]] of Object.entries(range)) {
     it(`${level}: ${min}-${max} words, at least 50 sentences, no repeats, each ends with . or ?`, () => {
@@ -337,8 +337,8 @@ describe('reading games: shared story bank', () => {
       }
     })
   }
-  it('Battle of Readers and Battle of Writers load the shared bank', () => {
-    for (const g of ['battle-of-readers', 'battle-of-writers']) {
+  it('Battle of Readers and Battle of Wits (writing tasks) load the shared bank', () => {
+    for (const g of ['battle-of-readers', 'quiz-battle']) {
       expect(readFileSync(new URL(`../public/games/${g}/app.js`, import.meta.url), 'utf8'), g).toContain("'/games/shared/stories.json'")
     }
   })
