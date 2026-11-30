@@ -1,13 +1,12 @@
 /* Quiz Island (Henry, Nov 18; new rules Nov 19): Race Board's quiz (one team at a time, four tiers, power-ups,
    optional "Who answers?" spinner) on an 8 x 5 island map. Points are 🪙 gold.
    - Right answer: claim an island worth the tier (easy 2, regular 3, hard 5, impossible 7).
-   - Hard / impossible right: the team picks a reward: 💰 Gold Dig (the island has +5 hidden gold), 💣 Cannon Fire
-     (claim one, then sink an enemy island) or 🏝🏝 Double Claim (two islands).
+   - Hard / impossible right (Nov 30): REWARD UNLOCKED! pop-up, then CLAIM AN ISLAND! (the normal claim first), then the
+     reward menu: 💣 Cannon Fire (sink an enemy island), 🏝 Extra Claim (one more island) or ⚔ Plunder (steal an enemy island).
    - 🏴‍☠️ Pirate Raid (power-up, once per game; not with Free answer): right = sink an enemy island, steal one, or
      claim two; wrong (or no answer) = lose your two newest islands. It replaces the hard-question reward.
    - Wrong answer: nothing. No answer at all: -3 gold.
-   - Visible: 4 💎 treasure islands (+5) and one 🏰 fortress per team (one each at most). A fortress can't be sunk or
-     stolen, and neither can its owner's islands next to it. A stolen island is 🔒 safe for one round.
+   - Visible: 4 💎 treasure islands (+5). A stolen island is 🔒 safe for one round. (Fortresses were removed, Nov 30.)
    - Hidden: a 🌋 volcano, a 🌀 hurricane and a 🌊 tsunami (each: lose your newest island), 3 ☠ pirates (miss your next turn),
      3 🧰 chests (+10), the Kraken three times (it hunts the players: half your gold, and it talks differently each time),
      Blackbeard and Captain Kidd (+30 each),
@@ -22,7 +21,7 @@
   var COLORS = ['#FFB703', '#FF6B6B', '#2EC4B6', '#A7D129', '#9B7BFF', '#4CC9F0', '#FF9EC7', '#FFB27A', '#7CE0B3', '#E8D38C'];
   var COLS = 6, ROWS = 5, CELLS = COLS * ROWS; // 30 islands (Henry, Nov 23)
   var TREASURES = 4, VOLCANOES = 1, HURRICANES = 1, TSUNAMIS = 1, PIRATES = 3, CHESTS = 3, RAIDS = 3, KRAKENS = 3;
-  var GEM = 5, CHEST = 10, BEARD = 30, DIG = 10, EMPIRE = 10, NO_ANSWER = 3, BOTTLE = 3;
+  var GEM = 5, CHEST = 10, BEARD = 30, EMPIRE = 10, NO_ANSWER = 3, BOTTLE = 3;
   var ORDER = ['easy', 'regular', 'hard', 'impossible'];
   var TIERS = {
     easy: { label: 'Easy', share: 30, pts: 2 },
@@ -151,7 +150,7 @@
   // which scene each pop-up plays (by its title; otherwise by its mood)
   var MOTION = {
     'CANNON FIRE!': 'boom', 'KABOOM!': 'boom', 'PIRATE AMBUSH!': 'zoom', 'STILL CAPTURED!': 'shake', 'TREASURE CHEST!': 'bounce',
-    'SPARKLING TREASURE!': 'spin', 'FORTRESS CAPTURED!': 'bounce', 'STRUCK GOLD!': 'tumble', 'DOUBLE CLAIM!': 'bounce', 'STOLEN!': 'zoom',
+    'SPARKLING TREASURE!': 'spin', 'EXTRA CLAIM!': 'bounce', 'REWARD UNLOCKED!': 'tumble', 'CLAIM AN ISLAND!': 'bounce', 'STOLEN!': 'zoom',
     'MESSAGE IN A BOTTLE!': 'swim', 'THE TREASURE MAP!': 'wobble', 'ISLAND EMPIRE!': 'bounce', 'LAST ROUND!': 'wobble', '50 / 50!': 'pop',
     '+20 SECONDS!': 'tumble', 'FREE PLAY!': 'zoom', 'PIRATE RAID ARMED!': 'zoom', 'RAID SUCCESS!': 'zoom', 'FREE PIRATE RAID!': 'zoom',
     'VOLCANO!': 'boom', 'HURRICANE!': 'spinout', 'TSUNAMI!': 'swim', 'INCORRECT': 'shake', 'SILENCE ON DECK!': 'shake', 'RAID FAILED!': 'spinout', "BLACKBEARD'S TREASURE!": 'spin', "CAPTAIN KIDD'S TREASURE!": 'spin',
@@ -187,11 +186,10 @@
 
   // ---------- the island map ----------
   function newMap() {
-    var nf = Math.min(players.length, 8), cells = shuffle(range(CELLS)), at = 0;
+    var cells = shuffle(range(CELLS)), at = 0;
     var take = function (n) { var a = cells.slice(at, at + n); at += n; return a; };
     var m = { own: new Array(CELLS).fill(null), worth: new Array(CELLS).fill(0), ash: [], pirated: [], monster: [], order: {}, lock: {} };
-    m.fort = spreadForts(nf, cells); // visible: 🏰 one per team (each team may own one), far apart
-    cells = cells.filter(function (c) { return m.fort.indexOf(c) < 0; });
+    m.fort = []; // Nov 30: no fortresses any more (older saves may still list some: they are plain islands now)
     m.treasure = take(TREASURES);   // visible: 💎 +5
     m.volcano = take(VOLCANOES);    // hidden: lose your newest island
     m.hurricane = take(HURRICANES); // hidden: the same, with a hurricane pop-up
@@ -205,22 +203,6 @@
     m.krakenFound = 0; m.nature = {};   // how many Krakens were found; which event buried each ash island
     return m;
   }
-  /** Fortresses at least 2 islands apart in every direction (3 steps); with many teams the map is too small,
-      so the gap shrinks to 1 island. */
-  function spreadForts(n, cells) {
-    for (var gap = 3; gap >= 1; gap--) {
-      for (var tries = 0; tries < 60; tries++) {
-        var picked = [];
-        shuffle(cells.slice()).forEach(function (c) {
-          if (picked.length >= n) return;
-          var ok = picked.every(function (p) { return Math.max(Math.abs(Math.floor(p / COLS) - Math.floor(c / COLS)), Math.abs(p % COLS - c % COLS)) >= gap; });
-          if (ok) picked.push(c);
-        });
-        if (picked.length === n) return picked;
-      }
-    }
-    return cells.slice(0, n);
-  }
   function blocked(c) { return has(S.map.ash, c) || has(S.map.pirated, c) || has(S.map.monster, c); }
   function owned(id) { var a = []; S.map.own.forEach(function (o, c) { if (o === id) a.push(c); }); return a; }
   function emptyCells() { var a = []; S.map.own.forEach(function (o, c) { if (!o && !blocked(c)) a.push(c); }); return a; }
@@ -231,24 +213,13 @@
     });
     return out;
   }
-  function ownsFort(id) { return S.map.fort.some(function (c) { return S.map.own[c] === id; }); }
-  /** A fortress, and its owner's islands next to it, can't be sunk or stolen. */
-  function guarded(c) {
-    var o = S.map.own[c];
-    if (!o) return false;
-    if (has(S.map.fort, c)) return true;
-    return near(c).some(function (n) { return has(S.map.fort, n) && S.map.own[n] === o; });
-  }
   function locked(c) { return (S.map.lock[c] || 0) > S.turn; }
   /** Enemy islands this team can sink or steal. */
   function targets(id) {
-    return range(CELLS).filter(function (c) { var o = S.map.own[c]; return o && o !== id && !guarded(c) && !locked(c); });
+    return range(CELLS).filter(function (c) { var o = S.map.own[c]; return o && o !== id && !locked(c); });
   }
-  /** Empty islands this team can claim (one fortress per team). */
-  function claimCells(id) {
-    var fort = ownsFort(id);
-    return emptyCells().filter(function (c) { return !(fort && has(S.map.fort, c)); });
-  }
+  /** Empty islands this team can claim. */
+  function claimCells() { return emptyCells(); }
   function biggestGroup(id) {
     var seen = {}, best = 0;
     owned(id).forEach(function (c) {
@@ -276,10 +247,10 @@
     Kru.score(id, real, why);
     return real;
   }
-  /** The team's newest islands (not fortresses), newest first. */
+  /** The team's newest islands, newest first. */
   function newest(id) {
-    var mine = (S.map.order[id] || []).filter(function (x) { return S.map.own[x] === id && !has(S.map.fort, x); });
-    var rest = owned(id).filter(function (x) { return mine.indexOf(x) < 0 && !has(S.map.fort, x); });
+    var mine = (S.map.order[id] || []).filter(function (x) { return S.map.own[x] === id; });
+    var rest = owned(id).filter(function (x) { return mine.indexOf(x) < 0; });
     return mine.reverse().concat(rest.reverse());
   }
   function loseIsland(id, c, why) {
@@ -296,15 +267,15 @@
     $('map').className = 'map' + (step ? ' aim ' + step.m : '') + (S.reveal ? ' reveal' : '');
     $('map').innerHTML = range(CELLS).map(function (c) {
       var o = S.map.own[c], pir = has(S.map.pirated, c), ash = has(S.map.ash, c), mon = has(S.map.monster, c);
-      var fort = has(S.map.fort, c), tr = has(S.map.treasure, c);
+      var tr = has(S.map.treasure, c);
       var hid = null;
       if (S.reveal && !o && !blocked(c)) Object.keys(HIDDEN_ICON).forEach(function (k) { if (has(S.map[k], c)) hid = k; });
-      var cls = 'isle' + (o ? ' owned' : '') + (pir || ash || mon ? ' ash' : '') + (tr && !o ? ' treasure' : '') + (fort ? ' fort' : '') +
-        (o && guarded(c) && !fort ? ' guard' : '') + (can.indexOf(c) >= 0 ? ' can' : '') + (o && leaders.indexOf(o) >= 0 ? ' empire' : '') + (hid ? ' hidden-reveal' : '');
+      var cls = 'isle' + (o ? ' owned' : '') + (pir || ash || mon ? ' ash' : '') + (tr && !o ? ' treasure' : '') +
+        (can.indexOf(c) >= 0 ? ' can' : '') + (o && leaders.indexOf(o) >= 0 ? ' empire' : '') + (hid ? ' hidden-reveal' : '');
       var label = pir ? '☠' : ash ? NATURE[(S.map.nature || {})[c]] || '🌋' : mon ? '<span class="pic">' + ART.kraken() + '</span>' :
-        o ? '<span class="n">' + (players.indexOf(team(o)) + 1) + '</span><span class="w">' + S.map.worth[c] + '</span>' + (fort ? '<span class="tag">🏰</span>' : locked(c) ? '<span class="tag">🔒</span>' : '') :
-        fort ? '🏰' : tr ? '💎' : hid ? HIDDEN_ICON[hid] : '';
-      var name = o ? ', ' + esc(tname(o)) + ', ' + S.map.worth[c] + ' gold' + (fort ? ', fortress' : '') : pir ? ', pirates' : ash ? ', ' + ((S.map.nature || {})[c] || 'volcano') : mon ? ', kraken' : fort ? ', fortress' : tr ? ', treasure' : ', empty';
+        o ? '<span class="n">' + (players.indexOf(team(o)) + 1) + '</span><span class="w">' + S.map.worth[c] + '</span>' + (locked(c) ? '<span class="tag">🔒</span>' : '') :
+        tr ? '💎' : hid ? HIDDEN_ICON[hid] : '';
+      var name = o ? ', ' + esc(tname(o)) + ', ' + S.map.worth[c] + ' gold' : pir ? ', pirates' : ash ? ', ' + ((S.map.nature || {})[c] || 'volcano') : mon ? ', kraken' : tr ? ', treasure' : ', empty';
       return '<button class="' + cls + '" data-c="' + c + '"' + (o ? ' style="--c:' + color(o) + '"' : '') + ' aria-label="Island ' + (c + 1) + name + '">' + label + '</button>';
     }).join('');
   }
@@ -314,7 +285,7 @@
     $('legend').innerHTML = players.map(function (t, i) {
       var g = gold(t.id), bump = shownGold[t.id] !== undefined && shownGold[t.id] !== g ? (g > shownGold[t.id] ? ' up' : ' down') : '';
       shownGold[t.id] = g;
-      var flags = (S.skip[t.id] ? ' ⏸' : '') + (S.bank && S.bank[t.id] > 0 ? ' 🏴‍☠️' + (S.bank[t.id] > 1 ? S.bank[t.id] : '') : '') + (ownsFort(t.id) ? ' 🏰' : '') + (leaders.indexOf(t.id) >= 0 ? ' 👑' : '');
+      var flags = (S.skip[t.id] ? ' ⏸' : '') + (S.bank && S.bank[t.id] > 0 ? ' 🏴‍☠️' + (S.bank[t.id] > 1 ? S.bank[t.id] : '') : '') + (leaders.indexOf(t.id) >= 0 ? ' 👑' : '');
       return '<span class="lg' + (cur && t.id === cur.id && S.phase === 'play' ? ' now' : '') + '" data-t="' + esc(t.id) + '" role="button" tabindex="0" aria-label="' + esc(t.name) + ': team members">' + (S.crew && S.crew[t.id] != null && players.length <= 5 ? mascot(t.id, 'crew') : '') + '<i style="background:' + color(t.id) + '">' + Kru.teamNo(t) + '</i>' +
         ' <b class="g' + bump + '">' + g + COIN + '</b> · ' + owned(t.id).length + '🏝' + flags + '</span>';
     }).join('');
@@ -324,7 +295,7 @@
     if (!S) return;
     var cur = current(), cl = S.claim, step = cl && cl.steps[0];
     $('turn').innerHTML = !cur ? 'Add students to play' : S.phase === 'done' ? '🗺 The secret islands are revealed!' :
-      step ? '<i class="dot" style="background:' + color(cl.id) + '"></i>' + esc(tname(cl.id)) + ': ' + HINT[step.m] + (step.m === 'claim' ? ' (+' + (step.v + (step.dig ? DIG : 0)) + ' ' + COIN + ')' : '') :
+      step ? '<i class="dot" style="background:' + color(cl.id) + '"></i>' + esc(tname(cl.id)) + ': ' + HINT[step.m] + (step.m === 'claim' ? ' (+' + step.v + ' ' + COIN + ')' : '') :
       (S.crew && S.crew[cur.id] != null ? mascot(cur.id, 'crew sm') : '<i class="dot" style="background:' + color(cur.id) + '"></i>') + esc(cur.name) + "'s turn" + (S.lastEnd ? ' · 🏁 Last round' : '');
     $('ask').hidden = !!cl || S.phase === 'done';
     $('ask').disabled = busy || S.phase !== 'play';
@@ -354,6 +325,11 @@
     return targets(id);
   }
   /** Start the steps; a step with nothing to tap is skipped (a claim on a full map becomes a steal). */
+  /** Claim an island with a big CLAIM AN ISLAND! pop-up, and open the reward menu after the claim (S.claim.rewardAfter). */
+  function claimFirst(id, v) {
+    banner({ art: ART.isleV(0, color(id)), title: 'CLAIM AN ISLAND!', sub: tname(id) + ': tap an empty island on the map. Your reward comes next!', mood: 'good', wait: 2200 });
+    afterBanners(function () { startSteps(id, [{ m: 'claim', v: v }]); if (S.claim) S.claim.rewardAfter = v; save(); render(); });
+  }
   function startSteps(id, steps) {
     S.claim = { id: id, steps: steps };
     prepStep();
@@ -366,6 +342,14 @@
       if (stepCells(cl.id, s).length) break;
       toast(s.m === 'claim' ? 'No island to claim.' : 'No enemy island can be hit right now.');
       cl.steps.shift();
+    }
+    if (cl && !cl.steps.length && cl.rewardAfter != null) { // the island is claimed: now the reward menu
+      if (targets(cl.id).length || claimCells().length) {
+        S.claim = null;
+        S.choice = { id: cl.id, kind: 'reward', v: cl.rewardAfter, raidAfter: !!cl.raidAfter };
+        save(); render(); afterBanners(openChoice); return;
+      }
+      toast('No reward can be played right now: no free or enemy island.'); cl.rewardAfter = null;
     }
     if (!cl || !cl.steps.length) {
       var free = cl && cl.raidAfter ? cl.id : null; // a raid island was claimed: a free Pirate Raid before the turn ends
@@ -394,8 +378,7 @@
     var cl = S.claim, step = cl && cl.steps[0];
     if (!step || fxOn) return;
     if (stepCells(cl.id, step).indexOf(c) < 0) {
-      if (S.map.own[c] && S.map.own[c] !== cl.id && guarded(c)) toast('🏰 That island is protected by a fortress.');
-      else if (locked(c)) toast('🔒 That island was just stolen: it is safe for one round.');
+      if (locked(c)) toast('🔒 That island was just stolen: it is safe for one round.');
       return;
     }
     unlockAudio();
@@ -438,24 +421,22 @@
       banner({ art: ART.kraken(), title: K.title, sub: K.say + ' ' + (eaten ? 'It grabs half of ' + t + "'s gold!" : t + ' had no gold to take. Lucky!'), gold: eaten, mood: 'bad', sound: 'sea', wait: 2800 });
       return;
     }
-    var beard = has(m.beard, c), kidd = has(m.kidd, c), raidIsle = has(m.raid, c), chest = has(m.chest, c), gem = has(m.treasure, c), fort = has(m.fort, c);
-    var worth = step.v + (step.dig ? DIG : 0) + (beard || kidd ? BEARD : 0) + (chest ? CHEST : 0) + (gem ? GEM : 0);
+    var beard = has(m.beard, c), kidd = has(m.kidd, c), raidIsle = has(m.raid, c), chest = has(m.chest, c), gem = has(m.treasure, c);
+    var worth = step.v + (beard || kidd ? BEARD : 0) + (chest ? CHEST : 0) + (gem ? GEM : 0);
     if (kidd) drop(m.kidd, c);
     if (raidIsle) { drop(m.raid, c); if (S.claim) S.claim.raidAfter = true; } // a free Pirate Raid after this claim
     if (beard) drop(m.beard, c);
     if (chest) drop(m.chest, c);
     if (gem) drop(m.treasure, c);
     m.own[c] = id; m.worth[c] = worth; (m.order[id] = m.order[id] || []).push(c);
-    addPts(id, worth, beard ? "Blackbeard's treasure" : kidd ? "Captain Kidd's treasure" : raidIsle ? 'raid island' : chest ? 'treasure chest' : gem ? 'treasure island' : fort ? 'fortress' : 'island');
+    addPts(id, worth, beard ? "Blackbeard's treasure" : kidd ? "Captain Kidd's treasure" : raidIsle ? 'raid island' : chest ? 'treasure chest' : gem ? 'treasure island' : 'island');
     var col = color(id);
     if (beard) banner({ art: ART.beard(), title: "BLACKBEARD'S TREASURE!", sub: t + ' found the legendary pirate gold!', gold: worth, mood: 'magic', sound: 'fanfare', wait: 3000 });
     else if (kidd) banner({ art: ART.beard(), title: "CAPTAIN KIDD'S TREASURE!", sub: t + ' found the hidden pirate gold!', gold: worth, mood: 'magic', sound: 'fanfare', wait: 3000 });
     else if (raidIsle) banner({ art: ART.raid(), title: 'FREE PIRATE RAID!', sub: t + ' found a pirate crew! Attack another team!', gold: worth, mood: 'magic', sound: 'fanfare', wait: 2600 });
     else if (chest) banner({ art: ART.chest(), title: 'TREASURE CHEST!', sub: t + ' digs up a chest full of gold!', gold: worth, mood: 'good', sound: 'gold' });
     else if (gem) banner({ art: ART.gem(), title: 'SPARKLING TREASURE!', sub: t + ' grabs the treasure island!', gold: worth, mood: 'good', sound: 'gold' });
-    else if (fort) banner({ art: ART.fort(col), title: 'FORTRESS CAPTURED!', sub: 'Nobody can sink or steal it, or ' + t + "'s islands next to it!", gold: worth, mood: 'good' });
-    else if (step.dig) banner({ art: ART.dig(), title: 'STRUCK GOLD!', sub: t + ' digs deep and finds extra gold!', gold: worth, mood: 'good', sound: 'gold' });
-    else if (step.second) banner({ art: ART.double(col), title: 'DOUBLE CLAIM!', sub: t + ' plants a second flag!', gold: worth, mood: 'good', wait: 1800 });
+    else if (step.second) banner({ art: ART.double(col), title: 'EXTRA CLAIM!', sub: t + ' plants an extra flag!', gold: worth, mood: 'good', wait: 1800 });
     else { var is = nextIsle(); banner({ art: ART.isleV(is.v, col), title: is.t, sub: is.s.replace('{t}', t), gold: worth, mood: 'good', wait: 1800 }); }
   }
   function sink(id, c) {
@@ -493,14 +474,15 @@
       { k: 'steal', art: ART.steal(), title: '⚔ Steal', sub: 'Take an enemy island', off: !enemy },
       { k: 'two', art: ART.double(color(id)), title: '🏝🏝 Claim 2', sub: '2 new islands (+' + ch.v + ' each)' },
     ].filter(function (o) { return !(ch.free && !ch.v && o.k === 'two'); }) : [
-      { k: 'dig', art: ART.dig(), title: '💰 Gold Dig', sub: 'Island + ' + DIG + ' extra gold' },
-      { k: 'cannon', art: ART.cannon(), title: '💣 Cannon Fire', sub: 'Claim 1, then sink an enemy island', off: !enemy },
-      { k: 'two', art: ART.double(color(id)), title: '🏝🏝 Double Claim', sub: '2 islands (+' + ch.v + ' each)' },
+      // Nov 30: the island is already claimed; the reward comes on top (the old dig reward is now Plunder; the old two-island reward is Extra Claim)
+      { k: 'cannon', art: ART.cannon(), title: '💣 Cannon Fire', sub: 'Sink an enemy island', off: !enemy },
+      { k: 'extra', art: ART.double(color(id)), title: '🏝 Extra Claim', sub: 'Claim one more island (+' + ch.v + ')', off: !claimCells().length },
+      { k: 'plunder', art: ART.steal(), title: '⚔ Plunder', sub: 'Steal an enemy island', off: !enemy },
     ];
     art.innerHTML = ch.kind === 'raid' ? ART.raid() : ART.chest();
     // Nov 26: a raid is only played when all three attacks are possible; otherwise (or any time it is banked) it can be kept
     if (ch.banked || (ch.kind === 'raid' && !enemy)) opts.push({ k: 'keep', art: ART.chest(), title: '🗝 Keep it', sub: 'Save the raid for a later turn' });
-    $('choiceTitle').textContent = ch.kind === 'raid' ? '🏴‍☠️ ' + (ch.banked ? 'YOUR BANKED ' : ch.free ? 'FREE ' : '') + 'PIRATE RAID! ' + tname(id) + ', ' + (ch.banked ? 'use it now?' : 'choose your attack') : '⭐ BIG ANSWER! ' + tname(id) + ', choose your reward';
+    $('choiceTitle').textContent = ch.kind === 'raid' ? '🏴‍☠️ ' + (ch.banked ? 'YOUR BANKED ' : ch.free ? 'FREE ' : '') + 'PIRATE RAID! ' + tname(id) + ', ' + (ch.banked ? 'use it now?' : 'choose your attack') : '⭐ YOUR REWARD! ' + tname(id) + ', choose one';
     $('choices').innerHTML = opts.map(function (o) {
       return '<button class="btn ch" data-ch="' + o.k + '"' + (o.off ? ' disabled' : '') + '><span class="ch-art">' + o.art + '</span><b>' + o.title + '</b><small>' + (o.off ? 'No enemy island to hit yet' : o.sub) + '</small></button>';
     }).join('');
@@ -524,15 +506,16 @@
       }
       // a Pirate Raid power-up that was kept: the right answer still earns its normal island (or the big-answer reward)
       if (!ch.banked && !ch.free) {
-        if (ch.rew) { S.choice = { id: ch.id, kind: 'reward', v: v }; save(); render(); afterBanners(openChoice); }
+        if (ch.rew) { save(); render(); afterBanners(function () { claimFirst(ch.id, v); }); }
         else { save(); afterBanners(function () { startSteps(ch.id, [{ m: 'claim', v: v }]); }); }
         return;
       }
       save(); afterBanners(nextTurn); return;
     }
     if (ch.banked) S.bank[ch.id] = Math.max(0, (S.bank[ch.id] || 0) - 1);
-    if (k === 'dig') steps = [{ m: 'claim', v: v, dig: true }];
-    else if (k === 'cannon') steps = [{ m: 'claim', v: v }, { m: 'sink', announce: true }];
+    if (k === 'cannon') steps = [{ m: 'sink', announce: true }];
+    else if (k === 'extra') steps = [{ m: 'claim', v: v, second: true }];
+    else if (k === 'plunder') steps = [{ m: 'steal' }];
     else if (k === 'two') steps = [{ m: 'claim', v: v }, { m: 'claim', v: v, second: true }];
     else if (k === 'sink') steps = [{ m: 'sink' }];
     else steps = [{ m: 'steal' }];
@@ -540,6 +523,7 @@
     $('choiceBack').hidden = true;
     tone([660, 880, 1175], 0.08);
     startSteps(ch.id, steps);
+    if (ch.raidAfter && S.claim) S.claim.raidAfter = true; // the claimed island was a raid island: its free raid still comes after
   });
 
   /** The next team's turn: a new round brings a Message in a Bottle; the Last round ends the game; pirates skip a turn. */
@@ -782,6 +766,11 @@
     if (rd) use(t.id, 'raid');
     closeQuestion();
     if (!free) { var ch = cheer(t.name); banner({ art: ART.correct(), title: ch.title, sub: ch.sub, mood: 'good', sound: 'good', quick: true, wait: 1500 }); }
+    if (!rd && tier.reward) { // Nov 30: tell them a reward is coming, claim the island first, then the reward menu
+      banner({ art: ART.chest(), title: 'REWARD UNLOCKED!', sub: t.name + ': claim your island first, then choose your reward!', mood: 'magic', sound: 'fanfare', wait: 2400 });
+      claimFirst(t.id, v);
+      return;
+    }
     if (rd || tier.reward) {
       S.choice = { id: t.id, kind: rd ? 'raid' : 'reward', v: v, rew: !!tier.reward };
       save(); render();
