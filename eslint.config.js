@@ -16,7 +16,7 @@ export default tseslint.config(
     // the games' plain scripts: only catch names that exist nowhere (Nov 30: a leftover "fort" broke Quiz Island's map).
     // Shared pieces are globals from other script tags: Kru, Kru* engines and the *Art drawings.
     files: ['public/**/*.js'],
-    languageOptions: { ecmaVersion: 2020, sourceType: 'script', globals: { ...globals.browser, module: 'writable', Kru: 'readonly', XmasStage: 'readonly', KruIntro: 'readonly', KruRacing: 'readonly', KruMenu: 'readonly', KruQuiz: 'readonly', KruEnd: 'readonly', KruRoster: 'readonly', KruBonus: 'readonly', KruFx: 'readonly', KruPicker: 'readonly', KruScene: 'readonly', KruCorner: 'readonly', KruReveal: 'readonly', KruCards: 'readonly', KruBattle: 'readonly', KruWriting: 'readonly', KruPodium: 'readonly', KruFxArt: 'readonly', KruIntroIcons: 'readonly', KruQuizPics: 'readonly', KruGroups: 'readonly', FtArt: 'readonly', QIArt: 'readonly', XmasArt: 'readonly' } },
+    languageOptions: { ecmaVersion: 2020, sourceType: 'script', globals: { ...globals.browser, module: 'writable', Kru: 'readonly', XmasStage: 'readonly', KruIntro: 'readonly', KruRacing: 'readonly', KruMenu: 'readonly', KruQuiz: 'readonly', KruEnd: 'readonly', KruRoster: 'readonly', KruBonus: 'readonly', KruFx: 'readonly', KruPicker: 'readonly', KruScene: 'readonly', KruCorner: 'readonly', KruReveal: 'readonly', KruCards: 'readonly', KruBattle: 'readonly', KruWriting: 'readonly', KruPodium: 'readonly', KruFxArt: 'readonly', KruIntroIcons: 'readonly', KruQuizPics: 'readonly', KruGroups: 'readonly', KruLesson: 'readonly', FtArt: 'readonly', QIArt: 'readonly', XmasArt: 'readonly' } },
     rules: { 'no-undef': ['error', { typeof: false }] },
   },
   {

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Let Me Explain Workshop</title>
+    <link rel="stylesheet" href="/games/shared/kru-game.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="lme">
+    <main class="game lm">
+      <header class="bar">
+        <span class="logo">Let Me <b>Explain</b></span>
+        <span class="title" id="title"></span>
+        <span class="grow"></span>
+        <span class="clock" id="clock" hidden></span>
+        <button class="small" id="more" aria-haspopup="dialog" aria-label="Settings"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.6 4.16 L10.16 1.56 L13.84 1.56 L14.4 4.16 L15.14 4.42 L15.85 4.76 L18.08 3.32 L20.68 5.92 L19.24 8.15 L19.58 8.86 L19.84 9.6 L22.44 10.16 L22.44 13.84 L19.84 14.4 L19.58 15.14 L19.24 15.85 L20.68 18.08 L18.08 20.68 L15.85 19.24 L15.14 19.58 L14.4 19.84 L13.84 22.44 L10.16 22.44 L9.6 19.84 L8.86 19.58 L8.15 19.24 L5.92 20.68 L3.32 18.08 L4.76 15.85 L4.42 15.14 L4.16 14.4 L1.56 13.84 L1.56 10.16 L4.16 9.6 L4.42 8.86 L4.76 8.15 L3.32 5.92 L5.92 3.32 L8.15 4.76 L8.86 4.42 Z M15.6 12a3.6 3.6 0 1 0-7.2 0 3.6 3.6 0 1 0 7.2 0z"/></svg></button>
+      </header>
+      <div id="setupBar" hidden></div>
+      <section class="stage" id="stage" aria-live="polite"></section>
+      <div class="lbar" id="lessonBar" hidden>
+        <button class="btn" id="back">◀ Back</button>
+        <button class="btn" id="checkBtn" aria-pressed="false" hidden>☑ Checklist</button>
+        <span class="grow"></span>
+        <button class="btn tbtn" id="timerBtn" hidden></button>
+        <button class="btn gold" id="next">Next ▶</button>
+      </div>
+    </main>
+
+    <div class="backdrop" id="popBack" hidden>
+      <div class="menu pop" role="dialog" aria-labelledby="popTitle">
+        <b class="pop-title" id="popTitle"></b>
+        <div id="popBody"></div>
+        <div class="row2"><button class="btn ghost" id="popClose">Close</button><button class="btn gold" id="popGo" hidden>Read it ✓</button></div>
+      </div>
+    </div>
+
+    <div class="backdrop" id="menuBack" hidden>
+      <div class="menu" role="dialog" aria-label="Settings">
+        <div class="menu-trow" id="jumpRow"><span class="menu-label">Go to step</span><select id="jump" class="txt"></select></div>
+        <label class="menu-trow"><span class="menu-label">Reminder at the end</span><input id="remind" class="txt" maxlength="90" autocomplete="off" /></label>
+        <div class="menu-row"><button class="btn" id="restartClock">Restart the lesson clock</button><button class="btn" id="toSetup">Back to setup</button></div>
+        <button class="btn ghost" id="menuClose">Close</button>
+      </div>
+    </div>
+
+    <script src="/sdk/kru.js"></script>
+    <script src="/games/shared/kru-menu.js"></script>
+    <script src="lesson.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
