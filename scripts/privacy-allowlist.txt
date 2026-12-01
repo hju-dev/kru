@@ -8,3 +8,6 @@ Team Mild
 k7m2p-xq9rt-b4hwz-3nfd8
 # Generic UI labels the scanner can mistake for nicknames
 Speaker
+# Let Me Explain tests (Dec 1): made-up placeholders for shared and two-word nicknames
+Student
+S Twenty-Two

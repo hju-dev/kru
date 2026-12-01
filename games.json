@@ -442,5 +442,23 @@
     "phoneLandscape": true,
     "status": "ready",
     "section": "speaking"
+  },
+  {
+    "slug": "let-me-explain",
+    "title": "Let Me Explain Workshop",
+    "file": "public/games/let-me-explain/index.html",
+    "description": "A tool that leads the presentation workshop (Let Me Explain, Deliverable 2): desks ready, warm-up, groups and roles, five skill rounds with timed turns (focus students first), a focus replay and a reflection. Groups and weaknesses are pasted on your phone. No points.",
+    "levels": [],
+    "type": "tool",
+    "minutes": 50,
+    "modes": [
+      "solo"
+    ],
+    "classTool": true,
+    "fullRoster": true,
+    "results": "scored",
+    "phoneLandscape": true,
+    "status": "ready",
+    "section": "speaking"
   }
 ]
