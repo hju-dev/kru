@@ -176,6 +176,8 @@ Demo mode: on the Sign-in screen, "Try demo" uses made-up students (S1…S30) wi
 - **Phase 5 polish:** Home has **Favorites** (★ on every card, its own 44 px button) and **Recently played** (last 6 opened) rows above the sections, per device in `kru-prefs` (`src/store/library.ts`, pure helpers `src/lib/library.ts`); cards keep their section color. The update toast waits until Henry is out of `/play` and `/tool`. Route `errorElement` = `ErrorScreen` (Reload / Back to library). A game or tool that doesn't send `kru:ready` within 12 s shows `FrameStuck` (Try again / Back to library; `useFrameReady`). Setup says how to add students when a class has none.
 - Browser-test gotcha: the shell saves game state with a 300 ms debounce, so a test that reloads within ~0.3 s of a tap loses that tap. Wait ≥ 0.7 s before reloading.
 
+- **Dec 3 (Henry):** RedPoint: the Dual Headed Missile may hit the same building twice (🎯 marks the first pick; a building destroyed by the first head is counted once). **Betrayal:** an allied team gets a 🗡 Betray button on its own turn (before the question or while firing); the alliance ends at once, the ex-partner can be attacked right away, and that pair no longer counts for the "beat an alliance" grading bonus. All four quiz games with a timer (both Grand Prix, RedPoint, Quiz Island): ✗ / ✓ sit at the bottom right, 140 px wide, 28 px apart (rules in `race-board/style.css`); Quiz Island's No Answer stays on the left.
+
 ## graphify
 
 If `graphify-out/graph.json` exists, use `graphify query` / `path` / `explain` for codebase questions, and run `graphify update .` after code changes.

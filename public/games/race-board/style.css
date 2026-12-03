@@ -411,6 +411,11 @@
 .pausebtn.is-running { background: #ff8a3d; border-color: #ff8a3d; }
 .pausebtn.is-paused { background: #a7d129; border-color: #a7d129; }
 .controls .iconbtn { min-width: 72px; padding: 0; font-size: 30px; font-weight: 900; line-height: 1; }
+/* Dec 3 (Henry): ✗ and ✓ sit at the bottom right, wider, with space between them (all four quiz games load this file) */
+.rb-q .controls .iconbtn { min-width: 140px; }
+.rb-q .controls #wrong { margin-left: auto; }
+.rb-q .controls #right { margin-left: 20px; }
+.rb-q .controls #wrong[hidden] + #right { margin-left: auto; }
 
 /* =====================================================================================================
    Quiz Grand Prix: the racing theme (body.gp is set by app.js; Christmas Dash never gets it)

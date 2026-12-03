@@ -94,3 +94,25 @@ describe('Nov 26 round 3', () => {
     for (const t of titles) expect(st.includes(`'${t}': [`) || st.includes(`"${t}": [`), t).toBe(true)
   })
 })
+
+describe('RedPoint, Dec 3: Dual Headed Missile and betrayal', () => {
+  it('both heads may hit the same building, and a building that fell is counted once', () => {
+    expect(js).toContain("(dead || !hit ? ' disabled' : '')")
+    expect(js).toContain('if (was > 0 && T(h.t).hp[h.b] <= 0) destroyed++;')
+    expect(js).toContain("two hits, same or different targets")
+  })
+  it('an allied team can betray on its own turn or while firing; that alliance no longer counts for the bonus', () => {
+    expect(js).toContain("return !S.over && (S.phase === 'turn' || S.phase === 'fire') && !!id && alive(id) && !!allyOf(id);")
+    expect(js).toContain('T(a).ally = null; T(b).ally = null; S.aim = null;')
+    expect(js).toContain('S.allyLog = (S.allyLog || []).filter(')
+    expect(js).toContain("traitor.id = 'betray'")
+  })
+  it('in all four quiz games the cross and the check sit at the bottom right, wider and apart', () => {
+    const css = read('public/games/race-board/style.css')
+    expect(css).toContain('.rb-q .controls .iconbtn { min-width: 140px; }')
+    expect(css).toContain('.rb-q .controls #wrong { margin-left: auto; }')
+    for (const g of ['christmas-race-board', 'fortress', 'quiz-island']) expect(read(`public/games/${g}/index.html`), g).toContain('/games/race-board/style.css')
+    const qi = read('public/games/quiz-island/index.html')
+    expect(qi.indexOf('id="noAnswer"')).toBeLessThan(qi.indexOf('id="wrong"'))
+  })
+})
