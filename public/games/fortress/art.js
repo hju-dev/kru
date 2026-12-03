@@ -81,6 +81,11 @@
     alliance: function () {
       return svg('<path d="M10 70l24-18 22 8 16-8 38 22-18 18-14-6-14 10-18-8-12 8z" fill="#f2c9a0" stroke="#b07a4a" stroke-width="3"/><path d="M26 44l-18 14 8 10 18-12z" fill="#4c8fe0"/><path d="M94 44l18 14-8 10-18-12z" fill="#e0524c"/><path d="M60 20l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#ffc94a"/>');
     },
+    /** BETRAYAL: a dagger through a cracked handshake badge */
+    betray: function () {
+      return svg('<circle cx="60" cy="62" r="46" fill="#3a3f4f" stroke="#e63946" stroke-width="5"/><path d="M62 16l-10 24 14 14-16 18 10 12-6 24" stroke="#e63946" stroke-width="5" fill="none" stroke-linejoin="round"/>' +
+        '<g transform="rotate(42 60 60)"><path d="M54 20h12v54l-6 16-6-16z" fill="#e9edf5" stroke="#5c6173" stroke-width="3"/><rect x="40" y="14" width="40" height="9" rx="4" fill="#f4c542" stroke="#b07a00" stroke-width="2"/><rect x="54" y="-4" width="12" height="20" rx="4" fill="#6b3b1c"/></g>');
+    },
     risk: function () {
       return svg('<rect x="22" y="22" width="76" height="76" rx="14" fill="#fff" stroke="#222" stroke-width="5"/><circle cx="42" cy="42" r="7" fill="#222"/><circle cx="78" cy="42" r="7" fill="#222"/><circle cx="60" cy="60" r="7" fill="#222"/><circle cx="42" cy="78" r="7" fill="#222"/><circle cx="78" cy="78" r="7" fill="#222"/>');
     },

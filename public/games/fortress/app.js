@@ -4,7 +4,7 @@
    - A turn = a question. Right: the team picks 💣 a weapon (random, better ones are likelier on harder questions), 🩹 a
      repair or 🪙 gold. Power-ups (once each): Question Change (swap the question for a Hard or Impossible one: more
      gold), Free Answer, Risk It (a better weapon or 5x gold; wrong = every building except the HQ loses half its
-     starting HP) and Alliance. Free Answer and Question Change cannot be combined; Risk It still can.
+     starting HP) and Alliance. An allied team may Betray its partner on its own turn (question or fire). Free Answer and Question Change cannot be combined; Risk It still can.
    - After every team had its turn: the store (weapons and repair kits, kits are kept in the
      inventory and can bring back even a destroyed building), then FIRE, then the next round.
    - Towers shoot weapons down: [LQ] 100%, [Q] 16%, [HQ] 8%, the Sarmat 1% with both towers; one tower left = half.
@@ -25,7 +25,7 @@
     bomb: { name: 'Bomb', cls: 'LQ', dmg: 750, price: 350, mode: 'one', info: '750 DMG · one target' },
     scatter: { name: 'Scatter Bomb', cls: 'LQ', dmg: 650, price: 500, mode: 'scatter', info: '650 DMG · all but the chosen target' },
     missile: { name: 'High Speed Missile', cls: 'Q', dmg: 1750, price: 1500, mode: 'one', info: '1,750 DMG · one target' },
-    dual: { name: 'Dual Headed Missile', cls: 'Q', dmg: 1500, price: 2400, mode: 'dual', info: '1,500 DMG · two targets' },
+    dual: { name: 'Dual Headed Missile', cls: 'Q', dmg: 1500, price: 2400, mode: 'dual', info: '1,500 DMG · two hits, same or different targets' },
     jammer: { name: 'Signal Jammer', cls: 'Q', dmg: 0, price: 4000, mode: 'jam', info: "skips an enemy team's turn (one per team per round)" },
     tos: { name: 'TOS-2M', cls: 'HQ', dmg: 2000, price: 10000, mode: 'all', curse: true, info: '2000 DMG · all targets · curses their next weapon' },
     avangard: { name: 'Avangard', cls: 'HQ', dmg: 4000, price: 15000, mode: 'one', info: '4000 DMG · one target' },
@@ -305,11 +305,12 @@
       var dmg = Math.round(it.dmg * boost * (1 - resist(h.t, h.b)));
       var was = T(h.t).hp[h.b];
       setHp(h.t, h.b, was - dmg); total += Math.min(was, dmg);
-      if (T(h.t).hp[h.b] <= 0) destroyed++;
+      if (was > 0 && T(h.t).hp[h.b] <= 0) destroyed++; // the second head on a building that just fell does not count again
     });
     if (it.curse) landedTeams.forEach(function (t) { T(t).curse = true; });
     var where = landedTeams.map(tname).join(' & ');
-    var sub = tname(from) + ' hits ' + where + (landed.length > 1 ? ' (' + landed.length + ' buildings)' : "'s " + BNAME[landed[0].b]) + ' for ' + money(total) + (destroyed ? ': ' + destroyed + ' DESTROYED!' : '.') +
+    var spots = landed.map(function (h) { return h.t + ':' + h.b; }).filter(function (x, i, l) { return l.indexOf(x) === i; }).length;
+    var sub = tname(from) + ' hits ' + where + (spots > 1 ? ' (' + spots + ' buildings)' : "'s " + BNAME[landed[0].b] + (landed.length > 1 ? ' twice' : '')) + ' for ' + money(total) + (destroyed ? ': ' + destroyed + ' DESTROYED!' : '.') +
       (shot.length ? ' Shot down at ' + shot.map(tname).join(' & ') + '.' : '') + (it.curse ? ' Their next bomb is cursed!' : '');
     banner({ art: ART.sc('weapon', ART.weapon(bomb.k)), title: it.name.toUpperCase() + '!', sub: sub, mood: 'boom', wait: 1800 });
     save();
@@ -513,14 +514,14 @@
     $('aimTitle').textContent = tname(tid) + ' · ' + it.name + (it.mode === 'dual' ? ' (target ' + (a.picks.length + 1) + ' of 2)' : '');
     var n = towers(tid), chance = shootChance(it, tid);
     $('aimNote').textContent = 'Towers standing: ' + n + (n ? ' · they shoot this ' + it.name + ' down ' + (Math.round(chance * 1000) / 10) + '% of the time' + (n < 2 ? ' (halved: a tower is gone)' : '') : ' · nothing can shoot it down') + ' · resistance ' + Math.round(Math.min(RES_CAP, RES * n) * 100) + '%' + (depotOk(tid) ? '' : ' · their Depot is down: no healing');
-    var asText = { one: 'Tap the building to hit', scatter: 'Tap the building to SPARE: all the others are hit', dual: 'Tap the building to hit', all: 'Every building of this team is hit', jam: 'This team skips its next turn' }[it.mode];
+    var asText = { one: 'Tap the building to hit', scatter: 'Tap the building to SPARE: all the others are hit', dual: a.picks.length ? 'Second hit: the same building (🎯) again, or another one' : 'Two hits: tap the first building', all: 'Every building of this team is hit', jam: 'This team skips its next turn' }[it.mode];
     var cards = KEYS.map(function (k) {
-      var hp = t.hp[k], dead = hp <= 0, taken = (a.picks || []).some(function (p) { return p.t === tid && p.b === k; });
+      var hp = t.hp[k], dead = hp <= 0, aimed = (a.picks || []).some(function (p) { return p.t === tid && p.b === k; }); // a Dual Headed Missile may hit the same building twice
       var ico = k === 'hq' ? ART.hq(color(tid)) : k === 'depot' ? ART.depot() : ART.tower();
       var pct = Math.max(0, hp) / MAXHP[k] * 100;
       var hit = it.mode === 'all' || it.mode === 'jam' ? false : true;
-      return '<button class="acard' + (dead ? ' dead' : '') + '" data-k="' + k + '"' + (dead || taken || !hit ? ' disabled' : '') + '><span class="si-ico">' + (dead ? ART.ruins() : ico) + '</span>' +
-        '<b>' + BNAME[k] + (k.charAt(0) === 't' ? ' ' + k.charAt(1) : '') + '</b>' +
+      return '<button class="acard' + (dead ? ' dead' : '') + '" data-k="' + k + '"' + (dead || !hit ? ' disabled' : '') + '><span class="si-ico">' + (dead ? ART.ruins() : ico) + '</span>' +
+        '<b>' + (aimed ? '🎯 ' : '') + BNAME[k] + (k.charAt(0) === 't' ? ' ' + k.charAt(1) : '') + '</b>' +
         '<span class="hp"><i style="width:' + pct + '%"></i></span><span class="ahp">' + (dead ? 'destroyed' : money(hp) + ' / ' + money(MAXHP[k]) + ' HP') + '</span>' +
         '<small>' + DESC[k] + '</small></button>';
     }).join('');
@@ -677,7 +678,7 @@
       '<span class="buyer-note">' + (ally ? '🤝 allied with ' + esc(tname(ally)) + ' ' : '') + (depotOk(id) ? '' : '⚠ no Depot: [Q]+ cost 1.6x ') + (d.curse ? '☠ cursed ' : '') + '</span>';
     var cards = [{ key: 'kit', name: 'Repair kit', price: kp, cls: '', icon: ART.repair(), info: '+' + money(KIT_HP) + ' HP · keep it' }].concat(IORDER.map(function (key) {
       var it = ITEMS[key];
-      return { key: key, name: it.name, price: priceOf(id, key), cls: it.cls, icon: ART.weapon(key), info: it.mode === 'jam' ? 'skip a turn' : money(it.dmg) + ' · ' + { one: '1 target', scatter: 'all but 1', dual: '2 targets', all: 'whole base' }[it.mode] };
+      return { key: key, name: it.name, price: priceOf(id, key), cls: it.cls, icon: ART.weapon(key), info: it.mode === 'jam' ? 'skip a turn' : money(it.dmg) + ' · ' + { one: '1 target', scatter: 'all but 1', dual: '2 hits', all: 'whole base' }[it.mode] };
     }));
     $('shopGrid').innerHTML = cards.map(function (c) {
       return '<button class="sitem" data-i="' + c.key + '"' + (d.gold < c.price ? ' disabled' : '') + '><span class="si-ico">' + c.icon + '</span><b>' + c.name + '</b>' +
@@ -1072,6 +1073,29 @@
       ] });
   }
 
+  // ---------- betrayal (Dec 3): an allied team may turn on its partner on its own turn, before the question or while firing ----------
+  function canBetray() {
+    var id = curId();
+    return !S.over && (S.phase === 'turn' || S.phase === 'fire') && !!id && alive(id) && !!allyOf(id);
+  }
+  function openBetray() {
+    if (!canBetray() || fxOn) return;
+    var id = curId(), o = allyOf(id);
+    reopen = function () {};
+    choose({ art: ART.sc('boom', ART.betray()), title: tname(id) + ': betray ' + tname(o) + '?',
+      options: [{ html: '<b>🗡 Betray them!</b><small>the alliance ends and you can attack ' + esc(tname(o)) + ' right away</small>', fn: function () { closeChoice(); betray(id, o); } }],
+      foot: [{ label: 'Stay loyal', cls: 'ghost', fn: closeChoice }] });
+  }
+  function betray(a, b) {
+    snap();
+    T(a).ally = null; T(b).ally = null; S.aim = null;
+    // a betrayed alliance never counts for the winner's "beat an alliance" bonus
+    S.allyLog = (S.allyLog || []).filter(function (p) { return !((p[0] === a && p[1] === b) || (p[0] === b && p[1] === a)); });
+    save();
+    banner({ art: ART.sc('boom', ART.betray()), title: 'BETRAYAL!', sub: tname(a) + ' turns on ' + tname(b) + '! No more shared towers or depots.', mood: 'boom', sound: 'boom', wait: 2200 });
+    afterBanners(render);
+  }
+
   // ---------- ⋯ menu ----------
   function closeMenu() { $('menuBack').hidden = true; }
   function renderSecs() {
@@ -1142,8 +1166,12 @@
       ally.className = 'btn'; ally.id = 'ally'; ally.textContent = '🤝 Ally';
       $('act').parentNode.insertBefore(ally, $('act'));
       ally.addEventListener('click', function () { unlockAudio(); openAlly(); });
+      var traitor = document.createElement('button');
+      traitor.className = 'btn'; traitor.id = 'betray'; traitor.textContent = '🗡 Betray';
+      $('act').parentNode.insertBefore(traitor, $('act'));
+      traitor.addEventListener('click', function () { unlockAudio(); openBetray(); });
       var baseRender = render;
-      render = function () { baseRender(); ally.hidden = !canAlly(); };
+      render = function () { baseRender(); ally.hidden = !canAlly(); traitor.hidden = !canBetray(); };
       render();
       var afterIntro = function () { S.introDone = true; save(); if (!S.deck) openDecks(); else if (S.phase === 'shop') openShop(); else if (S.phase === 'repair') openRepair(); };
       var startFlow = function () { if (!S.introDone) KruIntro.show(introSlides(), { title: 'RedPoint' }).then(afterIntro); else afterIntro(); };
