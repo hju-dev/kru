@@ -149,4 +149,9 @@ body.ph-lesson .logo { display: none; }
 .drillpop { width: min(660px, 100%); }
 .drillpop .dsteps { font-size: 22px; line-height: 1.3; }
 .lbar .btn { padding: 0 12px; }
+/* Setup: the name editor sits at the top, above the keyboard */
+.backdrop.high { align-items: flex-start; }
+.namebox { width: 100%; min-height: 44px; border-radius: 10px; border: 2px solid var(--line); background: var(--bg); color: var(--fg); padding: 0 10px; font: 700 20px var(--body); -webkit-user-select: text; user-select: text; }
+.tools .btn { padding: 0 8px; font-size: 16px; }
+.tools .seg button { padding: 0 8px; }
 .s-replay ~ .lbar .tbtn { min-width: 0; }

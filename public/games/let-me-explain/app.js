@@ -12,7 +12,7 @@
 
   var C = null;        // content.json
   var students = [];   // { key, tid, no, nick }
-  var K = null;        // kept for this class: { v, groups: [[key]], weak: { key: [skill] }, reminder }
+  var K = null;        // kept for this class: { v, groups: [[key]], weak: { key: [skill] }, names: { key: edited name }, reminder }
   var day = null;      // { absent: [key] }
   var S = null;        // screen state: { v, phase: setup | lesson, step, part, startedAt, tm: { secs, left, endAt, running }, mode }
   var sel = null;      // setup: the student tapped first (key)
@@ -22,7 +22,7 @@
   function save() { Kru.saveState(S); }
   function saveKeep() { Kru.saveKeep(K); }
   function saveDay() { Kru.saveDay(day); }
-  function nick(k) { var s = students.filter(function (x) { return x.key === k; })[0]; return s ? s.nick : k.replace(/^\d+:/, ''); }
+  function nick(k) { if (K && K.names && K.names[k]) return K.names[k]; var s = students.filter(function (x) { return x.key === k; })[0]; return s ? s.nick : k.replace(/^\d+:/, ''); }
   function isAbsent(k) { return day.absent.indexOf(k) >= 0; }
   function present(g) { return g.filter(function (k) { return !isAbsent(k); }); }
   function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
@@ -74,11 +74,11 @@
     $('stage').className = 'stage setup';
     $('stage').innerHTML =
       '<div class="tools"><div class="seg" role="group" aria-label="What a tap does">' +
-        [['move', '↔ Move'], ['absent', 'Absent'], ['skills', 'Skills']].map(function (m) { return '<button type="button" data-mode="' + m[0] + '" aria-pressed="' + (S.mode === m[0]) + '">' + m[1] + '</button>'; }).join('') +
-      '</div><button type="button" class="btn" data-x="pasteG">📋 Groups</button><button type="button" class="btn" data-x="pasteW">📋 Weaknesses</button>' +
-      '<span class="grow"></span><button type="button" class="btn gold" data-x="start"' + (K.groups.length ? '' : ' disabled') + '>▶ Start lesson</button></div>' +
+        [['move', '↔ Move'], ['absent', 'Absent'], ['skills', 'Skills'], ['name', '✎ Name']].map(function (m) { return '<button type="button" data-mode="' + m[0] + '" aria-pressed="' + (S.mode === m[0]) + '">' + m[1] + '</button>'; }).join('') +
+      '</div><button type="button" class="btn" data-x="pasteG">📋 Groups</button><button type="button" class="btn" data-x="pasteW">📋 Skills list</button>' +
+      '<span class="grow"></span><button type="button" class="btn gold" data-x="start"' + (K.groups.length ? '' : ' disabled') + '>▶ Start</button></div>' +
       '<div class="hint">' + (warn.length ? warn.map(function (w) { return '<p>⚠ ' + w + '</p>'; }).join('') : '<p class="ok">✓ Ready: ' + K.groups.length + ' groups. Weaknesses only show here, never on the lesson screens.</p>') +
-        '<p class="mode">' + { move: 'Tap a student, then another student to swap, or a group number to move them there.', absent: 'Tap a student who is absent today (tap again if they come).', skills: 'Tap a student to set their 2 focus skills.' }[S.mode] + '</p></div>' +
+        '<p class="mode">' + { move: 'Tap a student, then another student to swap, or a group number to move them there.', absent: 'Tap a student who is absent today (tap again if they come).', skills: 'Tap a student to set their 2 focus skills.', name: 'Tap a student to change the name shown in this activity.' }[S.mode] + '</p></div>' +
       '<div class="sgroups">' + K.groups.map(function (g, gi) {
         return '<div class="sg" style="--gc:' + COLORS[gi % COLORS.length] + '"><button type="button" class="gnum" data-g="' + gi + '" aria-label="Group ' + (gi + 1) + '">' + (gi + 1) + '</button>' + g.map(chip).join('') + '</div>';
       }).join('') + '<div class="sg new"><button type="button" class="gnum" data-g="new" aria-label="New group">＋</button>' + (lo.length ? lo.map(chip).join('') : '<span class="empty">No group yet: nobody</span>') + '</div></div>';
@@ -90,6 +90,7 @@
       saveDay(); render(); return;
     }
     if (S.mode === 'skills') { openSkills(k); return; }
+    if (S.mode === 'name') { openName(k); return; }
     if (!sel) { sel = k; render(); return; }
     if (sel === k) { sel = null; render(); return; }
     var a = where(sel), b = where(k);
@@ -123,6 +124,26 @@
     if (i >= 0) have.splice(i, 1); else { have.push(s); if (have.length > 2) have.shift(); }
     K.weak[skillKey] = have; saveKeep(); openSkills(skillKey); render();
   }
+  // the name pop-up (setup only): changes what this activity shows, kept on this phone; the class roster is not touched
+  var nameKey = null;
+  function rosterName(k) { var s = students.filter(function (x) { return x.key === k; })[0]; return s ? s.nick : ''; }
+  function openName(k) {
+    nameKey = k; pasting = 'n';
+    $('popTitle').textContent = 'Name for No. ' + k.split(':')[0] + ' (roster: ' + rosterName(k) + ')';
+    $('popBody').innerHTML = '<input id="nameBox" class="namebox" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" />';
+    $('nameBox').value = nick(k);
+    $('popGo').hidden = false; $('popGo').textContent = 'Save ✓';
+    $('popBack').classList.add('high'); // the iPhone keyboard covers the lower half
+    $('popBack').hidden = false;
+    $('nameBox').focus(); $('nameBox').select();
+    $('nameBox').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveName(); });
+  }
+  function saveName() {
+    var v = $('nameBox').value.replace(/\s+/g, ' ').trim();
+    K.names = K.names || {};
+    if (!v || v === rosterName(nameKey)) delete K.names[nameKey]; else K.names[nameKey] = v; // empty = back to the roster name
+    saveKeep(); closePop(); render();
+  }
   // the paste pop-up (setup only)
   var pasting = null;
   function openPaste(kind) {
@@ -134,20 +155,22 @@
     $('popBack').hidden = false;
   }
   function readPaste() {
+    if (pasting === 'n') { saveName(); return; }
     var text = $('pasteBox').value;
+    var known = students.map(function (s) { return { key: s.key, no: s.no, nick: s.nick, alias: (K.names || {})[s.key] }; });
     if (pasting === 'g') {
-      var r = L.parseGroups(text, students);
+      var r = L.parseGroups(text, known);
       if (!r.groups.length) { $('pasteOut').textContent = 'No groups found. Is there one group per line, with commas between the names?'; return; }
       K.groups = r.groups; K.unknown = r.unknown;
     } else {
-      var w = L.parseWeak(text, students);
+      var w = L.parseWeak(text, known);
       if (!Object.keys(w.weak).length) { $('pasteOut').textContent = 'No students found. Is there one student per line?'; return; }
       Object.keys(w.weak).forEach(function (k) { K.weak[k] = w.weak[k]; });
       K.unknown = (K.unknown || []).concat(w.unknown.filter(function (n) { return (K.unknown || []).indexOf(n) < 0; }));
     }
     saveKeep(); closePop(); render();
   }
-  function closePop() { $('popBack').hidden = true; pasting = null; skillKey = null; }
+  function closePop() { $('popBack').hidden = true; $('popBack').classList.remove('high'); pasting = null; skillKey = null; nameKey = null; }
 
   // =================================================================================================================
   // LESSON (mirrored to the TV). Names only: nothing here may show a weakness.

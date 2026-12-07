@@ -34,7 +34,7 @@
     return function (raw) {
       var t = String(raw || '').trim();
       if (!t) return null;
-      var n = norm(t), hits = students.filter(function (s) { return norm(s.nick) === n; });
+      var n = norm(t), hits = students.filter(function (s) { return norm(s.nick) === n || (s.alias && norm(s.alias) === n); }); // alias = a name edited in Setup
       if (hits.length === 1) return hits[0].key;
       var m = /^(.*?)\s*(\d+)$/.exec(t);
       if (m) {

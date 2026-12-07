@@ -129,3 +129,17 @@ describe('Let Me Explain: changes after the first look (Dec 8)', () => {
     expect(app).toContain("function partsOf(st) { return st.round ? 3 : st.id === 'warm' ? WARM.length : 1; }")
   })
 })
+
+describe('Let Me Explain: editing a name in Setup', () => {
+  it('a pasted list matches the edited name as well as the roster name', () => {
+    const edited = roster.map((s) => (s.key === '1:S1' ? { ...s, alias: 'Student One' } : s))
+    expect(L.parseGroups('1 Student One, S2', edited).groups).toEqual([['1:S1', '2:S2']])
+    expect(L.parseGroups('1 S1, S2', edited).groups).toEqual([['1:S1', '2:S2']])
+  })
+  it('is kept with the class on the phone and never changes the roster', () => {
+    const app = read('public/games/let-me-explain/app.js')
+    expect(app).toContain("['name', '✎ Name']")
+    expect(app).toContain('if (K && K.names && K.names[k]) return K.names[k];')
+    expect(app).not.toContain('Kru.saveTeams')
+  })
+})
