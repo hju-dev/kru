@@ -1,8 +1,8 @@
 /* Let Me Explain Workshop (Henry, Dec 1): a class tool that leads the 50-minute presentation workshop on the TV.
    Setup (on the phone, before class): paste the groups and the weakness list from Henry's notes (KruLesson reads them),
    fix anything it could not match, mark today's absent students. Kept on this phone only (Kru.saveKeep / saveDay).
-   Lesson (mirrored): 12 screens, Back / Next. A round = Read (0:30) -> Turns (4:00: groups of 3 do 3 x (60 + 20),
-   groups of 4 do 4 x (45 + 15), both on one clock) -> Switch (0:30). Focus students for that round's skill speak first,
+   Lesson (mirrored): 12 screens, Back / Next. The warm-up has 4 steps. A round = Read (0:30) -> Turns (4:00: 3 x (60 + 20);
+   groups are 2 or 3, two coaches, Henry keeps time; a pair takes a break on the 3rd turn) -> Switch (0:30). Focus students for that round's skill speak first,
    but NO weakness is ever written on a lesson screen (the TV shows what the phone shows). No points (Kru.finish([])). */
 (function () {
   'use strict';
@@ -67,6 +67,8 @@
     if (lo.length) warn.push(lo.length + ' student' + (lo.length === 1 ? ' is' : 's are') + ' in no group: tap one, then tap a group.');
     if (noWeak) warn.push(noWeak + ' student' + (noWeak === 1 ? ' has' : 's have') + ' no weaknesses yet (paste them, or Skills mode).');
     (K.unknown || []).forEach(function (n) { warn.push('Not in the roster: “' + esc(n) + '”. Place that student by hand.'); });
+    var big = K.groups.filter(function (g) { return present(g).length > 3; }).length;
+    if (big) warn.push(big + ' group' + (big === 1 ? ' has' : 's have') + ' more than 3: tap a student, then ＋ for a new group.');
     var one = K.groups.filter(function (g) { return present(g).length === 1; }).length;
     if (one) warn.push(one + ' group' + (one === 1 ? ' has' : 's have') + ' only 1 student here today: move them.');
     $('stage').className = 'stage setup';
@@ -126,7 +128,7 @@
   function openPaste(kind) {
     pasting = kind;
     $('popTitle').textContent = kind === 'g' ? 'Paste your groups' : 'Paste the weakness list';
-    $('popBody').innerHTML = '<p class="small">' + (kind === 'g' ? 'One group per line, e.g. “1 (4) Name (Voice), Name (Body), Name (Gestures)”. Lines without commas are skipped.' : 'One student per line, e.g. “Name  Gestures 20%  Eye Contact 40%”. Ties are fine: the first two skills named are used. Body = Posture.') + '</p>' +
+    $('popBody').innerHTML = '<p class="small">' + (kind === 'g' ? 'One group per line, e.g. “1 Name (Voice), Name (Body), Name (Gestures)”. Lines without commas are skipped.' : 'One student per line, e.g. “Name  Gestures 20%  Eye Contact 40%”. Ties are fine: the first two skills named are used. Body = Posture.') + '</p>' +
       '<textarea id="pasteBox" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="small" id="pasteOut"></p>';
     $('popGo').hidden = false; $('popGo').textContent = 'Read it ✓';
     $('popBack').hidden = false;
@@ -151,9 +153,14 @@
   // LESSON (mirrored to the TV). Names only: nothing here may show a weakness.
   // =================================================================================================================
   var PARTS = ['Read', 'Turns', 'Switch'];
+  var WARM = [ // the warm-up, one step per screen
+    ['Breathe 4 · 4 · 4, three times', ''], ['Shake out your hands and shoulders', '👐'], ['Stand tall', '🧍'], ['Say your opener all together, twice!', '📣'],
+  ];
+  function partsOf(st) { return st.round ? 3 : st.id === 'warm' ? WARM.length : 1; }
   function partSecs() {
     var st = step();
     if (st.round) return [30, 240, 30][S.part];
+    if (st.id === 'warm') return S.part === 0 ? 36 : 0; // only the breathing step has a clock
     return st.secs || 0;
   }
   function resetTimer() { S.tm = { secs: partSecs(), left: partSecs(), endAt: 0, running: false }; lastLane = {}; }
@@ -171,6 +178,8 @@
         var now = at && at.turn === i && at.part !== 'done';
         return '<li class="' + (now ? 'now ' + at.part : '') + (at && i < at.turn ? ' done' : '') + '"><b>' + (i + 1) + '</b><span class="nm">' + esc(nick(k)) + '</span></li>';
       }).join('');
+      // a pair rests while the trios have their 3rd speaker
+      if (at && ord.length === 2) lis += '<li class="brk' + (at.turn === 2 && at.part !== 'done' ? ' now' : '') + '"><b>3</b><span class="nm">Break</span></li>';
       return '<div class="card" style="--gc:' + COLORS[gi % COLORS.length] + '"><span class="gn">' + (gi + 1) + '</span><ol>' + lis + '</ol></div>';
     }).join('') + '</div>';
   }
@@ -179,8 +188,8 @@
     groupsToday().forEach(function (g) { have[L.lane(g.length)] = 1; });
     return '<div class="lanes">' + ['trio', 'quad'].filter(function (l) { return have[l]; }).map(function (l) {
       var at = L.turnAt(plans[l], e), n = plans[l].length;
-      var txt = at.part === 'done' ? 'All done ✓' : 'Speaker ' + (at.turn + 1) + '/' + n + ' · ' + (at.part === 'talk' ? '🗣 talk' : '💬 feedback') + ' <b>' + fmt(at.left) + '</b>';
-      return '<div class="lane ' + at.part + '"><span class="lt">' + (l === 'quad' ? 'of 4' : 'of 3') + '</span>' + txt + '</div>';
+      var txt = at.part === 'done' ? 'All done ✓' : 'Speaker ' + (at.turn + 1) + ' of ' + n + ' · ' + (at.part === 'talk' ? 'talk' : 'feedback') + ' <b>' + fmt(at.left) + '</b>';
+      return '<div class="lane ' + at.part + '">' + txt + '</div>';
     }).join('') + '</div>';
   }
   function icq(list) {
@@ -195,37 +204,36 @@
       h = '<div class="big">' + (st.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') +
         '<ul class="list">' + st.list.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' + (st.foot ? '<p class="foot">' + esc(st.foot) + '</p>' : '') + '</div>';
     } else if (st.id === 'warm') {
-      var e = elapsed(), on = S.tm.running || e > 0, breath = on && e < 36;
+      var e = S.part === 0 ? elapsed() : 0, on = S.part === 0 && (S.tm.running || e > 0), breath = on && e < 36;
       var ph = Math.floor((e % 12) / 4), word = ['Breathe in', 'Hold', 'Breathe out'][ph], cnt = 4 - Math.floor(e % 4);
       h = '<div class="warm">' +
-        '<div class="breath ' + (breath ? ['in', 'hold', 'out'][ph] : on ? 'after' : '') + '"><span>' + (breath ? word + '<b>' + cnt + '</b>' : on ? '😌' : '🌬') + '</span></div>' +
-        '<div class="wsteps">' + [
-          ['Breathe 4 · 4 · 4, three times', breath ? (Math.floor(e / 12) + 1) + ' of 3' : on ? '✓' : ''],
-          ['Shake out your hands and shoulders', ''],
-          ['Stand tall', ''],
-          ['Say your opener all together, twice!', ''],
-        ].map(function (x, i) { return '<p class="' + (on && !breath && i > 0 ? 'go' : on && i === 0 && breath ? 'go' : '') + '">' + (i + 1) + '. ' + esc(x[0]) + (x[1] ? ' <i>' + x[1] + '</i>' : '') + '</p>'; }).join('') +
-        (on ? '' : '<p class="small">Tap ▶ Start: the circle leads the breathing.</p>') + '</div></div>';
+        '<div class="breath ' + (breath ? ['in', 'hold', 'out'][ph] : on || S.part ? 'after' : '') + '"><span>' + (S.part ? WARM[S.part][1] : breath ? word + '<b>' + cnt + '</b>' : on ? '😌' : '🌬') + '</span></div>' +
+        '<div class="wsteps">' + WARM.map(function (x, i) {
+          var note = i === 0 && S.part === 0 ? (breath ? (Math.floor(e / 12) + 1) + ' of 3' : on ? '✓' : '') : '';
+          return '<p class="' + (i === S.part ? 'go' : '') + '">' + (i + 1) + '. ' + esc(x[0]) + (note ? ' <i>' + note + '</i>' : '') + '</p>';
+        }).join('') +
+        (S.part === 0 && !on ? '<p class="small">Tap ▶ for the breathing circle.</p>' : '') + '</div></div>';
     } else if (st.id === 'groups') {
-      h = '<div class="roles">' + C.roles.map(function (r) { return '<span><i>' + r[0] + '</i><b>' + esc(r[1]) + '</b> ' + esc(r[2]) + '</span>'; }).join('') + '</div>' + cards({});
+      h = '<div class="roles">' + C.roles.map(function (r) { return '<span><b>' + esc(r[0]) + '</b> ' + esc(r[1]) + '</span>'; }).join('') + '</div>' + cards({});
     } else if (st.id === 'how') {
-      h = '<div class="flow"><div><b>1 · Read</b>0:30<small>read the drill together</small></div><div><b>2 · Turns</b>each speaker: 60 s talk + 20 s glow + grow<small>groups of 4: 45 s + 15 s</small></div><div><b>3 · Switch</b>0:30<small>write your score (1–3)</small></div></div>' +
-        '<div class="stems"><b>Coach: glow first, then grow.</b>' + C.stems.map(function (s) { return '<span>“' + esc(s) + '”</span>'; }).join('') + '</div>' +
-        '<div class="scores">' + C.scores.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' + icq(st.icq);
+      h = '<div class="how"><div class="flow"><div><b>1 · Read</b>0:30<small>read the drill</small></div><div><b>2 · Turns</b>60 s talk<small>+ 20 s feedback</small></div><div><b>3 · Switch</b>0:30<small>write your score</small></div></div>' +
+        '<div class="stems"><b>Coaches: glow, then grow.</b>' + C.stems.map(function (s) { return '<span>“' + esc(s) + '”</span>'; }).join('') + '</div>' +
+        '<div class="scores">' + C.scores.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' + icq(st.icq) + '</div>';
     } else if (st.round && S.part === 0) {
       h = '<div class="drill"><div class="dname">“' + esc(st.name) + '”</div><ol class="dsteps">' + st.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
         (st.dial ? '<div class="dial">' + st.dial.map(function (d, i) { return '<span class="' + (i === 3 ? 'on' : '') + '">' + esc(d) + '</span>'; }).join('') + '</div>' : '') + icq(st.icq) + '</div>';
     } else if (st.round && S.part === 1) {
+      var list = S.showCheck === 'speaker' ? st.speaker : S.showCheck ? st.check : null;
       h = laneBar(L.PLANS.round) + cards({ plans: L.PLANS.round }) +
-        (S.showCheck ? '<div class="checklist"><b>Coach checklist</b>' + st.check.map(function (c) { return '<span>☐ ' + esc(c) + '</span>'; }).join('') + '</div>' : '');
+        (list ? '<div class="checklist"><b>' + (S.showCheck === 'speaker' ? 'Speaker' : 'Coach') + ' checklist</b>' + list.map(function (c) { return '<span>☐ ' + esc(c) + '</span>'; }).join('') + '</div>' : '');
     } else if (st.round && S.part === 2) {
       var nx = C.steps[S.step + 1];
-      h = '<div class="switch"><div class="big"><p>✍ Write your score on your Focus Card</p></div>' +
+      h = '<div class="switch"><p class="say">✍ Write your score on your Focus Card</p>' +
         '<div class="scores">' + C.scores.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' +
         '<div class="stems"><b>Coach:</b>' + C.stems.map(function (s) { return '<span>“' + esc(s) + '”</span>'; }).join('') + '</div>' +
         (nx ? '<p class="next">Next: ' + esc(nx.title) + '</p>' : '') + '</div>';
     } else if (st.id === 'replay') {
-      h = '<div class="lines">' + st.lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>' + laneBar(L.PLANS.replay) + cards({ plans: L.PLANS.replay });
+      h = '<div class="rhead"><p>' + st.lines.map(esc).join(' ') + '</p>' + laneBar(L.PLANS.replay) + '</div>' + cards({ plans: L.PLANS.replay });
     } else if (st.id === 'reflect') {
       h = '<div class="big"><p>Write 3 sentences on your Focus Card:</p><ol class="list">' + st.frames.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ol>' +
         '<p class="foot">📣 ' + esc(K.reminder || C.reminder) + '</p></div>';
@@ -233,19 +241,29 @@
     return h;
   }
 
+  function paintStage() { $('stage').innerHTML = lessonHtml(); fitStage(); }
   function renderLesson() {
     var st = step();
-    $('title').textContent = (S.step + 1) + '/' + C.steps.length + ' · ' + st.title + (st.round ? ' · ' + PARTS[S.part] : '');
+    $('title').textContent = (S.step + 1) + '/' + C.steps.length + ' · ' + st.title + (st.round ? ' · ' + PARTS[S.part] : st.id === 'warm' ? ' · ' + (S.part + 1) + ' of ' + WARM.length : '');
     $('stage').className = 'stage lesson s-' + st.id + (st.round ? ' part' + S.part : '');
-    $('stage').innerHTML = lessonHtml();
+    paintStage();
     var secs = partSecs();
     $('timerBtn').hidden = !secs;
-    $('checkBtn').hidden = !(st.round && S.part === 1);
-    $('checkBtn').setAttribute('aria-pressed', !!S.showCheck);
+    ['coach', 'speaker'].forEach(function (w) {
+      var b = $(w === 'coach' ? 'checkBtn' : 'speakBtn');
+      b.hidden = !(st.round && S.part === 1);
+      b.setAttribute('aria-pressed', S.showCheck === w);
+    });
+    // the focus replay: the five drills are one tap away, in the bottom bar
+    var replay = st.id === 'replay';
+    $('drills').hidden = !replay;
+    if (replay) $('drills').innerHTML = C.steps.map(function (x, i) { return x.round ? '<button type="button" class="btn" data-drill="' + i + '">' + esc(x.short) + '</button>' : ''; }).join('');
+    $('back').textContent = replay ? '◀' : '◀ Back';
+    $('back').setAttribute('aria-label', 'Back');
     $('back').disabled = S.step === 0 && S.part === 0;
-    $('next').textContent = S.step === C.steps.length - 1 ? 'Finish ✓' : st.round && S.part < 2 ? PARTS[S.part + 1] + ' ▶' : 'Next ▶';
+    $('next').textContent = S.step === C.steps.length - 1 ? 'Finish ✓' : st.round && S.part < 2 ? PARTS[S.part + 1] + ' ▶' : replay ? '▶' : 'Next ▶';
+    $('next').setAttribute('aria-label', st.round && S.part < 2 ? PARTS[S.part + 1] : S.step === C.steps.length - 1 ? 'Finish' : 'Next');
     paintTime();
-    fitCards();
   }
 
   function paintTime() {
@@ -279,10 +297,10 @@
         if (lastLane[l] !== undefined && lastLane[l] !== key) { changed = true; tone(at.part === 'talk' ? [523, 784] : [659, 523], 0.1, 0.25, li ? 0.22 : 0.3); }
         lastLane[l] = key;
       });
-      if (changed) { $('stage').innerHTML = lessonHtml(); fitCards(); }
+      if (changed) paintStage();
       else { var lanes = document.querySelector('.lanes'); if (lanes) lanes.outerHTML = laneBar(plans); }
     }
-    if (st.id === 'warm' && t.running) { $('stage').innerHTML = lessonHtml(); }
+    if (st.id === 'warm' && t.running) paintStage();
     paintTime();
   }
   function toggleTimer() {
@@ -298,32 +316,49 @@
     if (!S.startedAt) S.startedAt = Date.now();
     var st = step();
     if (d > 0) {
-      if (st.round && S.part < 2) S.part++;
+      if (S.part < partsOf(st) - 1) S.part++;
       else if (S.step < C.steps.length - 1) { S.step++; S.part = 0; }
       else { Kru.endGame(); return; }
     } else {
-      if (st.round && S.part > 0) S.part--;
-      else if (S.step > 0) { S.step--; S.part = step().round ? 2 : 0; }
+      if (S.part > 0) S.part--;
+      else if (S.step > 0) { S.step--; S.part = partsOf(step()) - 1; }
     }
-    S.showIcq = false; S.showCheck = false;
+    S.showIcq = false; S.showCheck = '';
+    closeDrill();
     resetTimer(); save(); render();
   }
-  /** Cards: the most columns-and-text-size that fits, names never below 16 px (the stage scrolls past that). */
+  /** Everything on a lesson screen must be visible: names are measured into the cards, other screens shrink until they fit. */
+  function fitStage() {
+    if (S.phase !== 'lesson') return;
+    if ($('cards')) { fitCards(); return; }
+    var box = $('stage'), kids = [].slice.call(box.children), z = 1;
+    kids.forEach(function (k) { k.style.zoom = ''; });
+    while (box.scrollHeight > box.clientHeight + 1 && z > 0.6) { z -= 0.04; kids.forEach(function (k) { k.style.zoom = z; }); }
+  }
+  /** Try 1-6 columns, names stacked or side by side, and keep the biggest text where every name is fully visible. */
   function fitCards() {
     var box = $('cards');
-    if (!box) return;
-    var n = box.children.length, W = box.clientWidth, H = box.clientHeight;
-    if (!n || !W || !H) return;
-    var maxSz = 1, maxCh = 4;
-    groupsToday().forEach(function (g) { maxSz = Math.max(maxSz, g.length); g.forEach(function (k) { maxCh = Math.max(maxCh, Math.min(14, nick(k).length + 2)); }); });
-    var best = { f: 0, c: 1 };
-    for (var c = 1; c <= Math.min(n, 6); c++) {
-      var rows = Math.ceil(n / c), cw = (W - 6 * (c - 1)) / c, ch = (H - 6 * (rows - 1)) / rows;
-      var f = Math.min((ch - 8) / (maxSz * 1.15), (cw - 34) / (0.58 * maxCh + 1.4), 34);
-      if (f > best.f) best = { f: f, c: c };
+    if (!box || !box.children.length || !box.clientWidth || !box.clientHeight) return;
+    var n = box.children.length, best = { f: 0, c: 1, row: false };
+    function lay(c, row, f) {
+      box.classList.toggle('rows', row);
+      box.style.gridTemplateColumns = 'repeat(' + c + ', minmax(0, 1fr))';
+      box.style.fontSize = f + 'px';
     }
-    box.style.gridTemplateColumns = 'repeat(' + best.c + ', minmax(0, 1fr))';
-    box.style.fontSize = Math.max(16, Math.floor(best.f)) + 'px';
+    function ok() {
+      if (box.scrollHeight > box.clientHeight + 1) return false;
+      return [].every.call(box.children, function (card) {
+        var ol = card.querySelector('ol');
+        return ol.offsetHeight <= card.clientHeight && ol.scrollWidth <= ol.clientWidth &&
+          [].every.call(card.querySelectorAll('.nm'), function (x) { return x.scrollWidth <= x.clientWidth; });
+      });
+    }
+    [false, true].forEach(function (row) {
+      for (var c = 1; c <= Math.min(n, 6); c++) {
+        for (var f = 30; f > best.f; f--) { lay(c, row, f); if (ok()) { best = { f: f, c: c, row: row }; break; } }
+      }
+    });
+    lay(best.c, best.row, best.f || 11);
   }
 
   // =================================================================================================================
@@ -350,7 +385,20 @@
   $('popGo').addEventListener('click', readPaste);
   $('popClose').addEventListener('click', closePop);
   $('timerBtn').addEventListener('click', toggleTimer);
-  $('checkBtn').addEventListener('click', function () { S.showCheck = !S.showCheck; save(); render(); });
+  function toggleCheck(w) { S.showCheck = S.showCheck === w ? '' : w; save(); render(); }
+  $('checkBtn').addEventListener('click', function () { toggleCheck('coach'); });
+  $('speakBtn').addEventListener('click', function () { toggleCheck('speaker'); });
+  // the focus replay: one drill's instructions on top of the slide (the replay clock keeps running)
+  function openDrill(i) {
+    var st = C.steps[i];
+    $('drillTitle').textContent = st.title.split('· ')[1] + ': ' + st.name;
+    $('drillList').innerHTML = st.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    $('drillBack').hidden = false;
+  }
+  function closeDrill() { $('drillBack').hidden = true; }
+  $('drills').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b) openDrill(+b.dataset.drill); });
+  $('drillClose').addEventListener('click', closeDrill);
+  $('drillBack').addEventListener('click', function (e) { if (e.target === this) closeDrill(); });
   $('next').addEventListener('click', function () { go(1); });
   $('back').addEventListener('click', function () { go(-1); });
 
@@ -371,7 +419,8 @@
   $('restartClock').addEventListener('click', function () { S.startedAt = Date.now(); save(); closeMenu(); render(); });
 
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tick(); });
-  window.addEventListener('resize', fitCards);
+  window.addEventListener('resize', fitStage);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (S) fitStage(); });
   Kru.onFinishRequest(function () { Kru.finish([]); }); // a tool: no points, nothing goes to the Sheet
 
   var contentReady = fetch('content.json').then(function (r) { return r.json(); });
@@ -396,6 +445,8 @@
       var rs = session.resume;
       S = rs && rs.v === 1 ? rs : { v: 1, phase: 'setup', step: 0, part: 0, startedAt: null, mode: 'move' };
       if (S.step >= C.steps.length) S.step = 0;
+      if (S.part >= partsOf(step())) S.part = 0;
+      if (S.showCheck === true) S.showCheck = 'coach';
       if (!S.tm) resetTimer();
       if (S.phase === 'lesson' && !K.groups.length) S.phase = 'setup';
       render();

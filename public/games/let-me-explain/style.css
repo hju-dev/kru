@@ -117,15 +117,36 @@ button.small { min-height: var(--tap); min-width: var(--tap); padding: 0 12px; b
 .switch { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
 .next { margin: 0; color: var(--muted); font: 700 18px var(--body); }
 @media (prefers-reduced-motion: reduce) { .breath span { transition: none; } }
-/* tighter so 9-10 groups (some of 4) fit without scrolling */
-.roles span { min-width: 0; white-space: nowrap; padding: 2px 10px; }
-.card li { line-height: 1.12; padding: 0 6px; }
-.cards { gap: 5px; }
-.lane { font-size: 18px; white-space: nowrap; padding: 2px 10px; gap: 8px; }
-.lane .lt { white-space: nowrap; }
+/* Dec 8: nothing may be cut off. Slides use auto margins (overflow only ever runs off the bottom, then app.js shrinks them);
+   group cards are measured by fitCards(), with names stacked or side by side. */
+body.ph-lesson .logo { display: none; }
+.big, .drill, .switch, .warm, .how { flex: none; margin: auto 0; }
+.how, .switch { display: flex; flex-direction: column; gap: 8px; }
+.say { margin: 0; font: 800 26px/1.2 var(--display); }
+.drill { gap: 5px; }
+.dname { font-size: 26px; line-height: 1.15; }
+.dsteps { font-size: 20px; line-height: 1.25; }
+.flow div { padding: 4px 10px; }
+.stems, .scores { font-size: 18px; gap: 6px; }
+.icq { font-size: 17px; gap: 4px 12px; }
+.roles { flex-wrap: nowrap; gap: 6px; }
+.roles span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; padding: 3px 8px; font-size: 18px; }
+.cards { gap: 5px; overflow: hidden; grid-auto-rows: minmax(0, 1fr); }
+.card { padding: 1px 4px 1px 24px; border-width: 2px; border-radius: 10px; min-height: 0; overflow: hidden; }
+.card .gn { left: 2px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; min-width: 0; min-height: 0; font-size: 12px; }
+.card li { line-height: 1.12; padding: 0 4px; gap: 4px; }
+.cards.rows .card ol { flex-direction: row; justify-content: space-around; gap: 4px; }
+.card li.brk { color: var(--muted); font-style: italic; }
+.card li.brk.now { background: var(--fg); color: var(--bg); }
+.lanes { gap: 8px; }
+.lane { flex: 1; min-width: 0; font-size: 18px; white-space: nowrap; padding: 2px 10px; gap: 8px; overflow: hidden; }
 .lane b { font-size: 24px; }
-.lane { min-width: 0; overflow: hidden; }
-.lane .lt { font-size: 13px; }
-.lane { font-size: 16px; }
-.lane b { font-size: 22px; }
-.s-replay .lines p { font-size: 18px; }
+.rhead { display: flex; align-items: center; gap: 10px; }
+.rhead p { margin: 0; font: 700 18px/1.15 var(--body); flex: 1; }
+.rhead .lanes { flex: none; }
+.drills { display: flex; gap: 4px; min-width: 0; }
+.drills .btn { min-width: 44px; padding: 0 8px; font-size: 15px; border-color: var(--teal); }
+.drillpop { width: min(660px, 100%); }
+.drillpop .dsteps { font-size: 22px; line-height: 1.3; }
+.lbar .btn { padding: 0 12px; }
+.s-replay ~ .lbar .tbtn { min-width: 0; }
