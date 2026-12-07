@@ -1,5 +1,5 @@
 {
-  "about": "Let Me Explain: Workshop and Desk Check (Henry, Dec 1; M.3 presentation classes, B1). A class tool that leads the 50-minute workshop on the TV: desks ready, the plan, a breathing warm-up, groups and roles, five skill rounds (read the drill, timed turns, switch), a focus replay and a reflection. Text follows Henry's lesson plan; the ICQs are Kru's own. Groups and weaknesses are pasted on Henry's phone and never stored in the repo.",
+  "about": "Let Me Explain: Workshop and Desk Check (Henry, Dec 1; M.3 presentation classes, B1). A class tool that leads the 50-minute workshop on the TV: desks ready, the plan, a breathing warm-up, groups and roles, five skill rounds (read the drill, timed turns, switch; groups of 2 or 3, two coaches, Henry keeps time), a focus replay and a reflection. Text follows Henry's lesson plan; the ICQs are Kru's own. Groups and weaknesses are pasted on Henry's phone and never stored in the repo.",
   "steps": [
     {
       "id": "desks",
@@ -11,7 +11,7 @@
       ],
       "list": [
         "📝 Your rough draft (Handout 3)",
-        "🗂 Your 7 note cards",
+        "🗂 Your notecard",
         "💻 Your slides (phone or print)",
         "🎯 Your Focus Card"
       ],
@@ -25,7 +25,7 @@
       "list": [
         "5 skill rounds: Anxiety → Posture → Gestures → Eye contact → Voice",
         "2 of them are YOUR focus rounds (circled on your Focus Card)",
-        "Practice in your group. Speak from your note cards.",
+        "Practice in your group. Speak from your notecard.",
         "Your teacher comes to your desk while you practice."
       ]
     },
@@ -47,15 +47,15 @@
       "icq": [
         [
           "How long do you speak?",
-          "60 seconds (groups of 4: 45 seconds)"
+          "60 seconds"
         ],
         [
-          "What does the coach say first?",
+          "What do the coaches say first?",
           "Something good: a glow"
         ],
         [
           "Who watches the time?",
-          "The timer"
+          "The teacher"
         ]
       ]
     },
@@ -68,7 +68,7 @@
       "steps": [
         "Breathe: in 4, hold 4, out 4.",
         "Speak your opener + stage 1, slowly.",
-        "The coach says “Oops!” once, mid-sentence.",
+        "One coach says “Oops!” once, mid-sentence.",
         "Pause, breathe, and carry on. Don't say “sorry”."
       ],
       "check": [
@@ -81,7 +81,7 @@
       "icq": [
         [
           "Who says “Oops!”?",
-          "The coach"
+          "One coach"
         ],
         [
           "How many times?",
@@ -91,7 +91,15 @@
           "Do you say “sorry”?",
           "No! Breathe and keep going."
         ]
-      ]
+      ],
+      "speaker": [
+        "I breathed before I started",
+        "I said my first sentence slowly",
+        "I paused after “Oops!”",
+        "I kept going",
+        "I did not say “sorry”"
+      ],
+      "short": "Anxiety"
     },
     {
       "id": "r2",
@@ -100,16 +108,16 @@
       "title": "Round 2 · Posture",
       "name": "Glued feet",
       "steps": [
-        "Stand: feet under your shoulders, cards at your waist.",
+        "Stand: feet under your shoulders, notecard at your waist.",
         "Speak stages 1–2.",
-        "If you sway or turn to the “screen”, the coach taps the desk once.",
+        "If you sway or turn to the “screen”, a coach taps the desk once.",
         "Reset your feet and keep going (max 3 taps)."
       ],
       "check": [
         "Feet still",
         "Faced the audience",
         "Stood tall, shoulders relaxed",
-        "Cards still at the waist"
+        "Notecard still at the waist"
       ],
       "icq": [
         [
@@ -117,80 +125,101 @@
           "Stand"
         ],
         [
-          "What does the coach do if you sway?",
-          "Taps the desk once"
+          "What do the coaches do if you sway?",
+          "Tap the desk once"
         ],
         [
-          "Where are your cards?",
+          "Where is your notecard?",
           "At your waist"
         ]
-      ]
+      ],
+      "speaker": [
+        "My feet stayed still",
+        "I faced my coaches",
+        "I stood tall, shoulders relaxed",
+        "I held my notecard still at my waist"
+      ],
+      "short": "Posture"
     },
     {
       "id": "r3",
       "plan": 23,
       "round": "gestures",
       "title": "Round 3 · Gestures",
-      "name": "Count it, point to it",
+      "name": "Three gestures",
       "steps": [
-        "The coach holds up your diagram (no diagram? draw 4 boxes with arrows).",
-        "Say your preview and count the stages on your fingers.",
-        "Explain 2 stages. Point to each one.",
-        "Add one size or movement gesture: “bigger”, “up”, “around”."
+        "No diagram and no slides: just you.",
+        "Explain 2 stages from your notecard.",
+        "Use at least 3 different gestures.",
+        "Coaches count your different gestures."
       ],
       "check": [
-        "Counted the stages",
-        "Pointed to the diagram",
-        "1 size or movement gesture",
-        "Hands back to rest, no fidgeting"
+        "At least 3 different gestures",
+        "Gestures matched the words",
+        "Hands visible, not in pockets",
+        "Hands rested between gestures"
       ],
       "icq": [
         [
-          "What do you count on your fingers?",
-          "The stages"
+          "How many different gestures?",
+          "At least 3"
         ],
         [
-          "What do you point to?",
-          "Your diagram"
+          "Do you point to a picture?",
+          "No: only your hands"
         ],
         [
-          "How many extra gestures?",
-          "One: size or movement"
+          "What do the coaches do?",
+          "Count your gestures"
         ]
-      ]
+      ],
+      "speaker": [
+        "I used 3 or more different gestures",
+        "My gestures matched my words",
+        "My hands stayed out of my pockets",
+        "I rested my hands between gestures"
+      ],
+      "short": "Gestures"
     },
     {
       "id": "r4",
       "plan": 28,
       "round": "eye",
       "title": "Round 4 · Eye contact",
-      "name": "3-point look",
+      "name": "Eyes on your coaches",
       "steps": [
-        "The coach sits left, the timer sits right. Pick an object in the middle.",
-        "Look down, read 2–3 words, look up, say the sentence.",
-        "One sentence to each point.",
-        "Reading for more than 3 seconds? The coach raises a hand."
+        "One coach sits on your left, the other on your right.",
+        "Look down, read 2–3 words, then look up.",
+        "Say the sentence while you look a coach in the eyes.",
+        "Share it: look at BOTH coaches. (Pairs: your one coach.)"
       ],
       "check": [
-        "Looked up for every sentence",
-        "Used all 3 points",
-        "Didn't read full sentences",
-        "Glanced at the cards, didn't stare"
+        "Looked at me while speaking",
+        "Looked at both coaches",
+        "Did not read full sentences",
+        "A glance at the notecard, not a stare"
       ],
       "icq": [
         [
-          "How many points do you look at?",
-          "3"
+          "Who do you look at?",
+          "Both coaches"
         ],
         [
           "How many words do you read before you look up?",
           "2–3"
         ],
         [
-          "When does the coach raise a hand?",
-          "When you read for more than 3 seconds"
+          "Where do the coaches sit?",
+          "One left, one right"
         ]
-      ]
+      ],
+      "speaker": [
+        "I looked up for every sentence",
+        "I made eye contact with both coaches",
+        "I did not read full sentences",
+        "I only glanced at my notecard"
+      ],
+      "short": "Eyes"
     },
     {
       "id": "r5",
@@ -199,10 +228,10 @@
       "title": "Round 5 · Voice",
       "name": "Volume dial",
       "steps": [
-        "The timer stands 3 big steps away.",
+        "One coach stands 3 big steps away.",
         "Say your opener at level 3, then at level 4.",
-        "Speak 45 seconds at level 4. Stress the CAPITAL words on your cards.",
-        "Thumbs up from the timer = they heard every word."
+        "Speak 45 seconds at level 4. Stress the CAPITAL words.",
+        "Thumbs up from that coach = they heard every word."
       ],
       "dial": [
         "1 whisper",
@@ -212,7 +241,7 @@
         "5 shout"
       ],
       "check": [
-        "The timer heard every word",
+        "I heard every word",
         "Stressed key words",
         "Paused between stages",
         "Not too fast"
@@ -223,14 +252,21 @@
           "Level 4: classroom"
         ],
         [
-          "Where does the timer stand?",
-          "3 big steps away"
+          "Who stands 3 big steps away?",
+          "One coach"
         ],
         [
           "What does a thumbs up mean?",
           "They heard every word"
         ]
-      ]
+      ],
+      "speaker": [
+        "My far coach heard every word",
+        "I stressed the key words",
+        "I paused between stages",
+        "I did not rush"
+      ],
+      "short": "Voice"
     },
     {
       "id": "replay",
@@ -238,7 +274,7 @@
       "title": "Focus replay",
       "secs": 420,
       "lines": [
-        "Your lowest score on your Focus Card: do that skill again for 90 seconds."
+        "Do your lowest-scoring skill again."
       ]
     },
     {
@@ -255,19 +291,16 @@
   ],
   "roles": [
     [
-      "🗣",
       "Speaker",
       "talks"
     ],
     [
-      "🧑‍🏫",
-      "Coach",
+      "Coach 1",
       "glow + grow"
     ],
     [
-      "⏱",
-      "Timer",
-      "watches the time"
+      "Coach 2",
+      "glow + grow"
     ]
   ],
   "stems": [

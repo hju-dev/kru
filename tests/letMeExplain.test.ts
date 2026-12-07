@@ -108,3 +108,24 @@ describe('Let Me Explain: the tool', () => {
     expect(app).not.toMatch(/go\(1\);\s*\}\s*,\s*\d+/) // no automatic step change
   })
 })
+
+describe('Let Me Explain: changes after the first look (Dec 8)', () => {
+  const app = read('public/games/let-me-explain/app.js')
+  const c = JSON.parse(read('public/games/let-me-explain/content.json'))
+  const rounds = c.steps.filter((x: { round?: string }) => x.round)
+  it('two coaches, the teacher keeps time, groups of 2 or 3 only', () => {
+    expect(c.roles.map((r: string[]) => r[0])).toEqual(['Speaker', 'Coach 1', 'Coach 2'])
+    expect(JSON.stringify([c.roles, c.steps])).not.toMatch(/the timer|groups of 4|note cards/i)
+    expect(app).not.toContain('groups of 4')
+    expect(app).toContain("'<li class=\"brk'")
+    expect(app).toContain("' of ' + n + ' · '")
+  })
+  it('every round has a coach list and a speaker list; round 3 uses no diagram', () => {
+    for (const s of rounds) { expect(s.check.length, s.id).toBeGreaterThanOrEqual(4); expect(s.speaker.length, s.id).toBeGreaterThanOrEqual(4); expect(s.short, s.id).toBeTruthy() }
+    expect(JSON.stringify([rounds[2].check, rounds[2].speaker])).not.toMatch(/diagram|point/i)
+    expect(rounds[2].steps.join(' ')).toContain('at least 3 different gestures')
+  })
+  it('the warm-up is walked one step at a time', () => {
+    expect(app).toContain("function partsOf(st) { return st.round ? 3 : st.id === 'warm' ? WARM.length : 1; }")
+  })
+})

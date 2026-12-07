@@ -178,6 +178,8 @@ Demo mode: on the Sign-in screen, "Try demo" uses made-up students (S1…S30) wi
 
 - **Dec 3 (Henry):** RedPoint: the Dual Headed Missile may hit the same building twice (🎯 marks the first pick; a building destroyed by the first head is counted once). **Betrayal:** an allied team gets a 🗡 Betray button on its own turn (before the question or while firing); the alliance ends at once, the ex-partner can be attacked right away, and that pair no longer counts for the "beat an alliance" grading bonus. All four quiz games with a timer (both Grand Prix, RedPoint, Quiz Island): ✗ / ✓ sit at the bottom right, 140 px wide, 28 px apart (rules in `race-board/style.css`); Quiz Island's No Answer stays on the left.
 
+- **Let Me Explain, Dec 8 (Henry; OVERWRITES the Dec 1 note where they differ):** groups are 2 or 3 (setup warns about 4+; the quad lane stays only as a safety net), roles = Speaker + two Coaches, Henry is the timer; a pair shows **Break** on the 3rd turn. The warm-up is 4 Next/Back steps (only step 1 has the 36 s breathing clock). Turns have **☑ Coach** and **☑ Speaker** lists. The focus replay has five drill buttons in the bottom bar (pop-up; the clock keeps running). Round 3 = "Three gestures" (no visual aid), Round 4 = "Eyes on your coaches". Nothing may be cut off: `fitStage` / `fitCards` measure and shrink (test with long placeholder names and 11 groups at 712 x 354).
+
 ## graphify
 
 If `graphify-out/graph.json` exists, use `graphify query` / `path` / `explain` for codebase questions, and run `graphify update .` after code changes.

@@ -21,7 +21,9 @@
       <section class="stage" id="stage" aria-live="polite"></section>
       <div class="lbar" id="lessonBar" hidden>
         <button class="btn" id="back">◀ Back</button>
-        <button class="btn" id="checkBtn" aria-pressed="false" hidden>☑ Checklist</button>
+        <button class="btn" id="checkBtn" aria-pressed="false" hidden>☑ Coach</button>
+        <button class="btn" id="speakBtn" aria-pressed="false" hidden>☑ Speaker</button>
+        <div class="drills" id="drills" role="group" aria-label="Show a drill" hidden></div>
         <span class="grow"></span>
         <button class="btn tbtn" id="timerBtn" hidden></button>
         <button class="btn gold" id="next">Next ▶</button>
@@ -33,6 +35,14 @@
         <b class="pop-title" id="popTitle"></b>
         <div id="popBody"></div>
         <div class="row2"><button class="btn ghost" id="popClose">Close</button><button class="btn gold" id="popGo" hidden>Read it ✓</button></div>
+      </div>
+    </div>
+
+    <div class="backdrop" id="drillBack" hidden>
+      <div class="menu drillpop" role="dialog" aria-labelledby="drillTitle">
+        <b class="pop-title" id="drillTitle"></b>
+        <ol class="dsteps" id="drillList"></ol>
+        <button class="btn gold" id="drillClose">Close</button>
       </div>
     </div>
 
