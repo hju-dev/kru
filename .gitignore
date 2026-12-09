@@ -10,6 +10,8 @@ coverage/
 kru_handoff.zip
 # Local-only list of real student nicknames used by check:privacy. NEVER commit.
 .privacy-denylist.txt
+# Typhoon handoff and answer key: local only (the repo is public)
+docs/typhoon/
 # Any roster/result exports
 *.xlsx
 *.csv

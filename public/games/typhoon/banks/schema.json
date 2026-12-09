@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Kru question bank (Typhoon and other call-out games)",
+  "type": "object",
+  "required": ["unit", "count", "questions"],
+  "properties": {
+    "unit": { "type": "string" },
+    "count": { "type": "integer" },
+    "note": { "type": "string" },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "skill", "lesson", "difficulty", "prompt", "answer"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "enum": ["mc", "fill", "fix", "referent", "tf"] },
+          "skill": { "enum": ["vocab", "comparatives", "connectors", "pronouns", "grammar"] },
+          "lesson": { "enum": ["L1", "L2", "L3", "L4"] },
+          "difficulty": { "enum": ["easy", "regular", "hard", "impossible"] },
+          "prompt": { "type": "string", "description": "For referent items, the ALL-CAPS word is the pronoun to highlight (render it highlighted, in normal case)." },
+          "options": { "type": "array", "items": { "type": "string" }, "minItems": 4, "maxItems": 4, "description": "mc only; index 0..3 = A..D" },
+          "answer_letter": { "enum": ["A", "B", "C", "D"], "description": "mc only" },
+          "answer": { "type": "string", "description": "canonical answer; for mc it is the text of the correct option" },
+          "accept": { "type": "array", "items": { "type": "string" }, "description": "acceptable spoken answers (teacher guide, not auto-grading)" },
+          "chips": { "type": "array", "items": { "type": "string" }, "description": "referent only; tappable options" },
+          "hint": { "type": "string" },
+          "explanation": { "type": "string" }
+        }
+      }
+    }
+  }
+}

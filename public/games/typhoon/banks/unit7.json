@@ -1,0 +1,1937 @@
+{
+ "unit": "M.1 Unit 7 - What Number Are You?",
+ "count": 140,
+ "note": "Typhoon. u7-01 to u7-60 are the original questions; u7-61 onward were added for the game. The ALL-CAPS word in a referent prompt is the pronoun to highlight.",
+ "questions": [
+  {
+   "id": "u7-01",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "Mr. Chai is strict with his two daughters. THEY must follow many rules.",
+   "answer": "his two daughters",
+   "chips": [
+    "Mr. Chai",
+    "his two daughters",
+    "the school"
+   ]
+  },
+  {
+   "id": "u7-02",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "My cousin is likely to win the race. SHE runs every day.",
+   "answer": "my cousin",
+   "chips": [
+    "I",
+    "my cousin",
+    "the race"
+   ]
+  },
+  {
+   "id": "u7-03",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "The students misbehaved, so the teacher called their parents. SHE was very angry.",
+   "answer": "the teacher",
+   "chips": [
+    "the students",
+    "the teacher",
+    "their parents"
+   ]
+  },
+  {
+   "id": "u7-04",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "Pim's siblings are noisy, but she loves THEM.",
+   "answer": "Pim's siblings",
+   "chips": [
+    "Pim",
+    "Pim's siblings",
+    "the neighbors"
+   ]
+  },
+  {
+   "id": "u7-05",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "The twins and their mother are my neighbors. THEIR house is big.",
+   "answer": "the twins and their mother",
+   "chips": [
+    "the twins",
+    "their mother",
+    "the twins and their mother"
+   ]
+  },
+  {
+   "id": "u7-06",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Nok gave Mai a gift. SHE said thank you.",
+   "answer": "Mai",
+   "chips": [
+    "Nok",
+    "Mai",
+    "the gift"
+   ],
+   "explanation": "Context decides: the person who gets a gift says thank you."
+  },
+  {
+   "id": "u7-07",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Ben and his sister are siblings. HER bed is by the window.",
+   "answer": "Ben's sister",
+   "chips": [
+    "Ben",
+    "Ben's sister",
+    "the window"
+   ]
+  },
+  {
+   "id": "u7-08",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "The siblings own a shop that sells cakes. THEY are cheap.",
+   "answer": "the cakes",
+   "chips": [
+    "the shop",
+    "the cakes",
+    "the customers"
+   ]
+  },
+  {
+   "id": "u7-09",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Teachers expect students to be on time. IT is one of the school rules.",
+   "answer": "being on time",
+   "chips": [
+    "the teachers",
+    "the students",
+    "being on time"
+   ],
+   "explanation": "\"It\" can mean a whole idea or action."
+  },
+  {
+   "id": "u7-10",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "My parents expect me to eat vegetables. I eat THEM every day.",
+   "answer": "vegetables",
+   "chips": [
+    "my parents",
+    "vegetables",
+    "me"
+   ]
+  },
+  {
+   "id": "u7-11",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "My neighbors moved last year. I miss THEM.",
+   "answer": "my neighbors",
+   "chips": [
+    "I",
+    "my neighbors",
+    "last year"
+   ]
+  },
+  {
+   "id": "u7-12",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Mom gave my sibling and me some cake. WE finished it quickly.",
+   "answer": "my sibling and I",
+   "chips": [
+    "Mom",
+    "my sibling and I",
+    "the cake"
+   ]
+  },
+  {
+   "id": "u7-13",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "My parents are strict. THEIR rules are not easy.",
+   "answer": "my parents",
+   "chips": [
+    "my parents",
+    "my siblings",
+    "my teachers"
+   ]
+  },
+  {
+   "id": "u7-14",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "The boys next door misbehave a lot. THEY break the school rules.",
+   "answer": "the boys next door",
+   "chips": [
+    "the boys next door",
+    "the school",
+    "the teachers"
+   ]
+  },
+  {
+   "id": "u7-15",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "My grandparents grew up on a farm. THEY still grow rice there.",
+   "answer": "my grandparents",
+   "chips": [
+    "my grandparents",
+    "the farm",
+    "my parents"
+   ]
+  },
+  {
+   "id": "u7-16",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "The two sisters have a sibling rivalry. THEY fight about everything.",
+   "answer": "the two sisters",
+   "chips": [
+    "the two sisters",
+    "their parents",
+    "their neighbors"
+   ]
+  },
+  {
+   "id": "u7-17",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "In \"The twins misbehave, so their mother does not let them watch TV\", \"them\" means ____.",
+   "options": [
+    "the rules",
+    "their mother",
+    "the twins",
+    "the neighbors"
+   ],
+   "answer_letter": "C",
+   "answer": "the twins"
+  },
+  {
+   "id": "u7-18",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "In \"My middle brother never shares his toys\", \"his\" means ____.",
+   "options": [
+    "the toys'",
+    "my middle brother's",
+    "my teacher's",
+    "my"
+   ],
+   "answer_letter": "B",
+   "answer": "my middle brother's"
+  },
+  {
+   "id": "u7-19",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "In \"Ann and Bo are siblings. They share a room\", \"They\" means ____.",
+   "options": [
+    "Ann and Bo",
+    "only Ann",
+    "only Bo",
+    "their neighbors"
+   ],
+   "answer_letter": "A",
+   "answer": "Ann and Bo"
+  },
+  {
+   "id": "u7-20",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "Which pronoun fits? \"My sister is strict. ____ checks my homework.\"",
+   "options": [
+    "It",
+    "She",
+    "He",
+    "They"
+   ],
+   "answer_letter": "B",
+   "answer": "She"
+  },
+  {
+   "id": "u7-21",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Which pronoun fits? \"My parents are adults and work late, so I make dinner for ____.\"",
+   "options": [
+    "their",
+    "them",
+    "they",
+    "it"
+   ],
+   "answer_letter": "B",
+   "answer": "them"
+  },
+  {
+   "id": "u7-22",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Which word fits? \"The Lees have a son. ____ son is spoiled.\"",
+   "options": [
+    "Their",
+    "Them",
+    "They",
+    "There"
+   ],
+   "answer_letter": "A",
+   "answer": "Their"
+  },
+  {
+   "id": "u7-23",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Which sentence is correct?",
+   "options": [
+    "My brother was born in May. It is the middle child.",
+    "My brother was born in May. They is the middle child.",
+    "My brother was born in May. He is the middle child.",
+    "My brother was born in May. She is the middle child."
+   ],
+   "answer_letter": "C",
+   "answer": "My brother was born in May. He is the middle child."
+  },
+  {
+   "id": "u7-24",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "In \"Tim is the youngest sibling. He likes skiing, but it is risky\", \"it\" means ____.",
+   "options": [
+    "his siblings",
+    "winter",
+    "skiing",
+    "Tim"
+   ],
+   "answer_letter": "C",
+   "answer": "skiing"
+  },
+  {
+   "id": "u7-25",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "My brother is the black sheep in our family, so ____ is different.",
+   "answer": "he",
+   "accept": [
+    "he"
+   ],
+   "hint": "starts: h_"
+  },
+  {
+   "id": "u7-26",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "My cousins misbehave, but ____ are fun.",
+   "answer": "they",
+   "accept": [
+    "they"
+   ],
+   "hint": "starts: t___"
+  },
+  {
+   "id": "u7-27",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Mai looks like her grandmother. She takes after ____.",
+   "answer": "her",
+   "accept": [
+    "her"
+   ],
+   "hint": "starts: h__"
+  },
+  {
+   "id": "u7-28",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "The teacher gave us new rules. ____ are clear.",
+   "answer": "They",
+   "accept": [
+    "they"
+   ],
+   "hint": "starts: t___"
+  },
+  {
+   "id": "u7-29",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Everyone in my family sings well. It runs in the family, so ____ all sing well.",
+   "answer": "we",
+   "accept": [
+    "we"
+   ],
+   "hint": "starts: w_"
+  },
+  {
+   "id": "u7-30",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "My neighbors have a car. ____ car is red.",
+   "answer": "Their",
+   "accept": [
+    "their"
+   ],
+   "hint": "starts: t____"
+  },
+  {
+   "id": "u7-31",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "My parents expect good grades, so I show ____ my report card.",
+   "answer": "them",
+   "accept": [
+    "them"
+   ],
+   "hint": "starts: t___"
+  },
+  {
+   "id": "u7-32",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Ben has a sister. ____ sister is the youngest child.",
+   "answer": "His",
+   "accept": [
+    "his"
+   ],
+   "hint": "starts: h__"
+  },
+  {
+   "id": "u7-33",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Say it correctly: \"My sister is strict. He checks my homework.\"",
+   "answer": "She",
+   "accept": [
+    "she",
+    "she checks my homework"
+   ]
+  },
+  {
+   "id": "u7-34",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Say it correctly: \"My parents raise us with love. I love it.\"",
+   "answer": "them",
+   "accept": [
+    "them",
+    "i love them"
+   ]
+  },
+  {
+   "id": "u7-35",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Say it correctly: \"The rules are new. It are strict.\"",
+   "answer": "They",
+   "accept": [
+    "they",
+    "they are strict"
+   ],
+   "explanation": "plural noun, so \"they\"; \"are\" goes with \"they\""
+  },
+  {
+   "id": "u7-36",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Say it correctly: \"My sibling and I are friends. Us play together.\"",
+   "answer": "We",
+   "accept": [
+    "we",
+    "we play together"
+   ]
+  },
+  {
+   "id": "u7-37",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "In \"My brothers misbehave, but Mom loves them\", \"them\" means my brothers.",
+   "answer": "True"
+  },
+  {
+   "id": "u7-38",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "\"It\" can only mean a thing, never an idea or an action.",
+   "answer": "False",
+   "explanation": "\"It\" can mean a whole idea: \"Tim plays ice hockey. It is dangerous.\""
+  },
+  {
+   "id": "u7-39",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "In \"People say all youngest children are spoiled. It is a stereotype\", \"It\" means the idea, not one person.",
+   "answer": "True"
+  },
+  {
+   "id": "u7-40",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "In \"Mai and Nok are siblings. Their mother is a doctor\", \"Their\" means only Mai.",
+   "answer": "False",
+   "explanation": "\"Their\" = Mai and Nok (more than one person)"
+  },
+  {
+   "id": "u7-41",
+   "type": "mc",
+   "skill": "vocab",
+   "lesson": "L4",
+   "difficulty": "regular",
+   "prompt": "In a family, \"the black sheep\" is the person who ____.",
+   "options": [
+    "is the oldest child",
+    "gets the best grades",
+    "is the youngest child",
+    "is different and does not fit in"
+   ],
+   "answer_letter": "D",
+   "answer": "is different and does not fit in"
+  },
+  {
+   "id": "u7-42",
+   "type": "fill",
+   "skill": "vocab",
+   "lesson": "L4",
+   "difficulty": "regular",
+   "prompt": "When I g___ u_, I want to be a doctor.",
+   "answer": "grow up",
+   "accept": [
+    "grow up"
+   ],
+   "hint": "two words"
+  },
+  {
+   "id": "u7-43",
+   "type": "fill",
+   "skill": "vocab",
+   "lesson": "L4",
+   "difficulty": "regular",
+   "prompt": "Everyone in my family sings well. It r___ in the family.",
+   "answer": "runs",
+   "accept": [
+    "runs"
+   ]
+  },
+  {
+   "id": "u7-44",
+   "type": "mc",
+   "skill": "vocab",
+   "lesson": "L4",
+   "difficulty": "regular",
+   "prompt": "Good parents ____ a child with love and rules.",
+   "options": [
+    "raise",
+    "rise",
+    "bear",
+    "grow"
+   ],
+   "answer_letter": "A",
+   "answer": "raise"
+  },
+  {
+   "id": "u7-45",
+   "type": "mc",
+   "skill": "vocab",
+   "lesson": "L4",
+   "difficulty": "hard",
+   "prompt": "Two sisters always fight to get more attention from their parents. This is called ____.",
+   "options": [
+    "birth order",
+    "a stereotype",
+    "the black sheep",
+    "sibling rivalry"
+   ],
+   "answer_letter": "D",
+   "answer": "sibling rivalry"
+  },
+  {
+   "id": "u7-46",
+   "type": "fill",
+   "skill": "vocab",
+   "lesson": "L4",
+   "difficulty": "hard",
+   "prompt": "Mai looks and acts like her mother. She takes ____ her.",
+   "answer": "after",
+   "accept": [
+    "after"
+   ],
+   "hint": "take ___ = be like"
+  },
+  {
+   "id": "u7-47",
+   "type": "fill",
+   "skill": "comparatives",
+   "lesson": "L3",
+   "difficulty": "easy",
+   "prompt": "My sister is ____ than me. (tall)",
+   "answer": "taller",
+   "accept": [
+    "taller"
+   ]
+  },
+  {
+   "id": "u7-48",
+   "type": "fix",
+   "skill": "comparatives",
+   "lesson": "L3",
+   "difficulty": "regular",
+   "prompt": "Say it correctly: \"My brother is more stricter than my father.\"",
+   "answer": "stricter",
+   "accept": [
+    "stricter",
+    "my brother is stricter than my father"
+   ],
+   "explanation": "-er OR more, never both"
+  },
+  {
+   "id": "u7-49",
+   "type": "fill",
+   "skill": "comparatives",
+   "lesson": "L3",
+   "difficulty": "easy",
+   "prompt": "Ann is taller ____ Bo.",
+   "answer": "than",
+   "accept": [
+    "than"
+   ],
+   "hint": "the small missing word"
+  },
+  {
+   "id": "u7-50",
+   "type": "mc",
+   "skill": "comparatives",
+   "lesson": "L3",
+   "difficulty": "regular",
+   "prompt": "Which sentence is correct?",
+   "options": [
+    "My room is biger than yours.",
+    "My room is more big than yours.",
+    "My room is bigger than yours.",
+    "My room is more bigger than yours."
+   ],
+   "answer_letter": "C",
+   "answer": "My room is bigger than yours."
+  },
+  {
+   "id": "u7-51",
+   "type": "fill",
+   "skill": "comparatives",
+   "lesson": "L3",
+   "difficulty": "regular",
+   "prompt": "Middle children are ____ independent than oldest children.",
+   "answer": "more",
+   "accept": [
+    "more"
+   ],
+   "hint": "long adjective"
+  },
+  {
+   "id": "u7-52",
+   "type": "fix",
+   "skill": "comparatives",
+   "lesson": "L3",
+   "difficulty": "hard",
+   "prompt": "Say it correctly: \"My sister is similar with me.\"",
+   "answer": "similar to",
+   "accept": [
+    "similar to",
+    "my sister is similar to me"
+   ],
+   "explanation": "similar TO · different FROM · the same AS"
+  },
+  {
+   "id": "u7-53",
+   "type": "mc",
+   "skill": "comparatives",
+   "lesson": "L3",
+   "difficulty": "easy",
+   "prompt": "Tom is 16. Lek is 12. Tom is ____ than Lek.",
+   "options": [
+    "older",
+    "more old",
+    "oldest",
+    "elder"
+   ],
+   "answer_letter": "A",
+   "answer": "older"
+  },
+  {
+   "id": "u7-54",
+   "type": "fill",
+   "skill": "comparatives",
+   "lesson": "L3",
+   "difficulty": "hard",
+   "prompt": "The baby of the family is often ____ than the oldest child. (spoiled)",
+   "answer": "more spoiled",
+   "accept": [
+    "more spoiled"
+   ],
+   "hint": "two words"
+  },
+  {
+   "id": "u7-55",
+   "type": "fill",
+   "skill": "comparatives",
+   "lesson": "L3",
+   "difficulty": "regular",
+   "prompt": "Bangkok is ____ than Ayutthaya. (big)",
+   "answer": "bigger",
+   "accept": [
+    "bigger"
+   ],
+   "hint": "double the g"
+  },
+  {
+   "id": "u7-56",
+   "type": "fix",
+   "skill": "comparatives",
+   "lesson": "L3",
+   "difficulty": "hard",
+   "prompt": "Say it correctly: \"My cousin is more funnier than me.\"",
+   "answer": "funnier",
+   "accept": [
+    "funnier",
+    "my cousin is funnier than me"
+   ]
+  },
+  {
+   "id": "u7-57",
+   "type": "fill",
+   "skill": "connectors",
+   "lesson": "L3",
+   "difficulty": "easy",
+   "prompt": "I am tired ____ I woke up at five.",
+   "answer": "because",
+   "accept": [
+    "because"
+   ]
+  },
+  {
+   "id": "u7-58",
+   "type": "fill",
+   "skill": "connectors",
+   "lesson": "L3",
+   "difficulty": "regular",
+   "prompt": "My parents are strict, ____ I always do my homework.",
+   "answer": "so",
+   "accept": [
+    "so"
+   ],
+   "hint": "result"
+  },
+  {
+   "id": "u7-59",
+   "type": "mc",
+   "skill": "connectors",
+   "lesson": "L3",
+   "difficulty": "regular",
+   "prompt": "We are different, ____ we are good friends.",
+   "options": [
+    "because",
+    "but",
+    "and",
+    "so"
+   ],
+   "answer_letter": "B",
+   "answer": "but"
+  },
+  {
+   "id": "u7-60",
+   "type": "mc",
+   "skill": "connectors",
+   "lesson": "L3",
+   "difficulty": "hard",
+   "prompt": "Which sentence is correct?",
+   "options": [
+    "I was late because, so the teacher was angry.",
+    "Because I was late, so the teacher was angry.",
+    "Because I was late, but the teacher was angry.",
+    "I was late, so the teacher was angry."
+   ],
+   "answer_letter": "D",
+   "answer": "I was late, so the teacher was angry."
+  },
+  {
+   "id": "u7-61",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Mrs. Dee called Mrs. Ann because SHE needed help. Mrs. Ann drove over right away.",
+   "answer": "Mrs. Dee",
+   "chips": [
+    "Mrs. Dee",
+    "Mrs. Ann",
+    "the driver"
+   ],
+   "explanation": "Mrs. Ann went to help, so Mrs. Dee needed it."
+  },
+  {
+   "id": "u7-62",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Tom lent Ben a bike because HIS was broken.",
+   "answer": "Ben's bike",
+   "chips": [
+    "Tom's bike",
+    "Ben's bike",
+    "a new bike"
+   ],
+   "explanation": "You borrow a bike when your own is broken."
+  },
+  {
+   "id": "u7-63",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "The cat chased the bird up the tree, but IT flew away.",
+   "answer": "the bird",
+   "chips": [
+    "the cat",
+    "the bird",
+    "the tree"
+   ],
+   "explanation": "Only the bird can fly."
+  },
+  {
+   "id": "u7-64",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Dad put the cake on a plate. After we ate all the cake, he washed IT.",
+   "answer": "the plate",
+   "chips": [
+    "the cake",
+    "the plate",
+    "the table"
+   ],
+   "explanation": "The cake was gone, so he washed the plate."
+  },
+  {
+   "id": "u7-65",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Our teachers gave the students new books, and THEY said thank you to the teachers.",
+   "answer": "the students",
+   "chips": [
+    "the teachers",
+    "the students",
+    "the books"
+   ],
+   "explanation": "The thanks go TO the teachers."
+  },
+  {
+   "id": "u7-66",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "My uncle has two sons and one daughter. The boys share a room, but SHE has her own.",
+   "answer": "the daughter",
+   "chips": [
+    "my uncle",
+    "the daughter",
+    "one of the sons"
+   ]
+  },
+  {
+   "id": "u7-67",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Joy and her brothers visited their cousins. The cousins showed THEM the farm.",
+   "answer": "Joy and her brothers",
+   "chips": [
+    "the cousins",
+    "Joy and her brothers",
+    "only the brothers"
+   ]
+  },
+  {
+   "id": "u7-68",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "When the dog saw the baby's ball, it took IT and ran outside.",
+   "answer": "the ball",
+   "chips": [
+    "the dog",
+    "the ball",
+    "the baby"
+   ]
+  },
+  {
+   "id": "u7-69",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Parents often give the youngest child more freedom. Some older children think THIS is unfair.",
+   "answer": "giving the youngest more freedom",
+   "chips": [
+    "the youngest child",
+    "the parents",
+    "giving the youngest more freedom"
+   ],
+   "explanation": "\"This\" can mean a whole idea."
+  },
+  {
+   "id": "u7-70",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "My father's sister has a daughter. SHE is my cousin.",
+   "answer": "the daughter",
+   "chips": [
+    "my father",
+    "my father's sister",
+    "the daughter"
+   ]
+  },
+  {
+   "id": "u7-71",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Gift always borrows Oil's clothes, so Oil hides THEM.",
+   "answer": "Oil's clothes",
+   "chips": [
+    "Gift and Oil",
+    "Oil's clothes",
+    "Gift's clothes"
+   ]
+  },
+  {
+   "id": "u7-72",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "The oldest child often helps with the younger children. THAT is why people call the oldest child responsible.",
+   "answer": "helping with the younger children",
+   "chips": [
+    "the younger children",
+    "helping with the younger children",
+    "the parents"
+   ],
+   "explanation": "\"That\" can mean an action."
+  },
+  {
+   "id": "u7-73",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "This bag is not my bag. It belongs to Nida. It is ____.",
+   "options": [
+    "her",
+    "she",
+    "hers",
+    "she's"
+   ],
+   "answer_letter": "C",
+   "answer": "hers",
+   "explanation": "\"hers\" = her bag"
+  },
+  {
+   "id": "u7-74",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Which word fits? \"My brother made this cake all by ____.\"",
+   "options": [
+    "himself",
+    "hisself",
+    "him",
+    "his"
+   ],
+   "answer_letter": "A",
+   "answer": "himself"
+  },
+  {
+   "id": "u7-75",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Which word fits? \"The dog hurt ____ leg.\"",
+   "options": [
+    "it's",
+    "it",
+    "it is",
+    "its"
+   ],
+   "answer_letter": "D",
+   "answer": "its",
+   "explanation": "\"its\" = belongs to it. \"it's\" = it is."
+  },
+  {
+   "id": "u7-76",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Which word fits? \"We have a small garden, and the neighbors have a big ____.\"",
+   "options": [
+    "it",
+    "one",
+    "them",
+    "ones"
+   ],
+   "answer_letter": "B",
+   "answer": "one",
+   "explanation": "\"one\" = a garden"
+  },
+  {
+   "id": "u7-77",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "In \"My room is small, but my sister's is big\", what is big?",
+   "options": [
+    "my sister",
+    "my room",
+    "my sister's room",
+    "the house"
+   ],
+   "answer_letter": "C",
+   "answer": "my sister's room"
+  },
+  {
+   "id": "u7-78",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Which word fits? \"These shoes belong to my parents. They are ____.\"",
+   "options": [
+    "theirs",
+    "their",
+    "them",
+    "they"
+   ],
+   "answer_letter": "A",
+   "answer": "theirs"
+  },
+  {
+   "id": "u7-79",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Which sentence is correct?",
+   "options": [
+    "Me and my sister shares a room.",
+    "My sister and me am sharing a room.",
+    "I and my sister shares a room.",
+    "My sister and I share a room."
+   ],
+   "answer_letter": "D",
+   "answer": "My sister and I share a room."
+  },
+  {
+   "id": "u7-80",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "In \"Jo's parents want her to be a doctor, but she does not want that\", \"that\" means ____.",
+   "options": [
+    "Jo's parents",
+    "to be a doctor",
+    "a doctor she knows",
+    "Jo's school"
+   ],
+   "answer_letter": "B",
+   "answer": "to be a doctor"
+  },
+  {
+   "id": "u7-81",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Which word fits? \"The twins are old enough to dress ____.\"",
+   "options": [
+    "theirselves",
+    "they",
+    "themselves",
+    "theirs"
+   ],
+   "answer_letter": "C",
+   "answer": "themselves"
+  },
+  {
+   "id": "u7-82",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "In \"Ben likes his ideas more than ours\", \"ours\" means ____.",
+   "options": [
+    "our ideas",
+    "us",
+    "our friends",
+    "Ben's ideas"
+   ],
+   "answer_letter": "A",
+   "answer": "our ideas"
+  },
+  {
+   "id": "u7-83",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "I forgot my pen. You have two. Can I borrow one of ____?",
+   "answer": "yours",
+   "accept": [
+    "yours"
+   ],
+   "hint": "starts: y____",
+   "explanation": "\"yours\" = your pens"
+  },
+  {
+   "id": "u7-84",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "We painted the room by ____. Nobody helped us.",
+   "answer": "ourselves",
+   "accept": [
+    "ourselves"
+   ],
+   "hint": "starts: our_______"
+  },
+  {
+   "id": "u7-85",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "This house belongs to my grandparents. The house is ____.",
+   "answer": "theirs",
+   "accept": [
+    "theirs"
+   ],
+   "hint": "starts: t_____"
+  },
+  {
+   "id": "u7-86",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "My cat is very clean. It washes ____ every day.",
+   "answer": "itself",
+   "accept": [
+    "itself",
+    "herself",
+    "himself"
+   ],
+   "hint": "ends: ___self"
+  },
+  {
+   "id": "u7-87",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Nok and I finished first, so the teacher gave ____ both a star.",
+   "answer": "us",
+   "accept": [
+    "us"
+   ],
+   "hint": "two letters"
+  },
+  {
+   "id": "u7-88",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "A: Whose umbrella is this?  B: It is my mother's. It is ____.",
+   "answer": "hers",
+   "accept": [
+    "hers"
+   ],
+   "hint": "starts: h___"
+  },
+  {
+   "id": "u7-89",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "My brother never asks for help. He does everything by ____.",
+   "answer": "himself",
+   "accept": [
+    "himself"
+   ],
+   "hint": "starts: him____"
+  },
+  {
+   "id": "u7-90",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "I do not like this red shirt. Do you have a blue ____?",
+   "answer": "one",
+   "accept": [
+    "one"
+   ],
+   "hint": "it means \"shirt\""
+  },
+  {
+   "id": "u7-91",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Say it correctly: \"The red bike is her.\"",
+   "answer": "hers",
+   "accept": [
+    "hers",
+    "the red bike is hers",
+    "it is her bike",
+    "the red bike is her bike"
+   ]
+  },
+  {
+   "id": "u7-92",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Say it correctly: \"My brothers cooked dinner by theirselves.\"",
+   "answer": "themselves",
+   "accept": [
+    "themselves",
+    "my brothers cooked dinner by themselves"
+   ]
+  },
+  {
+   "id": "u7-93",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Say it correctly: \"Mom bought ice cream for Dad and I.\"",
+   "answer": "Dad and me",
+   "accept": [
+    "dad and me",
+    "me",
+    "mom bought ice cream for dad and me"
+   ],
+   "explanation": "\"for me\", so \"for Dad and me\""
+  },
+  {
+   "id": "u7-94",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Say it correctly: \"I made this card by meself.\"",
+   "answer": "myself",
+   "accept": [
+    "myself",
+    "i made this card by myself"
+   ]
+  },
+  {
+   "id": "u7-95",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Say it correctly: \"Her and her sister look the same.\"",
+   "answer": "She",
+   "accept": [
+    "she",
+    "she and her sister look the same"
+   ],
+   "explanation": "the subject is \"she\""
+  },
+  {
+   "id": "u7-96",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "Say it correctly: \"This secret is between you and I.\"",
+   "answer": "you and me",
+   "accept": [
+    "you and me",
+    "me",
+    "this secret is between you and me"
+   ],
+   "explanation": "after \"between\", use \"me\""
+  },
+  {
+   "id": "u7-97",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "In \"Tim told Sam that he won\", we know for sure who \"he\" is.",
+   "answer": "False",
+   "explanation": "\"he\" could be Tim or Sam."
+  },
+  {
+   "id": "u7-98",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "In \"Mine is the red one\", \"Mine\" can mean \"my bag\".",
+   "answer": "True"
+  },
+  {
+   "id": "u7-99",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "\"Her\" and \"hers\" can always change places in a sentence.",
+   "answer": "False",
+   "explanation": "\"her bag\" but \"the bag is hers\""
+  },
+  {
+   "id": "u7-100",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "impossible",
+   "prompt": "In \"The girls made lunch for themselves\", \"themselves\" means the girls.",
+   "answer": "True"
+  },
+  {
+   "id": "u7-101",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Kay's brother broke her phone, so SHE did not talk to him all day.",
+   "answer": "Kay",
+   "chips": [
+    "Kay",
+    "Kay's brother",
+    "the phone"
+   ]
+  },
+  {
+   "id": "u7-102",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Ann gave her old dress to her little sister because IT was too small for Ann.",
+   "answer": "the dress",
+   "chips": [
+    "Ann",
+    "the little sister",
+    "the dress"
+   ]
+  },
+  {
+   "id": "u7-103",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Our neighbors have a dog. THEY walk it every morning.",
+   "answer": "our neighbors",
+   "chips": [
+    "our neighbors",
+    "the dog",
+    "our family"
+   ]
+  },
+  {
+   "id": "u7-104",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "The teacher asked Bee and Fon to help. After class, SHE thanked them.",
+   "answer": "the teacher",
+   "chips": [
+    "the teacher",
+    "Bee",
+    "Fon"
+   ]
+  },
+  {
+   "id": "u7-105",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "My brother likes video games, but my parents do not like THEM.",
+   "answer": "video games",
+   "chips": [
+    "my brother",
+    "video games",
+    "my parents"
+   ]
+  },
+  {
+   "id": "u7-106",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Dad washed the car with my brother. Then Dad gave HIM some money.",
+   "answer": "my brother",
+   "chips": [
+    "Dad",
+    "my brother",
+    "the car"
+   ]
+  },
+  {
+   "id": "u7-107",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Which word fits? \"Nan and I are late. Please wait for ____.\"",
+   "options": [
+    "we",
+    "our",
+    "them",
+    "us"
+   ],
+   "answer_letter": "D",
+   "answer": "us"
+  },
+  {
+   "id": "u7-108",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Which word fits? \"The man next door is kind. We often talk to ____.\"",
+   "options": [
+    "he",
+    "him",
+    "his",
+    "himself"
+   ],
+   "answer_letter": "B",
+   "answer": "him"
+  },
+  {
+   "id": "u7-109",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "In \"My aunt has a baby boy. She feeds him every two hours\", \"him\" means ____.",
+   "options": [
+    "my aunt",
+    "my uncle",
+    "the baby",
+    "the speaker"
+   ],
+   "answer_letter": "C",
+   "answer": "the baby"
+  },
+  {
+   "id": "u7-110",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Which sentence is correct?",
+   "options": [
+    "He and I are in the same class.",
+    "Him and me are in the same class.",
+    "Him and I is in the same class.",
+    "He and me is in the same class."
+   ],
+   "answer_letter": "A",
+   "answer": "He and I are in the same class."
+  },
+  {
+   "id": "u7-111",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "In \"Some children get everything they want, and this can make them spoiled\", \"this\" means ____.",
+   "options": [
+    "the children",
+    "their parents",
+    "being a child",
+    "getting everything they want"
+   ],
+   "answer_letter": "D",
+   "answer": "getting everything they want"
+  },
+  {
+   "id": "u7-112",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "My sister and I love Grandma. She cooks for ____ every weekend.",
+   "answer": "us",
+   "accept": [
+    "us"
+   ],
+   "hint": "two letters"
+  },
+  {
+   "id": "u7-113",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "That is Tom's bag. The bag is ____.",
+   "answer": "his",
+   "accept": [
+    "his"
+   ],
+   "hint": "starts: h__"
+  },
+  {
+   "id": "u7-114",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "I cut ____ when I was cooking.",
+   "answer": "myself",
+   "accept": [
+    "myself"
+   ],
+   "hint": "starts: my____"
+  },
+  {
+   "id": "u7-115",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Say it correctly: \"My father is strict, but I love he.\"",
+   "answer": "him",
+   "accept": [
+    "him",
+    "i love him"
+   ]
+  },
+  {
+   "id": "u7-116",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Say it correctly: \"Me and my brother share a room.\"",
+   "answer": "My brother and I",
+   "accept": [
+    "my brother and i",
+    "i",
+    "my brother and i share a room"
+   ]
+  },
+  {
+   "id": "u7-117",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "Say it correctly: \"The children are playing with they toys.\"",
+   "answer": "their",
+   "accept": [
+    "their",
+    "the children are playing with their toys"
+   ]
+  },
+  {
+   "id": "u7-118",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "In \"Lisa called her mom because she was lost\", \"she\" is most likely Lisa.",
+   "answer": "True",
+   "explanation": "The lost person calls for help."
+  },
+  {
+   "id": "u7-119",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "\"Them\" can start a sentence like this: \"Them are happy.\"",
+   "answer": "False",
+   "explanation": "Say \"They are happy.\""
+  },
+  {
+   "id": "u7-120",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "hard",
+   "prompt": "In \"We have a rule: no phones at dinner. I think it is a good one\", \"it\" means the rule.",
+   "answer": "True"
+  },
+  {
+   "id": "u7-121",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Pat has a new puppy. The puppy likes to play with HIM.",
+   "answer": "Pat",
+   "chips": [
+    "Pat",
+    "the puppy",
+    "the ball"
+   ]
+  },
+  {
+   "id": "u7-122",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "My sisters borrowed my camera, and THEY still have it.",
+   "answer": "my sisters",
+   "chips": [
+    "my sisters",
+    "my camera",
+    "me"
+   ]
+  },
+  {
+   "id": "u7-123",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Grandma tells great stories. We love listening to HER.",
+   "answer": "Grandma",
+   "chips": [
+    "Grandma",
+    "the stories",
+    "my family"
+   ]
+  },
+  {
+   "id": "u7-124",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Which word fits? \"I have a brother. ____ name is Nat.\"",
+   "options": [
+    "He",
+    "His",
+    "Her",
+    "Him"
+   ],
+   "answer_letter": "B",
+   "answer": "His"
+  },
+  {
+   "id": "u7-125",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Which word fits? \"My friends and I have a club. ____ meet on Friday.\"",
+   "options": [
+    "Us",
+    "Our",
+    "We",
+    "Them"
+   ],
+   "answer_letter": "C",
+   "answer": "We"
+  },
+  {
+   "id": "u7-126",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Mrs. Lee is our neighbor. ____ garden is beautiful.",
+   "answer": "Her",
+   "accept": [
+    "her"
+   ],
+   "hint": "starts: H__"
+  },
+  {
+   "id": "u7-127",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Say it correctly: \"My brother is tall. Him is taller than Dad.\"",
+   "answer": "He",
+   "accept": [
+    "he",
+    "he is taller than dad"
+   ]
+  },
+  {
+   "id": "u7-128",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "Say it correctly: \"I like my teachers. I always listen to they.\"",
+   "answer": "them",
+   "accept": [
+    "them",
+    "i always listen to them"
+   ]
+  },
+  {
+   "id": "u7-129",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "In \"Ben helps his mom because she is tired\", \"she\" means Ben's mom.",
+   "answer": "True"
+  },
+  {
+   "id": "u7-130",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "regular",
+   "prompt": "\"Their\" shows that something belongs to one boy.",
+   "answer": "False",
+   "explanation": "One boy = \"his\". \"Their\" = two or more."
+  },
+  {
+   "id": "u7-131",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "My mom is a nurse. SHE works at night.",
+   "answer": "my mom",
+   "chips": [
+    "my mom",
+    "my dad",
+    "the night"
+   ]
+  },
+  {
+   "id": "u7-132",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "Bob has a red ball. He plays with IT every day.",
+   "answer": "the ball",
+   "chips": [
+    "Bob",
+    "the ball",
+    "the day"
+   ]
+  },
+  {
+   "id": "u7-133",
+   "type": "referent",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "Ann and May are my friends. THEY sit next to me.",
+   "answer": "Ann and May",
+   "chips": [
+    "Ann and May",
+    "the teacher",
+    "only May"
+   ]
+  },
+  {
+   "id": "u7-134",
+   "type": "mc",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "Which word fits? \"My father is a cook. ____ makes great food.\"",
+   "options": [
+    "He",
+    "She",
+    "They",
+    "It"
+   ],
+   "answer_letter": "A",
+   "answer": "He"
+  },
+  {
+   "id": "u7-135",
+   "type": "fill",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "I have a new phone. ____ is very small.",
+   "answer": "It",
+   "accept": [
+    "it"
+   ],
+   "hint": "two letters"
+  },
+  {
+   "id": "u7-136",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "Say it correctly: \"My mom is kind. He helps everyone.\"",
+   "answer": "She",
+   "accept": [
+    "she",
+    "she helps everyone"
+   ]
+  },
+  {
+   "id": "u7-137",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "Say it correctly: \"The boys are hungry. He want lunch.\"",
+   "answer": "They",
+   "accept": [
+    "they",
+    "they want lunch"
+   ]
+  },
+  {
+   "id": "u7-138",
+   "type": "fix",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "Say it correctly: \"My name is Jane. Me am twelve.\"",
+   "answer": "I",
+   "accept": [
+    "i",
+    "i am twelve"
+   ]
+  },
+  {
+   "id": "u7-139",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "\"She\" is a word for a girl or a woman.",
+   "answer": "True"
+  },
+  {
+   "id": "u7-140",
+   "type": "tf",
+   "skill": "pronouns",
+   "lesson": "L2",
+   "difficulty": "easy",
+   "prompt": "In \"Tom has a sister. He loves her\", \"her\" means Tom.",
+   "answer": "False",
+   "explanation": "\"her\" = the sister"
+  }
+ ]
+}

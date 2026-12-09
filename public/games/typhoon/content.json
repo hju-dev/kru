@@ -1,0 +1,9 @@
+{
+ "intro": [
+  { "title": "Answer out loud", "text": ["One question for one team at a time.", "Say your answer. The teacher says right or wrong."], "example": { "label": "Who is \"them\"?", "result": "Pim's siblings" } },
+  { "title": "Right? Pick a square", "text": ["Call a letter and a number.", "Points are hiding under the squares."], "example": { "chips": ["A1", "C4", "E2"] } },
+  { "title": "Watch out for storms", "text": ["Typhoon takes away your points.", "A Shield stops one Typhoon or one Steal."], "example": { "rows": [["[[typhoon]] Typhoon", "lose points"], ["[[shield]] Shield", "safe once"]] } },
+  { "title": "Wild squares", "text": ["Some squares move points between teams."], "example": { "rows": [["[[steal]] Steal", "take points"], ["[[swap]] Swap", "trade scores"], ["[[double]] Double", "up to +100"]] } },
+  { "title": "Most points wins", "text": ["The game ends when every square is open.", "Teams with the same score share the place."] }
+ ]
+}
