@@ -9,9 +9,22 @@
   var COLORS = ['#FFB703', '#FF6B6B', '#2EC4B6', '#9B7BFF', '#4CC9F0', '#A7D129'];
   var NAMES = { easy: 'Easy', regular: 'Regular', hard: 'Hard', impossible: 'Impossible' };
   var TASK = { mc: 'Say A, B, C or D', fill: 'Say the missing word', fix: 'Fix it', referent: 'Who or what is it?', tf: 'True or false?' };
-  var ICON = { typhoon: '🌀', steal: '🥷', swap: '🔄', double: '✖2', shield: '🛡️', bonus: '❓', gift: '🎁' };
+  /** Drawn icons (no emojis): one path set per tile, in the text color unless it has its own. */
+  function svg(body, color) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>'; }
+  var ICON = {
+    typhoon: svg('<path d="M12 12a2 2 0 1 0 .1 0M12 5c6 0 8 5 7 9M12 19c-6 0-8-5-7-9M12 5c-3 0-6 1-8 3M12 19c3 0 6-1 8-3"/>', '#8fd3e8'),
+    steal: svg('<path d="M4 8h11M11 4l4 4-4 4M20 16H9M13 12l-4 4 4 4"/><circle cx="19" cy="8" r="2"/>', '#ff9f9f'),
+    swap: svg('<path d="M5 9a7 7 0 0 1 12-3l2 2M19 3v5h-5M19 15a7 7 0 0 1-12 3l-2-2M5 21v-5h5"/>', '#c4b0ff'),
+    double: svg('<path d="M3 8l8 8M11 8l-8 8M14 9c0-3 6-3 6 0 0 2-3 4-6 7h6"/>', '#ffd166'),
+    shield: svg('<path d="M12 3l8 3v5c0 5-3.500 8-8 10-4.500-2-8-5-8-10V6z"/>', '#8fd3e8'),
+    bonus: svg('<path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .600-1.500 1.200-1.500 2.300M12 19v.100"/>', '#ffd166'),
+    gift: svg('<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 3 10 3c1.500 0 2 2 2 4zM12 7c3 0 5-4 2-4-1.500 0-2 2-2 4z"/>', '#a7d129'),
+    star: svg('<path d="M12 3l2.700 5.700 6.300.800-4.600 4.300 1.200 6.200-5.600-3.100-5.600 3.100 1.200-6.200L3 9.500l6.300-.800z"/>', '#ffd166'),
+    gem: svg('<path d="M6 4h12l4 5-10 11L2 9zM2 9h20M9 4L7.500 9 12 20l4.500-11L15 4"/>', '#8fd3e8'),
+  };
   var TITLE = { typhoon: 'Typhoon', steal: 'Steal', swap: 'Swap', double: 'Double', shield: 'Shield', bonus: 'Bonus', gift: 'Gift' };
 
+  window.KruIntroIcons = ICON;
   var CFG = null, BANKS = [], SCHEMA = null, QUESTIONS = [], BYID = {}, INTRO = [];
   var S = null, players = [], under = {};
   var flip = null, flipTimer = 0, peeking = false, hintShown = false, called = null;
@@ -86,7 +99,7 @@
     if (S.step === 'bonus') {
       var me = picker().id;
       setScores(L.bonus(S.scores, me, ok, CFG.effects), 'bonus');
-      show({ art: art(ok ? '⭐' : '❓'), title: ok ? 'BONUS!' : 'NOT THIS TIME', sub: team(me).name + (ok ? ' gets the bonus' : ' keeps its points'), delta: ok ? CFG.effects.bonus.points : 0, mood: ok ? 'good' : 'magic' });
+      show({ art: ok ? ICON.star : ICON.bonus, title: ok ? 'BONUS!' : 'NOT THIS TIME', sub: team(me).name + (ok ? ' gets the bonus' : ' keeps its points'), delta: ok ? CFG.effects.bonus.points : 0, mood: ok ? 'good' : 'magic' });
       endTurn();
       return;
     }
@@ -106,7 +119,7 @@
     if (tile === 'bonus') {
       // the reserve question; if every switched-on level is used up, any unused one
       var q = L.pick(QUESTIONS, S.used, S.tiersOff, CFG.rotateTypes, S.rot, Math.random) || L.pick(QUESTIONS, S.used, {}, CFG.rotateTypes, S.rot, Math.random);
-      if (q) { S.step = 'bonus'; S.bonusQ = q.id; S.used.push(q.id); S.rot++; S.shown = false; save(); flipThen(c, function () { show({ art: art(ICON.bonus), title: 'BONUS QUESTION', sub: team(me).name + ': +' + CFG.effects.bonus.points + ' if you get it', mood: 'magic', then: function () { startAnswerClock(); render(); } }); }); return; }
+      if (q) { S.step = 'bonus'; S.bonusQ = q.id; S.used.push(q.id); S.rot++; S.shown = false; save(); flipThen(c, function () { show({ art: ICON.bonus, title: 'BONUS QUESTION', sub: team(me).name + ': +' + CFG.effects.bonus.points + ' if you get it', mood: 'magic', then: function () { startAnswerClock(); render(); } }); }); return; }
     }
     if (L.targets(tile, S.scores, ids(), me).length) { S.step = 'target'; S.pending = { c: c, tile: tile }; save(); flipThen(c, render); return; }
     resolve(c, tile, null);
@@ -121,7 +134,6 @@
     endTurn();
     flipThen(c, function () { show(banner); });
   }
-  function art(icon) { return '<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="56" font-size="' + (icon.length > 2 ? 52 : 66) + '" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-weight="800">' + icon + '</text></svg>'; }
   function show(o) {
     if (!o) return;
     if (!o.delta) delete o.delta;
@@ -129,15 +141,15 @@
   }
   function bannerFor(r, me, other) {
     var n = me.name;
-    if (r.kind === 'points') return { art: art(r.amount >= 100 ? '💎' : '⭐'), title: '+' + r.amount, sub: n, mood: r.amount >= 50 ? 'magic' : 'good', sound: r.amount >= 100 ? 'fanfare' : 'good' };
-    if (r.blocked) return { art: art(ICON.shield), title: 'BLOCKED!', sub: (r.kind === 'steal' ? other.name : n) + ' used a Shield', mood: 'magic' };
-    if (r.kind === 'typhoon') return r.none ? { art: art(ICON.typhoon), title: 'TYPHOON!', sub: n + ' has nothing to lose', mood: 'magic' } : { art: art(ICON.typhoon), title: 'TYPHOON!', sub: n + ' is hit', delta: -r.amount, mood: 'boom' };
-    if (r.kind === 'steal') return r.none ? { art: art(ICON.steal), title: 'STEAL', sub: 'Nobody has points to take', mood: 'magic' } : { art: art(ICON.steal), title: 'STEAL!', sub: n + ' takes ' + r.amount + ' from ' + other.name, mood: 'good' };
-    if (r.kind === 'swap') return r.none ? { art: art(ICON.swap), title: 'NO SWAP', sub: 'The scores stay', mood: 'magic' } : { art: art(ICON.swap), title: 'SWAP!', sub: n + ' and ' + other.name + ' trade scores', mood: 'magic' };
-    if (r.kind === 'double') return r.none ? { art: art(ICON.double), title: 'DOUBLE', sub: n + ' has no points to double', mood: 'magic' } : { art: art(ICON.double), title: 'DOUBLE!', sub: n, delta: r.amount, mood: 'good' };
-    if (r.kind === 'shield') return r.amount ? { art: art(ICON.shield), title: 'EXTRA SHIELD', sub: n + ' already has one', delta: r.amount, mood: 'good' } : { art: art(ICON.shield), title: 'SHIELD!', sub: n + ' is safe from one Typhoon or Steal', mood: 'magic' };
-    if (r.kind === 'gift') return r.none ? { art: art(ICON.gift), title: 'GIFT', sub: 'No gift this time', mood: 'magic' } : { art: art(ICON.gift), title: 'A GIFT!', sub: n + ' gives ' + r.amount + ' to ' + other.name, mood: 'good' };
-    return { art: art(ICON.bonus), title: 'BONUS', sub: 'No questions are left for it', mood: 'magic' };
+    if (r.kind === 'points') return { art: r.amount >= 100 ? ICON.gem : ICON.star, title: '+' + r.amount, sub: n, mood: r.amount >= 50 ? 'magic' : 'good', sound: r.amount >= 100 ? 'fanfare' : 'good' };
+    if (r.blocked) return { art: ICON.shield, title: 'BLOCKED!', sub: (r.kind === 'steal' ? other.name : n) + ' used a Shield', mood: 'magic' };
+    if (r.kind === 'typhoon') return r.none ? { art: ICON.typhoon, title: 'TYPHOON!', sub: n + ' has nothing to lose', mood: 'magic' } : { art: ICON.typhoon, title: 'TYPHOON!', sub: n + ' is hit', delta: -r.amount, mood: 'boom' };
+    if (r.kind === 'steal') return r.none ? { art: ICON.steal, title: 'STEAL', sub: 'Nobody has points to take', mood: 'magic' } : { art: ICON.steal, title: 'STEAL!', sub: n + ' takes ' + r.amount + ' from ' + other.name, mood: 'good' };
+    if (r.kind === 'swap') return r.none ? { art: ICON.swap, title: 'NO SWAP', sub: 'The scores stay', mood: 'magic' } : { art: ICON.swap, title: 'SWAP!', sub: n + ' and ' + other.name + ' trade scores', mood: 'magic' };
+    if (r.kind === 'double') return r.none ? { art: ICON.double, title: 'DOUBLE', sub: n + ' has no points to double', mood: 'magic' } : { art: ICON.double, title: 'DOUBLE!', sub: n, delta: r.amount, mood: 'good' };
+    if (r.kind === 'shield') return r.amount ? { art: ICON.shield, title: 'EXTRA SHIELD', sub: n + ' already has one', delta: r.amount, mood: 'good' } : { art: ICON.shield, title: 'SHIELD!', sub: n + ' is safe from one Typhoon or Steal', mood: 'magic' };
+    if (r.kind === 'gift') return r.none ? { art: ICON.gift, title: 'GIFT', sub: 'No gift this time', mood: 'magic' } : { art: ICON.gift, title: 'A GIFT!', sub: n + ' gives ' + r.amount + ' to ' + other.name, mood: 'good' };
+    return { art: ICON.bonus, title: 'BONUS', sub: 'No questions are left for it', mood: 'magic' };
   }
   /** Shows the board with the opened square for a moment, then goes on. */
   function flipThen(c, then) {
@@ -354,7 +366,7 @@
       if (!S.started) { render(); startTiers(); }
       else if (S.step === 'dry') { closeMenu(); nextQuestion(); }
     });
-    $('ruleRow').innerHTML = '<button class="btn" data-r="typhoon" aria-pressed="false">🌀 takes ' + (S.typhoon === 'all' ? 'ALL' : 'half') + '</button>' +
+    $('ruleRow').innerHTML = '<button class="btn" data-r="typhoon" aria-pressed="false">Typhoon takes ' + (S.typhoon === 'all' ? 'ALL' : 'half') + '</button>' +
       '<button class="btn" data-r="pass" aria-pressed="' + S.passOnMiss + '">Pass on miss</button><button class="btn" data-r="how">How to play</button>';
     choices($('answerRow'), CFG.answerSecs, S.answerSecs, function (v) { S.answerSecs = v; if (!S.shown) startAnswerClock(); save(); renderMenu(); render(); if (!S.started) startTiers(); });
     choices($('gameRow'), CFG.gameMinutes, S.minutes, function (v) { S.minutes = v; S.gameLeft = v * 60; S.timeUp = false; lastTick = Date.now(); save(); renderMenu(); render(); if (!S.started) startTiers(); });

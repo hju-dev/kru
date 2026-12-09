@@ -21,7 +21,7 @@
   border-radius: 12px; border: 2px solid var(--line); border-left: 6px solid var(--c); background: var(--panel);
 }
 .score b { margin-left: auto; font: 500 22px/1 var(--mono); font-variant-numeric: tabular-nums; }
-.score .sh { font-size: 15px; width: 1.2em; }
+.score .sh { font-size: 18px; width: 1.2em; }
 .score.now { border-color: var(--c); box-shadow: 0 0 0 2px var(--c) inset; background: color-mix(in srgb, var(--c) 22%, var(--panel)); }
 
 /* the board */
@@ -36,7 +36,7 @@
 .sq.open { border-color: var(--line); background: rgb(0 0 0 / 0.25); color: var(--muted); }
 .sq.open .v { font-size: 22px; }
 .sq.open.pts .v { color: var(--gold); font-family: var(--mono); font-weight: 500; }
-.sq.open .at { position: absolute; left: 5px; bottom: 3px; font: 500 11px var(--mono); color: var(--muted); }
+.sq.open .at { position: absolute; left: 5px; bottom: 3px; font: 500 13px var(--mono); color: var(--muted); }
 .sq.open.typhoon { background: #4a1f3a; border-color: var(--coral); }
 .sq.open.wild:not(.typhoon) { background: #2d2556; border-color: var(--violet); }
 .sq.flip { animation: ty-flip 0.6s ease-out; border-color: var(--gold); border-width: 4px; }
@@ -45,7 +45,7 @@
 
 /* the question */
 .meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.tier { padding: 2px 10px; border-radius: 999px; font: 800 14px/1.5 var(--body); color: #111; }
+.tier { padding: 0 10px; border-radius: 999px; font: 800 18px/1.5 var(--body); color: #111; }
 .tier.easy { background: var(--lime); }
 .tier.regular { background: var(--sky); }
 .tier.hard { background: var(--gold); }
@@ -69,7 +69,7 @@
 .hint { color: var(--gold); font: 500 22px/1.2 var(--mono); flex-shrink: 0; }
 .ty .ans { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; border-color: var(--teal); flex-shrink: 0; }
 .ty .ans .a { font-size: max(22px, var(--fs)); }
-.also { color: var(--muted); font-size: 16px; }
+.also { color: var(--muted); font-size: 18px; }
 .ty .why { font-size: 18px; line-height: 1.25; color: var(--foam); flex-shrink: 0; }
 .actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; min-height: 48px; }
 .actions .btn { min-height: 48px; }
@@ -103,3 +103,11 @@
   .sq.flip { animation: none; }
   .board button.sq:active { transform: none; }
 }
+
+/* drawn icons */
+.sq.open .v .ic { width: 30px; height: 30px; display: block; }
+.sq.flip .v .ic { width: 38px; height: 38px; }
+.score .sh .ic { width: 20px; height: 20px; display: block; }
+.ty-msg .big .ic { width: 34px; height: 34px; vertical-align: -6px; }
+.kfx-art .ic { width: 100%; height: 100%; }
+.ki-icon .ic { width: 1.2em; height: 1.2em; vertical-align: -0.2em; }
