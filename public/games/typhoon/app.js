@@ -20,6 +20,10 @@
     bonus: svg('<path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .600-1.500 1.200-1.500 2.300M12 19v.100"/>', '#ffd166'),
     gift: svg('<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 3 10 3c1.500 0 2 2 2 4zM12 7c3 0 5-4 2-4-1.500 0-2 2-2 4z"/>', '#a7d129'),
     star: svg('<path d="M12 3l2.700 5.700 6.300.800-4.600 4.300 1.200 6.200-5.600-3.100-5.600 3.100 1.200-6.200L3 9.500l6.300-.800z"/>', '#ffd166'),
+    fifty: svg('<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17M7 9v6M17 9v6" />', '#ffe566'),
+    time: svg('<circle cx="12" cy="13.500" r="7"/><path d="M12 9.500v4l3 2M9.500 3h5M12 3v3" />', '#9be564'),
+    free: svg('<path d="M3 9V6h18v3a3 3 0 0 0 0 6v3H3v-3a3 3 0 0 0 0-6zM14 6v12" />', '#ff9ec7'),
+    risk: svg('<rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M9 9h.01M15 15h.01M12 12h.01M15 9h.01M9 15h.01" />', '#ffd23f'),
     gem: svg('<path d="M6 4h12l4 5-10 11L2 9zM2 9h20M9 4L7.500 9 12 20l4.500-11L15 4"/>', '#8fd3e8'),
   };
   var TITLE = { typhoon: 'Typhoon', steal: 'Steal', swap: 'Swap', double: 'Double', shield: 'Shield', bonus: 'Bonus', gift: 'Gift' };
@@ -27,6 +31,8 @@
   window.KruIntroIcons = ICON;
   var CFG = null, BANKS = [], SCHEMA = null, QUESTIONS = [], BYID = {}, INTRO = [];
   var S = null, players = [], under = {};
+  var waiting = false, holdAsk = false, pendingAsk = false, who = '';
+  var TIERS = [['easy', 'Easy'], ['regular', 'Regular'], ['hard', 'Hard'], ['impossible', 'Impossible']];
   var flip = null, flipTimer = 0, peeking = false, hintShown = false, called = null;
   var clock = 0, answerEnd = 0, answerLeft = 0, lastTick = 0, audio = null;
 
@@ -42,6 +48,10 @@
   function opened() { return Object.keys(S.opened).length; }
   function full() { return opened() >= grid().size * grid().size; }
   function question() { return BYID[S.step === 'bonus' ? S.bonusQ : S.q]; }
+  /** The levels Henry did not pick (what logic.js calls "off"). */
+  function offMap() { var off = {}; TIERS.forEach(function (t) { if (!S.tiersOn[t[0]]) off[t[0]] = true; }); return off; }
+  function chosen() { return Object.keys(S.tiersOn).length > 0; }
+  function isGone(k) { return (S.gone || []).indexOf(k) >= 0; }
   function hash(text) { var h = 0; for (var i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0; return h; }
 
   // ---------- sound (after a tap) ----------
@@ -65,19 +75,39 @@
   // ---------- the turn ----------
   function startGame() {
     unlockAudio();
-    if (L.shortfall(QUESTIONS, S.tiersOff, grid())) return;
+    if (!chosen() || L.shortfall(QUESTIONS, offMap(), grid())) return;
     S.started = true; S.gameLeft = S.minutes * 60; lastTick = Date.now();
     under = L.layout(grid(), S.opened, Math.random);
     nextQuestion();
   }
   function nextQuestion() {
-    S.shown = false; S.pending = null; S.bonusQ = null; hintShown = false; called = null;
+    S.shown = false; S.pending = null; S.bonusQ = null; S.gone = []; S.risk = false; hintShown = false; called = null;
     if (full() || S.timeUp) return finish();
-    var q = L.turnsLeft(QUESTIONS, S.used, S.tiersOff, grid(), S.opened) ? L.pick(QUESTIONS, S.used, S.tiersOff, CFG.rotateTypes, S.rot, Math.random) : null;
+    var q = L.turnsLeft(QUESTIONS, S.used, offMap(), grid(), S.opened) ? L.pick(QUESTIONS, S.used, offMap(), CFG.rotateTypes, S.rot, Math.random) : null;
     if (!q) { S.q = null; S.step = 'dry'; save(); render(); return; }
     S.q = q.id; S.used.push(q.id); S.rot++; S.step = 'question';
-    startAnswerClock(); save(); render();
+    openQuestion();
   }
+  /** Starts the question on screen: the "Who answers?" spin first when it is on, then the clock. */
+  function openQuestion() {
+    who = '';
+    var t = picker();
+    if (S.who && window.KruPicker && t.members && t.members.length) {
+      waiting = true; answerEnd = 0; save(); render();
+      if (holdAsk) { pendingAsk = true; return; } // a banner is still on screen: the spin waits for it
+      spinWho(t);
+    } else { startAnswerClock(); save(); render(); }
+  }
+  function spinWho(t) {
+    S.mpicked = S.mpicked || {};
+    KruPicker.member({
+      team: t,
+      get: function () { return S.mpicked[t.id] || []; },
+      set: function (ids) { S.mpicked[t.id] = ids; save(); },
+      onDone: function (m) { waiting = false; who = m ? m.nick : ''; startAnswerClock(); save(); render(); },
+    });
+  }
+  function release() { holdAsk = false; if (pendingAsk) { pendingAsk = false; spinWho(picker()); } }
   function endTurn() {
     S.turn = (S.turn + 1) % players.length; S.passed = false;
     nextQuestion();
@@ -86,22 +116,35 @@
     S.shown = true; answerEnd = 0; answerLeft = 0; save(); render();
     tone([659, 880], 0.08, 0.18, 0.25);
   }
-  function judge(ok) {
+  /** ok = right or wrong. free = Free Play: already remembered for undo, counts as right. */
+  function judge(ok, free) {
     unlockAudio();
-    S.history = L.remember(S.history, S);
+    if (!free) S.history = L.remember(S.history, S);
     answerEnd = 0;
+    var me = picker().id;
     if (S.step === 'bonus') {
-      var me = picker().id;
       S.scores = L.bonus(S.scores, me, ok, CFG.effects);
-      show({ art: ok ? ICON.star : ICON.bonus, title: ok ? 'BONUS!' : 'NOT THIS TIME', sub: team(me).name + (ok ? ' gets the bonus' : ' keeps its points'), delta: ok ? CFG.effects.bonus.points : 0, mood: ok ? 'good' : 'magic' });
+      holdAsk = true;
       endTurn();
+      show({ art: ok ? ICON.star : ICON.bonus, title: ok ? 'BONUS!' : 'NOT THIS TIME', sub: team(me).name + (ok ? ' gets the bonus' : ' keeps its points'), delta: ok ? CFG.effects.bonus.points : 0, mood: ok ? 'good' : 'magic' });
+      KruFx.after(release);
       return;
     }
+    if (S.risk) S.powers = L.usePower(S.powers, me, 'risk'); // Risk it is spent once the answer is judged
     if (ok) { S.step = 'pick'; hintShown = false; tone([523, 659, 784], 0.08, 0.2, 0.3); save(); render(); return; }
     tone([300, 220], 0.12, 0.25, 0.3);
+    var banner = null;
+    if (S.risk) {
+      var before = pts(me);
+      S.scores = L.bump(S.scores, me, -CFG.powers.riskLoss);
+      var lost = before - pts(me);
+      banner = { art: ICON.risk, title: 'RISK LOST', sub: team(me).name + (lost ? ' loses ' + lost : ' has nothing to lose'), delta: -lost, mood: 'bad' };
+    }
+    S.risk = false;
+    if (banner) holdAsk = true;
     // pass on miss: the same question goes to the next team once (only while the answer has not been shown)
-    if (S.passOnMiss && !S.passed && !S.shown) { S.passed = true; called = null; startAnswerClock(); save(); render(); return; }
-    endTurn();
+    if (S.passOnMiss && !S.passed && !S.shown) { S.passed = true; S.gone = []; called = null; openQuestion(); } else endTurn();
+    if (banner) { show(banner); KruFx.after(release); }
   }
   function pickSquare(c) {
     if (S.step !== 'pick' || S.opened[c] || !under[c]) return;
@@ -112,8 +155,8 @@
     tone([392, 523], 0.07, 0.15, 0.3);
     if (tile === 'bonus') {
       // the reserve question; if every switched-on level is used up, any unused one
-      var q = L.pick(QUESTIONS, S.used, S.tiersOff, CFG.rotateTypes, S.rot, Math.random) || L.pick(QUESTIONS, S.used, {}, CFG.rotateTypes, S.rot, Math.random);
-      if (q) { S.step = 'bonus'; S.bonusQ = q.id; S.used.push(q.id); S.rot++; S.shown = false; save(); flipThen(c, function () { show({ art: ICON.bonus, title: 'BONUS QUESTION', sub: team(me).name + ': +' + CFG.effects.bonus.points + ' if you get it', mood: 'magic', then: function () { startAnswerClock(); render(); } }); }); return; }
+      var q = L.pick(QUESTIONS, S.used, offMap(), CFG.rotateTypes, S.rot, Math.random) || L.pick(QUESTIONS, S.used, {}, CFG.rotateTypes, S.rot, Math.random);
+      if (q) { S.step = 'bonus'; S.bonusQ = q.id; S.used.push(q.id); S.rot++; S.shown = false; S.gone = []; S.risk = false; save(); flipThen(c, function () { show({ art: ICON.bonus, title: 'BONUS QUESTION', sub: team(me).name + ': +' + CFG.effects.bonus.points + ' if you get it', mood: 'magic', then: openQuestion }); }); return; }
     }
     if (L.targets(tile, S.scores, ids(), me).length) { S.step = 'target'; S.pending = { c: c, tile: tile }; save(); flipThen(c, render); return; }
     resolve(c, tile, null);
@@ -124,9 +167,14 @@
     S.shields = out.shields;
     S.scores = out.scores;
     var banner = bannerFor(out.result, team(me), target && team(target));
+    if (S.risk && out.result.kind === 'points') {
+      S.scores = L.bump(S.scores, me, out.result.amount);
+      banner = { art: ICON.risk, title: 'RISK PAID OFF!', sub: team(me).name + ' doubles it: +' + out.result.amount * 2, delta: out.result.amount * 2, mood: 'magic', sound: 'fanfare' };
+    }
     // the next turn is saved straight away (a reload never loses it); the square and the banner play over it
+    holdAsk = true;
     endTurn();
-    flipThen(c, function () { show(banner); });
+    flipThen(c, function () { show(banner); KruFx.after(release); });
   }
   function show(o) {
     if (!o) return;
@@ -151,7 +199,7 @@
     flip = c; answerEnd = 0; render();
     flipTimer = setTimeout(function () {
       flip = null;
-      if (S.step === 'question') startAnswerClock();
+      if (S.step === 'question' && !waiting) startAnswerClock();
       render();
       if (then) then();
     }, 1100);
@@ -160,6 +208,7 @@
     var back = L.undo(S);
     if (!back) return;
     clearTimeout(flipTimer); flip = null; peeking = false; hintShown = false; called = null; answerEnd = 0; answerLeft = 0;
+    waiting = false; holdAsk = false; pendingAsk = false; who = '';
     var scores = back.scores;
     back.scores = S.scores;
     S = back;
@@ -196,7 +245,7 @@
   function mmss(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   function paintClocks() {
     var a = $('answerClock'), g = $('gameClock');
-    var asking = S.started && S.answerSecs && (S.step === 'question' || S.step === 'bonus') && !S.shown;
+    var asking = S.started && S.answerSecs && !waiting && (S.step === 'question' || S.step === 'bonus') && !S.shown;
     a.textContent = asking ? String(Math.ceil(answerLeft)) : '';
     a.classList.toggle('hot', asking && answerLeft <= 5);
     g.textContent = S.started && S.minutes && S.step !== 'over' ? (S.timeUp ? 'Last turn!' : mmss(S.gameLeft)) : '';
@@ -209,9 +258,10 @@
     stage.className = 'stage v-' + view;
     if (view === 'start') stage.innerHTML = startHtml();
     else if (view === 'board') stage.innerHTML = boardHtml();
+    else if (view === 'wait') stage.innerHTML = '';
     else if (view === 'question') stage.innerHTML = questionHtml();
     else if (view === 'target') stage.innerHTML = targetHtml();
-    else if (view === 'dry') stage.innerHTML = '<div class="ty-msg"><div class="big">No questions left at these levels</div><p class="sub">Switch on another level, or end the game.</p><div class="ty-row"><button class="btn" data-act="levels">Question levels</button><button class="btn gold" data-act="end">End the game</button></div></div>';
+    else if (view === 'dry') stage.innerHTML = '<div class="ty-msg"><div class="big">No questions left at these levels</div><p class="sub">Choose another level, or end the game.</p><div class="ty-row"><button class="btn" data-act="levels">Question levels</button><button class="btn gold" data-act="end">End the game</button></div></div>';
     else stage.innerHTML = '<div class="ty-msg"><div class="big">' + (full() ? 'Every square is open!' : 'Time is up!') + '</div><div class="ty-row"><button class="btn gold" data-act="end">Final scores</button></div></div>';
     renderRail();
     renderBar();
@@ -221,15 +271,17 @@
   function viewName() {
     if (!S.started) return 'start';
     if (flip || S.step === 'pick' || peeking) return 'board';
+    if (waiting) return 'wait';
     if (S.step === 'question' || S.step === 'bonus') return 'question';
     return S.step;
   }
   function renderBar() {
     var on = S.started && S.step !== 'over';
     var t = on ? picker() : null;
-    $('turn').innerHTML = t ? Kru.badge(t, color(t.id)) + '<span>' + (S.step === 'pick' ? 'Pick!' : S.passed ? 'Your chance!' : 'Turn') + '</span>' : '';
+    $('turn').innerHTML = t ? Kru.badge(t, color(t.id)) + '<span>' + (S.step === 'pick' ? 'Pick!' : S.passed ? 'Your chance!' : 'Turn') + '</span>' + (who && !waiting ? '<span class="who">' + esc(who) + '</span>' : '') : '';
     $('peek').hidden = !on || S.step === 'pick' || S.step === 'target';
     $('peek').setAttribute('aria-pressed', String(peeking));
+    $('peek').textContent = peeking ? 'Question' : 'Board';
     $('peek').setAttribute('aria-label', peeking ? 'Back to the question' : 'Show the board');
     $('undo').hidden = !S.started;
     $('undo').disabled = !S.history.length;
@@ -242,7 +294,7 @@
     }).join('');
   }
   function startHtml() {
-    var short = L.shortfall(QUESTIONS, S.tiersOff, grid());
+    var short = chosen() ? L.shortfall(QUESTIONS, offMap(), grid()) : 0;
     return '<div class="ty-msg">' +
       (BANKS.length > 1 ? '<div class="ty-row">' + BANKS.map(function (b) { return '<button class="btn choice" data-bank="' + esc(b.id) + '" aria-pressed="' + (b.id === S.bank) + '">' + esc(b.title) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="ty-row">' + Object.keys(CFG.grids).map(function (g) {
@@ -250,8 +302,8 @@
         return '<button class="btn choice sizes" data-grid="' + g + '" aria-pressed="' + (g === S.grid) + '">' + n + ' × ' + n + '<small>' + n * n + ' squares</small></button>';
       }).join('') + '</div>' +
       '<div id="startTiers"></div>' +
-      '<div class="ty-row">' + (short ? '<span class="short">Needs ' + short + ' more questions: switch on a level.</span>' : '') +
-      '<button class="btn gold go" data-act="start"' + (short ? ' disabled' : '') + '>Start ▶</button></div></div>';
+      '<div class="ty-row">' + (!chosen() ? '<span class="short">Choose at least one level.</span>' : short ? '<span class="short">Needs ' + short + ' more questions: choose another level.</span>' : '') +
+      '<button class="btn gold go" data-act="start"' + (short || !chosen() ? ' disabled' : '') + '>Start ▶</button></div></div>';
   }
   function closedTile(c) {
     return '<button class="sq" data-c="' + c + '" aria-label="Square ' + c + '">' + c + '</button>';
@@ -281,12 +333,12 @@
       var p = L.pronounParts(q.prompt);
       prompt = esc(p[0]) + '<mark>' + esc(p[1]) + '</mark>' + esc(p[2]);
       body = '<div class="chips">' + L.shuffle(q.chips, L.rng(hash(q.id))).map(function (c) {
-        return '<button class="chip' + right(c === q.answer) + '" data-chip="' + esc(c) + '" aria-pressed="' + (called === c) + '">' + esc(c) + '</button>';
+        return '<button class="chip' + right(c === q.answer) + (isGone(c) ? ' gone' : '') + '" data-chip="' + esc(c) + '" aria-pressed="' + (called === c) + '">' + esc(c) + '</button>';
       }).join('') + '</div>';
     } else if (q.type === 'mc') {
       body = '<ol class="options">' + q.options.map(function (o, i) {
         var letter = 'ABCD'.charAt(i);
-        return '<li class="opt' + right(letter === q.answer_letter) + '"><b>' + letter + '</b><span>' + esc(o) + '</span></li>';
+        return '<li class="opt' + right(letter === q.answer_letter) + (isGone(letter) ? ' gone' : '') + '"><b>' + letter + '</b><span>' + esc(o) + '</span></li>';
       }).join('') + '</ol>';
     } else if (q.type === 'tf') {
       body = '<div class="chips">' + ['True', 'False'].map(function (v) { return '<span class="chip tf' + right(v === q.answer) + '">' + v + '</span>'; }).join('') + '</div>';
@@ -302,9 +354,10 @@
     var pass = S.passOnMiss && !S.passed && !bonus;
     var buttons = S.shown
       ? '<span class="grow"></span><button class="btn judge no" data-act="no" aria-label="Wrong">✗</button><button class="btn judge yes" data-act="yes" aria-label="Right">✓</button>'
-      : (q.hint && q.type === 'fill' && !hintShown ? '<button class="btn" data-act="hint">Hint</button>' : '') + '<span class="grow"></span>' +
+      : (q.hint && q.type === 'fill' && !hintShown ? '<button class="btn" data-act="hint">Hint</button>' : '') +
+        (!bonus ? '<button class="btn pwbtn" data-act="power"' + (L.powerLeft(S.powers, picker().id) ? '' : ' disabled') + '>Power-ups <b>' + L.powerLeft(S.powers, picker().id) + '</b></button>' : '') + '<span class="grow"></span>' +
         (pass ? '<button class="btn no" data-act="no">✗ Pass it on</button>' : '') + '<button class="btn reveal" data-act="reveal">Reveal</button>';
-    return '<div class="meta"><span class="tier ' + q.difficulty + '">' + NAMES[q.difficulty] + '</span><span class="task">' + (bonus ? 'BONUS +' + CFG.effects.bonus.points + ' · ' : '') + TASK[q.type] + '</span></div>' +
+    return '<div class="meta"><span class="tier ' + q.difficulty + '">' + NAMES[q.difficulty] + '</span>' + (S.risk && !bonus ? '<span class="riskchip">Risk it</span>' : '') + '<span class="task">' + (bonus ? 'BONUS +' + CFG.effects.bonus.points + ' · ' : '') + TASK[q.type] + '</span></div>' +
       '<div class="qa"><div class="prompt">' + prompt + '</div>' + body + answer + '</div>' +
       '<div class="actions">' + buttons + '</div>';
   }
@@ -314,7 +367,7 @@
     if (!qa) return;
     var px = 32;
     qa.style.setProperty('--fs', px + 'px');
-    while (px > 18 && qa.scrollHeight > qa.clientHeight + 1) qa.style.setProperty('--fs', (px -= 1) + 'px');
+    while (px > 18 && qa.scrollHeight > qa.clientHeight) qa.style.setProperty('--fs', (px -= 1) + 'px');
   }
 
   // ---------- taps ----------
@@ -327,6 +380,7 @@
     else if (d.to !== undefined && S.step === 'target') { var p = S.pending; S.pending = null; resolve(p.c, p.tile, d.to || null); }
     else if (d.chip !== undefined) { called = called === d.chip ? null : d.chip; render(); }
     else if (d.grid) { S.grid = d.grid; save(); render(); startTiers(); }
+    else if (d.act === 'power') openPw();
     else if (d.bank) { loadBank(d.bank).then(function () { save(); render(); startTiers(); }); }
     else if (d.act === 'start') startGame();
     else if (d.act === 'reveal') reveal();
@@ -336,9 +390,25 @@
     else if (d.act === 'levels') openMenu();
     else if (d.act === 'end') KruEnd.show();
   });
+  /** Levels are chosen, not removed: nothing is picked at first, and a started game always keeps at least one. */
+  function levelRow(el, onChange, label) {
+    var counts = L.counts(QUESTIONS);
+    el.className = 'kq-tiers';
+    el.innerHTML = '<span class="kq-tiers-lab">' + (label || 'Choose your levels') + '</span>' + TIERS.map(function (t) {
+      var none = !counts[t[0]], on = !none && !!S.tiersOn[t[0]];
+      return '<button type="button" class="btn kq-tier ' + t[0] + '" data-t="' + t[0] + '" aria-pressed="' + on + '"' + (none ? ' disabled' : '') + '>' + t[1] + '</button>';
+    }).join('');
+    el.onclick = function (e) {
+      var b = e.target.closest('[data-t]');
+      if (!b || b.disabled) return;
+      var t = b.dataset.t, next = Object.assign({}, S.tiersOn);
+      if (next[t]) { if (S.started && Object.keys(next).length < 2) return; delete next[t]; } else next[t] = true;
+      S.tiersOn = next; save(); onChange();
+    };
+  }
   function startTiers() {
     var el = $('startTiers');
-    if (el) KruQuiz.tierRow(el, S.tiersOff, L.counts(QUESTIONS), function (off) { S.tiersOff = off; save(); render(); startTiers(); });
+    if (el) levelRow(el, function () { render(); startTiers(); });
   }
   $('rail').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tm]');
@@ -350,30 +420,89 @@
   // ---------- ⚙ menu ----------
   function closeMenu() { $('menuBack').hidden = true; }
   function disarm() { $('newGame').classList.remove('armed'); $('newGame').textContent = 'New Game'; }
-  function choices(el, list, value, pickValue) {
-    el.innerHTML = list.map(function (v) { return '<button class="btn" data-v="' + v + '" aria-pressed="' + (v === value) + '">' + (v || 'Off') + '</button>'; }).join('');
-    el.onclick = function (e) { var b = e.target.closest('[data-v]'); if (b) pickValue(Number(b.dataset.v)); };
-  }
   function renderMenu() {
-    KruQuiz.tierRow($('tierRow'), S.tiersOff, L.counts(QUESTIONS), function (off) {
-      S.tiersOff = off; save();
+    levelRow($('tierRow'), function () {
       if (!S.started) { render(); startTiers(); }
       else if (S.step === 'dry') { closeMenu(); nextQuestion(); }
-    });
-    $('ruleRow').innerHTML = '<button class="btn" data-r="typhoon" aria-pressed="false">Typhoon takes ' + (S.typhoon === 'all' ? 'ALL' : 'half') + '</button>' +
-      '<button class="btn" data-r="pass" aria-pressed="' + S.passOnMiss + '">Pass on miss</button><button class="btn" data-r="how">How to play</button>';
-    choices($('answerRow'), CFG.answerSecs, S.answerSecs, function (v) { S.answerSecs = v; if (!S.shown) startAnswerClock(); save(); renderMenu(); render(); if (!S.started) startTiers(); });
-    choices($('gameRow'), CFG.gameMinutes, S.minutes, function (v) { S.minutes = v; S.gameLeft = v * 60; S.timeUp = false; lastTick = Date.now(); save(); renderMenu(); render(); if (!S.started) startTiers(); });
+      renderMenu();
+    }, 'Levels');
+    $('ruleRow').innerHTML = '<button class="btn" data-r="typhoon" aria-pressed="false">Typhoon: ' + (S.typhoon === 'all' ? 'all' : 'half') + '</button>' +
+      '<button class="btn" data-r="pass" aria-pressed="' + S.passOnMiss + '">Pass on miss</button>' +
+      '<button class="btn" data-r="who" aria-pressed="' + !!S.who + '">Who answers</button><button class="btn" data-r="how">How to play</button>';
+    var a = CFG.answerTimer, g = CFG.gameTimer;
+    $('answerRow').innerHTML = '<button class="btn" data-t="answer" aria-pressed="' + !!S.answerSecs + '">' + (S.answerSecs ? 'On' : 'Off') + '</button><div id="answerCtl"></div>';
+    if (S.answerSecs) KruMenu.timer($('answerCtl'), S.answerSecs, function (v) { S.answerSecs = v; if (!S.shown && answerEnd) startAnswerClock(); save(); render(); }, { min: a.min, max: a.max });
+    $('gameRow').innerHTML = '<button class="btn" data-t="game" aria-pressed="' + !!S.minutes + '">' + (S.minutes ? 'On' : 'Off') + '</button><div id="gameCtl"></div>';
+    if (S.minutes) KruMenu.stepper($('gameCtl'), S.minutes, function (v) { S.minutes = v; S.gameLeft = v * 60; S.timeUp = false; lastTick = Date.now(); save(); render(); }, { min: g.min, max: g.max, step: g.step, unit: ' min', label: 'minutes' });
   }
   function openMenu() { disarm(); renderMenu(); $('menuBack').hidden = false; }
+  $('answerRow').addEventListener('click', function (e) {
+    if (!e.target.closest('[data-t]')) return;
+    S.answerSecs = S.answerSecs ? 0 : CFG.answerTimer.default;
+    if (S.step === 'question' || S.step === 'bonus') { if (!S.shown && !waiting) startAnswerClock(); else answerEnd = 0; }
+    save(); renderMenu(); render();
+  });
+  $('gameRow').addEventListener('click', function (e) {
+    if (!e.target.closest('[data-t]')) return;
+    S.minutes = S.minutes ? 0 : CFG.gameTimer.default; S.gameLeft = S.minutes * 60; S.timeUp = false; lastTick = Date.now();
+    save(); renderMenu(); render();
+  });
   $('ruleRow').addEventListener('click', function (e) {
     var b = e.target.closest('[data-r]');
     if (!b) return;
     if (b.dataset.r === 'how') { closeMenu(); KruIntro.show(INTRO, { title: 'Typhoon' }); return; }
     if (b.dataset.r === 'typhoon') S.typhoon = S.typhoon === 'all' ? 'half' : 'all';
+    else if (b.dataset.r === 'who') S.who = !S.who;
     else S.passOnMiss = !S.passOnMiss;
     save(); renderMenu(); render();
     if (!S.started) startTiers();
+  });
+
+  // ---------- power-ups: one of each per team per game ----------
+  var PW = {
+    fifty: ['50/50', 'Hide two wrong answers'],
+    time: ['+20 s', 'More time to answer'],
+    free: ['Free Play', 'Counts as right: pick a square'],
+    risk: ['Risk it', 'Points square doubles, or lose 30'],
+  };
+  function openPw() {
+    if (S.step !== 'question' || S.shown) return;
+    var q = question(), me = picker();
+    $('pwTitle').textContent = me.name + ': power-ups';
+    $('pwGrid').innerHTML = L.POWERS.map(function (p) {
+      var used = L.powerUsed(S.powers, me.id, p), why = '';
+      if (used) why = 'Used';
+      else if (p === 'fifty' && (!L.fiftyPool(q).length || S.gone.length)) why = 'Not for this question';
+      else if (p === 'time' && !S.answerSecs) why = 'Needs the answer timer';
+      var on = p === 'risk' && S.risk && !used, label = p === 'time' ? '+' + CFG.powers.time + ' s' : PW[p][0];
+      return '<button class="btn pw ' + p + (on ? ' on' : '') + (used ? ' used' : '') + '" data-pw="' + p + '"' + (why ? ' disabled' : '') + ' aria-pressed="' + on + '">' + ICON[p] + '<b>' + label + (on ? ': ON' : '') + '</b><small>' + (why || PW[p][1]) + '</small></button>';
+    }).join('');
+    $('pwBack').hidden = false;
+  }
+  function closePw() { $('pwBack').hidden = true; }
+  $('pwClose').addEventListener('click', closePw);
+  $('pwBack').addEventListener('click', function (e) { if (e.target === this) closePw(); });
+  $('pwGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pw]');
+    if (!b || b.disabled) return;
+    unlockAudio(); closePw();
+    var p = b.dataset.pw, me = picker();
+    if (p === 'fifty') {
+      S.gone = L.fifty(question(), Math.random); S.powers = L.usePower(S.powers, me.id, 'fifty');
+      tone([523, 392], 0.1, 0.2, 0.3); KruFx.flash({ art: ICON.fifty, title: '50/50!', sub: 'Two wrong answers are gone', mood: 'magic' }); save(); render();
+    } else if (p === 'time') {
+      answerLeft = Math.max(0, answerLeft) + CFG.powers.time; answerEnd = Date.now() + answerLeft * 1000;
+      S.powers = L.usePower(S.powers, me.id, 'time');
+      tone([660, 880, 1047], 0.08, 0.2, 0.3); KruFx.flash({ art: ICON.time, title: '+' + CFG.powers.time + ' seconds', sub: me.name, mood: 'magic' }); save(); render();
+    } else if (p === 'risk') {
+      S.risk = !S.risk;
+      if (S.risk) { tone([392, 523, 659], 0.08, 0.2, 0.3); KruFx.flash({ art: ICON.risk, title: 'RISK IT!', sub: 'Double on a points square. Wrong: lose ' + CFG.powers.riskLoss, mood: 'boom' }); }
+      save(); render();
+    } else if (p === 'free') {
+      S.history = L.remember(S.history, S);
+      S.powers = L.usePower(S.powers, me.id, 'free'); save();
+      show({ art: ICON.free, title: 'FREE PLAY!', sub: me.name + ' counts as right', mood: 'good', then: function () { judge(true, true); } });
+    }
   });
   $('more').addEventListener('click', openMenu);
   $('menuClose').addEventListener('click', closeMenu);
@@ -382,6 +511,7 @@
     var btn = this;
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
     clearTimeout(flipTimer); flip = null; peeking = false; answerEnd = 0;
+    waiting = false; holdAsk = false; pendingAsk = false; who = '';
     S.scores = {};
     S = fresh(S);
     S.introDone = true;
@@ -391,7 +521,7 @@
   function fresh(old) {
     var d = CFG.defaults, o = old || {};
     return {
-      v: 1, bank: o.bank || BANKS[0].id, started: false, step: 'start', grid: o.grid || d.grid, tiersOff: o.tiersOff || {},
+      v: 2, bank: o.bank || BANKS[0].id, started: false, step: 'start', grid: o.grid || d.grid, tiersOn: o.tiersOn || {}, who: o.who === undefined ? d.who : o.who, mpicked: {}, powers: {}, gone: [], risk: false,
       typhoon: o.typhoon || d.typhoon, passOnMiss: o.passOnMiss === undefined ? d.passOnMiss : o.passOnMiss,
       answerSecs: o.answerSecs === undefined ? d.answerSecs : o.answerSecs, minutes: o.minutes === undefined ? d.minutes : o.minutes,
       gameLeft: 0, timeUp: false, scores: {}, shields: {}, opened: {}, used: [], q: null, bonusQ: null, pending: null,
@@ -426,7 +556,7 @@
       CFG = got[0]; BANKS = got[1]; SCHEMA = got[2]; INTRO = got[3].intro;
       players = Kru.allTeams().filter(function (t) { return !t.teacher; }).slice(0, CFG.teams.max);
       var saved = session.resume;
-      S = saved && saved.v === 1 && CFG.grids[saved.grid] ? saved : fresh();
+      S = saved && saved.v === 2 && CFG.grids[saved.grid] ? saved : fresh();
       return loadBank(S.bank).then(function () {
         if (S.started) under = L.layout(grid(), S.opened, Math.random);
         startAnswerClock();

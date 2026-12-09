@@ -31,7 +31,15 @@ interface Api {
   undo(g: Game): Game | null
   ranking(s: Scores, order: string[]): { id: string; points: number; rank: number }[]
   placePoints(s: Scores, order: string[], table: number[]): { teamId: string; points: number }[]
+  POWERS: string[]
+  powerUsed(p: Powers, id: string, name: string): boolean
+  powerLeft(p: Powers, id: string): number
+  usePower(p: Powers, id: string, name: string): Powers
+  fiftyPool(q: Q): string[]
+  fifty(q: Q, random: () => number): string[]
+  bump(s: Scores, id: string, n: number): Scores
 }
+type Powers = Record<string, Record<string, boolean>>
 const mod = { exports: {} as unknown as Api }
 new Function('module', read('public/games/typhoon/logic.js'))(mod)
 const T = mod.exports
@@ -287,6 +295,44 @@ describe('Typhoon: undo and the winners', () => {
     expect(saved({ t1: 90, t2: 90, t3: 10 }, order)).toEqual({ t1: 5, t2: 5, t3: 2 })
     expect(saved({}, order)).toEqual({ t1: 0, t2: 0, t3: 0 })
     expect(read('public/games/typhoon/app.js')).not.toContain('Kru.score(')
+  })
+})
+
+describe('Typhoon: power-ups and menu', () => {
+  const mc = bank.questions.find((q) => q.type === 'mc') as Q
+  const referent = bank.questions.find((q) => q.type === 'referent' && (q.chips as string[]).length >= 4) as Q | undefined
+  it('has four power-ups, one of each per team', () => {
+    expect(T.POWERS).toEqual(['fifty', 'time', 'free', 'risk'])
+    let p: Powers = {}
+    expect(T.powerLeft(p, 't1')).toBe(4)
+    p = T.usePower(p, 't1', 'free')
+    expect(T.powerUsed(p, 't1', 'free')).toBe(true)
+    expect(T.powerUsed(p, 't2', 'free')).toBe(false)
+    expect(T.powerLeft(p, 't1')).toBe(3)
+  })
+  it('50/50 hides two wrong answers and never the right one', () => {
+    for (let i = 0; i < 20; i++) {
+      const gone = T.fifty(mc, Math.random)
+      expect(gone).toHaveLength(2)
+      expect(gone).not.toContain(mc.answer_letter)
+      expect(new Set(gone).size).toBe(2)
+    }
+    if (referent) expect(T.fifty(referent, Math.random)).not.toContain(referent.answer)
+  })
+  it('50/50 does nothing on questions without four choices', () => {
+    for (const q of bank.questions.filter((x) => x.type === 'tf' || x.type === 'fill' || x.type === 'fix')) expect(T.fifty(q, Math.random)).toEqual([])
+  })
+  it('Risk it can take points but never goes below 0', () => {
+    expect(T.bump({ t1: 50 }, 't1', -30)).toEqual({ t1: 20 })
+    expect(T.bump({ t1: 20 }, 't1', -30)).toEqual({ t1: 0 })
+    expect(T.bump({}, 't1', 20)).toEqual({ t1: 20 })
+  })
+  it('levels are chosen, not removed; the timers use the shared controls', () => {
+    const app = read('public/games/typhoon/app.js')
+    expect(app).not.toContain('tiersOff')
+    expect(app).toContain('KruMenu.timer(')
+    expect(app).toContain('KruMenu.stepper(')
+    expect(app).toContain('KruPicker.member(')
   })
 })
 
