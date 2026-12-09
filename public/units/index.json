@@ -158,6 +158,19 @@
       ]
     },
     {
+      "id": "m3-english-reported-requests-commands",
+      "level": "M.3",
+      "course": "M.3 English",
+      "title": "English: Reported Speech: Requests and Commands",
+      "games": [
+        "quiz-battle",
+        "race-board",
+        "quiz-island",
+        "fortress",
+        "typhoon"
+      ]
+    },
+    {
       "id": "trivia",
       "level": "any",
       "course": "Trivia",
