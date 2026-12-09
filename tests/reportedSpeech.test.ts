@@ -158,7 +158,7 @@ describe('One-Word Story writing relay', () => {
 // Reported Questions (30) and the mixed bag (50) for M.3 (Henry, Nov 25).
 describe('Reported questions + mixed bag packs', () => {
   const load = (id: string) => JSON.parse(readFileSync(new URL(`../public/units/${id}.json`, import.meta.url), 'utf8')) as { games: string[]; sets: { name: string; questions: { q: string; choices?: string[]; answer: number | string; tier: string }[] }[] }
-  for (const [id, n] of [['m3-english-reported-questions', 30], ['m3-english-reported-mixed', 50]] as const) {
+  for (const [id, n] of [['m3-english-reported-questions', 30], ['m3-english-reported-mixed', 110]] as const) {
     it(`${id}: ${n} questions, tiers, valid answers, spread, American spelling, shown for M.3 in every quiz game`, () => {
       const qs = load(id).sets.flatMap((s) => s.questions)
       expect(qs).toHaveLength(n)
