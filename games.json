@@ -465,7 +465,7 @@
     "slug": "typhoon",
     "title": "Typhoon",
     "file": "public/games/typhoon/index.html",
-    "description": "A team review quiz on a 5×5 or 6×6 grid, answered out loud. Right = call a square: points, or a Typhoon, Steal, Swap, Double, Shield, Bonus or Gift. Unit 7 pronoun questions in four levels.",
+    "description": "A team review quiz on a 5×5 or 6×6 grid, answered out loud. Right = call a square: points, or a trap or lucky square. Works with every question pack, easy to impossible.",
     "levels": [],
     "type": "team quiz",
     "minutes": 25,
@@ -481,6 +481,7 @@
       6
     ],
     "status": "ready",
-    "section": "quizzes"
+    "section": "quizzes",
+    "units": true
   }
 ]

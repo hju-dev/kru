@@ -386,7 +386,7 @@
       : (q.hint && q.type === 'fill' && !hintShown ? '<button class="btn" data-act="hint">Hint</button>' : '') +
         (!bonus ? '<button class="btn pwbtn" data-act="power"' + (L.powerLeft(S.powers, picker().id) ? '' : ' disabled') + '>Power-ups <b>' + L.powerLeft(S.powers, picker().id) + '</b></button>' : '') + '<span class="grow"></span>' +
         (pass ? '<button class="btn no" data-act="no">✗ Pass it on</button>' : '') + '<button class="btn reveal" data-act="reveal">Reveal</button>';
-    return '<div class="meta"><span class="tier ' + q.difficulty + '">' + NAMES[q.difficulty] + '</span>' + (S.risk && !bonus ? '<span class="riskchip">Risk it</span>' : '') + '<span class="task">' + (bonus ? 'BONUS +' + CFG.effects.bonus.points + ' · ' : '') + TASK[q.type] + '</span></div>' +
+    return '<div class="meta"><span class="tier ' + q.difficulty + '">' + NAMES[q.difficulty] + '</span>' + (S.risk && !bonus ? '<span class="riskchip">Risk it</span>' : '') + '<span class="task">' + (bonus ? 'BONUS +' + CFG.effects.bonus.points + ' · ' : '') + (q.task || TASK[q.type]) + '</span></div>' +
       '<div class="qa"><div class="prompt">' + prompt + '</div>' + body + answer + '</div>' +
       '<div class="actions">' + buttons + '</div>';
   }
@@ -569,6 +569,22 @@
     });
   }
 
+  /** The questions for this game: Unit 7 pronouns (the built-in bank, also with no choice), or any pack picked on the Sets
+   *  screen (a lesson unit or one of its sets, Quiz Grand Prix, Battle of Wits topics, the Sheet). */
+  function loadQuestions(session) {
+    var key = session.setKey || (session.unit ? 'unit' : 'u7');
+    if (key === 'u7') return loadBank(BANKS[0].id);
+    var level = session.level || 'M.2';
+    return Promise.all([KruQuiz.load(level, session), key === 'bank' ? getJson('/games/race-board/content.json') : null]).then(function (got) {
+      var qs = got[1] && got[1].questions ? got[1].questions[got[1].questions[level] ? level : 'M.2'] || [] : [];
+      var deck = L.deckFor(key, { unit: got[0].unit, builtIn: got[0].builtIn, fromSheet: got[0].fromSheet, bank: qs });
+      if (!deck.length) throw new Error('bank:This question set has no questions for this class');
+      QUESTIONS = deck; BYID = {};
+      QUESTIONS.forEach(function (q) { BYID[q.id] = q; });
+      S.bank = key;
+    });
+  }
+
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tick(); });
   window.addEventListener('resize', function () { if (S) fit(); });
   window.addEventListener('pagehide', function () { clearInterval(clock); clearTimeout(flipTimer); });
@@ -586,7 +602,7 @@
       players = Kru.allTeams().filter(function (t) { return !t.teacher; }).slice(0, CFG.teams.max);
       var saved = session.resume;
       S = saved && saved.v === 2 && CFG.grids[saved.grid] ? saved : fresh();
-      return loadBank(S.bank).then(function () {
+      return loadQuestions(session).then(function () {
         if (S.started) under = L.layout(grid(), S.opened, Math.random);
         startAnswerClock();
         KruEnd.setup({ standings: function () { return players.map(function (t) { return { name: t.name, points: pts(t.id) }; }); } });
