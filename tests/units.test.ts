@@ -57,8 +57,9 @@ describe('units', () => {
 describe('picking a unit', () => {
   it('only games that use a unit offer the choice', () => {
     const withUnits = games.filter((g) => (g as { units?: boolean }).units).map((g) => g.slug).sort()
-    expect(withUnits).toEqual(['fortress', 'hot-seat-vocab', 'quiz-battle', 'quiz-island', 'race-board', 'tag-team-debate', 'typhoon'])
+    expect(withUnits).toEqual(['fortress', 'hot-seat-vocab', 'message-relay', 'quiz-battle', 'quiz-island', 'race-board', 'tag-team-debate', 'typhoon'])
     for (const slug of withUnits) {
+      if (slug === 'message-relay') continue // its pack is a list of cards: the game fetches the file itself (no quiz engine)
       const html = read(`public/games/${slug}/index.html`)
       expect(html, slug).toContain('/games/shared/kru-quiz.js')
     }

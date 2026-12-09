@@ -368,7 +368,7 @@ describe('Typhoon: every question pack', () => {
     const fs = await import('node:fs')
     const index = JSON.parse(fs.readFileSync('public/units/index.json', 'utf8')).units as { id: string; games?: string[] }[]
     for (const u of index) {
-      if (u.games && !u.games.includes('hot-seat-vocab')) expect(u.games, u.id).toContain('typhoon')
+      if (u.games && !u.games.includes('hot-seat-vocab') && !u.games.includes('message-relay')) expect(u.games, u.id).toContain('typhoon')
       const unit = JSON.parse(fs.readFileSync(`public/units/${u.id}.json`, 'utf8'))
       const d = T.deckFor('unit', { unit, builtIn: [], fromSheet: [], bank: [] } as never) as { type: string; options?: string[]; answer_letter?: string; answer: string; prompt: string }[]
       for (const q of d) {

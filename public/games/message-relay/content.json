@@ -1,0 +1,23 @@
+{
+  "intro": [
+    {
+      "title": "Message Relay",
+      "text": ["The whole class plays together.", "A Messenger says the message as reported speech."],
+      "example": { "label": "Card", "big": "Please close the door.", "tag": "Ann to Bob", "result": "Ann asked Bob to close the door." }
+    },
+    {
+      "title": "Request or command?",
+      "text": ["Please = a request. No please = a command."],
+      "example": { "rows": [["Request (please)", "asked + person + (not) to + verb"], ["Command", "told + person + (not) to + verb"]] }
+    },
+    {
+      "title": "Win points together",
+      "text": ["Every point goes to the whole class.", "Reach 24 points as a class."],
+      "example": { "rows": [["Correct", "+2"], ["Almost, then correct", "+1"], ["Miss, then the Helper is correct", "+1"]] }
+    }
+  ],
+  "reminder": [
+    ["Request (please)", "asked + person + (not) to + verb"],
+    ["Command", "told + person + (not) to + verb"]
+  ]
+}
