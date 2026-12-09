@@ -18,7 +18,7 @@
 .rail { flex: 0 0 118px; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
 .score {
   flex: 1 1 0; min-height: 0; max-height: 62px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px;
-  border-radius: 12px; border: 2px solid var(--line); border-left: 6px solid var(--c); background: var(--panel);
+  border-radius: 12px; border: 2px solid var(--line); background: var(--panel);
 }
 .score b { margin-left: auto; font: 500 22px/1 var(--mono); font-variant-numeric: tabular-nums; }
 .score .sh { font-size: 18px; width: 1.2em; }
