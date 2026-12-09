@@ -13,6 +13,7 @@ interface Game { scores: Scores; shields: Shields; order: string[]; opened?: Rec
 type Off = Record<string, boolean>
 interface Config { grids: Record<string, Grid>; effects: Record<string, Record<string, number>>; rotateTypes: string[]; defaults: Record<string, unknown> }
 interface Api {
+  deckFor(key: string, src: { unit?: unknown; builtIn?: unknown[]; fromSheet?: unknown[]; bank?: unknown[] }): { id: string; difficulty: string; type: string; answer: string; prompt: string; answer_letter?: string; explanation?: string; options?: string[] }[]
   rng(seed: number): () => number
   coords(size: number): string[]
   parseCoord(t: string, size: number): { col: number; row: number; index: number } | null
@@ -326,6 +327,55 @@ describe('Typhoon: more traps and lucky squares', () => {
   it('the new tiles are on both boards', () => {
     for (const g of [g5, g6]) for (const t of ['lightning', 'freeze', 'treasure', 'goagain']) expect(g.specials[t]).toBeGreaterThan(0)
     expect(g6.specials.recharge).toBe(1)
+  })
+})
+
+describe('Typhoon: every question pack', () => {
+  const src = {
+    unit: { sets: [{ name: 'Set A', questions: [
+      { q: 'Pick one', choices: ['a', 'b', 'c', 'd'], answer: 2, tier: 'hard', why: 'Because c.' },
+      { q: 'Is it so?', choices: ['True', 'False'], answer: 1 },
+      { q: 'Say it', answer: 'the model answer', double: true },
+    ] }, { name: 'Set B', questions: [{ q: 'Second', choices: ['x', 'y', 'z'], answer: 0, read_aloud: 'Say this.' }] }] },
+    builtIn: [{ name: 'Topic', questions: [{ q: 'Built in', choices: ['1', '2', '3', '4'], answer: 3 }] }],
+    fromSheet: [{ name: 'Mine', questions: [{ q: 'Sheet', choices: ['p', 'q'], answer: 1 }] }],
+    bank: [{ q: 'Bank', choices: ['1', '2', '3', '4'], answer: 0 }],
+  } as never
+  it('a multiple-choice question becomes mc with the right letter and text', () => {
+    const q = T.deckFor('unit', src)[0]
+    expect(q).toMatchObject({ type: 'mc', answer_letter: 'C', answer: 'c', difficulty: 'hard', explanation: 'Because c.' })
+  })
+  it('True/False becomes tf; no choices becomes a said/written answer', () => {
+    const d = T.deckFor('unit', src)
+    expect(d[1]).toMatchObject({ type: 'tf', answer: 'False', difficulty: 'regular' })
+    expect(d[2]).toMatchObject({ type: 'fill', answer: 'the model answer', difficulty: 'hard' })
+  })
+  it('decks: whole unit, one set, built in, bank and Sheet', () => {
+    expect(T.deckFor('unit', src)).toHaveLength(4)
+    expect(T.deckFor('unit:Set B', src)[0].explanation).toBe('Read aloud: Say this.')
+    expect(T.deckFor('qb-all', src)).toHaveLength(1)
+    expect(T.deckFor('qb:Topic', src)[0].answer_letter).toBe('D')
+    expect(T.deckFor('bank', src)[0].difficulty).toBe('regular')
+    expect(T.deckFor('sheet:Mine', src)[0].type).toBe('mc')
+    expect(T.deckFor('unit:Nope', src)).toEqual([])
+  })
+  it('ids are unique and stable', () => {
+    const ids = T.deckFor('unit', src).map((q: { id: string }) => q.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(T.deckFor('unit', src).map((q: { id: string }) => q.id)).toEqual(ids)
+  })
+  it('every real unit pack turns into valid questions, and every pack lists typhoon', async () => {
+    const fs = await import('node:fs')
+    const index = JSON.parse(fs.readFileSync('public/units/index.json', 'utf8')).units as { id: string; games?: string[] }[]
+    for (const u of index) {
+      if (u.games && !u.games.includes('hot-seat-vocab')) expect(u.games, u.id).toContain('typhoon')
+      const unit = JSON.parse(fs.readFileSync(`public/units/${u.id}.json`, 'utf8'))
+      const d = T.deckFor('unit', { unit, builtIn: [], fromSheet: [], bank: [] } as never) as { type: string; options?: string[]; answer_letter?: string; answer: string; prompt: string }[]
+      for (const q of d) {
+        expect(q.prompt && q.answer, u.id).toBeTruthy()
+        if (q.type === 'mc') expect(q.options![ 'ABCD'.indexOf(q.answer_letter!) ], u.id).toBe(q.answer)
+      }
+    }
   })
 })
 

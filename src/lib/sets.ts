@@ -36,7 +36,7 @@ export interface SetOption {
 }
 
 /** Quiz Island and Point 1-4 pick a "deck"; the Battle games pick a "set". Both are listed here. */
-export const SET_GAMES = ['quiz-island', 'fortress', 'quiz-battle', 'battle-of-readers']
+export const SET_GAMES = ['quiz-island', 'fortress', 'quiz-battle', 'battle-of-readers', 'typhoon']
 
 const cache = new Map<string, Promise<unknown>>()
 function getJson<T>(url: string): Promise<T> {
@@ -127,6 +127,12 @@ export async function loadSets(slug: string, level: Level, className: string, sh
   const bankContent = await getJson<{ questions?: Record<string, unknown[]> }>('/games/race-board/content.json')
   const bank = bankContent.questions?.[bankContent.questions[lv] ? lv : 'M.2'] ?? []
   const out: SetOption[] = []
+  if (slug === 'typhoon') {
+    // Typhoon's own Unit 7 pronoun bank (shown in the game as "u7"), then every pack like Quiz Island
+    const u7 = await getJson<{ count?: number; questions?: unknown[] }>('/games/typhoon/banks/unit7.json')
+    const n = u7.count ?? u7.questions?.length ?? 0
+    out.push({ key: 'u7', group: 'Typhoon', label: 'Unit 7: pronouns', sub: `${n} questions, easy to impossible`, preview: { items: [], note: `${n} questions about pronouns and who or what they point to, in four levels.` } })
+  }
   for (const { id, unit } of units) {
     const all = (unit.sets ?? []).reduce((n, s) => n + (s.questions?.length ?? 0), 0)
     out.push({ key: 'unit', unit: id, group: unit.title, label: `Unit: ${unit.title}`, sub: `${all} questions`, preview: prev(unit.sets ?? []) })

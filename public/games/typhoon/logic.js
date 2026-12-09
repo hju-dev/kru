@@ -292,7 +292,40 @@
   /** Adds (or takes away) points; a score never goes below 0. */
   function bump(scores, id, n) { var next = Object.assign({}, scores); next[id] = Math.max(0, (next[id] || 0) + n); return next; }
 
+  // ---------- question packs (Henry, Dec 9: every Kru question pack works in Typhoon) ----------
+  /** A question from a unit, the built-in sets, the Quiz Grand Prix bank or the Sheet -> a Typhoon question.
+   *  A-D choices = mc (True/False = tf); no choices = said or written out loud, the answer shows on Reveal. */
+  function fromPack(q, set, id, bank) {
+    var ch = Array.isArray(q.choices) ? q.choices.map(String) : null;
+    var tier = LEVELS.indexOf(q.tier) >= 0 ? q.tier : bank ? 'regular' : (q.double || !ch ? 'hard' : 'regular');
+    var out = { id: id, skill: 'grammar', lesson: 'L1', difficulty: tier, prompt: String(q.q), set: set || '' };
+    var why = [q.why, q.read_aloud ? 'Read aloud: ' + q.read_aloud : ''].filter(Boolean).join(' ');
+    if (why) out.explanation = why;
+    var isTf = ch && ch.length === 2 && ch.map(function (c) { return c.toLowerCase(); }).sort().join() === 'false,true';
+    if (isTf) { out.type = 'tf'; out.answer = ch[q.answer].toLowerCase() === 'true' ? 'True' : 'False'; }
+    else if (ch && ch.length >= 2 && ch.length <= 4) { out.type = 'mc'; out.options = ch; out.answer_letter = 'ABCD'.charAt(q.answer); out.answer = ch[q.answer]; }
+    else { out.type = 'fill'; out.task = 'Say it or write it'; out.answer = ch ? String(ch[q.answer]) : String(q.answer); }
+    return out;
+  }
+  /** The questions of one deck key (the keys Quiz Island uses: unit, unit:<set>, bank, qb-all, qb:<set>, sheet:<set>).
+   *  src = { unit: {sets}, builtIn: [{name, questions}], fromSheet: [...], bank: [questions] }. */
+  function deckFor(key, src) {
+    var lists = [], bank = false, m;
+    var all = function (sets) { return (sets || []).map(function (x) { return { set: x.name, qs: x.questions }; }); };
+    var one = function (sets, name) { return all((sets || []).filter(function (x) { return x.name === name; })); };
+    if (key === 'unit') lists = all(src.unit && src.unit.sets);
+    else if ((m = /^unit:(.*)$/.exec(key))) lists = one(src.unit && src.unit.sets, m[1]);
+    else if (key === 'bank') { lists = [{ set: '', qs: src.bank || [] }]; bank = true; }
+    else if (key === 'qb-all') lists = all(src.builtIn);
+    else if ((m = /^qb:(.*)$/.exec(key))) lists = one(src.builtIn, m[1]);
+    else if ((m = /^sheet:(.*)$/.exec(key))) lists = one(src.fromSheet, m[1]);
+    var out = [];
+    lists.forEach(function (l) { (l.qs || []).forEach(function (q) { out.push(fromPack(q, l.set, key + '#' + out.length, bank)); }); });
+    return out;
+  }
+
   var api = {
+    fromPack: fromPack, deckFor: deckFor,
     LEVELS: LEVELS, rng: rng, shuffle: shuffle, coords: coords, parseCoord: parseCoord, bag: bag, layout: layout,
     validate: validate, pronounParts: pronounParts, remaining: remaining, counts: counts, shortfall: shortfall, pick: pick, turnsLeft: turnsLeft,
     targets: targets, apply: apply, bonus: bonus, remember: remember, undo: undo, ranking: ranking, placePoints: placePoints,

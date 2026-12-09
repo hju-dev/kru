@@ -16,7 +16,8 @@
         "fortress",
         "quiz-battle",
         "quiz-island",
-        "race-board"
+        "race-board",
+        "typhoon"
       ]
     },
     {
@@ -34,7 +35,8 @@
         "fortress",
         "quiz-battle",
         "quiz-island",
-        "race-board"
+        "race-board",
+        "typhoon"
       ]
     },
     {
@@ -55,7 +57,8 @@
       "course": "M.3 Communication",
       "title": "Unit 8 L1: Regret & Forgiveness",
       "games": [
-        "quiz-battle"
+        "quiz-battle",
+        "typhoon"
       ],
       "classes": [
         "M.3/2",
@@ -68,7 +71,8 @@
       "course": "M.3 Communication",
       "title": "Unit 8 L2: I wish / If only",
       "games": [
-        "quiz-battle"
+        "quiz-battle",
+        "typhoon"
       ],
       "classes": [
         "M.3/2",
@@ -94,7 +98,8 @@
       "course": "M.3 Communication",
       "title": "Unit 8 Review: Lessons 1 to 4",
       "games": [
-        "quiz-battle"
+        "quiz-battle",
+        "typhoon"
       ],
       "classes": [
         "M.3/2",
@@ -109,7 +114,8 @@
       "games": [
         "quiz-battle",
         "race-board",
-        "quiz-island"
+        "quiz-island",
+        "typhoon"
       ]
     },
     {
@@ -121,7 +127,8 @@
         "fortress",
         "quiz-battle",
         "quiz-island",
-        "race-board"
+        "race-board",
+        "typhoon"
       ]
     },
     {
@@ -133,7 +140,8 @@
         "quiz-battle",
         "race-board",
         "quiz-island",
-        "fortress"
+        "fortress",
+        "typhoon"
       ]
     },
     {
@@ -145,7 +153,8 @@
         "quiz-battle",
         "race-board",
         "quiz-island",
-        "fortress"
+        "fortress",
+        "typhoon"
       ]
     },
     {
@@ -157,7 +166,8 @@
         "quiz-battle",
         "race-board",
         "quiz-island",
-        "fortress"
+        "fortress",
+        "typhoon"
       ]
     }
   ]
