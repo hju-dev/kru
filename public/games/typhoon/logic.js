@@ -207,6 +207,20 @@
         result.amount = effects.shield.extraPoints;
         set(me, of(me) + result.amount);
       } else shields[me] = true;
+    } else if (tile === 'lightning') {
+      if (shields[me]) { delete shields[me]; result.blocked = true; }
+      else { result.amount = Math.min(effects.lightning.amount, of(me)); result.none = !result.amount; set(me, of(me) - result.amount); }
+    } else if (tile === 'freeze') {
+      if (shields[me]) { delete shields[me]; result.blocked = true; } else result.skip = true; // the team misses its next turn
+    } else if (tile === 'treasure') {
+      result.amount = effects.treasure.points;
+      set(me, of(me) + result.amount);
+    } else if (tile === 'goagain') {
+      result.again = true; // the team picks another square, no question
+    } else if (tile === 'recharge') {
+      var spent = POWERS.filter(function (p) { return powerUsed(game.powers, me, p); });
+      if (spent.length) result.restore = spent[0]; // one power-up comes back
+      else { result.amount = effects.recharge.points; set(me, of(me) + result.amount); }
     } else if (tile === 'gift') {
       if (targets(tile, scores, game.order, me).indexOf(target) < 0) result.none = true;
       else {
@@ -225,7 +239,7 @@
   }
 
   // ---------- undo and the end ----------
-  var KEPT = ['scores', 'shields', 'opened', 'used', 'q', 'rot', 'turn', 'passed', 'shown', 'step', 'pending', 'bonusQ', 'powers', 'gone', 'risk'];
+  var KEPT = ['scores', 'shields', 'opened', 'used', 'q', 'rot', 'turn', 'passed', 'shown', 'step', 'pending', 'bonusQ', 'powers', 'gone', 'risk', 'skip'];
   var DEPTH = 12;
   /** Call before a ✓ or ✗ is counted. */
   function remember(history, game) {

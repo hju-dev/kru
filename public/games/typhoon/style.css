@@ -153,3 +153,7 @@
 .ty ~ .backdrop .menu .ktimer output { min-width: 0; padding: 0 8px; font-size: 22px; }
 .pw-menu { overflow-x: hidden; }
 .btn.pw small { white-space: normal; }
+
+/* traps and lucky squares */
+.sq.open.wild.trap { background: #4a1f3a; border-color: var(--coral); }
+.sq.open.wild.boon { background: #3a3410; border-color: var(--gold); }
