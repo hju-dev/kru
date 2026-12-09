@@ -246,10 +246,21 @@
     return list;
   }
 
+  /**
+   * What Kru saves for each team: points for its place, not the big game score.
+   * Tied teams both get the shared place; places past the list get its last number;
+   * a game where nobody has a point gives nothing.
+   */
+  function placePoints(scores, order, table) {
+    var list = ranking(scores, order);
+    var played = list.some(function (t) { return t.points > 0; });
+    return list.map(function (t) { return { teamId: t.id, points: played ? table[Math.min(t.rank, table.length) - 1] : 0 }; });
+  }
+
   var api = {
     LEVELS: LEVELS, rng: rng, shuffle: shuffle, coords: coords, parseCoord: parseCoord, bag: bag, layout: layout,
     validate: validate, pronounParts: pronounParts, remaining: remaining, counts: counts, shortfall: shortfall, pick: pick, turnsLeft: turnsLeft,
-    targets: targets, apply: apply, bonus: bonus, remember: remember, undo: undo, ranking: ranking,
+    targets: targets, apply: apply, bonus: bonus, remember: remember, undo: undo, ranking: ranking, placePoints: placePoints,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.TyphoonLogic = api;

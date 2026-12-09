@@ -30,6 +30,7 @@ interface Api {
   remember(history: unknown[], g: Game): unknown[]
   undo(g: Game): Game | null
   ranking(s: Scores, order: string[]): { id: string; points: number; rank: number }[]
+  placePoints(s: Scores, order: string[], table: number[]): { teamId: string; points: number }[]
 }
 const mod = { exports: {} as unknown as Api }
 new Function('module', read('public/games/typhoon/logic.js'))(mod)
@@ -276,6 +277,16 @@ describe('Typhoon: undo and the winners', () => {
   it('ties share the place', () => {
     expect(T.ranking({ t1: 50, t2: 90, t3: 90 }, order).map((t) => [t.id, t.rank])).toEqual([['t2', 1], ['t3', 1], ['t1', 3]])
     expect(T.ranking({}, order).map((t) => t.rank)).toEqual([1, 1, 1])
+  })
+  it('saves place points 5/3/2/1, never the game score', () => {
+    const table = (config as unknown as { placePoints: number[] }).placePoints
+    const six = ['t1', 't2', 't3', 't4', 't5', 't6']
+    const saved = (s: Scores, o = six) => Object.fromEntries(T.placePoints(s, o, table).map((t) => [t.teamId, t.points]))
+    expect(table).toEqual([5, 3, 2, 1])
+    expect(saved({ t1: 300, t2: 200, t3: 100, t4: 50, t5: 20, t6: 0 })).toEqual({ t1: 5, t2: 3, t3: 2, t4: 1, t5: 1, t6: 1 })
+    expect(saved({ t1: 90, t2: 90, t3: 10 }, order)).toEqual({ t1: 5, t2: 5, t3: 2 })
+    expect(saved({}, order)).toEqual({ t1: 0, t2: 0, t3: 0 })
+    expect(read('public/games/typhoon/app.js')).not.toContain('Kru.score(')
   })
 })
 
