@@ -1,0 +1,708 @@
+{
+  "id": "m3-english-reported-requests-commands",
+  "level": "M.3",
+  "course": "M.3 English",
+  "title": "English: Reported Speech: Requests and Commands",
+  "games": [
+    "quiz-battle",
+    "race-board",
+    "quiz-island",
+    "fortress",
+    "typhoon"
+  ],
+  "source": "Written for Henry (Dec 9): 60 questions on reported requests (asked ... to) and commands (told ... to), positive and negative, with pronoun and time-word changes. Multiple choice and write-it answers. American English. Every question has a tier.",
+  "sets": [
+    {
+      "name": "Asked or told?",
+      "questions": [
+        {
+          "q": "\"Please open the door,\" Sam said to Lee. -> Sam ___ Lee to open the door.",
+          "choices": [
+            "asked",
+            "said",
+            "spoke",
+            "made"
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "easy",
+          "why": "Please makes it a request: asked."
+        },
+        {
+          "q": "\"Stand up,\" the teacher said to us. -> The teacher ___ us to stand up.",
+          "choices": [
+            "said",
+            "told",
+            "spoke",
+            "talked"
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "easy",
+          "why": "A command: told + person + to + verb."
+        },
+        {
+          "q": "\"Please help me,\" Mia said to Ben. -> Mia asked Ben ___ her.",
+          "choices": [
+            "help",
+            "helping",
+            "to help",
+            "that help"
+          ],
+          "answer": 2,
+          "double": false,
+          "tier": "easy",
+          "why": "asked + person + to + verb."
+        },
+        {
+          "q": "\"Close the window,\" Dad said to me. -> Dad told me ___ the window.",
+          "choices": [
+            "close",
+            "closing",
+            "that close",
+            "to close"
+          ],
+          "answer": 3,
+          "double": false,
+          "tier": "easy",
+          "why": "told + person + to + verb."
+        },
+        {
+          "q": "Which one is a request?",
+          "choices": [
+            "\"Please open the door.\"",
+            "\"Open the door.\"",
+            "\"Don't open the door.\"",
+            "\"The door is open.\""
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "easy",
+          "why": "A request is polite: please, could you, would you."
+        },
+        {
+          "q": "Which one is a command?",
+          "choices": [
+            "\"Could you please wait?\"",
+            "\"Wait here.\"",
+            "\"Would you mind waiting?\"",
+            "\"Please wait.\""
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "easy",
+          "why": "A command is a direct order, with no please."
+        },
+        {
+          "q": "\"Don't run,\" the guard told the kids. -> The guard told the kids ___ run.",
+          "choices": [
+            "to not",
+            "don't",
+            "not to",
+            "no to"
+          ],
+          "answer": 2,
+          "double": false,
+          "tier": "easy",
+          "why": "Negative: not to + verb."
+        },
+        {
+          "q": "\"Please don't shout,\" Ann asked us. -> Ann asked us ___ shout.",
+          "choices": [
+            "to don't",
+            "don't",
+            "no to",
+            "not to"
+          ],
+          "answer": 3,
+          "double": false,
+          "tier": "easy",
+          "why": "Negative request: asked + person + not to + verb."
+        },
+        {
+          "q": "After asked + person or told + person, the verb is in this form:",
+          "choices": [
+            "to + base verb",
+            "-ing form",
+            "past form",
+            "base verb only"
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "easy",
+          "why": "Reported requests and commands use to + verb."
+        },
+        {
+          "q": "\"Sit down,\" the teacher said to Tom. -> The teacher ___ Tom to sit down.",
+          "choices": [
+            "asked",
+            "told",
+            "spoke",
+            "talked"
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "easy",
+          "why": "No please, so it is an order: told."
+        },
+        {
+          "q": "\"Please give me a pen,\" Kim said to Joe. -> Kim asked ___ a pen.",
+          "choices": [
+            "Joe giving her",
+            "to Joe give her",
+            "Joe to give her",
+            "that Joe give her"
+          ],
+          "answer": 2,
+          "double": false,
+          "tier": "regular",
+          "why": "Person comes right after asked; me becomes her."
+        },
+        {
+          "q": "\"Don't touch my phone,\" Rob told Eve. -> Rob told Eve ___.",
+          "choices": [
+            "to not touch my phone",
+            "don't touch his phone",
+            "not touching his phone",
+            "not to touch his phone"
+          ],
+          "answer": 3,
+          "double": false,
+          "tier": "regular",
+          "why": "not to + verb, and my becomes his."
+        },
+        {
+          "q": "Which sentence is correct? (Say who you tell.)",
+          "choices": [
+            "The guard told us to stop.",
+            "The guard said us to stop.",
+            "The guard told to stop us.",
+            "The guard told us stop."
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "regular",
+          "why": "Say who: told + person + to + verb. Never said + person + to."
+        },
+        {
+          "q": "\"Turn off the lights,\" Mom told me. -> Mom told me ___.",
+          "choices": [
+            "turn off the lights",
+            "to turn off the lights",
+            "that I turn off the lights",
+            "for turning off the lights"
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "regular",
+          "why": "told + person + to + verb."
+        },
+        {
+          "q": "\"Please lend me your pen,\" Tia said to Dan. -> Tia asked Dan to lend her ___ pen.",
+          "choices": [
+            "your",
+            "my",
+            "his",
+            "her"
+          ],
+          "answer": 2,
+          "double": false,
+          "tier": "regular",
+          "why": "your (Dan's) becomes his."
+        },
+        {
+          "q": "\"Don't forget your homework,\" the teacher told us. -> The teacher told us not to forget ___ homework.",
+          "choices": [
+            "your",
+            "my",
+            "their",
+            "our"
+          ],
+          "answer": 3,
+          "double": false,
+          "tier": "regular",
+          "why": "your (our homework) becomes our."
+        },
+        {
+          "q": "\"Could you please carry this box?\" Lin asked Pat. -> Lin asked Pat to carry ___ box.",
+          "choices": [
+            "that",
+            "this",
+            "those",
+            "these"
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "regular",
+          "why": "this becomes that."
+        },
+        {
+          "q": "\"Come here,\" the nurse told me. -> The nurse told me to come ___.",
+          "choices": [
+            "here",
+            "there",
+            "then",
+            "that"
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "regular",
+          "why": "here becomes there."
+        },
+        {
+          "q": "\"Please wait now,\" Ed asked us. -> Ed asked us to wait ___.",
+          "choices": [
+            "now",
+            "today",
+            "then",
+            "here"
+          ],
+          "answer": 2,
+          "double": false,
+          "tier": "regular",
+          "why": "now becomes then."
+        },
+        {
+          "q": "Requests with please usually become ___ . Commands become ___ .",
+          "choices": [
+            "told ... asked",
+            "said ... said",
+            "asked ... asked",
+            "asked ... told"
+          ],
+          "answer": 3,
+          "double": false,
+          "tier": "regular",
+          "why": "Request = asked. Command = told."
+        },
+        {
+          "q": "\"Would you please not talk?\" Sue asked them. -> Sue asked them ___ talk.",
+          "choices": [
+            "not to",
+            "to not",
+            "don't",
+            "no to"
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "hard",
+          "why": "A polite negative request still ends with not to + verb."
+        },
+        {
+          "q": "\"Don't be late tomorrow,\" Dad told me. -> Dad told me not to be late ___.",
+          "choices": [
+            "tomorrow",
+            "the next day",
+            "the day before",
+            "yesterday"
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "hard",
+          "why": "tomorrow becomes the next day."
+        },
+        {
+          "q": "\"Please meet me here tonight,\" Amy asked Ray. -> Amy asked Ray to meet her ___.",
+          "choices": [
+            "here tonight",
+            "there tonight",
+            "there that night",
+            "here that night"
+          ],
+          "answer": 2,
+          "double": false,
+          "tier": "hard",
+          "why": "here becomes there, tonight becomes that night."
+        },
+        {
+          "q": "Which sentence is correct? (Negative command.)",
+          "choices": [
+            "He told me to don't go.",
+            "He didn't tell me to go not.",
+            "He told me not go.",
+            "He told me not to go."
+          ],
+          "answer": 3,
+          "double": false,
+          "tier": "hard",
+          "why": "not goes before to: not to + verb."
+        },
+        {
+          "q": "\"Stop talking right now!\" the teacher told us. -> The teacher told us to stop talking right ___.",
+          "choices": [
+            "then",
+            "now",
+            "there",
+            "today"
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "hard",
+          "why": "now becomes then."
+        },
+        {
+          "q": "Which sentence is NOT correct? (Look after asked.)",
+          "choices": [
+            "She asked me to help.",
+            "She asked me help.",
+            "She told me to help.",
+            "She told me not to help."
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "hard",
+          "why": "After asked + person you still need to + verb."
+        },
+        {
+          "q": "\"Please don't take my seat,\" Gus asked Lia. -> Gus asked Lia ___ his seat.",
+          "choices": [
+            "to not taking",
+            "don't take",
+            "not to take",
+            "not take"
+          ],
+          "answer": 2,
+          "double": false,
+          "tier": "hard",
+          "why": "asked + person + not to + verb; my becomes his."
+        },
+        {
+          "q": "\"Put these books away,\" the librarian told them. -> The librarian told them to put ___ books away.",
+          "choices": [
+            "these",
+            "this",
+            "that",
+            "those"
+          ],
+          "answer": 3,
+          "double": false,
+          "tier": "hard",
+          "why": "these becomes those."
+        },
+        {
+          "q": "\"Could you open the window, please?\" Ben asked Jo. -> Which is correct?",
+          "choices": [
+            "Ben asked Jo to open the window.",
+            "Ben asked Jo if she opened the window.",
+            "Ben told Jo could she open the window.",
+            "Ben asked Jo open the window."
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "hard",
+          "why": "A polite request becomes asked + person + to + verb."
+        },
+        {
+          "q": "How do you make a reported command negative?",
+          "choices": [
+            "didn't tell + person + to + verb",
+            "told + person + not to + verb",
+            "told + person + to + don't + verb",
+            "told + person + no to + verb"
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "hard",
+          "why": "Put not before to + verb."
+        }
+      ]
+    },
+    {
+      "name": "Report it",
+      "questions": [
+        {
+          "q": "Change to reported speech: Mom said to Tim, \"Please close the window.\"",
+          "answer": "Mom asked Tim to close the window.",
+          "double": false,
+          "tier": "easy"
+        },
+        {
+          "q": "Change to reported speech: The teacher said to us, \"Open your books.\"",
+          "answer": "The teacher told us to open our books.",
+          "double": false,
+          "tier": "easy"
+        },
+        {
+          "q": "Change to reported speech: Dan said to Ella, \"Please don't touch my bag.\"",
+          "answer": "Dan asked Ella not to touch his bag.",
+          "double": false,
+          "tier": "regular"
+        },
+        {
+          "q": "Change to reported speech: The coach said to Joe, \"Don't be late.\"",
+          "answer": "The coach told Joe not to be late.",
+          "double": false,
+          "tier": "regular"
+        },
+        {
+          "q": "Change to reported speech: Ana said to me, \"Please call me tomorrow.\"",
+          "answer": "Ana asked me to call her the next day.",
+          "double": false,
+          "tier": "regular"
+        },
+        {
+          "q": "Change to reported speech: Dad said to Kim, \"Clean your room today.\"",
+          "answer": "Dad told Kim to clean her room that day.",
+          "double": false,
+          "tier": "hard"
+        },
+        {
+          "q": "Change to reported speech: The guard said to us, \"Don't park here.\"",
+          "answer": "The guard told us not to park there.",
+          "double": false,
+          "tier": "hard"
+        },
+        {
+          "q": "Change to reported speech: Leo said to Sue, \"Please wait for me here tonight.\"",
+          "answer": "Leo asked Sue to wait for him there that night.",
+          "double": false,
+          "tier": "hard"
+        },
+        {
+          "q": "Change to reported speech: Ms. Lee said to the class, \"Don't use your phones in this room.\"",
+          "answer": "Ms. Lee told the class not to use their phones in that room.",
+          "double": false,
+          "tier": "hard"
+        },
+        {
+          "q": "Write the direct speech: The nurse told us to wait there.",
+          "answer": "\"Wait here,\" the nurse told us.",
+          "double": false,
+          "tier": "hard"
+        },
+        {
+          "q": "Write the direct speech: Rita told Max to bring his camera the next day.",
+          "answer": "\"Bring your camera tomorrow,\" Rita told Max.",
+          "double": false,
+          "tier": "impossible"
+        },
+        {
+          "q": "Write the direct speech: Pam asked Ron not to tell anyone her secret.",
+          "answer": "Pam said to Ron, \"Please don't tell anyone my secret.\"",
+          "double": false,
+          "tier": "impossible"
+        },
+        {
+          "q": "Change to reported speech: Cho said to Ned, \"Could you please send me that file tonight?\"",
+          "answer": "Cho asked Ned to send her that file that night.",
+          "double": false,
+          "tier": "impossible"
+        },
+        {
+          "q": "Change to reported speech: Tom said to his sister, \"Please don't read my messages this week.\"",
+          "answer": "Tom asked his sister not to read his messages that week.",
+          "double": false,
+          "tier": "impossible"
+        },
+        {
+          "q": "\"Please speak slowly,\" Lia said to Omar. -> Which is correct?",
+          "choices": [
+            "Lia told Omar speak slowly.",
+            "Lia asked Omar that he speak slowly.",
+            "Lia asked Omar to speak slowly.",
+            "Lia said Omar to speak slowly."
+          ],
+          "answer": 2,
+          "double": false,
+          "tier": "regular",
+          "why": "asked + person + to + verb."
+        },
+        {
+          "q": "\"Don't use my laptop,\" Dev told Ana. -> Which is correct?",
+          "choices": [
+            "Dev told Ana to not use my laptop.",
+            "Dev said Ana not to use his laptop.",
+            "Dev told Ana don't use his laptop.",
+            "Dev told Ana not to use his laptop."
+          ],
+          "answer": 3,
+          "double": false,
+          "tier": "regular",
+          "why": "not to + verb, and my becomes his."
+        },
+        {
+          "q": "\"Please don't make noise,\" the babysitter asked the kids. -> Which is correct?",
+          "choices": [
+            "The babysitter asked the kids not to make noise.",
+            "The babysitter asked the kids don't make noise.",
+            "The babysitter said the kids not to make noise.",
+            "The babysitter asked not the kids to make noise."
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "regular",
+          "why": "Order: asked + person + not to + verb."
+        },
+        {
+          "q": "\"Wait for me here tomorrow,\" Zoe told Ian. -> Which is correct?",
+          "choices": [
+            "Zoe told Ian to wait for me here tomorrow.",
+            "Zoe told Ian to wait for her there the next day.",
+            "Zoe told Ian to wait for her here the next day.",
+            "Zoe told Ian waiting for her there the next day."
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "hard",
+          "why": "me becomes her, here becomes there, tomorrow becomes the next day."
+        },
+        {
+          "q": "\"Could you lend me your notes, please?\" Sara asked Paul. -> Which is correct?",
+          "choices": [
+            "Sara asked Paul to lend me your notes.",
+            "Sara asked Paul could he lend her notes.",
+            "Sara asked Paul to lend her his notes.",
+            "Sara told Paul lending her his notes."
+          ],
+          "answer": 2,
+          "double": false,
+          "tier": "hard",
+          "why": "Pronouns change: me to her, your to his."
+        },
+        {
+          "q": "\"Don't call me after nine tonight,\" Mom told Ken. -> Which is correct?",
+          "choices": [
+            "Mom told Ken not to call me after nine tonight.",
+            "Mom told Ken don't call her after nine that night.",
+            "Mom asked Ken not call her after nine that night.",
+            "Mom told Ken not to call her after nine that night."
+          ],
+          "answer": 3,
+          "double": false,
+          "tier": "hard",
+          "why": "not to + verb, me to her, tonight to that night."
+        },
+        {
+          "q": "Which could be Ed's words? Reported sentence: \"Ed told Fay to hurry.\"",
+          "choices": [
+            "\"Hurry up, Fay.\"",
+            "\"Fay is hurrying.\"",
+            "\"Did you hurry, Fay?\"",
+            "\"Fay hurried.\""
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "regular",
+          "why": "told + to means he gave her a command."
+        },
+        {
+          "q": "Reported: \"Mia asked Joe not to wait for her.\" What did Mia say?",
+          "choices": [
+            "\"Please wait for me,\" Mia said to Joe.",
+            "\"Please don't wait for me,\" Mia said to Joe.",
+            "\"Please don't wait for her,\" Mia said to Joe.",
+            "\"Joe, I don't wait for you.\""
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "hard",
+          "why": "asked + not to = a polite negative request; her was Mia's me."
+        },
+        {
+          "q": "Which sentence has a mistake?",
+          "choices": [
+            "He told me to wait there.",
+            "She asked us to bring that book.",
+            "They told us don't be late.",
+            "I asked him not to wait."
+          ],
+          "answer": 2,
+          "double": false,
+          "tier": "hard",
+          "why": "It must be told us not to be late."
+        },
+        {
+          "q": "Which sentence is NOT correct? (Reported question.)",
+          "choices": [
+            "Ria asked Tom to help her.",
+            "Ria asked Tom if he could help her.",
+            "Ria asked Tom whether he could help her.",
+            "Ria asked Tom help her."
+          ],
+          "answer": 3,
+          "double": false,
+          "tier": "hard",
+          "why": "Without to (or if / whether) the sentence is wrong."
+        },
+        {
+          "q": "\"Don't forget to lock the door when you leave tonight,\" Dad told me. -> Which is correct?",
+          "choices": [
+            "Dad told me not to forget to lock the door when I left that night.",
+            "Dad told me to not forget lock the door when I leave tonight.",
+            "Dad told me don't forget locking the door when I left that night.",
+            "Dad told me not forgetting to lock the door when I left that night."
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "impossible",
+          "why": "not to + verb, you to I, leave to left, tonight to that night."
+        },
+        {
+          "q": "\"Keep these documents here, please,\" the manager asked her assistant. -> Which is correct?",
+          "choices": [
+            "The manager asked her assistant to keep these documents there.",
+            "The manager asked her assistant to keep those documents there.",
+            "The manager asked her assistant keeping those documents here.",
+            "The manager asked her assistant to keep those documents here."
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "impossible",
+          "why": "these to those and here to there."
+        },
+        {
+          "q": "In a reported command, \"tomorrow\" becomes:",
+          "choices": [
+            "yesterday",
+            "the day before",
+            "the next day",
+            "that day"
+          ],
+          "answer": 2,
+          "double": false,
+          "tier": "easy",
+          "why": "tomorrow becomes the next day."
+        },
+        {
+          "q": "In a reported command, \"tonight\" becomes:",
+          "choices": [
+            "tonight",
+            "this night",
+            "the night after",
+            "that night"
+          ],
+          "answer": 3,
+          "double": false,
+          "tier": "easy",
+          "why": "tonight becomes that night."
+        },
+        {
+          "q": "In a reported command, \"these\" becomes:",
+          "choices": [
+            "those",
+            "these",
+            "that",
+            "the"
+          ],
+          "answer": 0,
+          "double": false,
+          "tier": "easy",
+          "why": "these becomes those."
+        },
+        {
+          "q": "In a reported command, \"now\" becomes:",
+          "choices": [
+            "now",
+            "then",
+            "today",
+            "later"
+          ],
+          "answer": 1,
+          "double": false,
+          "tier": "easy",
+          "why": "now becomes then."
+        }
+      ]
+    }
+  ]
+}

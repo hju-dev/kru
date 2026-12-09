@@ -174,3 +174,31 @@ describe('Reported questions + mixed bag packs', () => {
     })
   }
 })
+
+// Requests and Commands (asked / told ... to) for the quiz games (Henry, Dec 9).
+describe('Reported requests and commands pack', () => {
+  const id = 'm3-english-reported-requests-commands'
+  const u = JSON.parse(readFileSync(new URL(`../public/units/${id}.json`, import.meta.url), 'utf8')) as { games: string[]; sets: { name: string; questions: { q: string; choices?: string[]; answer: number | string; tier: string; why?: string }[] }[] }
+  const qs = u.sets.flatMap((s) => s.questions)
+  it('has two sets of 30, every question with a tier, every choice question with 4 different options and a why', () => {
+    expect(u.sets.map((s) => s.questions.length)).toEqual([30, 30])
+    for (const q of qs) {
+      expect(['easy', 'regular', 'hard', 'impossible'], q.q).toContain(q.tier)
+      if (q.choices) { expect(new Set(q.choices).size, q.q).toBe(4); expect(q.choices[q.answer as number], q.q).toBeTruthy(); expect(q.why, q.q).toBeTruthy() } else expect(String(q.answer).length).toBeGreaterThan(10)
+    }
+    for (const t of ['easy', 'regular', 'hard', 'impossible']) expect(qs.filter((q) => q.tier === t).length, t).toBeGreaterThanOrEqual(6)
+  })
+  it('right answers are spread over A-D, with no repeated question', () => {
+    const mc = qs.filter((q) => q.choices)
+    for (const i of [0, 1, 2, 3]) expect(mc.filter((q) => q.answer === i).length).toBeGreaterThanOrEqual(8)
+    expect(new Set(qs.map((q) => q.q)).size).toBe(qs.length)
+  })
+  it('is offered for every M.3 class in every quiz game, including Typhoon, and nowhere else', () => {
+    for (const g of ['quiz-battle', 'race-board', 'quiz-island', 'fortress', 'typhoon']) expect(unitsFor('M.3', g, 'M.3/1').map((x) => x.id)).toContain(id)
+    expect(unitsFor('M.2', 'quiz-battle').map((x) => x.id)).not.toContain(id)
+    expect(unitsFor('M.3', 'hot-seat-vocab').map((x) => x.id)).not.toContain(id)
+  })
+  it('American spelling, and no student names from the Message Relay cards', () => {
+    expect(JSON.stringify(u)).not.toMatch(/colour|favourite|realise|organise|neighbour|\b(Mint|Beam)\b/i)
+  })
+})
