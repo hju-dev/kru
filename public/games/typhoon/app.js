@@ -62,12 +62,6 @@
   }
 
   // ---------- scores ----------
-  /** Sets new scores and tells Kru what changed. */
-  function setScores(next, why) {
-    ids().forEach(function (id) { var d = (next[id] || 0) - pts(id); if (d) Kru.score(id, d, why); });
-    S.scores = next;
-  }
-
   // ---------- the turn ----------
   function startGame() {
     unlockAudio();
@@ -98,7 +92,7 @@
     answerEnd = 0;
     if (S.step === 'bonus') {
       var me = picker().id;
-      setScores(L.bonus(S.scores, me, ok, CFG.effects), 'bonus');
+      S.scores = L.bonus(S.scores, me, ok, CFG.effects);
       show({ art: ok ? ICON.star : ICON.bonus, title: ok ? 'BONUS!' : 'NOT THIS TIME', sub: team(me).name + (ok ? ' gets the bonus' : ' keeps its points'), delta: ok ? CFG.effects.bonus.points : 0, mood: ok ? 'good' : 'magic' });
       endTurn();
       return;
@@ -128,7 +122,7 @@
     var me = picker().id;
     var out = L.apply(tile, { scores: S.scores, shields: S.shields, order: ids() }, me, target, CFG.effects, S.typhoon);
     S.shields = out.shields;
-    setScores(out.scores, tile);
+    S.scores = out.scores;
     var banner = bannerFor(out.result, team(me), target && team(target));
     // the next turn is saved straight away (a reload never loses it); the square and the banner play over it
     endTurn();
@@ -169,7 +163,7 @@
     var scores = back.scores;
     back.scores = S.scores;
     S = back;
-    setScores(scores, 'undo');
+    S.scores = scores;
     save(); render();
     tone([440, 330], 0.08, 0.15, 0.2);
   }
@@ -388,7 +382,7 @@
     var btn = this;
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
     clearTimeout(flipTimer); flip = null; peeking = false; answerEnd = 0;
-    setScores({}, 'new game');
+    S.scores = {};
     S = fresh(S);
     S.introDone = true;
     closeMenu(); save(); render(); startTiers();
@@ -422,7 +416,8 @@
   window.addEventListener('pageshow', function () { clearInterval(clock); clock = setInterval(tick, 200); });
   Kru.onTeams(function () { if (S) render(); });
   Kru.onFinishRequest(function () {
-    Kru.finish(players.map(function (t) { return { teamId: t.id, points: S ? pts(t.id) : 0 }; }));
+    // the Sheet gets place points; the hundreds stay in the game
+    Kru.finish(L.placePoints(S ? S.scores : {}, ids(), CFG ? CFG.placePoints : []));
   });
 
   var loading = Promise.all([getJson('config.json'), getJson('banks/index.json'), getJson('banks/schema.json'), getJson('content.json')]);

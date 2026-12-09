@@ -20,6 +20,7 @@
   "bonus": { "points": 50 },
   "gift": { "points": 30 }
  },
+ "placePoints": [5, 3, 2, 1],
  "rotateTypes": ["mc", "fill", "fix", "referent", "tf"],
  "defaults": { "grid": "5x5", "typhoon": "half", "passOnMiss": false, "answerSecs": 0, "minutes": 0 },
  "answerSecs": [0, 10, 15, 20, 30],
