@@ -56,12 +56,13 @@
 
   /** Shrinks the big text until the whole stage fits (no scrolling). */
   function fit(start, min) {
-    var st = $('stage'), size = start;
+    var st = $('stage'), size = start, k = 1;
+    var over = function () { return st.scrollHeight > st.clientHeight + 1 || st.scrollWidth > st.clientWidth + 1; };
+    st.style.setProperty('--k', 1);
     st.style.setProperty('--fs', size);
-    while (size > min && (st.scrollHeight > st.clientHeight + 1 || st.scrollWidth > st.clientWidth + 1)) {
-      size -= 2;
-      st.style.setProperty('--fs', size);
-    }
+    while (size > min && over()) { size -= 2; st.style.setProperty('--fs', size); }
+    // fixed-size pieces (labels, chips, the start screen) shrink last, only when the big text is already at its minimum
+    while (k > 0.7 && over()) { k = Math.round((k - 0.05) * 100) / 100; st.style.setProperty('--k', k); }
   }
 
   function progress() {
