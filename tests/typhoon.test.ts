@@ -56,7 +56,7 @@ const open = (tile: string, g: Game, me = 't1', target: string | null = null, mo
 
 describe('Typhoon: the board', () => {
   it('5x5 and 6x6 hold exactly the tiles in the brief', () => {
-    for (const [g, tiles, points, specials] of [[g5, 25, 510, 5], [g6, 36, 660, 9]] as const) {
+    for (const [g, tiles, points, specials] of [[g5, 25, 440, 9], [g6, 36, 530, 15]] as const) {
       const bag = T.bag(g)
       expect(bag).toHaveLength(tiles)
       expect(g.size * g.size).toBe(tiles)
@@ -295,6 +295,37 @@ describe('Typhoon: undo and the winners', () => {
     expect(saved({ t1: 90, t2: 90, t3: 10 }, order)).toEqual({ t1: 5, t2: 5, t3: 2 })
     expect(saved({}, order)).toEqual({ t1: 0, t2: 0, t3: 0 })
     expect(read('public/games/typhoon/app.js')).not.toContain('Kru.score(')
+  })
+})
+
+describe('Typhoon: more traps and lucky squares', () => {
+  const E2 = E as unknown as Record<string, Record<string, number>>
+  it('Lightning takes 20 (never below 0); a Shield blocks it', () => {
+    expect(open('lightning', { scores: { t1: 50 }, shields: {}, order }).scores.t1).toBe(30)
+    expect(open('lightning', { scores: { t1: 10 }, shields: {}, order }).scores.t1).toBe(0)
+    const blocked = open('lightning', { scores: { t1: 50 }, shields: { t1: true }, order })
+    expect(blocked.scores.t1).toBe(50)
+    expect(blocked.shields.t1).toBeUndefined()
+  })
+  it('Freeze makes the team miss a turn; a Shield blocks it', () => {
+    expect((open('freeze', { scores: {}, shields: {}, order }).result as { skip?: boolean }).skip).toBe(true)
+    expect((open('freeze', { scores: {}, shields: { t1: true }, order }).result as { skip?: boolean }).skip).toBeUndefined()
+  })
+  it('Treasure gives points and Go again gives a free pick', () => {
+    expect(open('treasure', { scores: { t1: 10 }, shields: {}, order }).scores.t1).toBe(10 + E2.treasure.points)
+    const again = open('goagain', { scores: { t1: 10 }, shields: {}, order })
+    expect(again.scores.t1).toBe(10)
+    expect((again.result as { again?: boolean }).again).toBe(true)
+  })
+  it('Recharge gives back a spent power-up, or points when nothing is spent', () => {
+    const g = (powers: Powers) => ({ scores: { t1: 0 }, shields: {}, order, powers }) as unknown as Game
+    expect((open('recharge', g({ t1: { free: true, risk: true } })).result as { restore?: string }).restore).toBe('free')
+    const none = open('recharge', g({}))
+    expect(none.scores.t1).toBe(E2.recharge.points)
+  })
+  it('the new tiles are on both boards', () => {
+    for (const g of [g5, g6]) for (const t of ['lightning', 'freeze', 'treasure', 'goagain']) expect(g.specials[t]).toBeGreaterThan(0)
+    expect(g6.specials.recharge).toBe(1)
   })
 })
 
