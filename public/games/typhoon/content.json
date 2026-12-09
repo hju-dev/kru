@@ -4,6 +4,7 @@
   { "title": "Right? Pick a square", "text": ["Call a letter and a number.", "Points are hiding under the squares."], "example": { "chips": ["A1", "C4", "E2"] } },
   { "title": "Watch out for storms", "text": ["Typhoon takes away your points.", "A Shield stops one Typhoon or one Steal."], "example": { "rows": [["[[typhoon]] Typhoon", "lose points"], ["[[shield]] Shield", "safe once"]] } },
   { "title": "Wild squares", "text": ["Some squares move points between teams."], "example": { "rows": [["[[steal]] Steal", "take points"], ["[[swap]] Swap", "trade scores"], ["[[double]] Double", "up to +100"]] } },
+  { "title": "Power-ups", "text": ["Each team has one of each, once a game.", "50/50, +20 s, Free Play and Risk it."], "example": { "rows": [["[[fifty]] 50/50", "hide two answers"], ["[[free]] Free Play", "counts as right"], ["[[risk]] Risk it", "double or lose 30"]] } },
   { "title": "Most points wins", "text": ["The game ends when every square is open.", "Teams with the same score share the place."] }
  ]
 }

@@ -225,7 +225,7 @@
   }
 
   // ---------- undo and the end ----------
-  var KEPT = ['scores', 'shields', 'opened', 'used', 'q', 'rot', 'turn', 'passed', 'shown', 'step', 'pending', 'bonusQ'];
+  var KEPT = ['scores', 'shields', 'opened', 'used', 'q', 'rot', 'turn', 'passed', 'shown', 'step', 'pending', 'bonusQ', 'powers', 'gone', 'risk'];
   var DEPTH = 12;
   /** Call before a ✓ or ✗ is counted. */
   function remember(history, game) {
@@ -257,10 +257,32 @@
     return list.map(function (t) { return { teamId: t.id, points: played ? table[Math.min(t.rank, table.length) - 1] : 0 }; });
   }
 
+  // ---------- power-ups: one of each per team per game ----------
+  var POWERS = ['fifty', 'time', 'free', 'risk'];
+  function powerUsed(powers, id, p) { return !!(powers && powers[id] && powers[id][p]); }
+  function powerLeft(powers, id) { return POWERS.filter(function (p) { return !powerUsed(powers, id, p); }).length; }
+  function usePower(powers, id, p) {
+    var next = JSON.parse(JSON.stringify(powers || {}));
+    next[id] = next[id] || {}; next[id][p] = true;
+    return next;
+  }
+  /** The wrong answers 50/50 may hide: multiple choice (letters) or four or more chips. */
+  function fiftyPool(q) {
+    if (!q) return [];
+    if (q.type === 'mc') return 'ABCD'.slice(0, q.options.length).split('').filter(function (l) { return l !== q.answer_letter; });
+    if (q.type === 'referent' && q.chips.length >= 4) return q.chips.filter(function (c) { return c !== q.answer; });
+    return [];
+  }
+  /** Two wrong answers to hide, or none when the question cannot take it. */
+  function fifty(q, random) { var pool = fiftyPool(q); return pool.length >= 2 ? shuffle(pool, random).slice(0, 2) : []; }
+  /** Adds (or takes away) points; a score never goes below 0. */
+  function bump(scores, id, n) { var next = Object.assign({}, scores); next[id] = Math.max(0, (next[id] || 0) + n); return next; }
+
   var api = {
     LEVELS: LEVELS, rng: rng, shuffle: shuffle, coords: coords, parseCoord: parseCoord, bag: bag, layout: layout,
     validate: validate, pronounParts: pronounParts, remaining: remaining, counts: counts, shortfall: shortfall, pick: pick, turnsLeft: turnsLeft,
     targets: targets, apply: apply, bonus: bonus, remember: remember, undo: undo, ranking: ranking, placePoints: placePoints,
+    POWERS: POWERS, powerUsed: powerUsed, powerLeft: powerLeft, usePower: usePower, fiftyPool: fiftyPool, fifty: fifty, bump: bump,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.TyphoonLogic = api;

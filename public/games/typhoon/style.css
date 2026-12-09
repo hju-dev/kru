@@ -96,8 +96,9 @@
 .btn.target b { font: 500 24px var(--mono); }
 
 /* menu rows */
-.ty ~ .backdrop .menu-trow .menu-row, #answerRow, #gameRow { flex: 1; max-width: 340px; }
-#answerRow .btn, #gameRow .btn { min-height: 44px; }
+#answerRow, #gameRow { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 1; }
+#answerRow > .btn, #gameRow > .btn { min-height: 44px; min-width: 64px; }
+#answerCtl, #gameCtl { flex: 0 1 auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .sq.flip { animation: none; }
@@ -111,3 +112,44 @@
 .ty-msg .big .ic { width: 34px; height: 34px; vertical-align: -6px; }
 .kfx-art .ic { width: 100%; height: 100%; }
 .ki-icon .ic { width: 1.2em; height: 1.2em; vertical-align: -0.2em; }
+
+/* header buttons with words */
+.ty .bar .small.wide { width: auto; min-width: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; font: 700 18px/1 var(--body); }
+.who { font: 800 20px/1 var(--display); color: var(--gold); padding-left: 8px; border-left: 2px solid var(--deep); }
+
+/* power-ups */
+.btn.pwbtn { border-color: var(--violet, #9b7bff); }
+.btn.pwbtn b { margin-left: 4px; color: var(--gold); }
+.riskchip { padding: 0 10px; border-radius: 999px; font: 800 18px/1.5 var(--body); background: #16161c; color: #ffd23f; border: 2px solid #ffd23f; }
+.opt.gone, .chip.gone { opacity: 0.22; text-decoration: line-through; }
+.pw-menu { width: min(720px, 94vw); }
+.pw-title { font: 800 22px/1.2 var(--display); text-align: center; }
+.pw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.btn.pw { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 10px; min-height: 64px; padding: 6px 12px; text-align: left; color: #14212b; border: 3px solid #14212b; border-radius: 14px; }
+.btn.pw .ic { grid-row: 1 / 3; width: 34px; height: 34px; stroke: #14212b; }
+.btn.pw b { font: 800 20px/1.1 var(--display); }
+.btn.pw small { font: 600 16px/1.15 var(--body); }
+.btn.pw.fifty { background: #ffe566; }
+.btn.pw.time { background: #9be564; }
+.btn.pw.free { background: #ff9ec7; }
+.btn.pw.risk { background: #16161c; color: #ffd23f; border-color: #ffd23f; }
+.btn.pw.risk .ic { stroke: #ffd23f; }
+.btn.pw.on { background: #ffd23f; color: #16161c; box-shadow: 0 0 0 3px #ff5a5f; }
+.btn.pw.on .ic { stroke: #16161c; }
+.btn.pw.used b { text-decoration: line-through; }
+.btn.pw:disabled { opacity: 0.4; }
+
+/* the settings menu has to fit 812 x 375 without scrolling */
+#tierRow.kq-tiers { gap: 6px; flex-wrap: nowrap; }
+#tierRow .kq-tier { min-height: 46px; padding: 0 6px; flex: 1 1 0; font-size: 17px; }
+#ruleRow { flex-wrap: nowrap; gap: 6px; }
+#ruleRow .btn { flex: 1 1 auto; padding: 0 8px; font-size: 16px; white-space: nowrap; min-height: 46px; }
+.ty ~ .backdrop .menu:not(.pw-menu) { width: min(560px, 94vw); max-width: 94vw; }
+#answerRow > .btn, #gameRow > .btn { flex: 0 0 72px; width: 72px; padding: 0; }
+#answerRow, #gameRow { flex: 1 1 auto; min-width: 0; gap: 6px; }
+#answerCtl, #gameCtl { min-width: 0; }
+.ty ~ .backdrop .menu .ktimer { gap: 6px; }
+.ty ~ .backdrop .menu .ktimer .btn { flex: 0 0 56px; width: 56px; }
+.ty ~ .backdrop .menu .ktimer output { min-width: 0; padding: 0 8px; font-size: 22px; }
+.pw-menu { overflow-x: hidden; }
+.btn.pw small { white-space: normal; }
