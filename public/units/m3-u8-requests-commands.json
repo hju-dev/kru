@@ -1,0 +1,154 @@
+{
+  "id": "m3-u8-requests-commands",
+  "level": "M.3",
+  "games": [
+    "message-relay"
+  ],
+  "title": "Unit 8: Requests and Commands",
+  "about": "Message Relay pack: 16 reported requests and commands. The cards keep this order. Used only by Message Relay.",
+  "goal": 24,
+  "sets": [],
+  "cards": [
+    {
+      "id": 1,
+      "who": "Mint to Beam",
+      "direct": "Please open the window.",
+      "type": "request",
+      "model": "Mint asked Beam to open the window.",
+      "also_accept": []
+    },
+    {
+      "id": 2,
+      "who": "The teacher to us",
+      "direct": "Stand up.",
+      "type": "command",
+      "model": "The teacher told us to stand up.",
+      "also_accept": []
+    },
+    {
+      "id": 3,
+      "who": "Tom to Ava",
+      "direct": "Please don't laugh at me.",
+      "type": "request_neg",
+      "model": "Tom asked Ava not to laugh at him.",
+      "also_accept": []
+    },
+    {
+      "id": 4,
+      "who": "Mom to me",
+      "direct": "Don't touch that cake.",
+      "type": "command_neg",
+      "model": "Mom told me not to touch that cake.",
+      "also_accept": [
+        "Mom told me not to touch the cake."
+      ]
+    },
+    {
+      "id": 5,
+      "who": "Ruth to Luis",
+      "direct": "Please carry my bag.",
+      "type": "request",
+      "model": "Ruth asked Luis to carry her bag.",
+      "also_accept": []
+    },
+    {
+      "id": 6,
+      "who": "The coach to Beam",
+      "direct": "Run faster!",
+      "type": "command",
+      "model": "The coach told Beam to run faster.",
+      "also_accept": []
+    },
+    {
+      "id": 7,
+      "who": "Nora to me",
+      "direct": "Please don't tell Ellie my secret.",
+      "type": "request_neg",
+      "model": "Nora asked me not to tell Ellie her secret.",
+      "also_accept": []
+    },
+    {
+      "id": 8,
+      "who": "The teacher to Mint",
+      "direct": "Don't eat in class.",
+      "type": "command_neg",
+      "model": "The teacher told Mint not to eat in class.",
+      "also_accept": []
+    },
+    {
+      "id": 9,
+      "who": "Ellie to Tom",
+      "direct": "Could you please call me tonight?",
+      "type": "request",
+      "model": "Ellie asked Tom to call her that night.",
+      "also_accept": [
+        "Ellie asked Tom if / whether he could call her that night."
+      ]
+    },
+    {
+      "id": 10,
+      "who": "Dad to me",
+      "direct": "Clean your room today.",
+      "type": "command",
+      "model": "Dad told me to clean my room that day.",
+      "also_accept": []
+    },
+    {
+      "id": 11,
+      "who": "Beam to Mint",
+      "direct": "Please don't post that photo.",
+      "type": "request_neg",
+      "model": "Beam asked Mint not to post that photo.",
+      "also_accept": [
+        "not to post the photo"
+      ]
+    },
+    {
+      "id": 12,
+      "who": "The guard to us",
+      "direct": "Don't park here.",
+      "type": "command_neg",
+      "model": "The guard told us not to park there.",
+      "also_accept": []
+    },
+    {
+      "id": 13,
+      "who": "Luis to Ava",
+      "direct": "Please lend me your charger.",
+      "type": "request",
+      "model": "Luis asked Ava to lend him her charger.",
+      "also_accept": []
+    },
+    {
+      "id": 14,
+      "who": "Mom to Tom",
+      "direct": "Feed the dog now.",
+      "type": "command",
+      "model": "Mom told Tom to feed the dog then.",
+      "also_accept": [
+        "at that time",
+        "right away"
+      ]
+    },
+    {
+      "id": 15,
+      "who": "Ava to me",
+      "direct": "Please don't eat my snacks tomorrow.",
+      "type": "request_neg",
+      "model": "Ava asked me not to eat her snacks the next day.",
+      "also_accept": [
+        "the following day"
+      ]
+    },
+    {
+      "id": 16,
+      "who": "The teacher to us",
+      "direct": "Don't use your phones during this test.",
+      "type": "command_neg",
+      "model": "The teacher told us not to use our phones during that test.",
+      "also_accept": [
+        "during the test"
+      ]
+    }
+  ]
+}

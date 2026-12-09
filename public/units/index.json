@@ -169,6 +169,19 @@
         "fortress",
         "typhoon"
       ]
+    },
+    {
+      "id": "m3-u8-requests-commands",
+      "level": "M.3",
+      "course": "M.3 Communication",
+      "title": "Unit 8: Requests and Commands",
+      "games": [
+        "message-relay"
+      ],
+      "classes": [
+        "M.3/2",
+        "M.3/3"
+      ]
     }
   ]
 }

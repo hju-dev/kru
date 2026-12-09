@@ -483,5 +483,22 @@
     "status": "ready",
     "section": "quizzes",
     "units": true
+  },
+  {
+    "slug": "message-relay",
+    "title": "Message Relay",
+    "file": "public/games/message-relay/index.html",
+    "description": "The whole class works together to report requests and commands (asked / told ... to ...). One card at a time: a Messenger says the reported sentence, the teacher taps Correct, Almost or Miss. Class points toward a goal of 24. Needs the Unit 8 pack (M.3/2 and M.3/3).",
+    "levels": [],
+    "type": "speaking game",
+    "minutes": 15,
+    "phoneLandscape": true,
+    "modes": [
+      "solo"
+    ],
+    "results": "scored",
+    "status": "ready",
+    "section": "speaking",
+    "units": true
   }
 ]

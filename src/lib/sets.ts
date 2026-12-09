@@ -36,7 +36,7 @@ export interface SetOption {
 }
 
 /** Quiz Island and Point 1-4 pick a "deck"; the Battle games pick a "set". Both are listed here. */
-export const SET_GAMES = ['quiz-island', 'fortress', 'quiz-battle', 'battle-of-readers', 'typhoon']
+export const SET_GAMES = ['quiz-island', 'fortress', 'quiz-battle', 'battle-of-readers', 'typhoon', 'message-relay']
 
 const cache = new Map<string, Promise<unknown>>()
 function getJson<T>(url: string): Promise<T> {
@@ -56,7 +56,7 @@ const prev = (sets: { name?: string; questions?: unknown[] }[]): SetPreview => (
   parts: sets.map((x) => ({ name: x.name ?? 'Questions', count: x.questions?.length ?? 0 })),
 })
 type WitsContent = Record<string, { sets?: { name?: string; questions?: unknown[] }[] }>
-type Unit = { title: string; sets?: { name: string; questions?: unknown[] }[]; scramble?: { text?: string }[] }
+type Unit = { title: string; sets?: { name: string; questions?: unknown[] }[]; scramble?: { text?: string }[]; cards?: { who: string; direct: string; model: string }[] }
 const UP: Record<string, string> = { 'M.1': 'M.2', 'M.2': 'M.3', 'M.3': 'M.4' }
 const WRITER_KINDS: [string, string][] = [
   ['scramble', '🔀 Put the words in order'],
@@ -92,6 +92,18 @@ export async function loadSets(slug: string, level: Level, className: string, sh
     const up = UP[lvl]
     if (stories[up]) out.push({ key: 'up', group: 'Stories', label: 'Harder stories', sub: `${stories[up].length} stories (the next level up)`, preview: { items: [], note: `${stories[up].length} stories from the next level up: the same 5 question types, with harder reading.` } })
     return out
+  }
+
+  // Message Relay: only a lesson pack (its cards), for the classes the pack lists; no pack = nothing to choose
+  if (slug === 'message-relay') {
+    return (await unitsOf(lv, slug, className)).map(({ id, unit }) => ({
+      key: 'pack',
+      unit: id,
+      group: 'Message Relay',
+      label: unit.title,
+      sub: `${unit.cards?.length ?? 0} cards`,
+      preview: { items: (unit.cards ?? []).map((c) => ({ q: `${c.who}: ${c.direct}`, answer: c.model })) },
+    }))
   }
 
   // Battle of Wits keeps its sets in its own content; Quiz Island / Point 1-4 also use them as decks

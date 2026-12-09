@@ -12,7 +12,7 @@
  *   })
  *   KruPicker.pick()                           // open it from code
  *   KruPicker.next(ids, allIds, random)        // pure: -> { id, picked } (for tests)
- *   KruPicker.member({ team, get, set, onDone }) // "Who answers?": one student of a team at random (see below)
+ *   KruPicker.member({ team, get, set, onDone, label? }) // "Who answers?": one student of a team at random (see below); label = own title (Message Relay)
  */
 (function () {
   'use strict';
@@ -147,7 +147,7 @@
     mbox.hidden = false;
     mspin = true;
     card.classList.remove('landed');
-    mbox.querySelector('.kpk-label').textContent = o.team.name + ': who answers?';
+    mbox.querySelector('.kpk-label').textContent = o.label || (o.team.name + ': who answers?');
     mbox.querySelector('.kpk-members').textContent = '';
     mbox.querySelector('.kpk-left').textContent = '';
     mbox.querySelector('.kpk-btns').style.visibility = 'hidden';
@@ -169,7 +169,7 @@
       name.style.color = COLORS[list.indexOf(who) % COLORS.length];
       card.classList.add('landed');
       var left = ids.length - r.picked.length;
-      mbox.querySelector('.kpk-left').textContent = left ? left + ' still to go in this team' : 'Everyone in this team has answered';
+      mbox.querySelector('.kpk-left').textContent = o.label ? (left ? left + ' still to go' : 'Everyone has had a turn') : (left ? left + ' still to go in this team' : 'Everyone in this team has answered');
       mbox.querySelector('.kpk-btns').style.visibility = '';
       tone(784, 0.18, 0.3); setTimeout(function () { tone(1047, 0.3, 0.3); }, 120);
     })();
