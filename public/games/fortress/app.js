@@ -1206,7 +1206,7 @@
       render = function () { baseRender(); ally.hidden = !canAlly(); traitor.hidden = !canBetray(); };
       render();
       var afterIntro = function () { S.introDone = true; save(); if (!S.deck) openDecks(); else if (S.phase === 'shop') openShop(); else if (S.phase === 'repair') openRepair(); host.show(); }; // show(): closed before or during a Wildcard
-      var startFlow = function () { if (!S.introDone) KruIntro.show(introSlides(), { title: 'RedPoint' }).then(afterIntro); else afterIntro(); };
+      var startFlow = function () { if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleRP(), { slides: introSlides() })).then(afterIntro); else afterIntro(); };
       startFlow();
     }).catch(function (err) {
       $('board').textContent = 'Could not load the questions. Close the game and open it again.';

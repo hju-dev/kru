@@ -45,6 +45,30 @@
 
   var current = null;
 
+  /** Short start sounds, played inside the START tap (iPhone allows sound only there). Each note:
+   *  [wave, from Hz, to Hz, start s, length s, volume]. */
+  function play(notes) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      var audio = new AC(), end = 0;
+      notes.forEach(function (n) {
+        var t = audio.currentTime + n[3], o = audio.createOscillator(), g = audio.createGain();
+        o.type = n[0];
+        o.frequency.setValueAtTime(n[1], t);
+        o.frequency.exponentialRampToValueAtTime(n[2], t + n[4]);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(n[5], t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + n[4]);
+        o.connect(g).connect(audio.destination);
+        o.start(t);
+        o.stop(t + n[4] + 0.05);
+        end = Math.max(end, n[3] + n[4]);
+      });
+      window.setTimeout(function () { audio.close(); }, (end + 0.2) * 1000);
+    } catch (e) {}
+  }
+
   function shell(on) {
     document.body.classList.toggle('kt-on', on);
     if (window.Kru && window.Kru.title) window.Kru.title(on);
@@ -108,5 +132,5 @@
     });
   }
 
-  window.KruTitle = { run: run, close: close, flow: flow, isOpen: function () { return !!current; } };
+  window.KruTitle = { run: run, close: close, flow: flow, play: play, isOpen: function () { return !!current; } };
 })();

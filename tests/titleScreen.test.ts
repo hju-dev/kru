@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// Title screens (Henry, Dec 2026): a cutscene, then START and RULES. Quiz Grand Prix is the first game with one.
+// Title screens (Henry, Dec 2026): a cutscene, then START and RULES.
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
 interface Flow { phase(): string; begin(): void; skip(): boolean; rules(): boolean; back(): void; start(): boolean; close(): void }
@@ -96,4 +96,33 @@ describe('Quiz Grand Prix title screen', () => {
     expect(play).toContain("case 'kru:title':")
     expect(play).toContain("onTitle ? ' solid'")
   })
+})
+
+describe('each title screen has its own scene', () => {
+  const games = [
+    { slug: 'race-board', fn: 'KruTitleGP', art: 'racing.js', skin: 'gp', name: 'GRAND PRIX' },
+    { slug: 'quiz-island', fn: 'KruTitleQI', art: 'art.js', skin: 'qi', name: 'Island' },
+    { slug: 'fortress', fn: 'KruTitleRP', art: 'art.js', skin: 'rp', name: 'Point' },
+    { slug: 'typhoon', fn: 'KruTitleTY', art: 'art.js', skin: 'ty', name: 'phoon' },
+  ]
+  for (const g of games) {
+    it(`${g.slug}: loads it, opens on it and draws a scene with nothing missing`, () => {
+      const dir = `public/games/${g.slug}`
+      const html = read(`${dir}/index.html`)
+      for (const f of ['/games/shared/kru-title.js', '/games/shared/kru-title.css', '"title.js"', '"title.css"']) expect(html, f).toContain(f)
+      expect(read(`${dir}/app.js`)).toContain(`window.${g.fn}(`)
+
+      const win: Record<string, unknown> = {}
+      const context = { window: win, document: {}, navigator: {}, Math }
+      vm.runInNewContext(read(`${dir}/${g.art}`), context)
+      vm.runInNewContext(read(`${dir}/title.js`), context)
+      const icons = Object.fromEntries(['treasure', 'typhoon', 'lightning', 'shield'].map((k) => [k, '<svg></svg>']))
+      const o = (win[g.fn] as (i: unknown) => { skin: string; scene: string; introMs: number })(icons)
+      expect(o.skin).toBe(g.skin)
+      expect(o.scene).toContain(g.name)
+      expect(o.scene).not.toMatch(/NaN|undefined|\[object/)
+      expect(o.introMs).toBeGreaterThan(0)
+      expect(o.introMs).toBeLessThanOrEqual(6000)
+    })
+  }
 })

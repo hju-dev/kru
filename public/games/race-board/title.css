@@ -47,6 +47,3 @@
 @media (prefers-reduced-motion: reduce) {
   .gpt-lights i { background: #39e66b; }
 }
-
-/* Settings on the title screen: nothing to skip, undo or restart yet */
-body.kt-on #skip, body.kt-on #undoMove, body.kt-on #restart, body.kt-on #endGame { display: none; }

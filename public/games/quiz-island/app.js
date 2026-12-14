@@ -946,7 +946,7 @@
           if (S.mini.active || (!S.choice && !S.claim)) host.show(); // closed before or in the middle of a Wildcard
         });
       };
-      if (!S.introDone) KruIntro.show(INTRO, { title: 'Quiz Island' }).then(afterIntro); else afterIntro();
+      if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleQI(), { slides: INTRO })).then(afterIntro); else afterIntro();
     }).catch(function (err) {
       $('map').textContent = 'Could not load the questions. Close the game and open it again.';
       if (window.console) console.error(err);

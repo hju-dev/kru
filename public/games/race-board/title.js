@@ -13,24 +13,8 @@
   var BARRIER = '<svg viewBox="0 0 70 40" aria-hidden="true"><path d="M12 24L8 38M58 24L62 38" stroke="#c9ced6" stroke-width="5" stroke-linecap="round"/><rect x="3" y="8" width="64" height="18" rx="4" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
     '<path d="M12 9L4 25H14L22 9ZM34 9L26 25H36L44 9ZM56 9L48 25H58L66 9Z" fill="#e63946"/></svg>';
 
-  /** A rising engine rev, inside the START tap (iPhone allows sound only there). */
-  function rev() {
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (navigator.audioSession) navigator.audioSession.type = 'playback';
-      var audio = new AC(), t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
-      o.type = 'sawtooth';
-      o.frequency.setValueAtTime(70, t);
-      o.frequency.exponentialRampToValueAtTime(320, t + 0.7);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.3, t + 0.08);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
-      o.connect(g).connect(audio.destination);
-      o.onended = function () { audio.close(); };
-      o.start(t);
-      o.stop(t + 0.85);
-    } catch (e) {}
-  }
+  /** A rising engine rev. */
+  function rev() { window.KruTitle.play([['sawtooth', 70, 320, 0, 0.8, 0.3]]); }
 
   window.KruTitleGP = function () {
     var R = window.KruRacing;

@@ -21,6 +21,19 @@
 body.kt-on #more { position: relative; z-index: 31; background: var(--panel, #2c2839); opacity: 1; }
 body.kt-on .backdrop { z-index: 32; }
 
+/* a heading the game scenes share: it slams in, then the tagline */
+.kt-head { position: relative; text-align: center; padding: 2px 0; z-index: 1; }
+.kt-title {
+  margin: 0; font: 800 58px/1.05 var(--display, sans-serif); color: #fff; white-space: nowrap; text-transform: uppercase;
+  text-shadow: 0 5px 0 rgb(0 0 0 / 0.55); animation: kt-slam 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) 1.2s backwards;
+}
+.kt-tag { margin: 0; font: 700 19px/1.3 var(--body, sans-serif); text-shadow: 0 2px 4px rgb(0 0 0 / 0.6); animation: kt-rise 0.4s ease-out 1.65s backwards; }
+@keyframes kt-slam { from { opacity: 0; transform: scale(2.1); } }
+@keyframes kt-rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* Settings on a title screen: nothing to skip, undo, restart or end yet */
+body.kt-on #skip, body.kt-on #undoMove, body.kt-on #restart, body.kt-on #newGame, body.kt-on #endGame { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .kt, .kt * { animation: none !important; transition: none !important; }
 }
