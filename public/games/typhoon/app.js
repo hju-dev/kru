@@ -37,7 +37,8 @@
   window.KruIntroIcons = ICON;
   var CFG = null, BANKS = [], SCHEMA = null, QUESTIONS = [], BYID = {}, INTRO = [];
   var S = null, players = [], under = {};
-  var waiting = false, holdAsk = false, pendingAsk = false, who = '', skipNotes = [];
+  var waiting = false, holdAsk = false, pendingAsk = false, clockHeld = false, who = '', skipNotes = [];
+  var said = {}; // the pop-up lines used so far, one memory per list
   var TIERS = [['easy', 'Easy'], ['regular', 'Regular'], ['hard', 'Hard'], ['impossible', 'Impossible']];
   var flip = null, flipTimer = 0, peeking = false, hintShown = false, called = null;
   var clock = 0, answerEnd = 0, answerLeft = 0, lastTick = 0, audio = null;
@@ -105,7 +106,11 @@
       waiting = true; answerEnd = 0; save(); render();
       if (holdAsk) { pendingAsk = true; return; } // a banner is still on screen: the spin waits for it
       spinWho(t);
-    } else { startAnswerClock(); save(); render(); }
+    } else {
+      // the answer clock waits while a pop-up covers the question
+      if (holdAsk) { clockHeld = true; answerEnd = 0; answerLeft = S.answerSecs; } else startAnswerClock();
+      save(); render();
+    }
   }
   function spinWho(t) {
     S.mpicked = S.mpicked || {};
@@ -116,7 +121,11 @@
       onDone: function (m) { waiting = false; who = m ? m.nick : ''; startAnswerClock(); save(); render(); },
     });
   }
-  function release() { holdAsk = false; if (pendingAsk) { pendingAsk = false; spinWho(picker()); } }
+  function release() {
+    holdAsk = false;
+    if (pendingAsk) { pendingAsk = false; spinWho(picker()); }
+    else if (clockHeld) { clockHeld = false; if (!S.shown && (S.step === 'question' || S.step === 'bonus')) startAnswerClock(); render(); }
+  }
   function endTurn() {
     var from = S.turn, steps = 1;
     S.turn = (S.turn + 1) % players.length; S.passed = false;
@@ -176,29 +185,49 @@
     var me = picker().id;
     if (S.step === 'bonus') {
       S.scores = L.bonus(S.scores, me, ok, CFG.effects);
+      var card = ok ? gain(CFG.effects.bonus.points, team(me).name + ' gets the bonus')
+        : { art: ICON.bonus, title: line('wrong'), sub: team(me).name + ' keeps its points', mood: 'magic' };
       holdAsk = true;
       endTurn();
-      show({ art: ok ? ICON.star : ICON.bonus, title: ok ? 'BONUS!' : 'NOT THIS TIME', sub: team(me).name + (ok ? ' gets the bonus' : ' keeps its points'), delta: ok ? CFG.effects.bonus.points : 0, mood: ok ? 'good' : 'magic' });
+      show(card);
       announceSkips();
       KruFx.after(release);
       return;
     }
-    if (S.risk) S.powers = L.usePower(S.powers, me, 'risk'); // Risk it is spent once the answer is judged
-    if (ok) { S.step = 'pick'; hintShown = false; tone([523, 659, 784], 0.08, 0.2, 0.3); save(); render(); return; }
-    tone([300, 220], 0.12, 0.25, 0.3);
-    var banner = null;
-    if (S.risk) {
+    var risked = S.risk;
+    if (risked) S.powers = L.usePower(S.powers, me, 'risk'); // Risk it is spent once the answer is judged
+    if (ok) {
+      S.step = 'pick'; hintShown = false; save(); render();
+      // Free Play had its own banner already
+      if (free) tone([523, 659, 784], 0.08, 0.2, 0.3);
+      else show({ art: window.TyphoonArt.check(), motion: 'bounce', title: line('right'), sub: team(me).name + ', pick a square!', mood: 'good', wait: 1600 });
+      return;
+    }
+    var lost = 0;
+    if (risked) {
       var before = pts(me);
       S.scores = L.bump(S.scores, me, -CFG.powers.riskLoss);
-      var lost = before - pts(me);
-      banner = { art: ICON.risk, title: 'RISK LOST', sub: team(me).name + (lost ? ' loses ' + lost : ' has nothing to lose'), delta: -lost, mood: 'bad' };
+      lost = before - pts(me);
     }
     S.risk = false;
-    if (banner) holdAsk = true;
+    holdAsk = true;
     // pass on miss: the same question goes to the next team once (only while the answer has not been shown)
-    if (S.passOnMiss && !S.passed && !S.shown) { S.passed = true; S.gone = []; called = null; openQuestion(); } else endTurn();
-    if (banner) { show(banner); KruFx.after(release); }
+    var pass = S.passOnMiss && !S.passed && !S.shown;
+    var miss = { art: 'cross', motion: 'shake', title: line('wrong'), sub: team(me).name + (risked ? ': Risk it lost' : ''), delta: -lost, mood: 'bad', wait: 1900 };
+    if (pass) { S.passed = true; S.gone = []; called = null; miss.sub = picker().name + ', your chance!'; openQuestion(); } else endTurn();
+    show(miss);
     announceSkips();
+    KruFx.after(release);
+  }
+  function line(kind) { said[kind] = said[kind] || {}; return L.nextLine(said[kind], L.LINES[kind], Math.random); }
+  /** The points pop-up: a cooler prize, more noise and more time the more points there are. */
+  function gain(amount, sub, title) {
+    var tier = L.prizeTier(amount);
+    return {
+      art: window.TyphoonArt.prize(tier), motion: ['spin', 'bounce', 'pop', 'bounce', 'boom', 'zoom'][tier - 1],
+      title: title || line(tier < 3 ? 'small' : tier < 5 ? 'mid' : 'big'), sub: sub, delta: amount,
+      mood: tier < 3 ? 'good' : 'magic', sound: tier < 4 ? 'good' : 'fanfare', wait: 2400 + tier * 200,
+    };
   }
   function pickSquare(c) {
     if (S.step !== 'pick' || S.opened[c] || !under[c]) return;
@@ -225,7 +254,7 @@
     var banner = bannerFor(out.result, team(me), target && team(target));
     if (S.risk && out.result.kind === 'points') {
       S.scores = L.bump(S.scores, me, out.result.amount);
-      banner = { art: ICON.risk, title: 'RISK PAID OFF!', sub: team(me).name + ' doubles it: +' + out.result.amount * 2, delta: out.result.amount * 2, mood: 'magic', sound: 'fanfare' };
+      banner = gain(out.result.amount * 2, team(me).name + ' doubled it', 'RISK PAID OFF!');
     }
     // the next turn is saved straight away (a reload never loses it); the square and the banner play over it
     holdAsk = true;
@@ -240,19 +269,19 @@
   }
   function bannerFor(r, me, other) {
     var n = me.name;
-    if (r.kind === 'points') return { art: r.amount >= 100 ? ICON.gem : ICON.star, title: '+' + r.amount, sub: n, mood: r.amount >= 50 ? 'magic' : 'good', sound: r.amount >= 100 ? 'fanfare' : 'good' };
+    if (r.kind === 'points') return gain(r.amount, n);
     if (r.blocked) return { art: ICON.shield, title: 'BLOCKED!', sub: (r.kind === 'steal' ? other.name : n) + ' used a Shield', mood: 'magic' };
     if (r.kind === 'typhoon') return r.none ? { art: ICON.typhoon, title: 'TYPHOON!', sub: n + ' has nothing to lose', mood: 'magic' } : { art: ICON.typhoon, title: 'TYPHOON!', sub: n + ' is hit', delta: -r.amount, mood: 'boom' };
     if (r.kind === 'steal') return r.none ? { art: ICON.steal, title: 'STEAL', sub: 'Nobody has points to take', mood: 'magic' } : { art: ICON.steal, title: 'STEAL!', sub: n + ' takes ' + r.amount + ' from ' + other.name, mood: 'good' };
     if (r.kind === 'swap') return r.none ? { art: ICON.swap, title: 'NO SWAP', sub: 'The scores stay', mood: 'magic' } : { art: ICON.swap, title: 'SWAP!', sub: n + ' and ' + other.name + ' trade scores', mood: 'magic' };
-    if (r.kind === 'double') return r.none ? { art: ICON.double, title: 'DOUBLE', sub: n + ' has no points to double', mood: 'magic' } : { art: ICON.double, title: 'DOUBLE!', sub: n, delta: r.amount, mood: 'good' };
-    if (r.kind === 'shield') return r.amount ? { art: ICON.shield, title: 'EXTRA SHIELD', sub: n + ' already has one', delta: r.amount, mood: 'good' } : { art: ICON.shield, title: 'SHIELD!', sub: n + ' is safe from one Typhoon or Steal', mood: 'magic' };
+    if (r.kind === 'double') return r.none ? { art: ICON.double, title: 'DOUBLE', sub: n + ' has no points to double', mood: 'magic' } : gain(r.amount, n + ' doubles its score', 'DOUBLE!');
+    if (r.kind === 'shield') return r.amount ? gain(r.amount, n + ' already has a Shield', 'EXTRA SHIELD') : { art: ICON.shield, title: 'SHIELD!', sub: n + ' is safe from one Typhoon or Steal', mood: 'magic' };
     if (r.kind === 'gift') return r.none ? { art: ICON.gift, title: 'GIFT', sub: 'No gift this time', mood: 'magic' } : { art: ICON.gift, title: 'A GIFT!', sub: n + ' gives ' + r.amount + ' to ' + other.name, mood: 'good' };
     if (r.kind === 'lightning') return r.blocked ? null : r.none ? { art: ICON.lightning, title: 'LIGHTNING!', sub: n + ' has nothing to lose', mood: 'magic' } : { art: ICON.lightning, title: 'LIGHTNING!', sub: n + ' is struck', delta: -r.amount, mood: 'boom' };
     if (r.kind === 'freeze') return { art: ICON.freeze, title: 'FROZEN!', sub: n + ' misses the next turn', mood: 'bad' };
-    if (r.kind === 'treasure') return { art: ICON.treasure, title: 'TREASURE!', sub: n, delta: r.amount, mood: 'magic', sound: 'fanfare' };
+    if (r.kind === 'treasure') return gain(r.amount, n, 'TREASURE!');
     if (r.kind === 'goagain') return { art: ICON.goagain, title: 'GO AGAIN!', sub: n + ' picks another square', mood: 'good' };
-    if (r.kind === 'recharge') return r.restore ? { art: ICON.recharge, title: 'RECHARGED!', sub: n + ' gets ' + (r.restore === 'time' ? '+' + CFG.powers.time + ' s' : PW[r.restore][0]) + ' back', mood: 'magic' } : { art: ICON.recharge, title: 'RECHARGE', sub: n + ' has every power-up', delta: r.amount, mood: 'good' };
+    if (r.kind === 'recharge') return r.restore ? { art: ICON.recharge, title: 'RECHARGED!', sub: n + ' gets ' + (r.restore === 'time' ? '+' + CFG.powers.time + ' s' : PW[r.restore][0]) + ' back', mood: 'magic' } : gain(r.amount, n + ' has every power-up', 'RECHARGE');
     return { art: ICON.bonus, title: 'BONUS', sub: 'No questions are left for it', mood: 'magic' };
   }
   /** Shows the board with the opened square for a moment, then goes on. */
@@ -261,7 +290,7 @@
     flip = c; answerEnd = 0; render();
     flipTimer = setTimeout(function () {
       flip = null;
-      if (S.step === 'question' && !waiting) startAnswerClock();
+      if (S.step === 'question' && !waiting && !holdAsk) startAnswerClock();
       render();
       if (then) then();
     }, 1100);
@@ -271,7 +300,7 @@
     if (!back) return;
     clearTimeout(flipTimer); flip = null; peeking = false; hintShown = false; called = null; answerEnd = 0; answerLeft = 0;
     if (!back.mini.active) back.mini.due = false; // the answer that ended the round is taken back
-    waiting = false; holdAsk = false; pendingAsk = false; who = ''; skipNotes = [];
+    waiting = false; holdAsk = false; pendingAsk = false; clockHeld = false; who = ''; skipNotes = [];
     var scores = back.scores;
     back.scores = S.scores;
     S = back;
@@ -492,10 +521,10 @@
       else if (S.step === 'dry') { closeMenu(); nextQuestion(); }
       renderMenu();
     }, 'Levels');
-    $('ruleRow').innerHTML = '<button class="btn" data-r="typhoon" aria-pressed="false">Typhoon: ' + (S.typhoon === 'all' ? 'all' : 'half') + '</button>' +
-      '<button class="btn" data-r="pass" aria-pressed="' + S.passOnMiss + '">Pass on miss</button>' +
-      '<button class="btn" data-r="who" aria-pressed="' + !!S.who + '">Who answers</button>' +
-      '<button class="btn" data-r="mini" aria-pressed="' + S.mini.set.on + '">Mini games</button><button class="btn" data-r="how">How to play</button>';
+    $('ruleRow').innerHTML = Object.keys(RULES).map(function (k) {
+      var r = RULES[k], v = r.value ? r.value() : '';
+      return '<button class="btn rule" data-r="' + k + '"' + (r.on ? ' aria-pressed="' + r.on() + '"' : '') + '>' + r.icon + '<b>' + r.name + '</b><small>' + (v || 'Slides') + '</small></button>';
+    }).join('');
     var a = CFG.answerTimer, g = CFG.gameTimer;
     $('answerRow').innerHTML = '<button class="btn" data-t="answer" aria-pressed="' + !!S.answerSecs + '">' + (S.answerSecs ? 'On' : 'Off') + '</button><div id="answerCtl"></div>';
     if (S.answerSecs) KruMenu.timer($('answerCtl'), S.answerSecs, function (v) { S.answerSecs = v; if (!S.shown && answerEnd) startAnswerClock(); save(); render(); }, { min: a.min, max: a.max });
@@ -514,24 +543,67 @@
     S.minutes = S.minutes ? 0 : CFG.gameTimer.default; S.gameLeft = S.minutes * 60; S.timeUp = false; lastTick = Date.now();
     save(); renderMenu(); render();
   });
+  // ---------- game rules: each opens a card that says what it does ----------
+  var RULES = {
+    typhoon: {
+      name: 'Typhoon', icon: ICON.typhoon,
+      text: 'The Typhoon square takes points from the team that opens it. Half takes half of their score. All takes every point. A Shield blocks it.',
+      value: function () { return S.typhoon === 'all' ? 'All' : 'Half'; },
+      choices: [['half', 'Lose half'], ['all', 'Lose all']], current: function () { return S.typhoon; }, set: function (v) { S.typhoon = v; },
+    },
+    pass: {
+      name: 'Pass on miss', icon: ICON.goagain,
+      text: 'Tap "Pass it on" before Reveal and the next team gets one try at the same question.',
+      value: function () { return S.passOnMiss ? 'On' : 'Off'; }, on: function () { return !!S.passOnMiss; },
+      choices: [['', 'Off'], ['1', 'On']], current: function () { return S.passOnMiss ? '1' : ''; }, set: function (v) { S.passOnMiss = !!v; },
+    },
+    who: {
+      name: 'Who answers', icon: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7 8-7s8 2 8 7"/>', '#c4b0ff'),
+      text: 'A spinner picks one student from the team for each question. Everyone has a turn before anyone repeats.',
+      value: function () { return S.who ? 'On' : 'Off'; }, on: function () { return !!S.who; },
+      choices: [['', 'Off'], ['1', 'On']], current: function () { return S.who ? '1' : ''; }, set: function (v) { S.who = !!v; },
+    },
+    mini: {
+      name: 'Mini games', icon: svg('<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>', '#9be564'),
+      text: 'Every few rounds, the teams play Memory Tiles for extra points. Choose how often and how many tiles.',
+      value: function () { return S.mini.set.on ? 'On' : 'Off'; }, on: function () { return !!S.mini.set.on; },
+    },
+    how: { name: 'How to play', icon: svg('<circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.800.400-1 .900-1 1.700M12 17v.100"/>', '#ffd166') },
+  };
+  var ruleOpen = '';
+  function renderInfo() {
+    var r = RULES[ruleOpen];
+    $('infoIcon').innerHTML = r.icon;
+    $('infoTitle').textContent = r.name;
+    $('infoText').textContent = r.text;
+    $('infoChoices').innerHTML = r.choices
+      ? r.choices.map(function (c) { return '<button class="btn" data-v="' + c[0] + '" aria-pressed="' + (r.current() === c[0]) + '">' + c[1] + '</button>'; }).join('')
+      : '<button class="btn gold" data-mini>Mini game settings</button>';
+  }
+  function closeInfo() { $('infoBack').hidden = true; }
   $('ruleRow').addEventListener('click', function (e) {
     var b = e.target.closest('[data-r]');
     if (!b) return;
     if (b.dataset.r === 'how') { closeMenu(); KruIntro.show(INTRO, { title: 'Typhoon' }); return; }
-    if (b.dataset.r === 'mini') {
-      closeMenu();
+    ruleOpen = b.dataset.r; renderInfo(); $('infoBack').hidden = false;
+  });
+  $('infoChoices').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-mini')) {
+      closeInfo(); closeMenu();
       KruMini.openSettings(S.mini, function () {
         save();
         if (!S.mini.set.on && S.step === 'break' && !S.mini.active) endBreak(); // switched off at the card
       }, CFG.mini);
       return;
     }
-    if (b.dataset.r === 'typhoon') S.typhoon = S.typhoon === 'all' ? 'half' : 'all';
-    else if (b.dataset.r === 'who') S.who = !S.who;
-    else S.passOnMiss = !S.passOnMiss;
-    save(); renderMenu(); render();
+    RULES[ruleOpen].set(b.dataset.v);
+    save(); renderInfo(); renderMenu(); render();
     if (!S.started) startTiers();
   });
+  $('infoDone').addEventListener('click', closeInfo);
+  $('infoBack').addEventListener('click', function (e) { if (e.target === this) closeInfo(); });
 
   // ---------- power-ups: one of each per team per game ----------
   var PW = {
@@ -586,7 +658,7 @@
     var btn = this;
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
     clearTimeout(flipTimer); flip = null; peeking = false; answerEnd = 0;
-    waiting = false; holdAsk = false; pendingAsk = false; who = ''; skipNotes = [];
+    waiting = false; holdAsk = false; pendingAsk = false; clockHeld = false; who = ''; skipNotes = [];
     KruMini.close();
     S.scores = {};
     S = fresh(S);

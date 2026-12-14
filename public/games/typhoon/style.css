@@ -142,18 +142,68 @@
 /* the settings menu has to fit 812 x 375 without scrolling */
 #tierRow.kq-tiers { gap: 6px; flex-wrap: nowrap; }
 #tierRow .kq-tier { min-height: 46px; padding: 0 6px; flex: 1 1 0; font-size: 17px; }
+.ty ~ #menuBack .kmenu-wrap { width: min(680px, 100%); padding-top: 0; }
+.ty ~ #menuBack .kmenu-x { top: 6px; right: 6px; }
+.ty ~ #menuBack #tierRow { padding-right: 54px; }
+
+/* sections: the two timers together, then the rules as picture buttons */
+.ty-sec { border: 2px solid var(--line); border-radius: 14px; padding: 3px 8px 6px; flex-shrink: 0; }
+.ty-sec h3 { margin: 0 0 3px; font: 800 17px/1.3 var(--display); color: #8fd3e8; }
+.ty-sec h3 small { font: 600 14px var(--body); color: var(--muted); margin-left: 6px; }
+.ty-timers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ty-timer { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ty-timer .menu-label { font: 800 16px/1.25 var(--display); color: #8fd3e8; }
 #ruleRow { flex-wrap: nowrap; gap: 6px; }
-#ruleRow .btn { flex: 1 1 0; min-width: 0; padding: 2px 4px; font-size: 16px; line-height: 1.1; min-height: 46px; white-space: normal; }
-.ty ~ .backdrop .menu:not(.pw-menu) { width: min(560px, 94vw); max-width: 94vw; }
-#answerRow > .btn, #gameRow > .btn { flex: 0 0 72px; width: 72px; padding: 0; }
-#answerRow, #gameRow { flex: 1 1 auto; min-width: 0; gap: 6px; }
+#ruleRow .btn.rule { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; white-space: normal; }
+#ruleRow .rule .ic { width: 22px; height: 22px; flex-shrink: 0; }
+#ruleRow .rule b { font: 800 15px/1.1 var(--body); }
+#ruleRow .rule small { font: 600 14px/1 var(--body); opacity: 0.75; }
+#ruleRow .rule[aria-pressed='true'] .ic { stroke: var(--bg); }
+
+/* the card that explains one rule */
+.info-menu { width: min(480px, 92vw); }
+.info-head { display: flex; align-items: center; justify-content: center; gap: 10px; font: 800 24px/1.2 var(--display); }
+.info-head .ic { width: 34px; height: 34px; display: block; }
+#infoText { margin: 0; font-size: 18px; line-height: 1.35; text-align: center; }
+#infoChoices .btn { min-height: 52px; font-size: 18px; }
+#answerRow > .btn, #gameRow > .btn { flex: 0 0 56px; width: 56px; padding: 0; }
+#answerRow, #gameRow { flex: 0 0 auto; justify-content: flex-start; min-width: 0; gap: 6px; }
 #answerCtl, #gameCtl { min-width: 0; }
 .ty ~ .backdrop .menu .ktimer { gap: 6px; }
-.ty ~ .backdrop .menu .ktimer .btn { flex: 0 0 56px; width: 56px; }
-.ty ~ .backdrop .menu .ktimer output { min-width: 0; padding: 0 8px; font-size: 22px; }
+.ty ~ .backdrop .menu .ktimer .ktimer-ic { display: none; }
+.ty ~ .backdrop .menu .ktimer .btn { flex: 0 0 48px; width: 48px; min-width: 48px; }
+.ty ~ .backdrop .menu .ktimer output { min-width: 76px; padding: 6px; font-size: 20px; white-space: nowrap; }
 .pw-menu { overflow-x: hidden; }
 .btn.pw small { white-space: normal; }
 
 /* traps and lucky squares */
 .sq.open.wild.trap { background: #4a1f3a; border-color: var(--coral); }
 .sq.open.wild.boon { background: #3a3410; border-color: var(--gold); }
+
+/* point prizes in the pop-up: bigger, with more rays and sparks the more points (Henry, Dec 14) */
+.kfx-art:has(.ty-prize) { width: 150px; height: 150px; }
+.ty-prize { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+.ty-prize .thing { position: relative; width: 66%; height: 66%; animation: ty-bounce 0.9s ease-in-out infinite alternate; }
+.ty-prize.t3 .thing, .ty-prize.t4 .thing { width: 76%; height: 76%; }
+.ty-prize.t5 .thing, .ty-prize.t6 .thing { width: 86%; height: 86%; }
+.ty-prize .rays { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgb(255 226 122 / 0.6) 0 12deg, transparent 12deg 30deg); animation: ty-spin 6s linear infinite; }
+.ty-prize.t1 .rays { display: none; }
+.ty-prize.t2 .rays { opacity: 0.45; }
+.ty-prize.t5 .rays, .ty-prize.t6 .rays { animation-duration: 2.5s; }
+.ty-prize .sparks { position: absolute; inset: 0; }
+.ty-prize .sparks i {
+  position: absolute; left: calc(50% - 7px); top: calc(50% - 7px); width: 14px; height: 14px; background: #fff6c0;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: ty-spark 0.9s var(--t) ease-out infinite both;
+}
+.ty-prize.t5 .sparks i:nth-child(odd), .ty-prize.t6 .sparks i:nth-child(odd) { background: #ff9ec7; }
+.ty-prize.t6 .sparks i:nth-child(3n) { background: #4cc9f0; }
+@keyframes ty-spin { to { transform: rotate(360deg); } }
+@keyframes ty-bounce { from { transform: scale(0.92) rotate(-6deg); } to { transform: scale(1.1) rotate(6deg); } }
+@keyframes ty-spark { 0% { transform: rotate(var(--a)) translateY(-24px) scale(0.3); opacity: 0; } 30% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-78px) scale(1.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ty-prize .thing, .ty-prize .rays { animation: none; }
+  .ty-prize .sparks { display: none; }
+}
+/* the outline on the pop-up title leaves seams inside the letters of this font */
+.kfx .kfx-title { -webkit-text-stroke: 0; }
