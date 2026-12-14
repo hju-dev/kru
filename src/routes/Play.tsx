@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { findGame, gameUrl, RETIRED_GAMES } from '../lib/games'
 import { initMessage, todayKey, type Session } from '../lib/session'
 import { classKeyOf } from '../lib/bootstrap'
+import { mergeNotes } from '../lib/results'
 import { storage } from '../lib/storage'
 import { useWakeLock } from '../lib/useWakeLock'
 import { useApp } from '../store/app'
@@ -93,7 +94,7 @@ function PlayFrame({ session }: { session: Session }) {
   const goToResults = useCallback(
     (scores: Record<string, number>, notes?: string) => {
       clearTimeout(finishTimer.current)
-      patch(session.id, (s) => ({ status: 'review', scores, notes: notes ?? s.notes }))
+      patch(session.id, (s) => ({ status: 'review', scores, notes: mergeNotes(s.notes, notes) }))
       navigate(`/results/${session.id}`, { replace: true })
     },
     [navigate, patch, session.id],

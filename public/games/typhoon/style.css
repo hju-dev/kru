@@ -143,7 +143,7 @@
 #tierRow.kq-tiers { gap: 6px; flex-wrap: nowrap; }
 #tierRow .kq-tier { min-height: 46px; padding: 0 6px; flex: 1 1 0; font-size: 17px; }
 #ruleRow { flex-wrap: nowrap; gap: 6px; }
-#ruleRow .btn { flex: 1 1 auto; padding: 0 8px; font-size: 16px; white-space: nowrap; min-height: 46px; }
+#ruleRow .btn { flex: 1 1 0; min-width: 0; padding: 2px 4px; font-size: 16px; line-height: 1.1; min-height: 46px; white-space: normal; }
 .ty ~ .backdrop .menu:not(.pw-menu) { width: min(560px, 94vw); max-width: 94vw; }
 #answerRow > .btn, #gameRow > .btn { flex: 0 0 72px; width: 72px; padding: 0; }
 #answerRow, #gameRow { flex: 1 1 auto; min-width: 0; gap: 6px; }
