@@ -45,6 +45,7 @@ describe('one pool of Wildcards', () => {
     g.store.set.off = {}
     for (const by of ['a', null]) {
       const seen = new Set<string>()
+      g.store.played = []
       for (let i = 0; i < 7; i++) {
         g.store.active = null
         g.store.last = null
@@ -66,9 +67,34 @@ describe('one pool of Wildcards', () => {
     const g = game('rps')
     g.store.set.off = {}
     g.store.last = 'three'
+    g.store.played = ['three']
     g.store.active = null
     g.e.KruMini.begin(g.req, () => 0)
     expect(active(g).game).not.toBe('three')
+  })
+  it('no game comes back until every game that is on has had a turn; a New Game starts over', () => {
+    const g = game('rps')
+    g.store.set.off = { odd: true }
+    g.store.played = []
+    g.store.last = null
+    const next = (r: number) => {
+      g.store.active = null
+      g.e.KruMini.begin(g.req, () => r)
+      return active(g).game as string
+    }
+    for (const r of [0, 0.5, 0.99]) {
+      const round = Array.from({ length: 6 }, () => next(r))
+      expect(new Set(round).size).toBe(6)
+      expect(round).not.toContain('odd')
+      const again = next(r)
+      expect(again).not.toBe(round[5])
+      g.store.played = []
+    }
+    next(0)
+    const saved = g.e.KruMini.fix(plain(g.store))
+    expect(plain(saved.played)).toEqual(plain(g.store.played))
+    expect(plain(g.e.KruMini.fresh(saved).played)).toEqual([])
+    expect(plain(g.e.KruMini.fix({ last: 'rps' }).played)).toEqual(['rps'])
   })
   it('after a round nobody is the chosen team, so the duelists change', () => {
     const g = game('rps', null)
