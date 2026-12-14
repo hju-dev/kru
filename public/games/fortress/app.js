@@ -68,6 +68,18 @@
   var Q = null, shown = false, risk = false;
 
   function save() { Kru.saveState(S); }
+  var host = null; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
+  // gold for a match, a cleared board and a duel; a die is 100 gold a dot, 2,000 at most
+  var MINI = { match: 500, clear: 750, bonus: 1500, every: 2, turns: 1, wildCount: 3, pip: 100, cap: 2000 };
+  /** A mini game or its card comes before the next question, store or repair. */
+  function miniFirst() { if (!host || !host.waiting()) return false; host.show(); return true; }
+  /** A team's turn can bring an incoming transmission (a Wildcard), spread over the turns still to come. */
+  function transmission() {
+    var id = curId();
+    if (!host || S.phase !== 'turn' || !id) return;
+    var rounds = Math.max(0, (S.maxRounds || DEFAULT_ROUNDS) - S.round);
+    if (host.wildcard(id, rounds * living().length + (S.queue.length - S.cur))) host.show();
+  }
   function shuffle(a) { for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var x = a[j]; a[j] = a[k]; a[k] = x; } return a; }
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
   function weighted(w) { var sum = 0, i; for (i = 0; i < w.length; i++) sum += w[i]; var r = Math.random() * sum; for (i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return w.length - 1; }
@@ -179,7 +191,9 @@
     var h = S.hist.pop();
     if (!h) return false;
     var hist = S.hist;
-    S = JSON.parse(h); S.hist = hist;
+    var mini = S.mini; // Undo never rewinds the mini games: their settings and turns stay
+    S = JSON.parse(h); S.hist = hist; S.mini = mini;
+    if (host) host.undone();
     S.aim = null; fxQueue = []; fxOn = false; $('fx').hidden = true; clearTimeout(fxTimer);
     closeChoice(); closeShop(); closeQuestion(); save(); render();
     return true;
@@ -196,7 +210,7 @@
   function fresh(deck) {
     S = { v: 4, rules: 'lm2', started: false, level: S ? S.level : '', deck: deck || '', t: newTeams(), phase: 'turn', round: 1, queue: [], cur: 0, skip: {}, elim: [], over: false,
       maxRounds: S ? S.maxRounds : DEFAULT_ROUNDS, joined: {}, hitBy: {}, allyLog: [], byHp: false, bonusNote: '', tieNote: '',
-      aim: null, secs: S ? S.secs : 30, hist: [], introDone: S ? S.introDone : false, order: {}, qi: {} };
+      aim: null, mini: KruMini.fresh(S && S.mini, MINI), secs: S ? S.secs : 30, hist: [], introDone: S ? S.introDone : false, order: {}, qi: {} };
     S.queue = living();
     buildPool();
   }
@@ -216,6 +230,7 @@
   }
   function advance() {
     if (S.over) return;
+    transmission();
     S.cur++; S.aim = null; skipDead();
     if (S.cur < S.queue.length) { save(); render(); if (S.phase === 'shop') afterBanners(openShop); else if (S.phase === 'repair') afterBanners(openRepair); return; }
     if (S.phase === 'turn') { startPhase('shop', 'THE STORE IS OPEN!', 'Spend your gold on weapons and repair kits.', ART.coin()); }
@@ -257,11 +272,13 @@
       ] });
   }
   function nextRound(healed) {
+    if (host) host.round(S.round); // saved with the new round: a reload cannot lose the break
     S.round++;
     startTurns();
     var more = healed.length ? healed.join(', ') + ' healed a little.' : 'A new round begins.';
     banner({ art: ART.sc('shield', ART.shield()), title: 'ROUND ' + S.round + ' OF ' + (S.maxRounds || DEFAULT_ROUNDS) + '!', sub: more, mood: 'good', wait: 1500 });
     save(); render();
+    if (host) host.show();
   }
 
   // ---------- damage, destruction, elimination ----------
@@ -650,7 +667,7 @@
   function canRepair(id) { var d = T(id); return d.kits > 0 && KEYS.some(function (k) { return d.hp[k] < MAXHP[k]; }); }
   function openRepair() {
     var id = curId();
-    if (S.phase !== 'repair' || !id || fxOn) return;
+    if (S.phase !== 'repair' || !id || fxOn || miniFirst()) return;
     if (!canRepair(id)) { closeChoice(); advance(); return; }
     var d = T(id);
     reopen = openRepair;
@@ -663,6 +680,7 @@
       foot: [{ label: 'Done', cls: 'gold', fn: function () { closeChoice(); snap(); advance(); } }] });
   }
   function openShop() {
+    if (miniFirst()) return;
     var id = curId();
     if (S.phase !== 'shop' || !id) return;
     reopen = openShop;
@@ -938,6 +956,7 @@
     tone([392, 523], 0.1);
   }
   function ask() {
+    if (miniFirst()) return;
     var id = curId();
     if (!id || S.phase !== 'turn' || fxOn || !$('choiceBack').hidden) return;
     if (!S.deck) { openDecks(); return; }
@@ -1111,7 +1130,7 @@
     S.maxRounds = Math.max(2, S.round, Math.min(30, (S.maxRounds || DEFAULT_ROUNDS) + Number(b.dataset.r))); save(); renderSecs(); render(); // add rounds at any time
   });
   $('more').addEventListener('click', function () {
-    renderSecs(); disarm();
+    renderSecs(); disarm(); if (host) host.refresh();
     $('undoMove').disabled = !S.hist.length;
     $('skip').disabled = S.phase === 'over' || !curId();
     $('menuBack').hidden = false;
@@ -1128,6 +1147,7 @@
   $('newGame').addEventListener('click', function () {
     var btn = this;
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
+    if (host) host.stop();
     fresh(S.deck);
     closeChoice(); closeShop(); closeAim(); closeQuestion();
     save(); closeMenu(); render();
@@ -1141,7 +1161,7 @@
   window.addEventListener('resize', function () { if (!$('qBack').hidden) KruQuiz.fit($('stage')); });
 
   // End Game and Kru's Finish: if the game is still going, rank by remaining HP
-  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : finalPts(t.id) }; })); });
+  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : finalPts(t.id) }; }), host ? host.notes(teams) : undefined); });
 
   // ---------- start ----------
   if (/[?&]mock=1/.test(location.search)) window.__ft = function () { return S; }; // for testing in mock mode only
@@ -1161,6 +1181,18 @@
       S.secs = KruMenu.snap(S.secs); S.hist = S.hist || []; S.skip = S.skip || {}; S.aim = null;
       skipDead();
       MINE = mine;
+      S.mini = KruMini.fix(S.mini, MINI);
+      host = KruMini.host({
+        store: function () { return S.mini; }, save: save, defaults: MINI, session: session, level: session.level || QZ.level, unit: session.unit,
+        teams: function () { return players.filter(function (t) { return alive(t.id); }); }, color: color, wait: afterBanners,
+        over: function () { return S.over; },
+        award: function (id, n) { T(id).gold += n; render(); },
+        after: function () { // Undo never reaches back past a mini game
+          S.hist = []; render();
+          if (S.phase === 'shop') afterBanners(openShop); else if (S.phase === 'repair') afterBanners(openRepair);
+        },
+      });
+      host.menu($('menuClose').closest('.menu'), closeMenu);
       // the Alliance button lives in the bar next to Question
       var ally = document.createElement('button');
       ally.className = 'btn'; ally.id = 'ally'; ally.textContent = '🤝 Ally';
@@ -1173,7 +1205,7 @@
       var baseRender = render;
       render = function () { baseRender(); ally.hidden = !canAlly(); traitor.hidden = !canBetray(); };
       render();
-      var afterIntro = function () { S.introDone = true; save(); if (!S.deck) openDecks(); else if (S.phase === 'shop') openShop(); else if (S.phase === 'repair') openRepair(); };
+      var afterIntro = function () { S.introDone = true; save(); if (!S.deck) openDecks(); else if (S.phase === 'shop') openShop(); else if (S.phase === 'repair') openRepair(); host.show(); }; // show(): closed before or during a mini game
       var startFlow = function () { if (!S.introDone) KruIntro.show(introSlides(), { title: 'RedPoint' }).then(afterIntro); else afterIntro(); };
       startFlow();
     }).catch(function (err) {

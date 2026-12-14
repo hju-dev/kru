@@ -479,3 +479,6 @@ body {
 @keyframes sc-orders { 0% { transform: translateX(120%) rotate(30deg); } 100% { transform: none; } }
 @keyframes sc-capture { 0% { transform: translateY(-120%) scale(1.2); } 70% { transform: translateY(4%) scale(0.98, 1.04); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fx.go .sc-orders > svg, .fx.go .sc-jammed > svg, .fx.go .sc-captured > svg, .fx.go .sc-jammed .sc-a, .fx.go .sc-jammed .sc-b, .fx.go .sc-captured .sc-a, .fx.go .sc-captured .sc-b { animation: none; } }
+
+/* the settings menu has to fit a small phone with the mini game buttons in it */
+#roundsRow output { white-space: nowrap; }

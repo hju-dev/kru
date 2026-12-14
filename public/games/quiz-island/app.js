@@ -44,6 +44,9 @@
 
   var DECKS = [], POOL = {}, teams = [], players = [], INTRO = [];
   var S = null;
+  var host = null; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
+  // gold for a match, a cleared board and a duel; a die scores one gold for every four dots, 8 gold at most
+  var MINI = { match: 2, clear: 3, bonus: 5, every: 2, turns: 1, wildCount: 3, pip: 0.25, cap: 8 };
   var busy = false, left = 0, total = 0, running = false, endAt = 0, timer = 0, audio = null;
   var Q = null, shown = false, raid = false, who = '';
   var shownGold = {};
@@ -311,6 +314,7 @@
   function undo() {
     var h = S.hist.pop();
     if (!h) return false;
+    if (host) host.undone();
     players.forEach(function (t) { var d = (h.pts[t.id] || 0) - gold(t.id); if (d) Kru.score(t.id, d, 'undo'); });
     S.map = h.map; S.pts = h.pts; S.turn = h.turn; S.skip = h.skip; S.powers = h.powers; S.lastEnd = h.lastEnd || 0;
     S.claim = null; S.choice = null; S.phase = 'play'; S.reveal = false;
@@ -393,6 +397,12 @@
     { title: 'THE KRAKEN RETURNS!', say: '"You again?! I have been HUNTING you!"' },
     { title: 'THE KRAKEN IS FURIOUS!', say: '"The last of the hunt! No more hiding, little sailors!"' },
   ];
+  /** Empty islands with nothing on them or under them: the Wildcards are spread over these. */
+  function plainLeft() {
+    var m = S.map;
+    var special = ['treasure', 'volcano', 'hurricane', 'tsunami', 'pirate', 'chest', 'seaMonster', 'beard', 'kidd', 'raid'];
+    return emptyCells().filter(function (x) { return !special.some(function (k) { return has(m[k] || [], x); }); }).length;
+  }
   function claimEmpty(id, c, step) {
     var t = tname(id), m = S.map;
     var nat = ['volcano', 'hurricane', 'tsunami'].filter(function (n) { return has(m[n], c); })[0];
@@ -422,6 +432,7 @@
       return;
     }
     var beard = has(m.beard, c), kidd = has(m.kidd, c), raidIsle = has(m.raid, c), chest = has(m.chest, c), gem = has(m.treasure, c);
+    if (host && !beard && !kidd && !raidIsle && !chest && !gem) host.wildcard(id, plainLeft());
     var worth = step.v + (beard || kidd ? BEARD : 0) + (chest ? CHEST : 0) + (gem ? GEM : 0);
     if (kidd) drop(m.kidd, c);
     if (raidIsle) { drop(m.raid, c); if (S.claim) S.claim.raidAfter = true; } // a free Pirate Raid after this claim
@@ -548,6 +559,7 @@
       if (advance()) return;
     }
     save(); render();
+    if (host) host.show(); // a break or a Wildcard is due
   }
   /** One step forward. Returns true when the game ended. */
   function advance() {
@@ -555,6 +567,7 @@
     if (players.length && S.turn % players.length === 0) {
       if (S.lastEnd && S.turn >= S.lastEnd) { endGame(); return true; }
       bottle();
+      if (host) host.round(S.turn / players.length);
     }
     return false;
   }
@@ -725,6 +738,7 @@
     }
   });
   function ask() {
+    if (host && host.waiting()) { host.show(); return; }
     if (busy || !current() || S.claim || S.choice || S.phase !== 'play' || fxOn) return;
     var t = current();
     who = '';
@@ -824,6 +838,7 @@
     $('menuBack').hidden = false;
   });
   $('menuClose').addEventListener('click', closeMenu);
+  $('more').addEventListener('click', function () { if (host) host.refresh(); });
   $('menuBack').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
   $('whoOn').addEventListener('click', function () { S.who = !S.who; save(); renderWho(); });
   $('deckBtn').addEventListener('click', function () { closeMenu(); openDecks(); });
@@ -840,6 +855,7 @@
     var btn = this;
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
     players.forEach(function (t) { var p = gold(t.id); if (p) Kru.score(t.id, -p, 'reset'); });
+    if (host) host.stop();
     fresh(S.deck);
     S.crew = {};
     $('choiceBack').hidden = true;
@@ -865,11 +881,11 @@
     realShow = KruEnd.show;
     KruEnd.show = function (o) { if (S && S.phase === 'play') endGame(); else realShow(o); };
   }
-  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : finalPts(t.id) }; })); });
+  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : finalPts(t.id) }; }), host ? host.notes(teams) : undefined); });
 
   // ---------- start ----------
   function fresh(deck) {
-    S = { v: 3, level: S ? S.level : '', deck: deck || '', map: newMap(), pts: {}, turn: 0, skip: {}, powers: {}, mpicked: {}, who: S ? !!S.who : false,
+    S = { v: 3, level: S ? S.level : '', deck: deck || '', map: newMap(), pts: {}, turn: 0, skip: {}, powers: {}, mpicked: {}, who: S ? !!S.who : false, mini: KruMini.fresh(S && S.mini, MINI),
       secs: S ? S.secs : 30, hist: [], claim: null, choice: null, phase: 'play', lastEnd: 0, reveal: false, introDone: S ? S.introDone : false, order: {}, qi: {} };
     shownGold = {};
     buildPool();
@@ -906,6 +922,15 @@
         S.level = QZ.level;
       }
       S.crew = S.crew || {};
+      S.mini = KruMini.fix(S.mini, MINI);
+      host = KruMini.host({
+        store: function () { return S.mini; }, save: save, defaults: MINI, session: session, level: session.level || QZ.level, unit: session.unit,
+        teams: function () { return players; }, color: color, wait: afterBanners,
+        over: function () { return S.phase === 'done'; },
+        award: function (id, points, why) { addPts(id, points, why); render(); },
+        after: function () { S.hist = []; render(); }, // Undo never reaches back past a mini game
+      });
+      host.menu($('menuClose').closest('.menu'), closeMenu);
       S.tiersOff = S.tiersOff || {};
       S.secs = KruMenu.snap(S.secs); S.hist = S.hist || []; S.skip = S.skip || {}; S.powers = S.powers || {}; S.mpicked = S.mpicked || {}; S.phase = S.phase || 'play';
       players.forEach(function (t) { shownGold[t.id] = gold(t.id); });
@@ -918,6 +943,7 @@
           if (!S.deck) openDecks();
           else if (S.choice) openChoice();
           else if (S.claim) prepStep();
+          if (S.mini.active || (!S.choice && !S.claim)) host.show(); // closed before or in the middle of a mini game
         });
       };
       if (!S.introDone) KruIntro.show(INTRO, { title: 'Quiz Island' }).then(afterIntro); else afterIntro();

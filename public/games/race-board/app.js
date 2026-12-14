@@ -145,6 +145,29 @@
   var Q = null; // the question on screen: { q, tier, ... }
 
   function save() { Kru.saveState(S); }
+  var host = null; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
+  // squares for a match, a cleared board and a duel; a die moves one square for every four dots, 5 squares at most
+  var MINI = { match: 2, clear: 3, bonus: 3, every: 3, turns: 1, wildCount: 3, pip: 0.25, cap: 5 };
+  /** Teams that can still move (everybody, once only one is left: a duel needs two). */
+  function miniTeams() {
+    var on = racers.filter(function (t) { return S.finished.indexOf(t.id) < 0; });
+    return on.length > 1 ? on : racers;
+  }
+  /** Mini game points move the vehicle. It stops one square short of FINISH and sets off no squares. */
+  function miniAward(id, n) {
+    if (S.finished.indexOf(id) >= 0) return 0;
+    var from = pos(id), to = Math.max(from, Math.min(FINISH - 1, from + n));
+    if (to !== from) { setPos(id, to); renderTrack(); }
+    return to - from;
+  }
+  function plain(n) { return n > 0 && n < FINISH && !SPECIAL[n] && n !== S.secret.trap && n !== S.secret.slide; }
+  /** A plain square that no team has crossed yet can hide a Wildcard; they are spread over all of them. */
+  function cross(id, n) {
+    if (!host || !plain(n) || S.passed[n]) return;
+    var left = range(FINISH).filter(function (x) { return plain(x) && !S.passed[x]; }).length;
+    S.passed[n] = 1;
+    host.wildcard(id, left);
+  }
   function shuffle(a) {
     for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var x = a[j]; a[j] = a[k]; a[k] = x; }
     return a;
@@ -299,6 +322,7 @@
     if (S.finished.length >= racers.length) { S.turn = 0; save(); renderTrack(); return; }
     for (var k = 0; k < racers.length * 3; k++) {
       S.turn = (S.turn + 1) % racers.length;
+      if (S.turn === 0 && host) host.round(++S.rounds);
       var id = current().id;
       if (S.finished.indexOf(id) >= 0) continue;
       if (S.skip[id]) { S.skip[id]--; toast('⏸ ' + current().name + ' skips this turn.'); fx('skip', { t: current().name, id: id, why: (S.skipWhy && S.skipWhy[id]) || 'a skip card' }); continue; }
@@ -307,6 +331,7 @@
     save();
     renderTrack();
     upFlash();
+    if (host) host.show(); // a break or a Wildcard is due
   }
   function setPos(id, n) {
     var before = points(id);
@@ -344,6 +369,7 @@
       if (dir > 0 && pos(id) >= FINISH) { dir = -1; bounced = true; wentBack = true; if (fxMove) { fxMove.back = true; fxMove.boost = false; } }
       if (boost && fxMove) fxMove.trail.push(pos(id));
       S.pos[id] = pos(id) + dir; n--; if (bounced) backBy++;
+      if (dir > 0) cross(id, pos(id));
       if (boost && dir > 0) zoom(k++); else tone([dir > 0 ? 520 + pos(id) * 6 : 300], 0, 0.08);
       renderTrack();
       setTimeout(step, 200);
@@ -561,7 +587,7 @@
 
   // ---------- undo: the whole board as it was before the last roll ----------
   function snapshot() {
-    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret }));
+    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, rounds: S.rounds, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret }));
   }
 
   // ---------- the question ----------
@@ -693,6 +719,7 @@
   /** "Who answers" (optional): the team's random student is picked first (no repeats until the whole team has answered), then the question opens. */
   var who = '';
   function ask() {
+    if (host && host.waiting()) { host.show(); return; }
     if (busy || !current()) return;
     var t = current();
     who = '';
@@ -763,7 +790,7 @@
     KruQuiz.tierRow($('tierRow'), S.tiersOff, counts, function (off) { S.tiersOff = off; save(); });
   }
   function renderSecs() { KruMenu.timer($('secsRow'), S.secs, function (v) { S.secs = v; save(); }); } // the alarm-clock timer (shared/kru-menu.js)
-  $('more').addEventListener('click', function () { renderTiers(); renderSecs(); renderWho(); disarm(); $('undoMove').disabled = !S.last || busy; $('skip').disabled = busy; $('menuBack').hidden = false; });
+  $('more').addEventListener('click', function () { renderTiers(); renderSecs(); renderWho(); disarm(); if (host) host.refresh(); $('undoMove').disabled = !S.last || busy; $('skip').disabled = busy; $('menuBack').hidden = false; });
   $('menuClose').addEventListener('click', closeMenu);
   $('menuBack').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
   function renderWho() { $('whoOn').textContent = '🎯 Who answers: ' + (S.who ? 'on' : 'off'); $('whoOn').setAttribute('aria-pressed', String(!!S.who)); }
@@ -774,7 +801,8 @@
     if (!L || busy) return;
     var before = {};
     racers.forEach(function (t) { before[t.id] = points(t.id); });
-    S.pos = L.pos; S.finished = L.finished; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.last = null;
+    if (host) host.undone();
+    S.pos = L.pos; S.finished = L.finished; S.rounds = L.rounds || 0; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.last = null;
     racers.forEach(function (t) { var d = points(t.id) - before[t.id]; if (d) Kru.score(t.id, d, 'undo'); });
     save(); closeMenu(); renderTrack();
   });
@@ -783,6 +811,8 @@
     var btn = this;
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
     racers.forEach(function (t) { var p = points(t.id); if (p) Kru.score(t.id, -p, 'reset'); });
+    if (host) host.stop();
+    S.mini = KruMini.fresh(S.mini, MINI); S.rounds = 0; S.passed = {};
     S.pos = {}; S.finished = []; S.turn = 0; S.last = null; S.skip = {}; S.shield = {}; S.dbl = {}; S.mathsci = {}; S.secret = newSecret(); S.powers = {}; S.rides = {}; S.rcol = {};
     save(); closeMenu(); renderTrack(); startReveal(function () { upFlash(); });
   });
@@ -797,7 +827,7 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tick(); });
   window.addEventListener('resize', function () { if (!$('qBack').hidden) KruQuiz.fit($('stage')); });
 
-  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : points(t.id) }; })); });
+  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : points(t.id) }; }), host ? host.notes(teams) : undefined); });
 
   // ---------- start ----------
   /** Two secret squares on plain squares (not START, FINISH or a special), different every game. */
@@ -859,13 +889,25 @@
       S.tiersOff = S.tiersOff || {};
       S.mpicked = S.mpicked || {};
       S.xdeck = S.xdeck || {};
+      S.mini = KruMini.fix(S.mini, MINI);
+      S.rounds = S.rounds || 0;
+      S.passed = S.passed || {};
+      host = KruMini.host({
+        store: function () { return S.mini; }, save: save, defaults: MINI, session: session, level: session.level || QZ.level, unit: session.unit,
+        teams: miniTeams, color: function (id) { return color(racer(id)); },
+        wait: function (fn) { if (window.KruFx) KruFx.after(fn); else fn(); },
+        over: function () { return S.finished.length >= racers.length; },
+        award: miniAward,
+        after: function () { S.last = null; renderTrack(); }, // Undo never reaches back past a mini game
+      });
+      host.menu($('menuClose').closest('.menu'), closeMenu);
       if (XMAS) ['challenge', 'forfeit'].forEach(function (k) {
         var d = S.xdeck[k];
         if (!d || d.order.length !== XMAS[k].length) S.xdeck[k] = { order: shuffle(range(XMAS[k].length)), i: 0 };
       });
       renderTrack();
       INTRO = KruIntro.forLevel(c, QZ.level);
-      var begin = function () { startReveal(function () { renderTrack(); upFlash(); }); };
+      var begin = function () { startReveal(function () { renderTrack(); upFlash(); host.show(); }); }; // show(): closed before or during a mini game
       if (!S.introDone) KruIntro.show(INTRO, { title: GAME_TITLE }).then(function () { S.introDone = true; save(); begin(); }); else begin();
     }).catch(function (err) {
       $('track').textContent = 'Could not load the questions. Close the game and open it again.';

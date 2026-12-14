@@ -83,7 +83,7 @@ describe('Quiz Island', () => {
     expect(js).toContain('S.lastEnd = S.turn % n === 0 ? S.turn + n : Math.ceil(S.turn / n) * n;')
     expect(js).toContain('if (S.lastEnd && S.turn >= S.lastEnd) { endGame(); return true; }')
     expect(js).toContain("S.phase = 'done'; S.reveal = true;")
-    expect(js).toContain('Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : finalPts(t.id) }; }))')
+    expect(js).toContain('Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : finalPts(t.id) }; }), host ? host.notes(teams) : undefined)')
   })
   it('Message in a Bottle: the last-place team gets +3 at the start of each round', () => {
     expect(js).toContain("addPts(t.id, BOTTLE, 'message in a bottle')")
