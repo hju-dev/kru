@@ -42,6 +42,7 @@
   function start(cfg) {
     var SETS = [], HIDDEN = [], INTRO = [], PROBLEMS = [], FINALS = [], teams = [];
     var S = null, timer = 0, audio = null;
+    var host = null; // mini games and Wildcard duels, only in a game that passes cfg.mini (shared/kru-mini.js); saved in S.mini
     var theme = cfg.theme || 'arena';
     function fx(o) { if (window.KruFx) KruFx.show(o); else if (o.then) o.then(); }
     if (window.KruFx) KruFx.theme(theme);
@@ -379,6 +380,18 @@
       while (size > 18 && over()) p.style.fontSize = (size -= 1) + 'px';
     }
     function players() { return teams.filter(function (t) { return !t.teacher; }); }
+    function nextRound() { S.round++; S.phase = 'start'; save(); render(); }
+    /** From the results of a round to the next one: a mini game or a Wildcard duel for a random team can come in between. */
+    function between() {
+      if (!host) { nextRound(); return; }
+      var done = S.round + 1, ids = players();
+      host.round(done);
+      if (ids.length) host.wildcard(ids[Math.floor(Math.random() * ids.length)].id, maxRounds() - done);
+      save();
+      if (host.waiting()) host.show(); else nextRound();
+    }
+    /** A mini game or its card is over (or skipped): on to the round that was waiting. */
+    function miniDone() { render(); if (S.phase === 'result' && !host.waiting() && S.round + 1 < maxRounds()) nextRound(); }
     function color(t) { return COLORS[Math.max(0, teams.indexOf(t)) % COLORS.length]; }
     function renderStrip() {
       var max = Math.max.apply(null, teams.map(function (t) { return pts(t.id); }).concat([0]));
@@ -443,7 +456,7 @@
       else if (d === 'bonusback') { S.phase = 'bonus'; save(); render(); }
       else if (d === 'add') addScores();
       else if (d === 'edit') { S.tally = Object.assign({}, S.roundPts[S.round] || {}); S.phase = 'tally'; save(); render(); }
-      else if (d === 'nextround') { S.round++; S.phase = 'start'; save(); render(); }
+      else if (d === 'nextround') between();
       else if (d === 'final') KruEnd.show({ keepPlaying: function () { render(); } });
       else if (d === 'whatnext') openNext();
       else if (d === 'fgo') finalGo();
@@ -492,6 +505,7 @@
       if (!b) return;
       S.setKey = b.dataset.set; S.setName = set().name;
       S.order = shuffle(range(count(set()))); S.round = 0; S.phase = 'start'; S.running = false; S.roundPts = {};
+      if (host) S.mini.lastRound = 0;
       save(); $('setsBack').hidden = true; render();
     });
     $('setsClose').addEventListener('click', function () { $('setsBack').hidden = true; });
@@ -516,7 +530,7 @@
       if (midRound && !btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again: this round stops'; setTimeout(disarm, 3500); return; }
       closeMenu(); unlockAudio(); S.running = false; startFinal();
     });
-    $('more').addEventListener('click', function () { renderSecs(); disarm(); $('kbtRestartRound').disabled = !set(); $('kbtToFinal').disabled = inFinal() || !set(); $('menuBack').hidden = false; if (S.running && (S.phase === 'ask' || S.phase === 'read')) pause(); });
+    $('more').addEventListener('click', function () { renderSecs(); disarm(); $('kbtRestartRound').disabled = !set(); $('kbtToFinal').disabled = inFinal() || !set(); $('menuBack').hidden = false; if (host) host.refresh(); if (S.running && (S.phase === 'ask' || S.phase === 'read')) pause(); });
     $('menuClose').addEventListener('click', closeMenu);
     $('menuBack').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
     $('kbtSet').addEventListener('click', function () { closeMenu(); openSets(); });
@@ -531,19 +545,21 @@
       var btn = this;
       if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
       teams.forEach(function (t) { if (pts(t.id)) Kru.score(t.id, -pts(t.id), 'reset'); });
-      S.pts = {}; S.roundPts = {}; save(); closeMenu(); render();
+      S.pts = {}; S.roundPts = {};
+      if (host) { host.stop(); S.mini = KruMini.fresh(S.mini, cfg.mini); }
+      save(); closeMenu(); render();
     });
     $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.show(INTRO, { title: cfg.title }); });
 
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tick(); });
     window.addEventListener('resize', fit);
-    Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: pts(t.id) }; })); });
+    Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: pts(t.id) }; }), host ? host.notes(teams) : undefined); });
 
     $('nextAdd').addEventListener('click', function () {
       unlockAudio();
       S.maxRounds = (S.maxRounds || DEFAULT_ROUNDS) + 1;
       nextBack.hidden = true;
-      S.round++; S.phase = 'start'; save(); render();
+      save(); render(); between();
     });
     $('nextFinal').addEventListener('click', function () { unlockAudio(); startFinal(); });
     $('nextClose').addEventListener('click', function () { nextBack.hidden = true; });
@@ -563,8 +579,23 @@
         if (pre && S.setKey === null && S.order.length === 0) { S.setKey = pre.key; S.setName = pre.name; S.order = shuffle(range(count(pre))); }
         S.maxRounds = S.maxRounds || DEFAULT_ROUNDS; S.finalSecs = KruMenu.snap(S.finalSecs || FINAL_SECS, 30, 300);
         S.secs = KruMenu.snap(S.secs); if (S.readSecs) S.readSecs = KruMenu.snap(S.readSecs); // whole 10-second steps
+        if (cfg.mini && window.KruMini) {
+          S.mini = KruMini.fix(S.mini, cfg.mini);
+          host = KruMini.host({
+            store: function () { return S.mini; }, save: save, defaults: cfg.mini, session: session, level: session.level, unit: session.unit,
+            teams: players, color: function (id) { return color(teams.filter(function (t) { return t.id === id; })[0]); },
+            wait: function (fn) { if (window.KruFx) KruFx.after(fn); else fn(); },
+            award: function (id, n, why) { S.pts[id] = pts(id) + n; Kru.score(id, n, why); },
+            after: miniDone, skipped: miniDone,
+          });
+          var panel = menu.querySelector('.menu'); // kru-menu may have wrapped it
+          host.menu(panel, closeMenu);
+          var grid = panel.querySelector('.km-menu');
+          grid.appendChild($('kbtToFinal')); grid.appendChild($('howTo'));
+        }
         render();
         if (S.running) runTick();
+        if (host) host.show(); // closed before or during a mini game
         var after = function () { S.introDone = true; save(); if (!set()) openSets(); };
         if (!S.introDone) KruIntro.show(INTRO, { title: cfg.title }).then(after); else after();
       }).catch(function (err) {

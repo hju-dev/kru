@@ -82,7 +82,7 @@ describe('the shared host', () => {
 })
 
 describe('the games that have them', () => {
-  const PAGES = ['typhoon', 'quiz-island', 'race-board', 'christmas-race-board', 'fortress']
+  const PAGES = ['typhoon', 'quiz-island', 'race-board', 'christmas-race-board', 'fortress', 'quiz-battle', 'think-tank-showdown']
   it('load the shared scripts, the picker and the styles', () => {
     for (const g of PAGES) {
       const html = read(`public/games/${g}/index.html`)
@@ -98,6 +98,14 @@ describe('the games that have them', () => {
       expect(js, g).toContain('host.undone()')
       expect(js, g).toContain('host.stop()')
     }
+  })
+  it('Battle of Wits and Think Tank offer them between rounds; Battle of Readers, on the same engine, does not', () => {
+    const engine = read('public/games/shared/kru-battle.js')
+    for (const s of ['host.notes(teams)', 'host.menu(', 'host.stop()', "else if (d === 'nextround') between();"]) expect(engine).toContain(s)
+    expect(read('public/games/quiz-battle/app.js')).toContain('mini: {')
+    expect(read('public/games/battle-of-readers/app.js')).not.toContain('mini: {')
+    const tank = read('public/games/think-tank-showdown/app.js')
+    for (const s of ['host.notes(teams)', 'host.menu(', 'host.stop()', 'between();']) expect(tank).toContain(s)
   })
   it('North Pole Grand Prix has the question-level row its settings need', () => {
     expect(read('public/games/christmas-race-board/index.html')).toContain('id="tierRow"')

@@ -13,6 +13,8 @@
     theme: 'arena',
     title: 'Battle of Wits',
     logo: 'Battle of <b>Wits</b>',
+    // mini games and Wildcards between rounds: points for a match, a cleared board and a duel
+    mini: { match: 1, clear: 2, bonus: 3, every: 1, turns: 1, wildCount: 2, pip: 0.25, cap: 5 },
     load: function (session) {
       return Promise.all([contentReady, KruQuiz.unit(session), storiesReady]).then(function (both) {
         var content = both[0], unit = both[1], stories = both[2] || {}, sets = [];

@@ -16,6 +16,9 @@
   var BONUS = [];
   var left = 0, total = 0, running = false, endAt = 0, timer = 0, audio = null;
   var panelTeam = null;
+  var host = null; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
+  // points for a match, a cleared board and a duel, between rounds
+  var MINI = { match: 1, clear: 2, bonus: 3, every: 1, turns: 1, wildCount: 2, pip: 0.25, cap: 5 };
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
@@ -286,6 +289,37 @@
   }
   function hideToast() { $('toast').hidden = true; }
 
+  // ---------- mini games between rounds ----------
+  function miniTeams() { return teams.filter(function (t) { return !t.teacher; }); }
+  /** From an answer key to the next round: a mini game or a Wildcard duel for a random team can come in between. */
+  function between() {
+    if (!host) { enterRound(S.r + 1); return; }
+    var done = S.r + 1, ids = miniTeams();
+    host.round(done);
+    if (ids.length) host.wildcard(ids[Math.floor(Math.random() * ids.length)].id, ROUNDS.length - done);
+    save();
+    if (host.waiting()) host.show(); else enterRound(S.r + 1);
+  }
+  function miniDone() {
+    S.log = []; closePanel(); hideToast(); // Undo never reaches back past a mini game
+    if (S.key && !host.waiting() && S.r + 1 < ROUNDS.length) enterRound(S.r + 1); else load(true);
+  }
+  function startMini(session, level) {
+    S.mini = KruMini.fix(S.mini, MINI);
+    host = KruMini.host({
+      store: function () { return S.mini; }, save: save, defaults: MINI, session: session, level: level,
+      teams: miniTeams, color: function (id) { var i = teams.map(function (t) { return t.id; }).indexOf(id); return COLORS[(i < 0 ? 0 : i) % COLORS.length]; },
+      wait: function (fn) { if (window.KruFx) KruFx.after(fn); else fn(); },
+      award: function (id, n, why) { S.pts[id] = pts(id) + n; Kru.score(id, n, why); renderTeams(); },
+      after: miniDone, skipped: miniDone,
+    });
+    var panel = $('menuBack').querySelector('.menu');
+    host.menu(panel, closeMenu);
+    var grid = panel.querySelector('.km-menu');
+    ['prev', 'spare', 'undo', 'howTo'].forEach(function (id) { grid.appendChild($(id)); });
+    host.show(); // closed before or during a mini game
+  }
+
   // ---------- points panel ----------
   function maxBet(id) { return Math.max(0, pts(id)); } // any of your points: ALL IN = all of them
   function openPanel(id) {
@@ -388,7 +422,7 @@
   $('bonus').addEventListener('click', revealBonus);
   $('next').addEventListener('click', function () {
     if (S.key) {
-      if (S.r + 1 < ROUNDS.length) enterRound(S.r + 1);
+      if (S.r + 1 < ROUNDS.length) between();
       else KruEnd.show(); // the last round: the podium, then Save scores & finish
       return;
     }
@@ -413,6 +447,7 @@
     $('undo').disabled = !S.log.length;
     renderSecs();
     disarm($('resetScores'));
+    if (host) host.refresh();
     if (running) { stopTimer(); renderClock(); }
     $('menuBack').hidden = false;
   }
@@ -452,6 +487,7 @@
       if (pts(t.id)) Kru.score(t.id, -pts(t.id), 'reset');
     });
     S.pts = {}; S.wager = {}; S.marks = {}; S.settled = false; S.log = [];
+    if (host) { host.stop(); S.mini = KruMini.fresh(S.mini, MINI); }
     save();
     closeMenu();
     load(true);
@@ -467,7 +503,7 @@
   window.addEventListener('resize', function () { fitQuestion(); });
 
   Kru.onFinishRequest(function () {
-    Kru.finish(teams.map(function (t) { return { teamId: t.id, points: pts(t.id) }; }));
+    Kru.finish(teams.map(function (t) { return { teamId: t.id, points: pts(t.id) }; }), host ? host.notes(teams) : undefined);
   });
 
   // ---------- start ----------
@@ -530,6 +566,7 @@
         ROUNDS = drawRounds(pools, S.draw);
         enterRound(0);
       }
+      startMini(session, level);
       if (!S.introDone) showIntro().then(function () { S.introDone = true; save(); });
     }).catch(function () {
       $('q').textContent = 'Could not load the questions. Close the game and open it again.';
