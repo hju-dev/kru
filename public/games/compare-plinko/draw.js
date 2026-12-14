@@ -58,31 +58,39 @@
   }
 
   // ---------- the Plinko board ----------
-  var SW = 140, MID = 4.5 * SW, HALF = SW / 2; // slot width, board centre, one bounce sideways
-  var TOP = 34, GAP = 30, BALL = 13, LAND = 286; // the ball rests on the slot's top edge, clear of its number
+  var SLOTS = 11, SW = 140, MID = SLOTS / 2 * SW, HALF = SW / 2; // slot width, board centre, one bounce sideways
+  var TOP = 34, GAP = 30, BALL = 14, ROWS = 10, FLOOR = 332, LAND = 346; // the ball rests on the slot's top edge, clear of its number
   function rowY(i) { return TOP + i * GAP; }
   function slotText(s) {
-    if (s.kind === 'double') return { big: '×2', small: 'next drop' };
-    if (s.kind === 'steal') return { big: 'STEAL', small: String(s.value != null ? s.value : '') };
-    return { big: String(s.value != null ? s.value : s.points), small: '' };
+    if (s.kind === 'double') return { big: '×2', small: 'next' };
+    if (s.kind === 'steal') return { big: 'STEAL', small: String(s.value) };
+    if (s.kind === 'lose') return { big: '−' + s.value, small: 'lose' };
+    if (s.kind === 'gift') return { big: 'GIVE', small: String(s.value) };
+    if (s.kind === 'swap') return { big: 'SWAP', small: 'scores' };
+    if (s.kind === 'again') return { big: 'AGAIN', small: 'drop' };
+    return { big: String(s.value), small: '' };
   }
   function boardSvg(view) {
-    var h = '<svg class="pk-board" viewBox="0 0 ' + 9 * SW + ' 372" role="img" aria-label="Plinko board">';
-    for (var row = 0; row < 8; row++) {
-      for (var m = -8; m <= 8; m++) if (((m - row) % 2 + 2) % 2 === 0) h += '<circle class="pk-peg" cx="' + (MID + HALF * m) + '" cy="' + rowY(row) + '" r="5.5"/>';
+    var h = '<svg class="pk-board" viewBox="0 0 ' + SLOTS * SW + ' ' + (FLOOR + 130) + '" role="img" aria-label="Plinko board">';
+    for (var row = 0; row < ROWS; row++) {
+      for (var m = -ROWS; m <= ROWS; m++) if (((m - row) % 2 + 2) % 2 === 0) h += '<circle class="pk-peg" cx="' + (MID + HALF * m) + '" cy="' + rowY(row) + '" r="5.5"/>';
     }
     view.slots.forEach(function (s, i) {
       var x = i * SW, t = slotText(s), cls = s.kind === 'points' ? (s.points >= 100 ? 'top' : s.points >= 50 ? 'high' : s.points ? 'low' : 'zero') : s.kind;
-      h += '<g class="pk-slot ' + cls + '" data-slot="' + i + '"><rect x="' + (x + 5) + '" y="272" width="' + (SW - 10) + '" height="94" rx="14"/>' +
-        '<text x="' + (x + HALF) + '" y="' + (t.small ? 322 : 340) + '" text-anchor="middle" class="' + (t.big.length > 3 ? 'long' : '') + '">' + t.big + '</text>' +
-        (t.small ? '<text x="' + (x + HALF) + '" y="354" text-anchor="middle" class="sm">' + t.small + '</text>' : '') + '</g>';
+      h += '<g class="pk-slot ' + cls + '" data-slot="' + i + '"><rect x="' + (x + 5) + '" y="' + FLOOR + '" width="' + (SW - 10) + '" height="126" rx="14"/>' +
+        '<text x="' + (x + HALF) + '" y="' + (FLOOR + (t.small ? 68 : 84)) + '" text-anchor="middle" class="' + (t.big.length > 4 ? 'longer' : t.big.length > 3 ? 'long' : '') + '">' + t.big + '</text>' +
+        (t.small ? '<text x="' + (x + HALF) + '" y="' + (FLOOR + 110) + '" text-anchor="middle" class="sm">' + t.small + '</text>' : '') + '</g>';
     });
     return h + '<circle class="pk-ball" cx="' + MID + '" cy="12" r="' + BALL + '"/></svg>';
   }
   function resultText(view) {
     var d = view.drop, kind = view.slots[d.slot].kind;
     if (kind === 'double') return 'Double! The next drop is ×2.';
+    if (kind === 'again') return 'Drop again! One more ball.';
+    if (kind === 'swap') return d.gain ? 'Swap! The teams trade scores.' : 'Swap! The scores are equal.';
     if (kind === 'steal') return d.gain ? 'Steal! +' + d.gain + ' from the other team.' : 'Steal! Nothing to take.';
+    if (kind === 'lose') return d.gain ? 'Trap! You lose ' + -d.gain + '.' : 'Trap! Nothing to lose.';
+    if (kind === 'gift') return d.gain ? 'Trap! You give ' + -d.gain + ' away.' : 'Trap! Nothing to give.';
     return d.gain ? '+' + d.gain + ' points!' : 'No points this time.';
   }
   function dropBall(stage, view, o, land) {
@@ -129,7 +137,7 @@
         view.teams.map(function (t, i) { return badge(t, i) + ' <b>' + t.score + '</b>'; }).join('&emsp;') + '</p></div>';
     }
     var active = view.teams[0].active ? 0 : 1;
-    if (view.phase === 'ready') return '<div class="pk-big">' + badge(view.teams[active], active) + '<h1>' + esc(view.teams[active].name) + '</h1><p>Your turn. Who will speak?</p></div>';
+    if (view.phase === 'ready') return '<div class="pk-big">' + badge(view.teams[active], active) + '<h1>' + esc(view.teams[active].name) + '</h1><p>Your turn. Who will speak?</p>' + (view.level > 1 ? '<p class="pk-level">New board: points ×' + view.level + '</p>' : '') + '</div>';
     if (o.spin) return '<div class="pk-wheelwrap">' + wheelSvg(view.wheel.names) + '<div class="pk-picked" aria-live="polite">' + esc(view.student) + '</div></div>';
     if (view.phase === 'dropped') {
       return '<div class="pk-drop"><div class="pk-droptop">' + esc(view.student) + (view.drop.half ? ' <span class="pk-tag">Half drop</span>' : '') +

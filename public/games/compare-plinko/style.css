@@ -72,21 +72,22 @@ button.small:disabled { opacity: 0.35; }
 .pk-peg { fill: var(--muted); }
 .pk-ball { fill: var(--fg); stroke: var(--gold); stroke-width: 4; }
 .pk-slot rect { fill: var(--panel); stroke: var(--line); stroke-width: 3; }
-.pk-slot text { fill: var(--fg); font: 800 56px var(--display); }
-.pk-slot text.long { font-size: 38px; }
-.pk-slot text.sm { font: 700 26px var(--body); fill: var(--fg); }
+.pk-slot text { fill: var(--fg); font: 800 58px var(--display); }
+.pk-slot text.long { font-size: 42px; }
+.pk-slot text.longer { font-size: 36px; }
+.pk-slot text.sm { font: 700 34px var(--body); fill: var(--fg); }
 .pk-slot.high rect { fill: #1f4f4a; }
 .pk-slot.top rect { fill: #6b4e00; }
-.pk-slot.steal rect { fill: #5c2730; }
-.pk-slot.double rect { fill: #3f3070; }
+/* bonuses are violet, traps are red, swap (either) is blue */
+.pk-slot.steal rect, .pk-slot.double rect, .pk-slot.again rect { fill: #4a3590; }
+.pk-slot.lose rect, .pk-slot.gift rect { fill: #8c2231; }
+.pk-slot.swap rect { fill: #1d4a7a; }
+.pk-level { color: var(--gold) !important; }
 .pk-slot.hit rect { stroke: var(--gold); stroke-width: 8; animation: pk-hit 0.5s ease 3; }
 .pk-slot.hit.zero rect { stroke: var(--fg); }
 @keyframes pk-hit { 50% { fill: var(--gold); } }
 
 .controls { display: flex; gap: 8px; justify-content: center; align-items: stretch; flex-shrink: 0; min-height: 58px; }
-.controls.graded { flex-direction: column; gap: 6px; }
-.controls .row { display: flex; gap: 8px; }
-.controls .tags { display: flex; gap: 6px; }
 .btn { min-height: var(--tap); padding: 0 16px; border-radius: 14px; border: 2px solid var(--fg); background: transparent; font-weight: 700; font-size: 17px; white-space: nowrap; }
 .controls .btn.big { flex: 1 1 0; max-width: 320px; min-height: 56px; font-size: 21px; font-weight: 800; }
 .btn.gold { background: var(--gold); border-color: var(--gold); color: var(--bg); }
@@ -97,11 +98,9 @@ button.small:disabled { opacity: 0.35; }
 .btn.danger { color: var(--coral); }
 .btn.danger.armed { background: var(--coral); border-color: var(--coral); color: var(--bg); }
 .btn:disabled { opacity: 0.35; }
-.btn.tag { flex: 1 1 auto; padding: 0 6px; font-size: 14px; border-color: var(--line); }
 .btn.chip { border-color: var(--line); background: var(--panel); padding: 0 10px; font-size: 15px; }
-.btn.chip.on, .btn.tag.on { background: var(--fg); border-color: var(--fg); color: var(--bg); }
-#note { flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 0 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--fg); font: 500 16px var(--body); -webkit-user-select: text; user-select: text; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.btn.chip.on { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* the start screen: every choice on one iPhone screen */
 .pk.in-setup .stage { justify-content: flex-start; gap: 4px; padding: 4px 8px; overflow-y: auto; font-size: 16px; }

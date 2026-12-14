@@ -13,7 +13,12 @@
     {
       "title": "Drop the ball",
       "text": ["2 = a full drop. 1 = a half drop.", "After a second try, the best grade is 1."],
-      "example": { "rows": [["STEAL", "take points"], ["\u00d72", "double the next drop"], ["100", "the big one"]] }
+      "example": { "rows": [["100", "the big one"], ["\u00d72, \u00d73", "the board grows as you play"]] }
+    },
+    {
+      "title": "Bonuses and traps",
+      "text": ["Watch where the ball lands."],
+      "example": { "rows": [["STEAL, \u00d72", "take points, double the next drop"], ["AGAIN", "drop one more ball"], ["\u221220, GIVE", "lose points"], ["SWAP", "trade scores"]] }
     }
   ]
 }

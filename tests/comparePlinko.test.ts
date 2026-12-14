@@ -177,40 +177,54 @@ describe('grading and retry', () => {
     expect(P.skipRetry(T)).toBe(true)
     expect(T.phase).toBe('graded')
   })
-  it('tags and the note go into the same row', () => {
-    const S = start()
-    const rows = tap(S, 1, [])
-    expect(P.annotate(S, rows, { tag: 'missing_than' }).error_tags).toEqual(['missing_than'])
-    expect(P.annotate(S, rows, { note: 'quiet voice' }).note).toBe('quiet voice')
-    expect(P.annotate(S, rows, { tag: 'missing_than' }).error_tags).toEqual([])
-  })
 })
 
 describe('Plinko', () => {
-  const slot = (kind: string, points = 0) => rules.slots.find((s: { kind: string; points: number }) => s.kind === kind && s.points === points)
-  const land = (kind: string, points: number, o: Partial<{ half: boolean; double: boolean; own: number; other: number }> = {}) =>
-    P.effect(slot(kind, points), rules, { half: false, double: false, own: 40, other: 100, ...o })
+  type Slot = { kind: string; points: number; weight: number; amount?: number }
+  const slots = rules.slots as Slot[]
+  const slot = (kind: string, points = 0) => slots.find((s) => s.kind === kind && s.points === points)
+  const land = (kind: string, points = 0, o: Partial<{ half: boolean; double: boolean; own: number; other: number; level: number }> = {}) =>
+    P.effect(slot(kind, points), rules, { half: false, double: false, own: 40, other: 100, level: 1, ...o })
 
-  it('nine slots in the config order, weights adding up to 100', () => {
-    expect(rules.slots.map((s: { kind: string; points: number }) => (s.kind === 'points' ? s.points : s.kind))).toEqual([0, 0, 10, 10, 'steal', 'double', 50, 50, 100])
-    expect(rules.slots.reduce((n: number, s: { weight: number }) => n + s.weight, 0)).toBe(config.plinko.weightSum)
+  it('eleven slots with bonuses and traps, weights adding up to 100', () => {
+    expect(slots.map((s) => (s.kind === 'points' ? s.points : s.kind))).toEqual(['lose', 10, 'again', 50, 'steal', 0, 'double', 'gift', 10, 'swap', 100])
+    expect(slots.reduce((n, s) => n + s.weight, 0)).toBe(config.plinko.weightSum)
     expect(config.plinko.weightSum).toBe(100)
   })
   it('the seeded choice follows the weights over a large sample', () => {
-    const n = 100000, count = Array(9).fill(0)
-    for (let i = 0; i < n; i++) count[P.pickSlot(rules.slots, P.seeded(42, i))]++
-    rules.slots.forEach((s: { weight: number }, i: number) => expect(Math.abs(count[i] / n - s.weight / 100), `slot ${i}`).toBeLessThan(0.006))
-    expect(P.pickSlot(rules.slots, 0)).toBe(0)
-    expect(P.pickSlot(rules.slots, 0.999999)).toBe(8)
+    const n = 100000, count = Array(slots.length).fill(0)
+    for (let i = 0; i < n; i++) count[P.pickSlot(slots, P.seeded(42, i))]++
+    slots.forEach((s, i) => expect(Math.abs(count[i] / n - s.weight / 100), `slot ${i}`).toBeLessThan(0.006))
+    expect(P.pickSlot(slots, 0)).toBe(0)
+    expect(P.pickSlot(slots, 0.999999)).toBe(10)
   })
   it('the ball path always ends above the chosen slot', () => {
-    for (let s = 0; s < 9; s++) {
+    for (let at = 0; at < slots.length; at++) {
       for (let seed = 0; seed < 40; seed++) {
-        const path = P.pathTo(s, rand(seed)) as number[]
-        expect(path).toHaveLength(8)
-        expect(4 + path.reduce((a, b) => a + b, 0) / 2).toBe(s)
+        const path = P.pathTo(at, rand(seed)) as number[]
+        expect(path).toHaveLength(10)
+        expect(5 + path.reduce((a, b) => a + b, 0) / 2).toBe(at)
       }
     }
+  })
+  it('the board goes up a level every 6 drops, to 3, and its slots move', () => {
+    expect([0, 5, 6, 11, 12, 99].map((d) => P.levelFor(d, rules))).toEqual([1, 1, 2, 2, 3, 3])
+    const order = (level: number) => (P.board(rules, 123, level) as Slot[]).map((s) => slots.indexOf(s))
+    const config1 = [...slots.keys()]
+    expect(order(1)).toEqual(config1)
+    for (const level of [2, 3]) {
+      expect(order(level)).not.toEqual(config1)
+      expect([...order(level)].sort((a, b) => a - b)).toEqual(config1) // every slot, once
+      expect(order(level)).toEqual(order(level)) // the same again after a reload or an undo
+    }
+    expect(order(2)).not.toEqual(order(3))
+  })
+  it('a higher level is worth more, traps too', () => {
+    expect(land('points', 100, { level: 3 }).gain).toBe(300)
+    expect(land('points', 10, { level: 2, half: true }).gain).toBe(10)
+    expect(land('steal', 0, { level: 2 }).gain).toBe(60)
+    expect(land('lose', 0, { level: 2 }).gain).toBe(-40)
+    expect(land('points', 50, { level: 2, double: true }).gain).toBe(200) // the cap grows with the level
   })
   it('full drop: points are added', () => {
     expect(land('points', 100)).toMatchObject({ own: 140, other: 100, gain: 100, double: false })
@@ -220,29 +234,73 @@ describe('Plinko', () => {
     expect(land('points', 100, { half: true }).gain).toBe(50)
     expect(land('points', 50, { half: true }).gain).toBe(25)
     expect(land('points', 10, { half: true }).gain).toBe(5)
+    expect(land('lose', 0, { half: true }).gain).toBe(-10)
     expect(P.halve(30, rules)).toBe(15)
     expect(P.halve(25, rules)).toBe(10)
   })
   it('Steal takes min(30, the other score), 15 on a half drop', () => {
-    expect(land('steal', 0)).toMatchObject({ own: 70, other: 70, gain: 30 })
+    expect(land('steal')).toMatchObject({ own: 70, other: 70, gain: 30 })
     expect(land('steal', 0, { other: 10 })).toMatchObject({ own: 50, other: 0, gain: 10 })
     expect(land('steal', 0, { half: true })).toMatchObject({ own: 55, other: 85, gain: 15 })
     expect(land('steal', 0, { other: 0 })).toMatchObject({ own: 40, other: 0, gain: 0 })
   })
-  it('Double doubles the next drop, capped at +100, and is never stacked', () => {
-    expect(land('double', 0)).toMatchObject({ own: 40, gain: 0, double: true, used: false })
+  it('the traps: lose points, or give them to the other team, never more than the team has', () => {
+    expect(land('lose')).toMatchObject({ own: 20, other: 100, gain: -20 })
+    expect(land('lose', 0, { own: 5 })).toMatchObject({ own: 0, gain: -5 })
+    expect(land('gift')).toMatchObject({ own: 20, other: 120, gain: -20 })
+    expect(land('gift', 0, { own: 0 })).toMatchObject({ own: 0, other: 100, gain: 0 })
+  })
+  it('Swap trades the scores', () => {
+    expect(land('swap')).toMatchObject({ own: 100, other: 40, gain: 60 })
+    expect(land('swap', 0, { own: 70, other: 70 })).toMatchObject({ own: 70, other: 70, gain: 0 })
+  })
+  it('Double doubles the next drop, capped at +100, never stacked, and never a trap', () => {
+    expect(land('double')).toMatchObject({ own: 40, gain: 0, double: true, used: false })
     expect(land('points', 10, { double: true })).toMatchObject({ gain: 20, double: false, used: true })
     expect(land('points', 100, { double: true }).gain).toBe(100)
     expect(land('points', 50, { double: true }).gain).toBe(100)
     expect(land('points', 50, { double: true, half: true }).gain).toBe(50) // halved first, then doubled
     expect(land('steal', 0, { double: true })).toMatchObject({ gain: 60, other: 40 })
+    expect(land('lose', 0, { double: true }).gain).toBe(-20)
     expect(land('points', 0, { double: true })).toMatchObject({ gain: 0, double: false }) // used up
     expect(land('double', 0, { double: true })).toMatchObject({ gain: 0, double: true })
   })
+  it('Drop again keeps a waiting Double for the next ball', () => {
+    expect(land('again', 0, { double: true })).toMatchObject({ gain: 0, double: true, used: false })
+    expect(land('again')).toMatchObject({ gain: 0, double: false })
+  })
+  it('after Drop again the same turn drops one more ball, and undo takes back both', () => {
+    let seed = 0
+    const landsAgain = (n: number) => (P.board(rules, n, 1) as Slot[])[P.pickSlot(P.board(rules, n, 1), P.seeded(n, 0))].kind === 'again'
+    while (!landsAgain(seed)) seed++
+    const S = newGame()
+    S.seed = seed
+    P.spin(S, teams(), {}, content, rand())
+    const before = JSON.stringify(S)
+    tap(S, 2, [])
+    expect(P.drop(S, rules)).toMatchObject({ kind: 'again', again: true })
+    const second = P.drop(S, rules)
+    expect(second).toMatchObject({ id: 2 })
+    expect(P.drop(S, rules) === null).toBe(!second.again)
+    P.undo(S)
+    expect(JSON.stringify(S)).toBe(before)
+  })
+  it('the board holds still for the extra ball, even when the level is due to go up', () => {
+    const lands = (seed: number) => (P.board(rules, seed, 1) as Slot[])[P.pickSlot(P.board(rules, seed, 1), P.seeded(seed, 5 * 16))].kind
+    let seed = 0
+    while (lands(seed) !== 'again') seed++
+    const S = newGame()
+    S.seed = seed
+    S.drops = 5 // this ball is the last of level 1
+    P.spin(S, teams(), {}, content, rand())
+    tap(S, 2, [])
+    expect(P.drop(S, rules)).toMatchObject({ level: 1, again: true })
+    expect(P.drop(S, rules).level).toBe(1)
+  })
   it('scores never go below 0', () => {
     for (let own = 0; own <= 40; own += 10) {
-      for (const s of rules.slots) {
-        const res = P.effect(s, rules, { half: false, double: true, own, other: 5 })
+      for (const s of slots) {
+        const res = P.effect(s, rules, { half: false, double: true, own, other: 5, level: 3 })
         expect(res.own).toBeGreaterThanOrEqual(0)
         expect(res.other).toBeGreaterThanOrEqual(0)
       }
@@ -305,24 +363,25 @@ describe('gradebook and CSV', () => {
   const columns = config.gradebook.row as string[]
   const thai = 'ช้างตัวใหญ่'
   const rows = [
-    { id: '1', key: 'a', date: '2026-12-14', session_id: 's', class: 'M.1/1', team: 'Team 1', student: thai, subject_1: 'a cat', subject_2: 'a dog', adjective: 'big', adjective_type: 'double', first_score: 0, retried: true, final_score: 1, error_tags: ['missing_than', 'other'], note: 'said "big", twice,\nthen stopped' },
-    { id: '2', key: 'a', date: '2026-12-15', session_id: 't', class: 'M.1/1', team: 'Team 1', student: thai, subject_1: 'a bus', subject_2: 'a car', adjective: 'safe', adjective_type: 'e', first_score: 2, retried: false, final_score: 2, error_tags: ['missing_than'], note: '-er missing' },
+    { id: '1', key: 'a', date: '2026-12-14', session_id: 's', class: 'M.1/1', team: 'Team 1', student: thai, subject_1: 'a cat', subject_2: 'a dog', adjective: 'big', adjective_type: 'double', first_score: 0, retried: true, final_score: 1 },
+    { id: '2', key: 'a', date: '2026-12-15', session_id: 't', class: 'M.1/1', team: 'Team 1', student: thai, subject_1: 'a bus', subject_2: 'a car', adjective: 'safe', adjective_type: 'e', first_score: 2, retried: false, final_score: 2 },
   ]
   it('has a BOM, the config columns, one row per turn, and escapes commas, quotes, new lines and formulas', () => {
     const out = P.csv(rows, columns) as string
+    const odd = (P.csv([{ ...rows[0], class: 'said "big", twice,\nthen', team: '-er missing' }], columns) as string).split('\r\n')[1]
+    expect(odd).toContain('"said ""big"", twice,\nthen",\'-er missing,')
     expect(out.charCodeAt(0)).toBe(0xfeff)
     const lines = out.slice(1).split('\r\n')
     expect(lines[0]).toBe(columns.join(','))
     expect(lines).toHaveLength(rows.length + 2) // header, two turns, end of file
-    expect(lines[1]).toBe(`2026-12-14,s,M.1/1,Team 1,${thai},a cat,a dog,big,double,0,yes,1,missing_than; other,"said ""big"", twice,\nthen stopped"`)
-    expect(lines[2].endsWith(",2,no,2,missing_than,'-er missing")).toBe(true)
+    expect(lines[1]).toBe(`2026-12-14,s,M.1/1,Team 1,${thai},a cat,a dog,big,double,0,yes,1`)
+    expect(lines[2].endsWith(',2,no,2')).toBe(true)
   })
   it('summarizes each student and lists who is not graded yet', () => {
     const list = P.summary(rows, [{ key: 'a', name: thai }, { key: 'b', name: 'S2' }])
     expect(list[0]).toMatchObject({ turns: 2, last: 2, best: 2 })
-    expect(P.tagText(list[0].tags)).toBe('missing_than x2, other')
     expect(list.filter((s: { turns: number }) => !s.turns).map((s: { name: string }) => s.name)).toEqual(['S2'])
-    expect((P.summaryText(list) as string).split('\n')[1]).toBe(`${thai}\t2\t2\t2\tmissing_than x2, other`)
+    expect((P.summaryText(list) as string).split('\n')[1]).toBe(`${thai}\t2\t2\t2`)
   })
 })
 
