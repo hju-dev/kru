@@ -49,4 +49,4 @@
 }
 
 /* Settings on the title screen: nothing to skip, undo or restart yet */
-body.kt-on #skip, body.kt-on #undoMove, body.kt-on #restart { display: none; }
+body.kt-on #skip, body.kt-on #undoMove, body.kt-on #restart, body.kt-on #endGame { display: none; }
