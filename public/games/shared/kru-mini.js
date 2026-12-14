@@ -220,7 +220,7 @@
     var d = Object.assign({}, DEFAULTS, defaults);
     var base = key === 'pip' ? d.pip : d.match;
     var step = base >= 500 ? 250 : base >= 100 ? 25 : key === 'pip' ? 1 : base >= 20 ? 5 : 1;
-    return { min: step, max: Math.max(step * 20, d[key] * 4), step: step };
+    return { min: step, max: Math.max(step * 40, d[key] * 4), step: step };
   }
   /** mode 'break' = the games between rounds; 'wildcard' = the duels. */
   function openSettings(store, onChange, defaults, mode) {
