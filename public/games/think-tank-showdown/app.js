@@ -567,7 +567,7 @@
         enterRound(0);
       }
       startMini(session, level);
-      if (!S.introDone) showIntro().then(function () { S.introDone = true; save(); });
+      if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleTT(), { slides: INTRO })).then(function () { S.introDone = true; save(); });
     }).catch(function () {
       $('q').textContent = 'Could not load the questions. Close the game and open it again.';
     });

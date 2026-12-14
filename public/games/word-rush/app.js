@@ -377,7 +377,7 @@
       renderRound();
       renderTeams();
       INTRO = KruIntro.forLevel(content, level);
-      if (!S.introDone) showIntro().then(function () { S.introDone = true; save(); });
+      if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleWR(), { slides: INTRO })).then(function () { S.introDone = true; save(); });
       showView(S.view === 'scores' ? 'scores' : 'round');
     }).catch(function () {
       $('prompt').textContent = 'Could not load the prompts. Close the game and open it again.';

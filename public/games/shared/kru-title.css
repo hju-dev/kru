@@ -32,7 +32,7 @@ body.kt-on .backdrop { z-index: 32; }
 @keyframes kt-rise { from { opacity: 0; transform: translateY(10px); } }
 
 /* Settings on a title screen: nothing to skip, undo, restart or end yet */
-body.kt-on #skip, body.kt-on #undoMove, body.kt-on #restart, body.kt-on #newGame, body.kt-on #endGame { display: none; }
+body.kt-on #skip, body.kt-on #undoMove, body.kt-on #restart, body.kt-on #newGame, body.kt-on #resetScores, body.kt-on #kbtReset, body.kt-on #endGame, body.kt-on .km-menu { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .kt, .kt * { animation: none !important; transition: none !important; }

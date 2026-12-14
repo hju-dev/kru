@@ -104,6 +104,9 @@ describe('each title screen has its own scene', () => {
     { slug: 'quiz-island', fn: 'KruTitleQI', art: 'art.js', skin: 'qi', name: 'Island' },
     { slug: 'fortress', fn: 'KruTitleRP', art: 'art.js', skin: 'rp', name: 'Point' },
     { slug: 'typhoon', fn: 'KruTitleTY', art: 'art.js', skin: 'ty', name: 'phoon' },
+    { slug: 'quiz-battle', fn: 'KruTitleBW', art: '', skin: 'bw', name: 'Wits' },
+    { slug: 'think-tank-showdown', fn: 'KruTitleTT', art: '', skin: 'tt', name: 'Showdown' },
+    { slug: 'word-rush', fn: 'KruTitleWR', art: '', skin: 'wr', name: 'Word Rush' },
   ]
   for (const g of games) {
     it(`${g.slug}: loads it, opens on it and draws a scene with nothing missing`, () => {
@@ -114,7 +117,7 @@ describe('each title screen has its own scene', () => {
 
       const win: Record<string, unknown> = {}
       const context = { window: win, document: {}, navigator: {}, Math }
-      vm.runInNewContext(read(`${dir}/${g.art}`), context)
+      if (g.art) vm.runInNewContext(read(`${dir}/${g.art}`), context)
       vm.runInNewContext(read(`${dir}/title.js`), context)
       const icons = Object.fromEntries(['treasure', 'typhoon', 'lightning', 'shield'].map((k) => [k, '<svg></svg>']))
       const o = (win[g.fn] as (i: unknown) => { skin: string; scene: string; introMs: number })(icons)
@@ -127,4 +130,12 @@ describe('each title screen has its own scene', () => {
       expect(o.introMs).toBeLessThanOrEqual(6000)
     })
   }
+})
+
+describe('Battle of Readers keeps its slides', () => {
+  it('only a game that gives the Battle engine a title screen gets one', () => {
+    expect(read('public/games/shared/kru-battle.js')).toContain('cfg.titleScreen ? KruTitle.run(')
+    expect(read('public/games/quiz-battle/app.js')).toContain('titleScreen:')
+    expect(read('public/games/battle-of-readers/app.js')).not.toContain('titleScreen')
+  })
 })
