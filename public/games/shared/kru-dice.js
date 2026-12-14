@@ -96,7 +96,7 @@
     var seats = a.order.map(function (tid) {
       var s = a.seats[tid], buttons = s.state === 'in'
         ? '<div class="km-seat-btns"><button type="button" class="btn gold" data-a="roll" data-v="' + esc(tid) + '">Roll</button><button type="button" class="btn" data-a="stop" data-v="' + esc(tid) + '">Stop</button></div>'
-        : '<div class="km-seat-end">' + (s.state === 'kept' ? 'Kept ✓' : 'Rolled a 1') + '</div>';
+        : '<div class="km-seat-end">' + (s.state === 'bust' ? 'Rolled a 1' : s.pot ? 'Kept ✓' : 'Sat out') + '</div>';
       return '<div class="km-seat ' + s.state + '"><div class="km-seat-top">' + ui.badge(tid) + die(s.face, rolled && a.last === tid) + '<b>' + s.pot + '</b></div>' + buttons + '</div>';
     }).join('');
     var done = a.step === 'result';
@@ -130,8 +130,8 @@
       }).join('');
       var hint = a.turn === 0 ? 'A 1 loses it all.' : a.pot[0] ? 'Beat ' + a.pot[0] + '.' : 'A 1! Now score anything.';
       return {
-        main: '<div class="km-duelseats">' + seats + '</div>',
-        side: KruDuels.player(a, ui, a.turn) + '<p class="km-hint">' + hint + '</p><div class="km-calls col"><button type="button" class="btn gold" data-a="roll">Roll</button><button type="button" class="btn" data-a="stop"' + (a.pot[a.turn] ? '' : ' disabled') + '>Stop and keep</button></div>',
+        main: '<div class="km-duel-table"><div class="km-duelseats">' + seats + '</div><div class="km-calls"><button type="button" class="btn gold" data-a="roll">Roll</button><button type="button" class="btn" data-a="stop"' + (a.pot[a.turn] ? '' : ' disabled') + '>Stop and keep</button></div></div>',
+        side: KruDuels.player(a, ui, a.turn) + '<p class="km-hint">' + hint + '</p>',
       };
     },
     after: function (a, ui) {

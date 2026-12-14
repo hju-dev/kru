@@ -123,9 +123,7 @@
 .km-card-big { width: 130px; height: 170px; display: flex; align-items: center; justify-content: center; border-radius: 16px; border: 6px solid var(--gold); background: #fff; color: #111; font: 800 76px/1 var(--display); }
 .km-card-big.turn { animation: km-flip 0.3s ease-out; }
 .km-calls { display: flex; justify-content: center; gap: 10px; }
-.km-calls.col { flex-direction: column; gap: 6px; }
 .km .km-calls .btn { min-height: 56px; min-width: 130px; font-size: 20px; }
-.km .km-calls.col .btn { min-width: 0; min-height: 48px; font-size: 18px; }
 
 /* Odd One Out */
 .km-odds { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 5px; }
@@ -163,8 +161,9 @@
 .km-seat-btns { display: flex; gap: 4px; }
 .km .km-seat-btns .btn { flex: 1; min-width: 0; min-height: 52px; padding: 0 4px; font-size: 18px; }
 .km-seat-end { min-height: 52px; display: flex; align-items: center; justify-content: center; font: 800 20px var(--display); }
-.km-duelseats { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
-.km-seat.big { flex: 1; align-items: center; height: 85%; gap: 12px; }
+.km-duel-table { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.km-duelseats { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: stretch; gap: 10px; }
+.km-seat.big { flex: 1; align-items: center; gap: 12px; }
 .km-seat.big .km-die { width: 100px; height: 100px; }
 .km-seat.big b { font-size: 48px; }
 

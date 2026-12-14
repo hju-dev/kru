@@ -60,6 +60,26 @@ describe('which games play when', () => {
   })
 })
 
+describe('the Notes line', () => {
+  const { KruMini } = engine()
+  const a = (name: string, t: number, points: number, mode = 'break') => ({ name, teamId: String(t), points, mode })
+  const label = (id: string) => 'T' + id
+  it('adds up each team for the breaks and for the Wildcards', () => {
+    expect(KruMini.notes([a('Memory Tiles', 1, 20), a('Dice Push Your Luck', 1, 6), a('Lucky Draw', 2, 30, 'wildcard')], label))
+      .toBe('Mini game: Memory Tiles, Dice (T1 +26) · Wildcard: Lucky Draw (T2 +30)')
+  })
+  it('a busy six-team game still fits the 200-character box', () => {
+    const all = [1, 2, 3, 4, 5, 6]
+    const list = [...all.map((t) => a('Memory Tiles', t, 190)), ...all.map((t) => a('Dice Push Your Luck', t, 156)),
+      a('Lucky Draw', 1, 30, 'wildcard'), a('Three-in-a-Row', 2, 30, 'wildcard'), a('Rock-Paper-Scissors', 3, 30, 'wildcard'), a('Higher or Lower', 4, 30, 'wildcard'),
+      a('Odd One Out', 5, 30, 'wildcard'), a('Lucky Draw', 6, 30, 'wildcard')]
+    const line = KruMini.notes(list, label)
+    expect(line.length).toBeLessThanOrEqual(200)
+    expect(line).toContain('Mini game: total (T1 +346')
+    expect(line).toContain('Wildcard: total (T1 +30')
+  })
+})
+
 describe('who duels', () => {
   const { KruDuels } = engine()
   it('the Wildcard team meets every other team once before any repeats', () => {

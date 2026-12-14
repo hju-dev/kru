@@ -48,19 +48,27 @@
     for (var t = 0; t < (turns || 1); t++) out = out.concat(once);
     return out;
   }
-  /** One line for the Sheet's Notes: "Mini game: Memory Tiles (T1 +40, T3 +20)". '' when nothing was won. */
+  /** One line for the Sheet's Notes, team totals for the round breaks and for the Wildcards:
+   *  "Mini game: Memory Tiles, Dice (T1 +40, T3 +20) · Wildcard: Lucky Draw (T2 +30)". The box holds 200 characters, so
+   *  a busy game says "total" instead of naming the games. '' when nothing was won. */
   function notes(awards, label) {
     var groups = [];
     (awards || []).forEach(function (a) {
-      var head = (a.mode === 'wildcard' ? 'Wildcard: ' : 'Mini game: ') + a.name;
+      var head = a.mode === 'wildcard' ? 'Wildcard: ' : 'Mini game: ';
       var g = groups.filter(function (x) { return x.head === head; })[0];
-      if (!g) groups.push(g = { head: head, teams: [], pts: {} });
+      if (!g) groups.push(g = { head: head, names: [], teams: [], pts: {} });
+      if (g.names.indexOf(a.name) < 0) g.names.push(a.name);
       if (g.pts[a.teamId] === undefined) { g.teams.push(a.teamId); g.pts[a.teamId] = 0; }
       g.pts[a.teamId] += a.points;
     });
-    return groups.map(function (g) {
-      return g.head + ' (' + g.teams.map(function (id) { return label(id) + ' +' + g.pts[id]; }).join(', ') + ')';
-    }).join(' · ');
+    function line(named) {
+      return groups.map(function (g) {
+        var games = !named ? 'total' : g.names.length > 1 ? g.names.map(function (n) { return n === 'Dice Push Your Luck' ? 'Dice' : n; }).join(', ') : g.names[0];
+        return g.head + games + ' (' + g.teams.map(function (id) { return label(id) + ' +' + g.pts[id]; }).join(', ') + ')';
+      }).join(' · ');
+    }
+    var full = line(true);
+    return full.length > 190 ? line(false) : full;
   }
   /** Points for a team: recorded in the store and handed to the host, both before the same save. */
   function award(req, teamId, points, reason) {
