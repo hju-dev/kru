@@ -40,6 +40,7 @@
     s.picked = s.picked || {};
     s.awards = s.awards || [];
     s.last = typeof s.last === 'string' ? s.last : (s.last && (s.last.wildcard || s.last.break)) || null; // the last game played
+    s.played = s.played || (s.last ? [s.last] : []); // games already used; New Game starts empty
     s.wild = s.wild || null; s.due = !!s.due; s.used = s.used || 0; s.lastRound = s.lastRound || 0; // what host() keeps
     return s;
   }
@@ -50,9 +51,11 @@
   function surprise(set) { return !!(set && set.on && set.when === 'surprise'); }
   /** Is a card that is waiting still wanted? `wild` = an event brought it up, else a round did. */
   function wanted(set, wild) { return !!(set && set.on && set.when === (wild ? 'surprise' : 'rounds')); }
-  /** A random game from the pool, never the same one twice in a row when there are others. */
-  function pickGame(pool, last, random) {
-    var list = pool.length > 1 ? pool.filter(function (id) { return id !== last; }) : pool;
+  /** A random game from the pool that has not been played in this round of the list (`played`). When they have all
+   *  had a turn a new round starts, still never the same game twice in a row when there are others. */
+  function pickGame(pool, last, random, played) {
+    var list = pool.filter(function (id) { return (played || []).indexOf(id) < 0; });
+    if (!list.length || !played) list = pool.length > 1 ? pool.filter(function (id) { return id !== last; }) : pool;
     return list[Math.floor((random || Math.random)() * list.length)] || null;
   }
   /** The team order for a break: the main game's order, starting with the team that is next. */
@@ -94,12 +97,14 @@
   function begin(req, random) {
     var pool = games().filter(function (id) { return !req.store.set.off[id]; });
     while (pool.length) {
-      var id = pickGame(pool, req.store.last, random);
+      var id = pickGame(pool, req.store.last, random, req.store.played);
       var state = GAMES[id].setup(req, random || Math.random);
       if (state) {
         state.game = id;
         req.store.active = state;
         req.store.last = id;
+        // picking one that was already used means the list has been gone through: start counting again
+        req.store.played = req.store.played.indexOf(id) >= 0 ? [id] : req.store.played.concat(id);
         return true;
       }
       pool.splice(pool.indexOf(id), 1);
