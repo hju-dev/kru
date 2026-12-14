@@ -239,7 +239,7 @@
   }
 
   // ---------- undo and the end ----------
-  var KEPT = ['scores', 'shields', 'opened', 'used', 'q', 'rot', 'turn', 'passed', 'shown', 'step', 'pending', 'bonusQ', 'powers', 'gone', 'risk', 'skip'];
+  var KEPT = ['scores', 'shields', 'opened', 'used', 'q', 'rot', 'turn', 'passed', 'shown', 'step', 'pending', 'bonusQ', 'powers', 'gone', 'risk', 'skip', 'rounds'];
   var DEPTH = 12;
   /** Call before a ✓ or ✗ is counted. */
   function remember(history, game) {
@@ -253,6 +253,8 @@
     var history = game.history.slice(), snap = history.pop();
     return Object.assign({}, game, snap, { history: history });
   }
+  /** Rounds completed when the turn moves `steps` places on from team number `from` (frozen teams add steps). */
+  function roundsEnded(from, steps, teams) { return teams > 0 ? Math.floor((from + steps) / teams) : 0; }
   /** Best first; teams with the same score share the rank (1, 1, 3). */
   function ranking(scores, order) {
     var list = order.map(function (id) { return { id: id, points: scores[id] || 0 }; }).sort(function (a, b) { return b.points - a.points; });
@@ -328,7 +330,7 @@
     fromPack: fromPack, deckFor: deckFor,
     LEVELS: LEVELS, rng: rng, shuffle: shuffle, coords: coords, parseCoord: parseCoord, bag: bag, layout: layout,
     validate: validate, pronounParts: pronounParts, remaining: remaining, counts: counts, shortfall: shortfall, pick: pick, turnsLeft: turnsLeft,
-    targets: targets, apply: apply, bonus: bonus, remember: remember, undo: undo, ranking: ranking, placePoints: placePoints,
+    targets: targets, apply: apply, bonus: bonus, remember: remember, undo: undo, ranking: ranking, placePoints: placePoints, roundsEnded: roundsEnded,
     POWERS: POWERS, powerUsed: powerUsed, powerLeft: powerLeft, usePower: usePower, fiftyPool: fiftyPool, fifty: fifty, bump: bump,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

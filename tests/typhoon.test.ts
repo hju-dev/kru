@@ -426,3 +426,11 @@ describe('Typhoon: in the library', () => {
     expect(g.levels).toEqual([])
   })
 })
+
+describe('rounds (mini games open between them)', () => {
+  it('counts a round when the turn passes the last team, also over frozen teams', () => {
+    const { roundsEnded } = mod.exports as unknown as { roundsEnded(from: number, steps: number, teams: number): number }
+    // 3 teams: team 3 ends its turn; team 1 -> no; a freeze that jumps over the end; every team frozen
+    expect([roundsEnded(2, 1, 3), roundsEnded(0, 1, 3), roundsEnded(1, 2, 3), roundsEnded(2, 4, 3), roundsEnded(0, 2, 0)]).toEqual([1, 0, 1, 2, 0])
+  })
+})

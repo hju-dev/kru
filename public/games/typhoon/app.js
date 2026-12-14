@@ -41,6 +41,7 @@
   var TIERS = [['easy', 'Easy'], ['regular', 'Regular'], ['hard', 'Hard'], ['impossible', 'Impossible']];
   var flip = null, flipTimer = 0, peeking = false, hintShown = false, called = null;
   var clock = 0, answerEnd = 0, answerLeft = 0, lastTick = 0, audio = null;
+  var SESSION = {}, MINI = {}; // mini games between rounds (games/shared/kru-mini.js); the saved part is S.mini
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function save() { Kru.saveState(S); }
@@ -88,7 +89,9 @@
   }
   function nextQuestion() {
     S.shown = false; S.pending = null; S.bonusQ = null; S.gone = []; S.risk = false; hintShown = false; called = null;
-    if (full() || S.timeUp) return finish();
+    if (full() || S.timeUp) { S.mini.due = false; S.mini.active = null; return finish(); }
+    // a mini game is due: the next question waits behind its card
+    if (S.mini.due || S.mini.active) { S.q = null; S.step = 'break'; who = ''; answerEnd = 0; save(); render(); return; }
     var q = L.turnsLeft(QUESTIONS, S.used, offMap(), grid(), S.opened) ? L.pick(QUESTIONS, S.used, offMap(), CFG.rotateTypes, S.rot, Math.random) : null;
     if (!q) { S.q = null; S.step = 'dry'; save(); render(); return; }
     S.q = q.id; S.used.push(q.id); S.rot++; S.step = 'question';
@@ -115,15 +118,45 @@
   }
   function release() { holdAsk = false; if (pendingAsk) { pendingAsk = false; spinWho(picker()); } }
   function endTurn() {
+    var from = S.turn, steps = 1;
     S.turn = (S.turn + 1) % players.length; S.passed = false;
     // a frozen team misses this turn (once)
     for (var n = 0; n < players.length && S.skip[players[S.turn].id]; n++) {
+      steps++;
       delete S.skip[players[S.turn].id];
       skipNotes.push({ art: ICON.freeze, title: 'FROZEN!', sub: players[S.turn].name + ' misses this turn', mood: 'bad' });
       S.turn = (S.turn + 1) % players.length;
     }
     if (skipNotes.length) holdAsk = true;
+    for (var r = L.roundsEnded(from, steps, players.length); r > 0; r--) {
+      S.rounds++;
+      if (KruMini.due(S.rounds, S.mini.set)) S.mini.due = true; // saved with the new turn: a reload cannot lose the break
+    }
     nextQuestion();
+  }
+  function startBreak() {
+    if (S.step !== 'break') return;
+    unlockAudio();
+    var next = picker().id;
+    S.mini.due = false;
+    KruMini.start({
+      mode: 'break', teams: players, order: KruMini.turnOrder(ids(), next, S.mini.set.turns), activeTeamId: next,
+      level: SESSION.level, classId: SESSION.class, sessionId: SESSION.sessionId,
+      store: S.mini, content: MINI, color: color, save: save,
+      onAward: function (id, points) { S.scores = L.bump(S.scores, id, points); renderRail(); },
+      onDone: endBreak,
+    });
+  }
+  function endBreak() {
+    S.mini.due = false; S.mini.active = null;
+    S.history = []; // Undo never reaches back past a mini game
+    lastTick = Date.now();
+    nextQuestion();
+  }
+  function breakHtml() {
+    return '<div class="ty-msg km-card"><div class="big">Mini game time!</div><p class="sub">Round ' + S.rounds + ' is done.</p>' +
+      '<div class="ty-row"><button class="btn gold go" data-act="mini">Start ▶</button></div>' +
+      '<div class="ty-row"><button class="btn ghost" data-act="miniskip">Skip mini game</button></div></div>';
   }
   /** Shows the "frozen" banners after the banner that is already up. */
   function announceSkips() {
@@ -237,6 +270,7 @@
     var back = L.undo(S);
     if (!back) return;
     clearTimeout(flipTimer); flip = null; peeking = false; hintShown = false; called = null; answerEnd = 0; answerLeft = 0;
+    if (!back.mini.active) back.mini.due = false; // the answer that ended the round is taken back
     waiting = false; holdAsk = false; pendingAsk = false; who = ''; skipNotes = [];
     var scores = back.scores;
     back.scores = S.scores;
@@ -257,7 +291,7 @@
     if (!S) return;
     var now = Date.now(), passed = lastTick ? (now - lastTick) / 1000 : 0;
     lastTick = now;
-    if (S.started && S.minutes && S.step !== 'over' && !S.timeUp) {
+    if (S.started && S.minutes && S.step !== 'over' && S.step !== 'break' && !S.timeUp) {
       var before = Math.ceil(S.gameLeft);
       S.gameLeft = Math.max(0, S.gameLeft - passed);
       if (!S.gameLeft) { S.timeUp = true; tone([880, 660, 880, 660], 0.16, 0.25, 0.4); save(); render(); }
@@ -290,6 +324,7 @@
     else if (view === 'wait') stage.innerHTML = '';
     else if (view === 'question') stage.innerHTML = questionHtml();
     else if (view === 'target') stage.innerHTML = targetHtml();
+    else if (view === 'break') stage.innerHTML = breakHtml();
     else if (view === 'dry') stage.innerHTML = '<div class="ty-msg"><div class="big">No questions left at these levels</div><p class="sub">Choose another level, or end the game.</p><div class="ty-row"><button class="btn" data-act="levels">Question levels</button><button class="btn gold" data-act="end">End the game</button></div></div>';
     else stage.innerHTML = '<div class="ty-msg"><div class="big">' + (full() ? 'Every square is open!' : 'Time is up!') + '</div><div class="ty-row"><button class="btn gold" data-act="end">Final scores</button></div></div>';
     renderRail();
@@ -307,8 +342,8 @@
   function renderBar() {
     var on = S.started && S.step !== 'over';
     var t = on ? picker() : null;
-    $('turn').innerHTML = t ? Kru.badge(t, color(t.id)) + '<span>' + (S.step === 'pick' ? 'Pick!' : S.passed ? 'Your chance!' : 'Turn') + '</span>' + (who && !waiting ? '<span class="who">' + esc(who) + '</span>' : '') : '';
-    $('peek').hidden = !on || S.step === 'pick' || S.step === 'target';
+    $('turn').innerHTML = t ? Kru.badge(t, color(t.id)) + '<span>' + (S.step === 'pick' ? 'Pick!' : S.step === 'break' ? 'Next' : S.passed ? 'Your chance!' : 'Turn') + '</span>' + (who && !waiting ? '<span class="who">' + esc(who) + '</span>' : '') : '';
+    $('peek').hidden = !on || S.step === 'pick' || S.step === 'target' || S.step === 'break';
     $('peek').setAttribute('aria-pressed', String(peeking));
     $('peek').textContent = peeking ? 'Question' : 'Board';
     $('peek').setAttribute('aria-label', peeking ? 'Back to the question' : 'Show the board');
@@ -417,6 +452,8 @@
     else if (d.act === 'yes') judge(true);
     else if (d.act === 'no') judge(false);
     else if (d.act === 'levels') openMenu();
+    else if (d.act === 'mini') startBreak();
+    else if (d.act === 'miniskip') endBreak();
     else if (d.act === 'end') KruEnd.show();
   });
   /** Levels are chosen, not removed: nothing is picked at first, and a started game always keeps at least one. */
@@ -457,7 +494,8 @@
     }, 'Levels');
     $('ruleRow').innerHTML = '<button class="btn" data-r="typhoon" aria-pressed="false">Typhoon: ' + (S.typhoon === 'all' ? 'all' : 'half') + '</button>' +
       '<button class="btn" data-r="pass" aria-pressed="' + S.passOnMiss + '">Pass on miss</button>' +
-      '<button class="btn" data-r="who" aria-pressed="' + !!S.who + '">Who answers</button><button class="btn" data-r="how">How to play</button>';
+      '<button class="btn" data-r="who" aria-pressed="' + !!S.who + '">Who answers</button>' +
+      '<button class="btn" data-r="mini" aria-pressed="' + S.mini.set.on + '">Mini games</button><button class="btn" data-r="how">How to play</button>';
     var a = CFG.answerTimer, g = CFG.gameTimer;
     $('answerRow').innerHTML = '<button class="btn" data-t="answer" aria-pressed="' + !!S.answerSecs + '">' + (S.answerSecs ? 'On' : 'Off') + '</button><div id="answerCtl"></div>';
     if (S.answerSecs) KruMenu.timer($('answerCtl'), S.answerSecs, function (v) { S.answerSecs = v; if (!S.shown && answerEnd) startAnswerClock(); save(); render(); }, { min: a.min, max: a.max });
@@ -480,6 +518,14 @@
     var b = e.target.closest('[data-r]');
     if (!b) return;
     if (b.dataset.r === 'how') { closeMenu(); KruIntro.show(INTRO, { title: 'Typhoon' }); return; }
+    if (b.dataset.r === 'mini') {
+      closeMenu();
+      KruMini.openSettings(S.mini, function () {
+        save();
+        if (!S.mini.set.on && S.step === 'break' && !S.mini.active) endBreak(); // switched off at the card
+      }, CFG.mini);
+      return;
+    }
     if (b.dataset.r === 'typhoon') S.typhoon = S.typhoon === 'all' ? 'half' : 'all';
     else if (b.dataset.r === 'who') S.who = !S.who;
     else S.passOnMiss = !S.passOnMiss;
@@ -541,6 +587,7 @@
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
     clearTimeout(flipTimer); flip = null; peeking = false; answerEnd = 0;
     waiting = false; holdAsk = false; pendingAsk = false; who = ''; skipNotes = [];
+    KruMini.close();
     S.scores = {};
     S = fresh(S);
     S.introDone = true;
@@ -555,6 +602,7 @@
       answerSecs: o.answerSecs === undefined ? d.answerSecs : o.answerSecs, minutes: o.minutes === undefined ? d.minutes : o.minutes,
       gameLeft: 0, timeUp: false, scores: {}, shields: {}, opened: {}, used: [], q: null, bonusQ: null, pending: null,
       shown: false, rot: 0, turn: 0, passed: false, history: [], introDone: false,
+      rounds: 0, mini: KruMini.fresh(o.mini, CFG.mini),
     };
   }
   function getJson(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }); }
@@ -591,24 +639,29 @@
   window.addEventListener('pageshow', function () { clearInterval(clock); clock = setInterval(tick, 200); });
   Kru.onTeams(function () { if (S) render(); });
   Kru.onFinishRequest(function () {
-    // the Sheet gets place points; the hundreds stay in the game
-    Kru.finish(L.placePoints(S ? S.scores : {}, ids(), CFG ? CFG.placePoints : []));
+    // the Sheet gets place points; the hundreds stay in the game. Mini game points are written out in Notes.
+    var notes = S ? KruMini.notes(S.mini.awards, function (id) { var t = team(id); return t ? 'T' + Kru.teamNo(t) : id; }) : '';
+    Kru.finish(L.placePoints(S ? S.scores : {}, ids(), CFG ? CFG.placePoints : []), notes || undefined);
   });
 
   var loading = Promise.all([getJson('config.json'), getJson('banks/index.json'), getJson('banks/schema.json'), getJson('content.json')]);
   Kru.ready(function (session) {
+    SESSION = session;
     loading.then(function (got) {
       CFG = got[0]; BANKS = got[1]; SCHEMA = got[2]; INTRO = got[3].intro;
       players = Kru.allTeams().filter(function (t) { return !t.teacher; }).slice(0, CFG.teams.max);
       var saved = session.resume;
       S = saved && saved.v === 2 && CFG.grids[saved.grid] ? saved : fresh();
-      return loadQuestions(session).then(function () {
+      S.mini = KruMini.fix(S.mini, CFG.mini); S.rounds = S.rounds || 0; // a game saved before mini games
+      var minis = KruMini.load(session.level || 'M.2', session.unit).then(function (c) { MINI = c; }).catch(function () {}); // never blocks the game
+      return Promise.all([loadQuestions(session), minis]).then(function () {
         if (S.started) under = L.layout(grid(), S.opened, Math.random);
         startAnswerClock();
         KruEnd.setup({ standings: function () { return players.map(function (t) { return { name: t.name, points: pts(t.id) }; }); } });
         render(); startTiers();
         clearInterval(clock); lastTick = Date.now(); clock = setInterval(tick, 200);
         if (!S.introDone) KruIntro.show(INTRO, { title: 'Typhoon' }).then(function () { S.introDone = true; save(); });
+        if (S.mini.active) startBreak(); // closed in the middle of a mini game
       });
     }).catch(function (e) {
       var why = String(e && e.message).indexOf('bank:') === 0 ? 'The question bank has a mistake: ' + e.message.slice(5) : 'Could not load the game. Close it and open it again.';
