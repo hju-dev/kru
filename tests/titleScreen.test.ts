@@ -119,6 +119,8 @@ describe('each title screen has its own scene', () => {
       const icons = Object.fromEntries(['treasure', 'typhoon', 'lightning', 'shield'].map((k) => [k, '<svg></svg>']))
       const o = (win[g.fn] as (i: unknown) => { skin: string; scene: string; introMs: number })(icons)
       expect(o.skin).toBe(g.skin)
+      // Typhoon's setup card has its own Start, so its title button says SET UP
+      expect((o as { startLabel?: string }).startLabel).toBe(g.slug === 'typhoon' ? 'SET UP' : undefined)
       expect(o.scene).toContain(g.name)
       expect(o.scene).not.toMatch(/NaN|undefined|\[object/)
       expect(o.introMs).toBeGreaterThan(0)

@@ -16,6 +16,6 @@
       '<i class="tyt-eye" aria-hidden="true"></i><div class="tyt-rain" aria-hidden="true">' + rain + '</div><i class="tyt-flash" aria-hidden="true"></i>' +
       '<div class="kt-head"><h1 class="kt-title">Ty<b>phoon</b></h1><p class="kt-tag">Answer, then call a square. Some squares bite.</p></div>' +
       '<div class="tyt-tiles" aria-hidden="true">' + tiles + '</div>';
-    return { skin: 'ty', label: 'Typhoon', scene: scene, introMs: 2900, onStart: thunder };
+    return { skin: 'ty', label: 'Typhoon', scene: scene, introMs: 2900, onStart: thunder, startLabel: 'SET UP' };
   };
 })();
