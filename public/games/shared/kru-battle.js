@@ -597,7 +597,9 @@
         if (S.running) runTick();
         if (host) host.show(); // closed before or during a Wildcard
         var after = function () { S.introDone = true; save(); if (!set()) openSets(); };
-        if (!S.introDone) KruIntro.show(INTRO, { title: cfg.title }).then(after); else after();
+        // a game with a title screen (cfg.titleScreen) opens on it, its slides behind RULES; the others open on the slides
+        var opening = function () { return cfg.titleScreen ? KruTitle.run(Object.assign(cfg.titleScreen(), { slides: INTRO })) : KruIntro.show(INTRO, { title: cfg.title }); };
+        if (!S.introDone) opening().then(after); else after();
       }).catch(function (err) {
         $('kbtStage').textContent = 'Could not load the questions. Close the game and open it again.';
         if (window.console) console.error(err);

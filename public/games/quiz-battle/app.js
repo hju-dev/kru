@@ -11,6 +11,7 @@
   var storiesReady = fetch('/games/shared/stories.json').then(function (r) { return r.json(); });
   KruBattle.start({
     theme: 'arena',
+    titleScreen: function () { return window.KruTitleBW(); },
     title: 'Battle of Wits',
     logo: 'Battle of <b>Wits</b>',
     // Wildcards between rounds: points for a duel and for each dot on a die

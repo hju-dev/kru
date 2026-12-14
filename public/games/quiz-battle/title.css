@@ -1,0 +1,26 @@
+/* Battle of Wits title screen (title.js): an arena. */
+.kt-bw { background: radial-gradient(ellipse at 50% 100%, #6d3fc4, #2b1650 60%, #170b2e); }
+.kt-bw .kt-title b { color: #ffd23f; }
+.bwt-beam { position: absolute; top: -40px; left: 8%; width: 130px; height: 460px; background: linear-gradient(rgb(255 255 255 / 0.28), transparent); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); transform-origin: top center; animation: bwt-swing 2.2s ease-in-out infinite alternate; pointer-events: none; }
+.bwt-beam.two { left: auto; right: 8%; animation-direction: alternate-reverse; }
+.bwt-ring { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 24px; }
+.bwt-side { width: 170px; height: 100%; }
+.bwt-side svg { display: block; width: 100%; height: 100%; }
+.bwt-side.left { animation: bwt-left 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s backwards; }
+.bwt-side.right { animation: bwt-right 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s backwards; }
+.bwt-mid { position: relative; width: 150px; height: 100%; display: flex; align-items: center; justify-content: center; }
+.bwt-vs { font: 800 44px/1 var(--display, sans-serif); color: #ff6b6b; text-shadow: 0 4px 0 #170b2e; animation: bwt-pop 0.4s cubic-bezier(0.2, 1.8, 0.4, 1) 0.9s backwards; }
+.bwt-spark { position: absolute; width: 140px; height: 140px; background: #fff4b0; opacity: 0; clip-path: polygon(50% 0, 60% 36%, 98% 20%, 68% 50%, 100% 74%, 61% 63%, 52% 100%, 40% 64%, 2% 80%, 32% 50%, 0 24%, 39% 37%); animation: bwt-spark 0.6s ease-out 0.85s both; }
+.bwt-card { position: absolute; right: -6px; top: 0; width: 56px; height: 72px; transform-style: preserve-3d; animation: bwt-drop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) 1.9s backwards, bwt-flip 0.6s ease-in-out 2.5s forwards; }
+.bwt-card em { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 10px; border: 3px solid #fff; font: 800 28px/1 var(--display, sans-serif); font-style: normal; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.bwt-card .face { background: #9b7bff; color: #fff; }
+.bwt-card .back { background: #ffd23f; color: #241638; transform: rotateY(180deg); }
+@keyframes bwt-left { from { transform: translateX(-60vw) rotate(-20deg); } }
+@keyframes bwt-right { from { transform: translateX(60vw) rotate(20deg); } }
+@keyframes bwt-pop { from { transform: scale(0); } }
+@keyframes bwt-spark { 0% { opacity: 0; transform: scale(0.2); } 30% { opacity: 1; transform: scale(1.1) rotate(20deg); } 100% { opacity: 0; transform: scale(1.5) rotate(40deg); } }
+@keyframes bwt-drop { from { transform: translateY(-200px) rotate(-30deg); opacity: 0; } }
+@keyframes bwt-flip { to { transform: rotateY(180deg); } }
+@keyframes bwt-swing { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+body.kt-on #kbtToFinal, body.kt-on #kbtSet, body.kt-on #kbtRestartRound, body.kt-on #howTo { display: none; }
+@media (prefers-reduced-motion: reduce) { .bwt-spark { display: none; } .bwt-card { transform: rotateY(180deg); } }
