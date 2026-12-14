@@ -1,0 +1,22 @@
+/* Quiz Island title screen (title.js): a bright tropical sea. */
+.kt-qi { background: linear-gradient(#38b6ff, #9be3ff 52%, #0e8fc4 52%, #07547a); }
+.kt-qi .kt-title b { color: #ffd34d; }
+.kt-qi .kt-title { text-shadow: 0 5px 0 #0a3550; }
+.qit-sun { position: absolute; top: 14px; left: 22px; width: 52px; height: 52px; border-radius: 50%; background: #ffd34d; box-shadow: 0 0 34px 12px rgb(255 211 77 / 0.55); }
+.qit-sea { position: relative; flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 2%; }
+.qit-sea svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.qit-volcano { width: 16%; height: 86%; animation: qit-rise 0.8s ease-out 0.1s backwards; }
+.qit-isle { position: relative; width: 17%; height: 92%; animation: qit-rise 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) var(--d) backwards; }
+.qit-crew { position: absolute; z-index: 1; right: -4%; bottom: 2%; width: 56%; height: 56%; animation: qit-pop 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) var(--d) backwards; }
+.qit-ship { width: 18%; height: 96%; animation: qit-sail 1.9s cubic-bezier(0.2, 0.7, 0.3, 1) 0.2s backwards; }
+.qit-ship svg { animation: qit-bob 1.6s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.qit-kraken { width: 14%; height: 82%; animation: qit-surface 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) 2.1s backwards; }
+.qit-kraken svg { animation: qit-bob 1.1s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.qit-wave { position: absolute; z-index: 2; left: -60px; right: -60px; bottom: -6px; height: 24px; background: radial-gradient(circle at 20px 24px, #0a6e9c 20px, transparent 21px) 0 0 / 40px 24px repeat-x; animation: qit-roll 1.4s linear infinite; }
+.qit-wave.back { z-index: 0; bottom: 8px; opacity: 0.6; animation-direction: reverse; animation-duration: 2.2s; }
+@keyframes qit-rise { from { transform: translateY(130%); } }
+@keyframes qit-pop { from { transform: scale(0); } }
+@keyframes qit-sail { from { transform: translateX(-85vw); } }
+@keyframes qit-surface { from { transform: translateY(120%); opacity: 0; } }
+@keyframes qit-bob { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes qit-roll { to { transform: translateX(40px); } }

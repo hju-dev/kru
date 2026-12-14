@@ -749,7 +749,7 @@
         KruEnd.setup({ standings: function () { return players.map(function (t) { return { name: t.name, points: pts(t.id) }; }); } });
         render(); startTiers();
         clearInterval(clock); lastTick = Date.now(); clock = setInterval(tick, 200);
-        if (!S.introDone) KruIntro.show(INTRO, { title: 'Typhoon' }).then(function () { S.introDone = true; save(); });
+        if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleTY(ICON), { slides: INTRO })).then(function () { S.introDone = true; save(); });
         if (S.mini.active) startBreak(); // closed in the middle of a Wildcard
       });
     }).catch(function (e) {

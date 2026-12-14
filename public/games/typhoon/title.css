@@ -1,0 +1,36 @@
+/* Typhoon title screen (title.js): a storm at sea. */
+.kt-ty { background: linear-gradient(#0f2433, #17384d 65%, #0a1a27); }
+.kt-ty .kt-title b { color: #8fd3e8; }
+.tyt-eye {
+  position: absolute; left: 50%; top: 38%; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; opacity: 0.4;
+  background: repeating-conic-gradient(from 0deg, rgb(143 211 232 / 0.55) 0 14deg, transparent 34deg 60deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 26px, #000 60px, transparent 70%); mask: radial-gradient(circle, transparent 0 26px, #000 60px, transparent 70%);
+  animation: tyt-spin 2.8s linear infinite;
+}
+.tyt-rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.tyt-rain i { position: absolute; top: -20px; width: 2px; height: 18px; background: rgb(191 233 255 / 0.55); transform: rotate(14deg); animation: tyt-fall 0.8s linear infinite; }
+.tyt-flash { position: absolute; inset: 0; background: #eaf7ff; opacity: 0; pointer-events: none; animation: tyt-flash 0.7s linear 1.15s both; }
+.tyt-tiles { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tyt-tile {
+  position: relative; width: 68px; height: 82px; display: grid; place-items: center; border-radius: 12px; border: 3px solid #8fd3e8; background: #1f4a66;
+  font: 800 22px/1 var(--mono, monospace); color: #fff; box-shadow: 0 6px 0 rgb(0 0 0 / 0.4); animation: tyt-in 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--d) backwards;
+}
+.tyt-tile:nth-child(odd) { margin-top: 18px; }
+.tyt-tile b, .tyt-tile em { grid-area: 1 / 1; font-style: normal; }
+.tyt-tile em { opacity: 0; width: 50px; height: 50px; }
+.tyt-tile em svg { display: block; width: 100%; height: 100%; }
+.tyt-tile.flip { animation: tyt-in 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--d) backwards, tyt-turn 0.5s ease-in-out var(--f) forwards; }
+.tyt-tile.flip b { animation: tyt-hide 0.01s linear calc(var(--f) + 0.25s) forwards; }
+.tyt-tile.flip em { animation: tyt-show 0.01s linear calc(var(--f) + 0.25s) forwards; }
+@keyframes tyt-spin { to { transform: rotate(360deg); } }
+@keyframes tyt-fall { to { transform: translate(-90px, 400px) rotate(14deg); } }
+@keyframes tyt-flash { 0%, 30%, 100% { opacity: 0; } 10% { opacity: 0.85; } 45% { opacity: 0.6; } }
+@keyframes tyt-in { from { transform: translate(var(--x), -40vh) rotate(540deg) scale(0.3); opacity: 0; } }
+@keyframes tyt-turn { 50% { transform: scaleX(0.08); } }
+@keyframes tyt-hide { to { opacity: 0; } }
+@keyframes tyt-show { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tyt-rain, .tyt-flash { display: none; }
+  .tyt-tile.flip b { opacity: 0; }
+  .tyt-tile em { opacity: 1; }
+}
