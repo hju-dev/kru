@@ -10,6 +10,7 @@
  *     slides: [...],              // How to play slides (no slides = no RULES button)
  *     introMs: 2500,              // when the buttons appear
  *     onStart: function () {}     // optional: inside the START tap (a sound)
+ *     startLabel: 'SET UP'        // optional: when a setup card follows the title screen (default 'START')
  *   }).then(begin)
  *
  * The settings gear (#more) stays on top, and Kru is told to keep its Home button solid (Kru.title).
@@ -94,7 +95,7 @@
       box.innerHTML = '<div class="kt-scene">' + (cfg.scene || '') + '</div>' +
         '<div class="kt-btns">' +
         (slides.length ? '<button type="button" class="kt-btn kt-rules">RULES</button>' : '') +
-        '<button type="button" class="kt-btn kt-start">START ▶</button></div>';
+        '<button type="button" class="kt-btn kt-start">' + (cfg.startLabel || 'START') + ' ▶</button></div>';
       var tapped = 0; // when a tap skipped the scene: the second half of a double tap must not press a button
       var f = flow({
         introMs: cfg.introMs,
