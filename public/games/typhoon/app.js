@@ -42,7 +42,7 @@
   var TIERS = [['easy', 'Easy'], ['regular', 'Regular'], ['hard', 'Hard'], ['impossible', 'Impossible']];
   var flip = null, flipTimer = 0, peeking = false, hintShown = false, called = null;
   var clock = 0, answerEnd = 0, answerLeft = 0, lastTick = 0, audio = null;
-  var SESSION = {}, MINI = {}; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
+  var SESSION = {}, MINI = {}; // Wildcards (games/shared/kru-mini.js); the saved part is S.mini
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function save() { Kru.saveState(S); }
@@ -91,10 +91,10 @@
   function nextQuestion() {
     S.shown = false; S.pending = null; S.bonusQ = null; S.gone = []; S.risk = false; hintShown = false; called = null;
     if (full() || S.timeUp) {
-      S.mini.due = false; // no break after the last turn, but a Wildcard already found is still played
-      if (!S.wild && !(S.mini.active && S.mini.active.mode === 'wildcard')) { S.mini.active = null; return finish(); }
+      S.mini.due = false; // no Wildcard for the last round's end, but one already found is still played
+      if (!S.wild && !S.mini.active) return finish();
     }
-    // a Wildcard or a mini game is waiting: the next question waits behind its card
+    // a Wildcard is waiting: the next question waits behind its card
     if (S.wild || S.mini.due || S.mini.active) { S.q = null; S.step = 'break'; who = ''; answerEnd = 0; save(); render(); return; }
     var q = L.turnsLeft(QUESTIONS, S.used, offMap(), grid(), S.opened) ? L.pick(QUESTIONS, S.used, offMap(), CFG.rotateTypes, S.rot, Math.random) : null;
     if (!q) { S.q = null; S.step = 'dry'; save(); render(); return; }
@@ -146,15 +146,13 @@
     }
     nextQuestion();
   }
-  /** What the card (or the open game) is: the Wildcard comes first when a round also ended. */
-  function breakMode() { return S.mini.active ? S.mini.active.mode : S.wild ? 'wildcard' : 'break'; }
   function startBreak() {
     if (S.step !== 'break') return;
     unlockAudio();
-    var mode = breakMode(), next = mode === 'wildcard' && S.wild ? S.wild : picker().id;
-    if (!S.mini.active) { if (mode === 'wildcard') S.wild = null; else S.mini.due = false; } // saved with the new game
+    var by = S.mini.active ? null : S.wild, next = by || picker().id;
+    if (!S.mini.active) { if (by) S.wild = null; else S.mini.due = false; } // saved with the new game
     KruMini.start({
-      mode: mode, teams: players, order: KruMini.turnOrder(ids(), next), activeTeamId: next,
+      teams: players, order: KruMini.turnOrder(ids(), next), activeTeamId: by,
       level: SESSION.level, classId: SESSION.class, sessionId: SESSION.sessionId,
       store: S.mini, content: MINI, color: color, save: save,
       onAward: function (id, points) { S.scores = L.bump(S.scores, id, points); renderRail(); },
@@ -163,21 +161,21 @@
   }
   function endBreak() {
     S.mini.active = null;
-    S.history = []; // Undo never reaches back past a mini game
+    S.history = []; // Undo never reaches back past a Wildcard
     lastTick = Date.now();
-    nextQuestion(); // a break that waited behind a Wildcard shows its card now
+    nextQuestion(); // a card left waiting shows now
   }
   /** Skip on the card: drops only what the card offers. */
   function skipCard() {
-    if (breakMode() === 'wildcard') S.wild = null; else S.mini.due = false;
+    if (S.wild) S.wild = null; else S.mini.due = false;
     endBreak();
   }
   function breakHtml() {
-    var wild = breakMode() === 'wildcard';
-    return '<div class="ty-msg km-card"><div class="big">' + (wild ? 'Wildcard!' : 'Mini game time!') + '</div><p class="sub">' +
-      (wild ? (S.wild && team(S.wild) ? esc(team(S.wild).name) + ' found a duel.' : 'Duel time.') : 'Round ' + S.rounds + ' is done.') + '</p>' +
+    var t = S.wild && team(S.wild);
+    return '<div class="ty-msg km-card"><div class="big">Wildcard!</div><p class="sub">' +
+      (t ? esc(t.name) + ' found a Wildcard.' : 'Round ' + S.rounds + ' is done.') + '</p>' +
       '<div class="ty-row"><button class="btn gold go" data-act="mini">Start ▶</button></div>' +
-      '<div class="ty-row"><button class="btn ghost" data-act="miniskip">' + (wild ? 'Skip Wildcard' : 'Skip mini game') + '</button></div></div>';
+      '<div class="ty-row"><button class="btn ghost" data-act="miniskip">Skip Wildcard</button></div></div>';
   }
   /** Shows the "frozen" banners after the banner that is already up. */
   function announceSkips() {
@@ -269,7 +267,7 @@
       banner = gain(out.result.amount * 2, team(me).name + ' doubled it', 'RISK PAID OFF!');
     }
     // a points square may also be a Wildcard: saved with the next turn, so a reload cannot lose it
-    if (S.mini.set.wildOn && out.result.kind === 'points') {
+    if (KruMini.surprise(S.mini.set) && out.result.kind === 'points') {
       var hidden = 1 + Object.keys(under).filter(function (x) { return !S.opened[x] && /^p\d/.test(under[x]); }).length;
       if (L.wildcard(S.mini.set.wildCount - S.wildUsed, hidden, Math.random)) { S.wild = me; S.wildUsed++; }
     }
@@ -581,13 +579,8 @@
       choices: [['', 'Off'], ['1', 'On']], current: function () { return S.who ? '1' : ''; }, set: function (v) { S.who = !!v; },
     },
     wild: {
-      name: 'Wildcards', settings: 'wildcard', button: 'Wildcard settings', icon: svg('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', '#ff9ec7'),
-      text: 'Some points squares hide a Wildcard. The square pays first, then one student from each team plays a quick duel for bonus points.',
-      value: function () { return S.mini.set.wildOn ? 'On' : 'Off'; }, on: function () { return !!S.mini.set.wildOn; },
-    },
-    mini: {
-      name: 'Mini games', settings: 'break', button: 'Mini game settings', icon: svg('<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>', '#9be564'),
-      text: 'Every few rounds, all the teams play Dice Push Your Luck for extra points.',
+      name: 'Wildcards', button: 'Wildcard settings', icon: svg('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', '#ff9ec7'),
+      text: 'Quick games for bonus points, with no English. Surprise: some points squares hide one. Every few rounds: one comes between rounds.',
       value: function () { return S.mini.set.on ? 'On' : 'Off'; }, on: function () { return !!S.mini.set.on; },
     },
     how: { name: 'How to play', icon: svg('<circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.800.400-1 .900-1 1.700M12 17v.100"/>', '#ffd166') },
@@ -617,8 +610,8 @@
       KruMini.openSettings(S.mini, function () {
         save();
         // switched off while its card is up: drop the card
-        if (S.step === 'break' && !S.mini.active && !(breakMode() === 'wildcard' ? S.mini.set.wildOn : S.mini.set.on)) skipCard();
-      }, CFG.mini, RULES[ruleOpen].settings);
+        if (S.step === 'break' && !S.mini.active && !KruMini.wanted(S.mini.set, !!S.wild)) skipCard();
+      }, CFG.mini);
       return;
     }
     RULES[ruleOpen].set(b.dataset.v);
@@ -734,7 +727,7 @@
   window.addEventListener('pageshow', function () { clearInterval(clock); clock = setInterval(tick, 200); });
   Kru.onTeams(function () { if (S) render(); });
   Kru.onFinishRequest(function () {
-    // the Sheet gets place points; the hundreds stay in the game. Mini game points are written out in Notes.
+    // the Sheet gets place points; the hundreds stay in the game. Wildcard points are written out in Notes.
     var notes = S ? KruMini.notes(S.mini.awards, function (id) { var t = team(id); return t ? 'T' + Kru.teamNo(t) : id; }) : '';
     Kru.finish(L.placePoints(S ? S.scores : {}, ids(), CFG ? CFG.placePoints : []), notes || undefined);
   });
@@ -747,7 +740,7 @@
       players = Kru.allTeams().filter(function (t) { return !t.teacher; }).slice(0, CFG.teams.max);
       var saved = session.resume;
       S = saved && saved.v === 2 && CFG.grids[saved.grid] ? saved : fresh();
-      S.mini = KruMini.fix(S.mini, CFG.mini); S.rounds = S.rounds || 0; // a game saved before mini games
+      S.mini = KruMini.fix(S.mini, CFG.mini); S.rounds = S.rounds || 0; // a game saved before Wildcards
       S.wild = S.wild || null; S.wildUsed = S.wildUsed || 0;
       var minis = KruMini.load(session.level || 'M.2', session.unit).then(function (c) { MINI = c; }).catch(function () {}); // never blocks the game
       return Promise.all([loadQuestions(session), minis]).then(function () {
@@ -757,7 +750,7 @@
         render(); startTiers();
         clearInterval(clock); lastTick = Date.now(); clock = setInterval(tick, 200);
         if (!S.introDone) KruIntro.show(INTRO, { title: 'Typhoon' }).then(function () { S.introDone = true; save(); });
-        if (S.mini.active) startBreak(); // closed in the middle of a mini game
+        if (S.mini.active) startBreak(); // closed in the middle of a Wildcard
       });
     }).catch(function (e) {
       var why = String(e && e.message).indexOf('bank:') === 0 ? 'The question bank has a mistake: ' + e.message.slice(5) : 'Could not load the game. Close it and open it again.';

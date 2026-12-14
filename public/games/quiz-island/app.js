@@ -44,7 +44,7 @@
 
   var DECKS = [], POOL = {}, teams = [], players = [], INTRO = [];
   var S = null;
-  var host = null; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
+  var host = null; // Wildcards (games/shared/kru-mini.js); the saved part is S.mini
   // gold for a match, a cleared board and a duel; a die scores one gold for every four dots, 8 gold at most
   var MINI = { bonus: 5, every: 2, wildCount: 3, pip: 0.25, cap: 8 };
   var busy = false, left = 0, total = 0, running = false, endAt = 0, timer = 0, audio = null;
@@ -928,7 +928,7 @@
         teams: function () { return players; }, color: color, wait: afterBanners,
         over: function () { return S.phase === 'done'; },
         award: function (id, points, why) { addPts(id, points, why); render(); },
-        after: function () { S.hist = []; render(); }, // Undo never reaches back past a mini game
+        after: function () { S.hist = []; render(); }, // Undo never reaches back past a Wildcard
       });
       host.menu($('menuClose').closest('.menu'), closeMenu);
       S.tiersOff = S.tiersOff || {};
@@ -943,7 +943,7 @@
           if (!S.deck) openDecks();
           else if (S.choice) openChoice();
           else if (S.claim) prepStep();
-          if (S.mini.active || (!S.choice && !S.claim)) host.show(); // closed before or in the middle of a mini game
+          if (S.mini.active || (!S.choice && !S.claim)) host.show(); // closed before or in the middle of a Wildcard
         });
       };
       if (!S.introDone) KruIntro.show(INTRO, { title: 'Quiz Island' }).then(afterIntro); else afterIntro();

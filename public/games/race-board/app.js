@@ -145,7 +145,7 @@
   var Q = null; // the question on screen: { q, tier, ... }
 
   function save() { Kru.saveState(S); }
-  var host = null; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
+  var host = null; // Wildcards (games/shared/kru-mini.js); the saved part is S.mini
   // squares for a match, a cleared board and a duel; a die moves one square for every four dots, 5 squares at most
   var MINI = { bonus: 3, every: 3, wildCount: 3, pip: 0.25, cap: 5 };
   /** Teams that can still move (everybody, once only one is left: a duel needs two). */
@@ -153,7 +153,7 @@
     var on = racers.filter(function (t) { return S.finished.indexOf(t.id) < 0; });
     return on.length > 1 ? on : racers;
   }
-  /** Mini game points move the vehicle. It stops one square short of FINISH and sets off no squares. */
+  /** Wildcard points move the vehicle. It stops one square short of FINISH and sets off no squares. */
   function miniAward(id, n) {
     if (S.finished.indexOf(id) >= 0) return 0;
     var from = pos(id), to = Math.max(from, Math.min(FINISH - 1, from + n));
@@ -898,7 +898,7 @@
         wait: function (fn) { if (window.KruFx) KruFx.after(fn); else fn(); },
         over: function () { return S.finished.length >= racers.length; },
         award: miniAward,
-        after: function () { S.last = null; renderTrack(); }, // Undo never reaches back past a mini game
+        after: function () { S.last = null; renderTrack(); }, // Undo never reaches back past a Wildcard
       });
       host.menu($('menuClose').closest('.menu'), closeMenu);
       if (XMAS) ['challenge', 'forfeit'].forEach(function (k) {
@@ -907,7 +907,7 @@
       });
       renderTrack();
       INTRO = KruIntro.forLevel(c, QZ.level);
-      var begin = function () { startReveal(function () { renderTrack(); upFlash(); host.show(); }); }; // show(): closed before or during a mini game
+      var begin = function () { startReveal(function () { renderTrack(); upFlash(); host.show(); }); }; // show(): closed before or during a Wildcard
       if (!S.introDone) KruIntro.show(INTRO, { title: GAME_TITLE }).then(function () { S.introDone = true; save(); begin(); }); else begin();
     }).catch(function (err) {
       $('track').textContent = 'Could not load the questions. Close the game and open it again.';

@@ -1,5 +1,5 @@
 /**
- * Wildcard duels (Henry, Dec 2026): quick games with no English, one random student per team (kru-mini.js).
+ * The Wildcard duels (Henry, Dec 2026): quick games with no English, one random student per team (kru-mini.js).
  * Every duel runs the same way: pick the students, play, then a result screen. KruDuels.register() does that part;
  * a duel only says how it starts, what a tap does, what it looks like, and calls ctx.win(teamIds) ([] = a draw).
  *
@@ -12,8 +12,16 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function int(random, n) { return Math.floor(random() * n); }
 
-  /** The team with the Wildcard against a random other team; every team is an opponent once before any repeats. */
+  /** The team with the Wildcard against a random other team; every team is an opponent once before any repeats.
+   *  No team in particular (a Wildcard after a round): the first one is drawn the same way. */
   function opponents(store, order, active, random) {
+    if (order.length < 2) return null;
+    if (!active) {
+      var waiting = (store.data.queue || []).filter(function (id) { return order.indexOf(id) >= 0; });
+      if (!waiting.length) waiting = order.slice();
+      active = waiting[int(random, waiting.length)];
+      store.data.queue = waiting.filter(function (id) { return id !== active; });
+    }
     var others = order.filter(function (id) { return id !== active; });
     if (!others.length) return null;
     var queue = (store.data.queue || []).filter(function (id) { return order.indexOf(id) >= 0; });
@@ -28,8 +36,7 @@
   function register(def) {
     function setup(req, random) {
       if (req.order.length < 2) return null;
-      var active = req.activeTeamId || req.order[0];
-      var order = def.players === 'all' ? req.order.slice() : opponents(req.store, req.order, active, random);
+      var order = def.players === 'all' ? req.order.slice() : opponents(req.store, req.order, req.activeTeamId, random);
       if (!order) return null;
       return { order: order, i: 0, step: 'pick', who: {}, winners: null };
     }
@@ -74,7 +81,7 @@
       var v = def.play(a, req, ui);
       return { main: v.main, side: head + v.side };
     }
-    KruMini.register({ id: def.id, name: def.name, short: def.short, modes: ['wildcard'], setup: setup, act: act, view: view });
+    KruMini.register({ id: def.id, name: def.name, short: def.short, setup: setup, act: act, view: view });
   }
   /** The team whose go it is, with its student, for the side column. */
   function player(a, ui, k) { var id = a.order[k]; return '<div class="km-turn">' + ui.badge(id) + '</div>' + (a.who[id] ? '<div class="km-who">' + esc(a.who[id]) + '</div>' : ''); }

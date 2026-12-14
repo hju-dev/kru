@@ -68,10 +68,10 @@
   var Q = null, shown = false, risk = false;
 
   function save() { Kru.saveState(S); }
-  var host = null; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
+  var host = null; // Wildcards (games/shared/kru-mini.js); the saved part is S.mini
   // gold for a match, a cleared board and a duel; a die is 100 gold a dot, 2,000 at most
   var MINI = { bonus: 1500, every: 2, wildCount: 3, pip: 100, cap: 2000 };
-  /** A mini game or its card comes before the next question, store or repair. */
+  /** A Wildcard or its card comes before the next question, store or repair. */
   function miniFirst() { if (!host || !host.waiting()) return false; host.show(); return true; }
   /** A team's turn can bring an incoming transmission (a Wildcard), spread over the turns still to come. */
   function transmission() {
@@ -191,7 +191,7 @@
     var h = S.hist.pop();
     if (!h) return false;
     var hist = S.hist;
-    var mini = S.mini; // Undo never rewinds the mini games: their settings and turns stay
+    var mini = S.mini; // Undo never rewinds the Wildcards: their settings and turns stay
     S = JSON.parse(h); S.hist = hist; S.mini = mini;
     if (host) host.undone();
     S.aim = null; fxQueue = []; fxOn = false; $('fx').hidden = true; clearTimeout(fxTimer);
@@ -1187,7 +1187,7 @@
         teams: function () { return players.filter(function (t) { return alive(t.id); }); }, color: color, wait: afterBanners,
         over: function () { return S.over; },
         award: function (id, n) { T(id).gold += n; render(); },
-        after: function () { // Undo never reaches back past a mini game
+        after: function () { // Undo never reaches back past a Wildcard
           S.hist = []; render();
           if (S.phase === 'shop') afterBanners(openShop); else if (S.phase === 'repair') afterBanners(openRepair);
         },
@@ -1205,7 +1205,7 @@
       var baseRender = render;
       render = function () { baseRender(); ally.hidden = !canAlly(); traitor.hidden = !canBetray(); };
       render();
-      var afterIntro = function () { S.introDone = true; save(); if (!S.deck) openDecks(); else if (S.phase === 'shop') openShop(); else if (S.phase === 'repair') openRepair(); host.show(); }; // show(): closed before or during a mini game
+      var afterIntro = function () { S.introDone = true; save(); if (!S.deck) openDecks(); else if (S.phase === 'shop') openShop(); else if (S.phase === 'repair') openRepair(); host.show(); }; // show(): closed before or during a Wildcard
       var startFlow = function () { if (!S.introDone) KruIntro.show(introSlides(), { title: 'RedPoint' }).then(afterIntro); else afterIntro(); };
       startFlow();
     }).catch(function (err) {

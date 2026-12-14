@@ -52,7 +52,7 @@ export interface Submission {
  * onlyScored (games with "results": "scored", e.g. Name Picker): teams with 0 points get no rows.
  */
 /**
- * A game's own summary for the Notes column (mini games) joins what was already typed. A summary from an earlier
+ * A game's own summary for the Notes column (Wildcards) joins what was already typed. A summary from an earlier
  * finish of the same session is replaced, never doubled. 200 characters is the Results screen's limit.
  */
 export function mergeNotes(typed: string, fromGame?: string): string {
