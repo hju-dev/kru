@@ -70,7 +70,7 @@
   function save() { Kru.saveState(S); }
   var host = null; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
   // gold for a match, a cleared board and a duel; a die is 100 gold a dot, 2,000 at most
-  var MINI = { match: 500, clear: 750, bonus: 1500, every: 2, turns: 1, wildCount: 3, pip: 100, cap: 2000 };
+  var MINI = { bonus: 1500, every: 2, wildCount: 3, pip: 100, cap: 2000 };
   /** A mini game or its card comes before the next question, store or repair. */
   function miniFirst() { if (!host || !host.waiting()) return false; host.show(); return true; }
   /** A team's turn can bring an incoming transmission (a Wildcard), spread over the turns still to come. */

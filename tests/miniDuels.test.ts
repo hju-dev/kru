@@ -10,7 +10,7 @@ function engine() {
   const ctx: Record<string, any> = {}
   ctx.window = ctx
   createContext(ctx)
-  for (const f of ['kru-mini.js', 'kru-mini-art.js', 'kru-memory.js', 'kru-duels.js', 'kru-dice.js']) runInContext(read(`public/games/shared/${f}`), ctx)
+  for (const f of ['kru-mini.js', 'kru-duels.js', 'kru-dice.js']) runInContext(read(`public/games/shared/${f}`), ctx)
   return ctx
 }
 const plain = (x: unknown) => JSON.parse(JSON.stringify(x))
@@ -37,7 +37,7 @@ const face = (n: number) => (n - 1) / 6 + 0.01
 describe('which games play when', () => {
   const e = engine()
   it('round breaks and Wildcards have their own pools', () => {
-    expect(plain(e.KruMini.gamesFor('break'))).toEqual(['memory', 'dice'])
+    expect(plain(e.KruMini.gamesFor('break'))).toEqual(['dice'])
     expect(plain(e.KruMini.gamesFor('wildcard'))).toEqual(DUELS)
   })
   it('a game switched off is never chosen; with nothing on, the host goes on', () => {
@@ -56,7 +56,7 @@ describe('which games play when', () => {
     expect([active(g).game, g.store.last.break]).toEqual(['lucky', 'lucky'])
   })
   it('a game saved before duels keeps its last round break', () => {
-    expect(plain(e.KruMini.fix({ last: 'memory' }).last)).toEqual({ break: 'memory' })
+    expect(plain(e.KruMini.fix({ last: 'dice' }).last)).toEqual({ break: 'dice' })
   })
 })
 

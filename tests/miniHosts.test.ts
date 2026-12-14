@@ -10,13 +10,13 @@ function engine() {
   const ctx: Record<string, any> = { document: { createElement: () => ({}) } }
   ctx.window = ctx
   createContext(ctx)
-  for (const f of ['kru-mini.js', 'kru-mini-art.js', 'kru-memory.js', 'kru-duels.js', 'kru-dice.js']) runInContext(read(`public/games/shared/${f}`), ctx)
+  for (const f of ['kru-mini.js', 'kru-duels.js', 'kru-dice.js']) runInContext(read(`public/games/shared/${f}`), ctx)
   return ctx
 }
 
 function setUp(set: Record<string, unknown> = {}) {
   const e = engine()
-  const store = e.KruMini.fix(undefined, { match: 2, bonus: 5 })
+  const store = e.KruMini.fix(undefined, { bonus: 5 })
   Object.assign(store.set, { on: true, wildOn: true, every: 2, wildCount: 3 }, set)
   return { e, store, host: e.KruMini.host({ store: () => store }) }
 }
@@ -75,9 +75,9 @@ describe('the shared host', () => {
   })
   it('the points steppers follow each game’s scale', () => {
     const { e } = setUp()
-    expect(e.KruMini.range('match', { match: 2, bonus: 5 }).step).toBe(1)
-    expect(e.KruMini.range('bonus', { match: 500, bonus: 1500 })).toMatchObject({ step: 250 })
-    expect(e.KruMini.range('bonus', { match: 500, bonus: 1500 }).max).toBeGreaterThanOrEqual(1500)
+    expect(e.KruMini.range('bonus', { bonus: 5 }).step).toBe(1)
+    expect(e.KruMini.range('bonus', { bonus: 1500 })).toMatchObject({ step: 250 })
+    expect(e.KruMini.range('bonus', { bonus: 1500 }).max).toBeGreaterThanOrEqual(1500)
   })
 })
 
@@ -86,7 +86,7 @@ describe('the games that have them', () => {
   it('load the shared scripts, the picker and the styles', () => {
     for (const g of PAGES) {
       const html = read(`public/games/${g}/index.html`)
-      for (const f of ['kru-mini.js', 'kru-mini-art.js', 'kru-memory.js', 'kru-duels.js', 'kru-dice.js', 'kru-mini.css', 'kru-picker.js', 'kru-picker.css', 'kru-menu.js'])
+      for (const f of ['kru-mini.js', 'kru-duels.js', 'kru-dice.js', 'kru-mini.css', 'kru-picker.js', 'kru-picker.css', 'kru-menu.js'])
         expect(html, `${g} ${f}`).toContain(`/games/shared/${f}`)
     }
   })
@@ -106,6 +106,10 @@ describe('the games that have them', () => {
     expect(read('public/games/battle-of-readers/app.js')).not.toContain('mini: {')
     const tank = read('public/games/think-tank-showdown/app.js')
     for (const s of ['host.notes(teams)', 'host.menu(', 'host.stop()', 'between();']) expect(tank).toContain(s)
+  })
+  it('Memory Tiles is gone: no page asks for its files (Henry, Dec 14)', () => {
+    for (const g of PAGES) expect(read(`public/games/${g}/index.html`), g).not.toMatch(/kru-memory|kru-mini-art/)
+    expect(engine().KruMini.gamesFor('break')).toHaveLength(1)
   })
   it('North Pole Grand Prix has the question-level row its settings need', () => {
     expect(read('public/games/christmas-race-board/index.html')).toContain('id="tierRow"')

@@ -147,7 +147,7 @@
   function save() { Kru.saveState(S); }
   var host = null; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
   // squares for a match, a cleared board and a duel; a die moves one square for every four dots, 5 squares at most
-  var MINI = { match: 2, clear: 3, bonus: 3, every: 3, turns: 1, wildCount: 3, pip: 0.25, cap: 5 };
+  var MINI = { bonus: 3, every: 3, wildCount: 3, pip: 0.25, cap: 5 };
   /** Teams that can still move (everybody, once only one is left: a duel needs two). */
   function miniTeams() {
     var on = racers.filter(function (t) { return S.finished.indexOf(t.id) < 0; });

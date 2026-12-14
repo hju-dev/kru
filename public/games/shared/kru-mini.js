@@ -1,7 +1,7 @@
 /**
  * Kru mini games (Henry, Dec 2026): short games a board game can stop for. One shared system, any host.
  *
- *   KruMini.register({ id, name, modes, load, setup, act, view }) // a mini game (kru-memory.js, kru-duels.js, kru-dice.js)
+ *   KruMini.register({ id, name, modes, load, setup, act, view }) // a mini game (kru-duels.js, kru-dice.js)
  *   KruMini.load(level, unitId) -> promise of the content         // once, at the host's start
  *   KruMini.start({ mode, teams, order, activeTeamId, level, classId, sessionId,
  *                   store, content, color, save, onAward(teamId, points, reason), onDone() })
@@ -14,7 +14,7 @@
  */
 (function () {
   'use strict';
-  var DEFAULTS = { on: false, every: 2, turns: 1, size: '4x4', persistent: true, match: 20, clear: 30,
+  var DEFAULTS = { on: false, every: 2,
     wildOn: false, wildCount: 3, bonus: 30, pip: 2, cap: 0, off: {} };
   var GAMES = {}, ORDER = [];
 
@@ -44,13 +44,12 @@
     return list[Math.floor((random || Math.random)() * list.length)] || null;
   }
   /** The team order for a break: the main game's order, starting with the team that is next. */
-  function turnOrder(ids, next, turns) {
-    var i = Math.max(0, ids.indexOf(next)), once = ids.slice(i).concat(ids.slice(0, i)), out = [];
-    for (var t = 0; t < (turns || 1); t++) out = out.concat(once);
-    return out;
+  function turnOrder(ids, next) {
+    var i = Math.max(0, ids.indexOf(next));
+    return ids.slice(i).concat(ids.slice(0, i));
   }
   /** One line for the Sheet's Notes, team totals for the round breaks and for the Wildcards:
-   *  "Mini game: Memory Tiles, Dice (T1 +40, T3 +20) · Wildcard: Lucky Draw (T2 +30)". The box holds 200 characters, so
+   *  "Mini game: Dice Push Your Luck (T1 +40, T3 +20) · Wildcard: Lucky Draw (T2 +30)". The box holds 200 characters, so
    *  a busy game says "total" instead of naming the games. '' when nothing was won. */
   function notes(awards, label) {
     var groups = [];
@@ -218,7 +217,7 @@
   /** Stepper limits for a points setting, from the host's own scale (ones, tens or hundreds). */
   function range(key, defaults) {
     var d = Object.assign({}, DEFAULTS, defaults);
-    var base = key === 'pip' ? d.pip : d.match;
+    var base = key === 'pip' ? d.pip : d.bonus;
     var step = base >= 500 ? 250 : base >= 100 ? 25 : key === 'pip' ? 1 : base >= 20 ? 5 : 1;
     return { min: step, max: Math.max(step * 40, d[key] * 4), step: step };
   }
@@ -237,11 +236,12 @@
     }
     function row(label, control) { return '<div class="km-row"><span class="menu-label">' + label + '</span>' + control + '</div>'; }
     function pool() {
+      if (gamesFor(kind).length < 2) return ''; // nothing to choose between
       return '<div class="km-pool' + (gamesFor(kind).length < 3 ? ' two' : '') + '"><span class="menu-label">' + (duel ? 'Duels that can come up' : 'Games that can come up') + '</span><div>' + gamesFor(kind).map(function (id) {
         return '<button type="button" class="btn" data-game="' + id + '" aria-pressed="' + !store.set.off[id] + '">' + (GAMES[id].short || GAMES[id].name) + '</button>';
       }).join('') + '</div></div>';
     }
-    var STEPS = { match: 'points for a match', clear: 'points for a cleared board', bonus: 'points for winning a duel', pip: 'points for each dot on a die' };
+    var STEPS = { bonus: 'points for winning a duel', pip: 'points for each dot on a die' };
     function render() {
       var rows = duel
         ? row('Wildcards', seg('wildOn', [[false, 'Off'], [true, 'On']])) +
@@ -250,11 +250,6 @@
           (store.set.pip >= 1 ? row('Dice: each dot', '<div data-step="pip"></div>') : '')
         : row('Mini games', seg('on', [[false, 'Off'], [true, 'On']])) +
           row('After every', seg('every', [[1, '1 round'], [2, '2'], [3, '3']])) +
-          row('Tiles: turns', seg('turns', [[1, '1'], [2, '2']])) +
-          row('Tiles', seg('size', [['4x4', '8 pairs'], ['3x4', '6 pairs']])) +
-          row('Keep the board', seg('persistent', [[true, 'On'], [false, 'Off']])) +
-          row('A match', '<div data-step="match"></div>') +
-          row('Board cleared', '<div data-step="clear"></div>') +
           (store.set.pip >= 1 ? row('Dice: each dot', '<div data-step="pip"></div>') : '');
       panel.innerHTML = '<div class="km-rows">' + rows + '</div>' + pool() + '<button type="button" class="btn gold" data-close>Done</button>';
       Object.keys(STEPS).forEach(function (key) {
@@ -334,7 +329,7 @@
       if (!s.active) drop(); // saved with the new game
       removeCard();
       api.start({
-        mode: wild ? 'wildcard' : 'break', teams: cfg.teams(), order: turnOrder(living, first, wild ? 1 : s.set.turns), activeTeamId: first,
+        mode: wild ? 'wildcard' : 'break', teams: cfg.teams(), order: turnOrder(living, first), activeTeamId: first,
         level: cfg.level, classId: cfg.session && cfg.session.class, sessionId: cfg.session && cfg.session.sessionId,
         store: s, content: content, color: cfg.color, save: cfg.save,
         onAward: cfg.award,
