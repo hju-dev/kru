@@ -214,7 +214,7 @@
       };
     },
     after: function (a) {
-      return '<div class="km-past">' + a.cards.slice(-2).map(function (c) { return '<span class="km-mini-card">' + RANKS[c - 1] + '</span>'; }).join('<span>▶</span>') + '</div>';
+      return '<div class="km-reveal">' + a.cards.slice(-2).map(function (c) { return '<span class="km-end-card">' + RANKS[c - 1] + '</span>'; }).join('<span aria-hidden="true">▶</span>') + '</div>';
     },
   });
 

@@ -15,7 +15,7 @@ interface Mini {
   fix(s: unknown, d?: Partial<Set_>): Store
   fresh(old: unknown, d?: Partial<Set_>): Store
   due(rounds: number, set: Set_): boolean
-  pickGame(pool: string[], last: string | null, random: () => number): string | null
+  pickGame(pool: string[], last: string | null, random: () => number, played?: string[]): string | null
   turnOrder(ids: string[], next: string): string[]
   notes(a: Award[], label: (id: string) => string): string
   register(def: { id: string; name: string; setup: () => object | null; act: () => void }): void
