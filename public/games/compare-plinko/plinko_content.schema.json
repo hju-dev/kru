@@ -1,0 +1,88 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "type": "object",
+ "required": [
+  "adjectives",
+  "subjects"
+ ],
+ "properties": {
+  "adjectives": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "word",
+     "comparative",
+     "type",
+     "applies",
+     "retryHint"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "word": {
+      "type": "string"
+     },
+     "comparative": {
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "short",
+       "e",
+       "double",
+       "y",
+       "long",
+       "irregular"
+      ]
+     },
+     "applies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "enum": [
+        "people",
+        "animals",
+        "objects"
+       ]
+      }
+     },
+     "unit7": {
+      "type": "boolean"
+     },
+     "retryHint": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "subjects": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "text",
+     "category"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     },
+     "category": {
+      "enum": [
+       "people",
+       "animals",
+       "objects"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

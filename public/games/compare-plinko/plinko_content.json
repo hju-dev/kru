@@ -1,0 +1,884 @@
+{
+ "unit": "M.1 Unit 7 - What Number Are You?",
+ "lesson": "L3",
+ "note": "Content for Compare Plinko. A turn shows two subjects from the SAME category plus one adjective whose `applies` includes that category. The teacher panel shows `comparative`; `retryHint` is shown to the team after a miss and never gives the answer. People are generic roles, never classmates.",
+ "adjectives": [
+  {
+   "id": "adj-01",
+   "word": "old",
+   "comparative": "older",
+   "type": "short",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-02",
+   "word": "young",
+   "comparative": "younger",
+   "type": "short",
+   "applies": [
+    "people",
+    "animals"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-03",
+   "word": "tall",
+   "comparative": "taller",
+   "type": "short",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-04",
+   "word": "short",
+   "comparative": "shorter",
+   "type": "short",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-05",
+   "word": "fast",
+   "comparative": "faster",
+   "type": "short",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-06",
+   "word": "slow",
+   "comparative": "slower",
+   "type": "short",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-07",
+   "word": "strong",
+   "comparative": "stronger",
+   "type": "short",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-08",
+   "word": "small",
+   "comparative": "smaller",
+   "type": "short",
+   "applies": [
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-09",
+   "word": "long",
+   "comparative": "longer",
+   "type": "short",
+   "applies": [
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-10",
+   "word": "cheap",
+   "comparative": "cheaper",
+   "type": "short",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-11",
+   "word": "kind",
+   "comparative": "kinder",
+   "type": "short",
+   "applies": [
+    "people",
+    "animals"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-12",
+   "word": "cold",
+   "comparative": "colder",
+   "type": "short",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-13",
+   "word": "quiet",
+   "comparative": "quieter",
+   "type": "short",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-14",
+   "word": "loud",
+   "comparative": "louder",
+   "type": "short",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-15",
+   "word": "hard",
+   "comparative": "harder",
+   "type": "short",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-16",
+   "word": "soft",
+   "comparative": "softer",
+   "type": "short",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-17",
+   "word": "sweet",
+   "comparative": "sweeter",
+   "type": "short",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-18",
+   "word": "clean",
+   "comparative": "cleaner",
+   "type": "short",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-19",
+   "word": "strict",
+   "comparative": "stricter",
+   "type": "short",
+   "applies": [
+    "people"
+   ],
+   "unit7": true,
+   "retryHint": "short word: add -er"
+  },
+  {
+   "id": "adj-20",
+   "word": "nice",
+   "comparative": "nicer",
+   "type": "e",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "ends in e: just add -r"
+  },
+  {
+   "id": "adj-21",
+   "word": "large",
+   "comparative": "larger",
+   "type": "e",
+   "applies": [
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "ends in e: just add -r"
+  },
+  {
+   "id": "adj-22",
+   "word": "wide",
+   "comparative": "wider",
+   "type": "e",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "ends in e: just add -r"
+  },
+  {
+   "id": "adj-23",
+   "word": "safe",
+   "comparative": "safer",
+   "type": "e",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "ends in e: just add -r"
+  },
+  {
+   "id": "adj-24",
+   "word": "big",
+   "comparative": "bigger",
+   "type": "double",
+   "applies": [
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "double the last letter, then add -er"
+  },
+  {
+   "id": "adj-25",
+   "word": "hot",
+   "comparative": "hotter",
+   "type": "double",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "double the last letter, then add -er"
+  },
+  {
+   "id": "adj-26",
+   "word": "heavy",
+   "comparative": "heavier",
+   "type": "y",
+   "applies": [
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-27",
+   "word": "easy",
+   "comparative": "easier",
+   "type": "y",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-28",
+   "word": "busy",
+   "comparative": "busier",
+   "type": "y",
+   "applies": [
+    "people"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-29",
+   "word": "noisy",
+   "comparative": "noisier",
+   "type": "y",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-30",
+   "word": "funny",
+   "comparative": "funnier",
+   "type": "y",
+   "applies": [
+    "people",
+    "animals"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-31",
+   "word": "lucky",
+   "comparative": "luckier",
+   "type": "y",
+   "applies": [
+    "people"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-32",
+   "word": "happy",
+   "comparative": "happier",
+   "type": "y",
+   "applies": [
+    "people",
+    "animals"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-33",
+   "word": "healthy",
+   "comparative": "healthier",
+   "type": "y",
+   "applies": [
+    "people",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-34",
+   "word": "dirty",
+   "comparative": "dirtier",
+   "type": "y",
+   "applies": [
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-35",
+   "word": "tasty",
+   "comparative": "tastier",
+   "type": "y",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-36",
+   "word": "friendly",
+   "comparative": "friendlier",
+   "type": "y",
+   "applies": [
+    "people",
+    "animals"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-37",
+   "word": "lazy",
+   "comparative": "lazier",
+   "type": "y",
+   "applies": [
+    "people",
+    "animals"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-38",
+   "word": "hungry",
+   "comparative": "hungrier",
+   "type": "y",
+   "applies": [
+    "people",
+    "animals"
+   ],
+   "unit7": false,
+   "retryHint": "y becomes -ier"
+  },
+  {
+   "id": "adj-39",
+   "word": "expensive",
+   "comparative": "more expensive",
+   "type": "long",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-40",
+   "word": "dangerous",
+   "comparative": "more dangerous",
+   "type": "long",
+   "applies": [
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-41",
+   "word": "interesting",
+   "comparative": "more interesting",
+   "type": "long",
+   "applies": [
+    "people",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-42",
+   "word": "important",
+   "comparative": "more important",
+   "type": "long",
+   "applies": [
+    "people",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-43",
+   "word": "popular",
+   "comparative": "more popular",
+   "type": "long",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-44",
+   "word": "famous",
+   "comparative": "more famous",
+   "type": "long",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-45",
+   "word": "responsible",
+   "comparative": "more responsible",
+   "type": "long",
+   "applies": [
+    "people"
+   ],
+   "unit7": true,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-46",
+   "word": "careful",
+   "comparative": "more careful",
+   "type": "long",
+   "applies": [
+    "people"
+   ],
+   "unit7": false,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-47",
+   "word": "comfortable",
+   "comparative": "more comfortable",
+   "type": "long",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-48",
+   "word": "delicious",
+   "comparative": "more delicious",
+   "type": "long",
+   "applies": [
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-49",
+   "word": "organized",
+   "comparative": "more organized",
+   "type": "long",
+   "applies": [
+    "people",
+    "objects"
+   ],
+   "unit7": true,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-50",
+   "word": "independent",
+   "comparative": "more independent",
+   "type": "long",
+   "applies": [
+    "people"
+   ],
+   "unit7": true,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-51",
+   "word": "intelligent",
+   "comparative": "more intelligent",
+   "type": "long",
+   "applies": [
+    "people",
+    "animals"
+   ],
+   "unit7": false,
+   "retryHint": "long word: use more"
+  },
+  {
+   "id": "adj-52",
+   "word": "good",
+   "comparative": "better",
+   "type": "irregular",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "special word: it changes completely"
+  },
+  {
+   "id": "adj-53",
+   "word": "bad",
+   "comparative": "worse",
+   "type": "irregular",
+   "applies": [
+    "people",
+    "animals",
+    "objects"
+   ],
+   "unit7": false,
+   "retryHint": "special word: it changes completely"
+  }
+ ],
+ "subjects": [
+  {
+   "id": "peo-01",
+   "text": "a baby",
+   "category": "people"
+  },
+  {
+   "id": "peo-02",
+   "text": "a grandmother",
+   "category": "people"
+  },
+  {
+   "id": "peo-03",
+   "text": "a teacher",
+   "category": "people"
+  },
+  {
+   "id": "peo-04",
+   "text": "a doctor",
+   "category": "people"
+  },
+  {
+   "id": "peo-05",
+   "text": "a bus driver",
+   "category": "people"
+  },
+  {
+   "id": "peo-06",
+   "text": "a firefighter",
+   "category": "people"
+  },
+  {
+   "id": "peo-07",
+   "text": "a farmer",
+   "category": "people"
+  },
+  {
+   "id": "peo-08",
+   "text": "a pilot",
+   "category": "people"
+  },
+  {
+   "id": "peo-09",
+   "text": "a chef",
+   "category": "people"
+  },
+  {
+   "id": "peo-10",
+   "text": "a football player",
+   "category": "people"
+  },
+  {
+   "id": "peo-11",
+   "text": "a police officer",
+   "category": "people"
+  },
+  {
+   "id": "peo-12",
+   "text": "a student",
+   "category": "people"
+  },
+  {
+   "id": "peo-13",
+   "text": "the oldest child",
+   "category": "people"
+  },
+  {
+   "id": "peo-14",
+   "text": "the middle child",
+   "category": "people"
+  },
+  {
+   "id": "peo-15",
+   "text": "the youngest child",
+   "category": "people"
+  },
+  {
+   "id": "ani-01",
+   "text": "an elephant",
+   "category": "animals"
+  },
+  {
+   "id": "ani-02",
+   "text": "a mouse",
+   "category": "animals"
+  },
+  {
+   "id": "ani-03",
+   "text": "a cat",
+   "category": "animals"
+  },
+  {
+   "id": "ani-04",
+   "text": "a dog",
+   "category": "animals"
+  },
+  {
+   "id": "ani-05",
+   "text": "a tiger",
+   "category": "animals"
+  },
+  {
+   "id": "ani-06",
+   "text": "a snail",
+   "category": "animals"
+  },
+  {
+   "id": "ani-07",
+   "text": "a rabbit",
+   "category": "animals"
+  },
+  {
+   "id": "ani-08",
+   "text": "a giraffe",
+   "category": "animals"
+  },
+  {
+   "id": "ani-09",
+   "text": "a whale",
+   "category": "animals"
+  },
+  {
+   "id": "ani-10",
+   "text": "a monkey",
+   "category": "animals"
+  },
+  {
+   "id": "ani-11",
+   "text": "a turtle",
+   "category": "animals"
+  },
+  {
+   "id": "ani-12",
+   "text": "a horse",
+   "category": "animals"
+  },
+  {
+   "id": "ani-13",
+   "text": "a chicken",
+   "category": "animals"
+  },
+  {
+   "id": "ani-14",
+   "text": "a buffalo",
+   "category": "animals"
+  },
+  {
+   "id": "ani-15",
+   "text": "a duck",
+   "category": "animals"
+  },
+  {
+   "id": "obj-01",
+   "text": "a bicycle",
+   "category": "objects"
+  },
+  {
+   "id": "obj-02",
+   "text": "a car",
+   "category": "objects"
+  },
+  {
+   "id": "obj-03",
+   "text": "a bus",
+   "category": "objects"
+  },
+  {
+   "id": "obj-04",
+   "text": "a phone",
+   "category": "objects"
+  },
+  {
+   "id": "obj-05",
+   "text": "a laptop",
+   "category": "objects"
+  },
+  {
+   "id": "obj-06",
+   "text": "a pencil",
+   "category": "objects"
+  },
+  {
+   "id": "obj-07",
+   "text": "a school bag",
+   "category": "objects"
+  },
+  {
+   "id": "obj-08",
+   "text": "a mango",
+   "category": "objects"
+  },
+  {
+   "id": "obj-09",
+   "text": "a durian",
+   "category": "objects"
+  },
+  {
+   "id": "obj-10",
+   "text": "ice cream",
+   "category": "objects"
+  },
+  {
+   "id": "obj-11",
+   "text": "tea",
+   "category": "objects"
+  },
+  {
+   "id": "obj-12",
+   "text": "a book",
+   "category": "objects"
+  },
+  {
+   "id": "obj-13",
+   "text": "a table",
+   "category": "objects"
+  },
+  {
+   "id": "obj-14",
+   "text": "a motorbike",
+   "category": "objects"
+  },
+  {
+   "id": "obj-15",
+   "text": "a boat",
+   "category": "objects"
+  },
+  {
+   "id": "obj-16",
+   "text": "a tuk-tuk",
+   "category": "objects"
+  },
+  {
+   "id": "obj-17",
+   "text": "a pillow",
+   "category": "objects"
+  },
+  {
+   "id": "obj-18",
+   "text": "a rope",
+   "category": "objects"
+  },
+  {
+   "id": "obj-19",
+   "text": "a watermelon",
+   "category": "objects"
+  }
+ ]
+}

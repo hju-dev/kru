@@ -500,5 +500,21 @@
     "status": "ready",
     "section": "speaking",
     "units": true
+  },
+  {
+    "slug": "compare-plinko",
+    "title": "Compare Plinko",
+    "file": "public/games/compare-plinko/index.html",
+    "description": "A graded speaking game for two teams: a wheel picks a student, who compares two subjects with one adjective (bigger than, more careful than). You grade 2 / 1 / 0, the team drops a Plinko ball for points. Keeps a gradebook per class on this device, with CSV export.",
+    "levels": [],
+    "type": "speaking game",
+    "minutes": 15,
+    "phoneLandscape": true,
+    "modes": [
+      "group"
+    ],
+    "fixedTeams": 2,
+    "status": "ready",
+    "section": "speaking"
   }
 ]

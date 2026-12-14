@@ -1,0 +1,19 @@
+{
+  "intro": [
+    {
+      "title": "Compare two things",
+      "text": ["The wheel picks one student.", "Say ONE sentence with a comparative and than."],
+      "example": { "chips": ["an elephant", "big", "a mouse"], "result": "An elephant is bigger than a mouse." }
+    },
+    {
+      "title": "Your grade",
+      "text": ["You have 10 seconds.", "After a 0 your team gets one more try, with a hint."],
+      "example": { "rows": [["Correct", "2"], ["One mistake", "1"], ["No answer", "0"]] }
+    },
+    {
+      "title": "Drop the ball",
+      "text": ["2 = a full drop. 1 = a half drop.", "After a second try, the best grade is 1."],
+      "example": { "rows": [["STEAL", "take points"], ["\u00d72", "double the next drop"], ["100", "the big one"]] }
+    }
+  ]
+}
