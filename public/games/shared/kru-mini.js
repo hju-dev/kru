@@ -323,6 +323,11 @@
     /** New Game. */
     h.stop = function () { removeCard(); close(); };
     function drop() { var s = st(); if (s.wild) s.wild = null; else s.due = false; }
+    /** The card was skipped or switched off: the next one, or back to the game. */
+    function pass() {
+      drop(); removeCard(); cfg.save();
+      if (h.waiting()) open(); else if (cfg.skipped) cfg.skipped();
+    }
     function start() {
       var s = st(), wild = s.active ? s.active.mode === 'wildcard' : !!s.wild;
       var living = ids(), first = wild && living.indexOf(s.wild) >= 0 ? s.wild : living[0];
@@ -353,7 +358,7 @@
       document.body.appendChild(card);
       card.addEventListener('click', function (e) {
         if (e.target.closest('[data-go]')) start();
-        else if (e.target.closest('[data-skip]')) { drop(); removeCard(); cfg.save(); open(); }
+        else if (e.target.closest('[data-skip]')) pass();
       });
     }
     h.show = function () {
@@ -380,7 +385,7 @@
         openSettings(st(), function () {
           var s = st();
           cfg.save();
-          if (card && !s.active && !(s.wild ? s.set.wildOn : s.set.on)) { drop(); removeCard(); cfg.save(); open(); } // switched off at its card
+          if (card && !s.active && !(s.wild ? s.set.wildOn : s.set.on)) pass(); // switched off at its card
           h.refresh();
         }, cfg.defaults, b.dataset.mode);
       });
