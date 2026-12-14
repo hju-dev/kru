@@ -16,13 +16,13 @@ function engine() {
 const plain = (x: unknown) => JSON.parse(JSON.stringify(x))
 const DUELS = ['three', 'lucky', 'rps', 'highlow', 'odd', 'dice-duel']
 
-/** A game about to be played: only `id` switched on in its mode. */
-function game(id: string, mode: 'wildcard' | 'break' = 'wildcard', order = ['a', 'b', 'c']) {
+/** A game about to be played: only `id` switched on. `by` = the team an event chose, null after a round. */
+function game(id: string, by: string | null = 'a', order = ['a', 'b', 'c']) {
   const e = engine()
   const store = e.KruMini.fix(undefined, { bonus: 30, pip: 2 })
-  for (const other of e.KruMini.gamesFor(mode)) if (other !== id) store.set.off[other] = true
+  for (const other of e.KruMini.games()) if (other !== id) store.set.off[other] = true
   const scores: Record<string, number> = {}
-  const req: any = { mode, order, activeTeamId: order[0], store, content: {}, onAward: (t: string, p: number) => { scores[t] = (scores[t] || 0) + p } }
+  const req: any = { order, activeTeamId: by, store, content: {}, onAward: (t: string, p: number) => { scores[t] = (scores[t] || 0) + p } }
   e.KruMini.begin(req, () => 0)
   return { e, req, store, scores }
 }
@@ -34,49 +34,72 @@ const pickAll = (g: G) => { while (active(g).step === 'pick') tap(g, 'picked', '
 /** A die face as the random number that rolls it. */
 const face = (n: number) => (n - 1) / 6 + 0.01
 
-describe('which games play when', () => {
+describe('one pool of Wildcards', () => {
   const e = engine()
-  it('round breaks and Wildcards have their own pools', () => {
-    expect(plain(e.KruMini.gamesFor('break'))).toEqual(['dice'])
-    expect(plain(e.KruMini.gamesFor('wildcard'))).toEqual(DUELS)
+  it('holds every game, whichever way it comes up, each with its own name on the settings button', () => {
+    expect(plain(e.KruMini.games()).sort()).toEqual([...DUELS, 'dice'].sort())
+    const src = read('public/games/shared/kru-duels.js') + read('public/games/shared/kru-dice.js')
+    expect(src).toContain("short: 'Dice (all)'")
+    expect(src).toContain("short: 'Dice duel'")
+    const g = game('rps')
+    g.store.set.off = {}
+    for (const by of ['a', null]) {
+      const seen = new Set<string>()
+      for (let i = 0; i < 7; i++) {
+        g.store.active = null
+        g.store.last = null
+        g.req.activeTeamId = by
+        g.e.KruMini.begin(g.req, () => i / 7)
+        seen.add(active(g).game)
+      }
+      expect(seen.size).toBe(7)
+    }
   })
   it('a game switched off is never chosen; with nothing on, the host goes on', () => {
     const g = game('rps')
     expect(active(g).game).toBe('rps')
-    for (const id of DUELS) g.store.set.off[id] = true
+    for (const id of g.e.KruMini.games()) g.store.set.off[id] = true
     g.store.active = null
     expect(g.e.KruMini.begin(g.req)).toBe(false)
   })
-  it('never the same duel twice in a row, remembered apart from the round breaks', () => {
+  it('never the same game twice in a row', () => {
     const g = game('rps')
     g.store.set.off = {}
-    g.store.last = { wildcard: 'three', break: 'lucky' }
+    g.store.last = 'three'
     g.store.active = null
     g.e.KruMini.begin(g.req, () => 0)
-    expect([active(g).game, g.store.last.break]).toEqual(['lucky', 'lucky'])
+    expect(active(g).game).not.toBe('three')
   })
-  it('a game saved before duels keeps its last round break', () => {
-    expect(plain(e.KruMini.fix({ last: 'dice' }).last)).toEqual({ break: 'dice' })
+  it('after a round nobody is the chosen team, so the duelists change', () => {
+    const g = game('rps', null)
+    const first: string[] = []
+    for (let i = 0; i < 3; i++) {
+      first.push(active(g).order[0])
+      g.store.active = null
+      g.e.KruMini.begin(g.req, () => 0)
+    }
+    expect(new Set(first).size).toBeGreaterThan(1)
+    expect(active(g).order[0]).not.toBe(active(g).order[1])
   })
 })
 
 describe('the Notes line', () => {
   const { KruMini } = engine()
-  const a = (name: string, t: number, points: number, mode = 'break') => ({ name, teamId: String(t), points, mode })
+  const a = (name: string, t: number, points: number) => ({ name, teamId: String(t), points })
   const label = (id: string) => 'T' + id
-  it('adds up each team for the breaks and for the Wildcards', () => {
-    expect(KruMini.notes([a('Memory Tiles', 1, 20), a('Dice Push Your Luck', 1, 6), a('Lucky Draw', 2, 30, 'wildcard')], label))
-      .toBe('Mini game: Memory Tiles, Dice (T1 +26) · Wildcard: Lucky Draw (T2 +30)')
+  it('adds up each team over every game', () => {
+    expect(KruMini.notes([a('Dice Push Your Luck', 1, 20), a('Dice Push Your Luck', 1, 6), a('Lucky Draw', 2, 30)], label))
+      .toBe('Wildcard: Dice, Lucky Draw (T1 +26, T2 +30)')
   })
   it('a busy six-team game still fits the 200-character box', () => {
     const all = [1, 2, 3, 4, 5, 6]
-    const list = [...all.map((t) => a('Memory Tiles', t, 190)), ...all.map((t) => a('Dice Push Your Luck', t, 156)),
-      a('Lucky Draw', 1, 30, 'wildcard'), a('Three-in-a-Row', 2, 30, 'wildcard'), a('Rock-Paper-Scissors', 3, 30, 'wildcard'), a('Higher or Lower', 4, 30, 'wildcard'),
-      a('Odd One Out', 5, 30, 'wildcard'), a('Lucky Draw', 6, 30, 'wildcard')]
+    const list = [...all.map((t) => a('Odd One Out', t, 190)), ...all.map((t) => a('Dice Push Your Luck', t, 156)),
+      a('Lucky Draw', 1, 30), a('Three-in-a-Row', 2, 30), a('Rock-Paper-Scissors', 3, 30), a('Higher or Lower', 4, 30),
+      a('Odd One Out', 5, 30), a('Lucky Draw', 6, 30)]
     const line = KruMini.notes(list, label)
     expect(line.length).toBeLessThanOrEqual(200)
-    expect(line).toContain('Mini game: total (T1 +346')
-    expect(line).toContain('Wildcard: total (T1 +30')
+    expect(line).toContain('Wildcard: ')
+    expect(line).toContain('T1 +376')
   })
 })
 
@@ -227,7 +250,7 @@ describe('Dice Push Your Luck duel', () => {
 
 describe('Dice Push Your Luck for the class', () => {
   const start = (mem?: string) => {
-    const g = game('dice', 'break')
+    const g = game('dice', null)
     if (mem) { g.store.active = null; g.e.KruMini.begin(g.req, () => 0) }
     return g
   }

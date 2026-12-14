@@ -1,9 +1,9 @@
 /**
  * Dice Push Your Luck (Henry, Dec 2026): roll to build up points, stop to keep them, roll a 1 and they are gone.
- * A round break (kru-mini.js) takes turns between two ways to play:
+ * The all-teams Wildcard (kru-mini.js) takes turns between two ways to play:
  *   'one'  one student's die and choices are for the whole class: every team gets the same points
  *   'each'  every team has its own die and rolls or stops for itself
- * As a Wildcard duel (kru-duels.js): one student per team, each with their own die; the bigger kept total wins.
+ * As a Wildcard duel (kru-duels.js, 'Dice duel'): one student per team, each with their own die; the bigger kept total wins.
  */
 (function () {
   'use strict';
@@ -16,7 +16,7 @@
     return '<span class="km-die' + (n === 1 ? ' one' : '') + (rolled ? ' roll' : '') + '" role="img" aria-label="' + (n ? 'Die: ' + n : 'Die not rolled yet') + '"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="20"/>' + dots + '</svg></span>';
   }
 
-  // ---------- the round break ----------
+  // ---------- every team ----------
   function setup(req, random) {
     if (!req.order.length) return null;
     var mem = (req.store.data.dice = req.store.data.dice || {});
@@ -106,11 +106,11 @@
       side: done ? back : head + '<p class="km-hint">Each team: roll or stop? A 1 loses your points.</p>',
     };
   }
-  KruMini.register({ id: 'dice', name: 'Dice Push Your Luck', short: 'Dice', modes: ['break'], setup: setup, act: act, view: view });
+  KruMini.register({ id: 'dice', name: 'Dice Push Your Luck', short: 'Dice (all)', setup: setup, act: act, view: view });
 
   // ---------- the duel ----------
   KruDuels.register({
-    id: 'dice-duel', name: 'Dice Push Your Luck', short: 'Dice',
+    id: 'dice-duel', name: 'Dice Push Your Luck', short: 'Dice duel',
     start: function (a) { a.turn = 0; a.pot = [0, 0]; a.face = [0, 0]; a.done = [false, false]; },
     act: function (a, action, value, ctx, req) {
       var t = a.turn;

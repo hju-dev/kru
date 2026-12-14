@@ -1,4 +1,4 @@
-/* Mini games (kru-mini.js): a full screen over the host game. Board on the left, the turn on the right
+/* Wildcards (kru-mini.js): a full screen over the host game. Board on the left, the turn on the right
    (the shell's home button sits top right, so the side column starts below it). Under the banners (40) and the picker (42). */
 .km {
   position: fixed; inset: 0; z-index: 35; display: flex; gap: 8px; background: var(--bg); color: var(--fg);
@@ -44,8 +44,7 @@
 
 /* the games that can come up (settings) */
 .km-pool .menu-label { display: block; margin-bottom: 4px; font: 700 16px/1.15 var(--body); color: var(--fg); }
-.km-pool > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; }
-.km-pool.two > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.km-pool > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 6px; }
 .km-set > .btn.gold { min-height: 44px; flex-shrink: 0; }
 @media (max-height: 365px) { .menu.km-set { gap: 4px; padding-top: 6px; padding-bottom: 6px; } .menu.km-set .km-rows { gap: 3px 14px; } .menu.km-set .km-pool .menu-label { margin-bottom: 1px; } }
 .km-pool .btn { min-width: 0; min-height: 44px; padding: 0 6px; font-size: 16px; white-space: nowrap; }
@@ -148,7 +147,7 @@
 .km-seat.big .km-die { width: 100px; height: 100px; }
 .km-seat.big b { font-size: 48px; }
 
-/* the card a host shows before a mini game, and its two menu entries */
+/* the card a host shows before a Wildcard, and its menu entry */
 .km-offer { align-items: center; justify-content: center; }
 .km-offer .km-result { gap: 12px; }
 .km-offer .btn { min-width: 200px; }

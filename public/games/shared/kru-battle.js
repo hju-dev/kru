@@ -42,7 +42,7 @@
   function start(cfg) {
     var SETS = [], HIDDEN = [], INTRO = [], PROBLEMS = [], FINALS = [], teams = [];
     var S = null, timer = 0, audio = null;
-    var host = null; // mini games and Wildcard duels, only in a game that passes cfg.mini (shared/kru-mini.js); saved in S.mini
+    var host = null; // Wildcards, only in a game that passes cfg.mini (shared/kru-mini.js); saved in S.mini
     var theme = cfg.theme || 'arena';
     function fx(o) { if (window.KruFx) KruFx.show(o); else if (o.then) o.then(); }
     if (window.KruFx) KruFx.theme(theme);
@@ -381,7 +381,7 @@
     }
     function players() { return teams.filter(function (t) { return !t.teacher; }); }
     function nextRound() { S.round++; S.phase = 'start'; save(); render(); }
-    /** From the results of a round to the next one: a mini game or a Wildcard duel for a random team can come in between. */
+    /** From the results of a round to the next one: a Wildcard for a random team can come in between. */
     function between() {
       if (!host) { nextRound(); return; }
       var done = S.round + 1, ids = players();
@@ -390,7 +390,7 @@
       save();
       if (host.waiting()) host.show(); else nextRound();
     }
-    /** A mini game or its card is over (or skipped): on to the round that was waiting. */
+    /** A Wildcard or its card is over (or skipped): on to the round that was waiting. */
     function miniDone() { render(); if (S.phase === 'result' && !host.waiting() && S.round + 1 < maxRounds()) nextRound(); }
     function color(t) { return COLORS[Math.max(0, teams.indexOf(t)) % COLORS.length]; }
     function renderStrip() {
@@ -595,7 +595,7 @@
         }
         render();
         if (S.running) runTick();
-        if (host) host.show(); // closed before or during a mini game
+        if (host) host.show(); // closed before or during a Wildcard
         var after = function () { S.introDone = true; save(); if (!set()) openSets(); };
         if (!S.introDone) KruIntro.show(INTRO, { title: cfg.title }).then(after); else after();
       }).catch(function (err) {
