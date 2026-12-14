@@ -6,7 +6,6 @@
   var P = window.KruPlinko, D = window.PlinkoDraw;
   var $ = function (id) { return document.getElementById(id); };
   var esc = D.esc;
-  var TAGS = { double_comparative: 'double comparative', missing_than: 'missing than', wrong_form: 'wrong form', pronoun_case: 'pronoun case', wrong_adjective_or_subject: 'wrong word', other: 'other' };
   var TYPES = { short: 'short', e: 'ends in e', double: 'double letter', y: 'ends in y', long: 'long (more)', irregular: 'irregular' };
   var MODES = { mixed: 'Mixed', people: 'People', animals: 'Animals', objects: 'Objects' };
 
@@ -117,22 +116,16 @@
         (S.phase === 'retry' ? btn('noretry', 'No retry', 'ghost') : btn('nothere', 'Not here', 'ghost', spinning));
     } else if (S.phase === 'graded') {
       var t = S.turn, drop = P.reward(t.final);
-      h = '<div class="tags" role="group" aria-label="Error tags">' + CONFIG.grading.errorTags.map(function (tag) {
-        return btn('tag', TAGS[tag] || tag, 'tag' + (t.tags.indexOf(tag) >= 0 ? ' on' : ''), false, ' data-tag="' + esc(tag) + '" aria-pressed="' + (t.tags.indexOf(tag) >= 0) + '"');
-      }).join('') + '</div><div class="row"><input id="note" type="text" maxlength="140" placeholder="Note (optional)" autocomplete="off" aria-label="Note" value="' + esc(t.note) + '">' +
-        btn('reveal', t.reveal ? 'Hide answer' : 'Reveal answer', 'ghost') +
-        (drop ? btn('drop', drop === 'half' ? 'Half drop ▼' : 'Drop ▼', 'gold big') : btn('next', 'Next team ▶', 'gold big')) + '</div>';
+      h = btn('reveal', t.reveal ? 'Hide answer' : 'Reveal answer', 'ghost') +
+        (drop ? btn('drop', drop === 'half' ? 'Half drop ▼' : 'Drop ▼', 'gold big') : btn('next', 'Next team ▶', 'gold big'));
     } else if (S.phase === 'dropped') {
-      h = btn('next', 'Next team ▶', 'gold big', dropping);
+      h = S.turn.drop.again ? btn('drop', 'Drop again ▼', 'gold big', dropping) : btn('next', 'Next team ▶', 'gold big', dropping);
     } else if (S.phase === 'over') {
       h = btn('book', 'Gradebook', 'ghost') + btn('again', 'Keep playing', 'ghost') + btn('winners', 'Winners ▶', 'gold big');
     }
-    // keep what Henry is typing: the controls are only rebuilt when they change
     if (c._html !== h) {
-      var typing = document.activeElement && document.activeElement.id === 'note';
       c._html = h;
       c.innerHTML = h;
-      if (typing && $('note')) $('note').focus();
     }
     c.className = 'controls ' + S.phase;
   }
@@ -215,7 +208,8 @@
     if (!dropping) return;
     dropping = false;
     var kind = v.slots[v.drop.slot].kind;
-    if (v.drop.gain || kind === 'double') tone([523, 659, 784, 1047], 0.09, 0.3, 0.3);
+    if (v.drop.gain > 0 || kind === 'double' || kind === 'again') tone([523, 659, 784, 1047], 0.09, 0.3, 0.3);
+    else if (v.drop.gain < 0) tone([330, 247, 165], 0.14, 0.3, 0.3);
     else tone([220], 0, 0.35);
     renderControls();
     send(view());
@@ -278,7 +272,6 @@
     else if (a === 'g2' || a === 'g1' || a === 'g0') return gradeTap(Number(a.slice(1)));
     else if (a === 'noretry') { if (!P.skipRetry(S)) return; }
     else if (a === 'nothere') { if (P.notHere(S)) { toast('Marked absent. Spinning again.'); spin(); } return; }
-    else if (a === 'tag') putRow(P.annotate(S, rows, { tag: el.dataset.tag }));
     else if (a === 'reveal') S.turn.reveal = !S.turn.reveal;
     else if (a === 'drop') return dropTap();
     else if (a === 'next') return nextTurn();
@@ -294,12 +287,6 @@
   }
   $('controls').addEventListener('click', onClick);
   $('stage').addEventListener('click', onClick);
-  $('controls').addEventListener('input', function (e) {
-    if (e.target.id !== 'note') return;
-    var row = P.annotate(S, rows, { note: e.target.value });
-    putRow(row);
-    Kru.saveState(S);
-  });
   $('scores').addEventListener('click', function (e) {
     var b = e.target.closest('[data-team]');
     if (!b || !window.KruRoster || spinning || dropping) return;
@@ -316,7 +303,7 @@
     if (!S) return;
     if (e.key === 'Escape') { $('book').hidden = true; $('menuBack').hidden = true; return; }
     var tag = e.target && e.target.tagName;
-    if (tag === 'INPUT' || somethingOpen()) return;
+    if (somethingOpen()) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     unlock();
@@ -366,8 +353,8 @@
     $('bookBody').innerHTML = confirm ?
       '<div class="confirm"><p>Delete all ' + rows.length + ' saved turns for ' + esc(SESSION.class) + '?<br>This cannot be undone. Export the CSV first if you need the grades.</p>' +
       '<div class="row"><button type="button" class="btn ghost" data-book="keep">Keep them</button><button type="button" class="btn danger armed" data-book="wipe">Delete the grades</button></div></div>' :
-      (done.length ? '<table><thead><tr><th>Student</th><th>Turns</th><th>Last</th><th>Best</th><th>Common errors</th></tr></thead><tbody>' + done.map(function (s) {
-        return '<tr><td>' + esc(s.name) + '</td><td>' + s.turns + '</td><td>' + val(s.last) + '</td><td>' + val(s.best) + '</td><td>' + esc(P.tagText(s.tags).replace(/_/g, ' ')) + '</td></tr>';
+      (done.length ? '<table><thead><tr><th>Student</th><th>Turns</th><th>Last</th><th>Best</th></tr></thead><tbody>' + done.map(function (s) {
+        return '<tr><td>' + esc(s.name) + '</td><td>' + s.turns + '</td><td>' + val(s.last) + '</td><td>' + val(s.best) + '</td></tr>';
       }).join('') + '</tbody></table>' : '<p class="none">No graded turns yet.</p>') +
       '<h3>Not yet graded (' + todo.length + ')</h3><p class="todo">' + (todo.length ? todo.map(function (s) { return esc(s.name); }).join(', ') : 'Everyone has a grade.') + '</p>' +
       '<p class="none">Grades stay on this device. Export the CSV to keep a copy.</p>';
@@ -522,7 +509,7 @@
       if (SESSION.teams.length < 2) return fail('Compare Plinko needs two teams.');
       rows = session.keep && session.keep.v === 1 && Array.isArray(session.keep.rows) ? session.keep.rows : [];
       var saved = session.resume;
-      S = saved && saved.v === 1 && Array.isArray(saved.undo) ? saved : fresh();
+      S = saved && saved.v === 2 && Array.isArray(saved.undo) ? saved : fresh();
       // closed while the wheel was turning: the timer starts now
       if (S.turn && S.turn.ends === null && (S.phase === 'speak' || S.phase === 'retry')) armTimer(S.phase === 'speak' ? RULES.speakSeconds : RULES.retrySeconds);
       KruEnd.setup({ standings: function () { return teams().map(function (t, i) { return { name: t.name, points: S.scores[i] }; }); } });

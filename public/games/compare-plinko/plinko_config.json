@@ -1,198 +1,211 @@
 {
- "game": "Compare Plinko",
- "version": 1,
- "summary": "Two teams. A wheel picks one student from the team whose turn it is; the screen shows two subjects and an adjective; the student says ONE comparison aloud; the teacher grades it; the team earns a Plinko drop. The grade and the Plinko result are separate: the drop never changes the grade.",
- "teams": {
-  "count": 2,
-  "turnOrder": "alternate",
-  "assignment": "use the class's existing team setup"
- },
- "speakerPicking": {
-  "method": "wheel",
-  "scope": "active team only",
-  "noRepeatUntilAllHaveSpoken": true,
-  "absentToggle": true,
-  "modes": [
-   "everyone",
-   "only students not yet graded in this class"
+  "game": "Compare Plinko",
+  "version": 2,
+  "summary": "Two teams. A wheel picks one student from the team whose turn it is; the screen shows two subjects and an adjective; the student says ONE comparison aloud; the teacher grades it; the team earns a Plinko drop. The grade and the Plinko result are separate: the drop never changes the grade.",
+  "teams": {
+    "count": 2,
+    "turnOrder": "alternate",
+    "assignment": "use the class's existing team setup"
+  },
+  "speakerPicking": {
+    "method": "wheel",
+    "scope": "active team only",
+    "noRepeatUntilAllHaveSpoken": true,
+    "absentToggle": true,
+    "modes": [
+      "everyone",
+      "only students not yet graded in this class"
+    ]
+  },
+  "turn": {
+    "speakSeconds": 10,
+    "retrySeconds": 10,
+    "subjectsPerTurn": 2,
+    "adjectivesPerTurn": 1,
+    "retryAfterMiss": {
+      "allowed": 1,
+      "showHint": "retryHint",
+      "maxScoreAfterRetry": 1
+    }
+  },
+  "subjectModes": {
+    "people": "category people",
+    "animals": "category animals",
+    "objects": "category objects",
+    "mixed": "each turn picks one category at random, then both subjects come from it"
+  },
+  "defaultSubjectMode": "mixed",
+  "adjectiveFilters": {
+    "byType": [
+      "short",
+      "e",
+      "double",
+      "y",
+      "long",
+      "irregular"
+    ],
+    "unit7Only": false,
+    "default": "all"
+  },
+  "grading": {
+    "scale": {
+      "2": "correct: right comparative form, than, sensible sentence",
+      "1": "partly correct: idea clear but one error (for example missing than or wrong pronoun)",
+      "0": "incorrect or no answer"
+    },
+    "teacherTaps": [
+      "two",
+      "one",
+      "zero"
+    ],
+    "rule": "The score the teacher taps is the grade. Plinko results never affect it. Store both the first attempt and the final result when a retry happens."
+  },
+  "drop": {
+    "two": "full drop",
+    "one": "half drop: slot values halved, rounded down to a multiple of 5; Steal takes 15; Double works normally",
+    "zero": "no drop (a retry may be offered once)",
+    "afterRetry": "a retry that earns 1 gives a half drop; a retry that earns 2 is recorded as 1 and gives a half drop"
+  },
+  "plinko": {
+    "slots": [
+      {
+        "id": 1,
+        "kind": "lose",
+        "points": 0,
+        "weight": 8,
+        "amount": 20
+      },
+      {
+        "id": 2,
+        "kind": "points",
+        "points": 10,
+        "weight": 12
+      },
+      {
+        "id": 3,
+        "kind": "again",
+        "points": 0,
+        "weight": 8
+      },
+      {
+        "id": 4,
+        "kind": "points",
+        "points": 50,
+        "weight": 12
+      },
+      {
+        "id": 5,
+        "kind": "steal",
+        "points": 0,
+        "weight": 10
+      },
+      {
+        "id": 6,
+        "kind": "points",
+        "points": 0,
+        "weight": 8
+      },
+      {
+        "id": 7,
+        "kind": "double",
+        "points": 0,
+        "weight": 10
+      },
+      {
+        "id": 8,
+        "kind": "gift",
+        "points": 0,
+        "weight": 6,
+        "amount": 20
+      },
+      {
+        "id": 9,
+        "kind": "points",
+        "points": 10,
+        "weight": 12
+      },
+      {
+        "id": 10,
+        "kind": "swap",
+        "points": 0,
+        "weight": 6
+      },
+      {
+        "id": 11,
+        "kind": "points",
+        "points": 100,
+        "weight": 8
+      }
+    ],
+    "weightSum": 100,
+    "landingRule": "The landing slot is picked first by weighted random (seeded for tests) and the ball animation is drawn to end there. The weights are the source of truth, not the physics.",
+    "effects": {
+      "steal": "take min(30, other team's score) from the other team",
+      "double": "the team's NEXT drop value is doubled, capped at +100 (times the board level); traps are never doubled; the doubled drop is not doubled again",
+      "points": "add the slot value times the board level",
+      "lose": "the team loses the amount",
+      "gift": "the team gives the amount to the other team",
+      "swap": "the two teams trade scores",
+      "again": "the same team drops one more ball; a waiting Double is kept for it"
+    },
+    "scoreFloor": 0,
+    "animationSecondsMax": 5,
+    "reducedMotion": "skip the fall and show the landing slot with a short highlight",
+    "levels": {
+      "everyDrops": 6,
+      "max": 3,
+      "rule": "every 6 drops the board goes up a level: points, Steal, Lose and Give are worth x2, then x3, and the slots move to new places"
+    }
+  },
+  "ending": {
+    "options": [
+      "all students have spoken once",
+      "timer (10/15/20 min)",
+      "teacher taps End"
+    ],
+    "winner": "highest team score; ties share first place; the winner does NOT affect grades"
+  },
+  "undo": "one-tap undo of the last grade and drop (restores score, queue position, double flag and the gradebook row)",
+  "gradebook": {
+    "scope": "per class, saved across sessions on the device",
+    "row": [
+      "date",
+      "session_id",
+      "class",
+      "team",
+      "student",
+      "subject_1",
+      "subject_2",
+      "adjective",
+      "adjective_type",
+      "first_score",
+      "retried",
+      "final_score"
+    ],
+    "export": "CSV (UTF-8 with BOM so Thai names open correctly in Excel), plus copy-to-clipboard of a summary table",
+    "summary": "per student: best/last score, number of turns, common error tags; a 'not yet graded' list",
+    "privacy": "names stay on the device; nothing is uploaded; add a clear-class-data button with a confirmation"
+  },
+  "presets": [
+    {
+      "name": "Mixed, all adjectives",
+      "subjectMode": "mixed"
+    },
+    {
+      "name": "Unit 7 words only",
+      "subjectMode": "mixed",
+      "unit7Only": true
+    },
+    {
+      "name": "Long adjectives only (more ... than)",
+      "subjectMode": "mixed",
+      "adjectiveTypes": [
+        "long"
+      ]
+    },
+    {
+      "name": "People only",
+      "subjectMode": "people"
+    }
   ]
- },
- "turn": {
-  "speakSeconds": 10,
-  "retrySeconds": 10,
-  "subjectsPerTurn": 2,
-  "adjectivesPerTurn": 1,
-  "retryAfterMiss": {
-   "allowed": 1,
-   "showHint": "retryHint",
-   "maxScoreAfterRetry": 1
-  }
- },
- "subjectModes": {
-  "people": "category people",
-  "animals": "category animals",
-  "objects": "category objects",
-  "mixed": "each turn picks one category at random, then both subjects come from it"
- },
- "defaultSubjectMode": "mixed",
- "adjectiveFilters": {
-  "byType": [
-   "short",
-   "e",
-   "double",
-   "y",
-   "long",
-   "irregular"
-  ],
-  "unit7Only": false,
-  "default": "all"
- },
- "grading": {
-  "scale": {
-   "2": "correct: right comparative form, than, sensible sentence",
-   "1": "partly correct: idea clear but one error (for example missing than or wrong pronoun)",
-   "0": "incorrect or no answer"
-  },
-  "errorTags": [
-   "double_comparative",
-   "missing_than",
-   "wrong_form",
-   "pronoun_case",
-   "wrong_adjective_or_subject",
-   "other"
-  ],
-  "teacherTaps": [
-   "two",
-   "one",
-   "zero"
-  ],
-  "rule": "The score the teacher taps is the grade. Plinko results never affect it. Store both the first attempt and the final result when a retry happens."
- },
- "drop": {
-  "two": "full drop",
-  "one": "half drop: slot values halved, rounded down to a multiple of 5; Steal takes 15; Double works normally",
-  "zero": "no drop (a retry may be offered once)",
-  "afterRetry": "a retry that earns 1 gives a half drop; a retry that earns 2 is recorded as 1 and gives a half drop"
- },
- "plinko": {
-  "slots": [
-   {
-    "id": 1,
-    "kind": "points",
-    "points": 0,
-    "weight": 12
-   },
-   {
-    "id": 2,
-    "kind": "points",
-    "points": 0,
-    "weight": 12
-   },
-   {
-    "id": 3,
-    "kind": "points",
-    "points": 10,
-    "weight": 14
-   },
-   {
-    "id": 4,
-    "kind": "points",
-    "points": 10,
-    "weight": 14
-   },
-   {
-    "id": 5,
-    "kind": "steal",
-    "points": 0,
-    "weight": 10
-   },
-   {
-    "id": 6,
-    "kind": "double",
-    "points": 0,
-    "weight": 10
-   },
-   {
-    "id": 7,
-    "kind": "points",
-    "points": 50,
-    "weight": 9
-   },
-   {
-    "id": 8,
-    "kind": "points",
-    "points": 50,
-    "weight": 9
-   },
-   {
-    "id": 9,
-    "kind": "points",
-    "points": 100,
-    "weight": 10
-   }
-  ],
-  "weightSum": 100,
-  "landingRule": "The landing slot is picked first by weighted random (seeded for tests) and the ball animation is drawn to end there. The weights are the source of truth, not the physics.",
-  "effects": {
-   "steal": "take min(30, other team's score) from the other team",
-   "double": "the team's NEXT drop value is doubled, capped at +100; the doubled drop is not doubled again",
-   "points": "add the slot value"
-  },
-  "scoreFloor": 0,
-  "animationSecondsMax": 5,
-  "reducedMotion": "skip the fall and show the landing slot with a short highlight"
- },
- "ending": {
-  "options": [
-   "all students have spoken once",
-   "timer (10/15/20 min)",
-   "teacher taps End"
-  ],
-  "winner": "highest team score; ties share first place; the winner does NOT affect grades"
- },
- "undo": "one-tap undo of the last grade and drop (restores score, queue position, double flag and the gradebook row)",
- "gradebook": {
-  "scope": "per class, saved across sessions on the device",
-  "row": [
-   "date",
-   "session_id",
-   "class",
-   "team",
-   "student",
-   "subject_1",
-   "subject_2",
-   "adjective",
-   "adjective_type",
-   "first_score",
-   "retried",
-   "final_score",
-   "error_tags",
-   "note"
-  ],
-  "export": "CSV (UTF-8 with BOM so Thai names open correctly in Excel), plus copy-to-clipboard of a summary table",
-  "summary": "per student: best/last score, number of turns, common error tags; a 'not yet graded' list",
-  "privacy": "names stay on the device; nothing is uploaded; add a clear-class-data button with a confirmation"
- },
- "presets": [
-  {
-   "name": "Mixed, all adjectives",
-   "subjectMode": "mixed"
-  },
-  {
-   "name": "Unit 7 words only",
-   "subjectMode": "mixed",
-   "unit7Only": true
-  },
-  {
-   "name": "Long adjectives only (more ... than)",
-   "subjectMode": "mixed",
-   "adjectiveTypes": [
-    "long"
-   ]
-  },
-  {
-   "name": "People only",
-   "subjectMode": "people"
-  }
- ]
 }

@@ -8,7 +8,7 @@
   'use strict';
 
   var CATEGORIES = ['people', 'animals', 'objects'];
-  var ROWS = 8; // peg rows: 8 left/right bounces end in exactly one of the 9 slots
+  var ROWS = 10; // peg rows: 10 left/right bounces end in exactly one of the 11 slots
   var MAX_UNDO = 30;
 
   // ---------- content checks ----------
@@ -66,6 +66,8 @@
       floor: p.scoreFloor,
       animMax: p.animationSecondsMax,
       slots: p.slots,
+      everyDrops: p.levels.everyDrops,
+      maxLevel: p.levels.max,
     };
   }
 
@@ -149,7 +151,7 @@
   // ---------- state ----------
   function fresh(seed, opts) {
     return {
-      v: 1, phase: 'setup', started: false, opts: opts, seed: seed >>> 0, drops: 0, scores: [0, 0], dbl: [false, false], side: 0,
+      v: 2, phase: 'setup', started: false, opts: opts, seed: seed >>> 0, drops: 0, scores: [0, 0], dbl: [false, false], side: 0,
       spoken: [], away: [], used: { adj: [], subj: [] }, turn: null, endsAt: null, undo: [],
     };
   }
@@ -169,7 +171,7 @@
     S.turn = {
       id: null, key: who.key, side: side, pool: pool.map(function (m) { return m.key; }),
       card: { cat: card.cat, adj: card.adj, subj: card.subj },
-      first: null, final: null, retried: false, tags: [], note: '', reveal: false, drop: null, ends: null,
+      first: null, final: null, retried: false, reveal: false, drop: null, ends: null,
     };
     return true;
   }
@@ -225,8 +227,6 @@
     row.first_score = t.first;
     row.retried = t.retried;
     row.final_score = t.final;
-    row.error_tags = t.tags.slice();
-    row.note = t.note;
     return row;
   }
 
@@ -236,23 +236,6 @@
     S.phase = 'graded';
     S.turn.ends = null;
     return true;
-  }
-
-  /** Error tags and the note: edited on the screen, copied into the turn's row. Returns the row to save. */
-  function annotate(S, rows, change) {
-    var t = S.turn;
-    if (!t || !t.id) return null;
-    if (change.tag !== undefined) {
-      var i = t.tags.indexOf(change.tag);
-      t.tags = i < 0 ? t.tags.concat([change.tag]) : t.tags.filter(function (x) { return x !== change.tag; });
-    }
-    if (change.note !== undefined) t.note = change.note;
-    var row = rows.filter(function (r) { return r.id === t.id; })[0];
-    if (!row) return null;
-    row = copy(row);
-    row.error_tags = t.tags.slice();
-    row.note = t.note;
-    return row;
   }
 
   /** 2 = full drop, 1 = half drop, 0 = none. */
@@ -283,45 +266,73 @@
 
   function halve(points, rules) { return Math.floor(points / 2 / rules.roundTo) * rules.roundTo; }
 
-  /** What a slot is worth for this drop: halved for a half drop, then doubled (capped) when the team has Double. */
-  function slotValue(slot, rules, half, doubled) {
-    if (slot.kind === 'double') return 0;
-    var v = slot.kind === 'steal' ? (half ? rules.halfSteal : rules.steal) : half ? halve(slot.points, rules) : slot.points;
-    return doubled ? Math.min(v * 2, rules.cap) : v;
+  /** The board's level: it goes up every few drops, and the points go with it (level 2 = double, 3 = triple). */
+  function levelFor(drops, rules) { return Math.min(rules.maxLevel, 1 + Math.floor(drops / rules.everyDrops)); }
+
+  /** The slots from left to right at a level: the config's order first, then moved around for each new level. */
+  function board(rules, seed, level) {
+    var slots = rules.slots.slice();
+    if (level < 2) return slots;
+    for (var i = slots.length - 1; i > 0; i--) {
+      var j = Math.floor(seeded(seed ^ 0x5eed, level * 64 + i) * (i + 1)), x = slots[i];
+      slots[i] = slots[j]; slots[j] = x;
+    }
+    return slots;
   }
 
   /**
-   * The effect of landing on `slot`. opts = { half, double (the team has a Double waiting), own, other }.
-   * A waiting Double is used by this drop whatever it lands on; landing on Double again leaves one Double (never two).
+   * What a slot is worth for this drop: times the level, halved for a half drop, then (points and Steal only, never a trap)
+   * doubled and capped when the team has Double.
    */
-  function effect(slot, rules, opts) {
-    var value = slotValue(slot, rules, opts.half, opts.double);
-    var own = opts.own, other = opts.other, gain = value;
-    if (slot.kind === 'steal') {
-      gain = Math.min(value, other);
-      other = Math.max(rules.floor, other - gain);
-    }
-    own = Math.max(rules.floor, own + gain);
-    return { own: own, other: other, gain: gain, double: slot.kind === 'double', used: !!opts.double };
+  function slotValue(slot, rules, half, doubled, level) {
+    var mult = level || 1, v;
+    if (slot.kind === 'points') v = (half ? halve(slot.points, rules) : slot.points) * mult;
+    else if (slot.kind === 'steal') v = (half ? rules.halfSteal : rules.steal) * mult;
+    else if (slot.kind === 'lose' || slot.kind === 'gift') return (half ? halve(slot.amount, rules) : slot.amount) * mult;
+    else return 0;
+    return doubled ? Math.min(v * 2, rules.cap * mult) : v;
   }
 
-  /** Drop the ball for the graded turn. The grade is read, never written. */
+  /**
+   * The effect of landing on `slot`. opts = { half, double (the team has a Double waiting), own, other, level }.
+   * A waiting Double is used by this drop whatever it lands on, except "drop again", which carries it to the next ball;
+   * landing on Double again leaves one Double (never two). gain = what this team's score changed by.
+   */
+  function effect(slot, rules, opts) {
+    var value = slotValue(slot, rules, opts.half, opts.double, opts.level);
+    var own = opts.own, other = opts.other, moved;
+    if (slot.kind === 'points') own += value;
+    else if (slot.kind === 'steal') { moved = Math.min(value, other); own += moved; other -= moved; }
+    else if (slot.kind === 'lose') own -= Math.min(value, own - rules.floor);
+    else if (slot.kind === 'gift') { moved = Math.min(value, own - rules.floor); own -= moved; other += moved; }
+    else if (slot.kind === 'swap') { own = opts.other; other = opts.own; }
+    var again = slot.kind === 'again';
+    return { own: own, other: other, gain: own - opts.own, double: slot.kind === 'double' || (again && !!opts.double), used: !!opts.double && !again };
+  }
+
+  /** Drop the ball for the graded turn (or the extra ball after "drop again"). The grade is read, never written. */
   function drop(S, rules) {
-    if (S.phase !== 'graded' || !S.turn || S.turn.drop) return null;
+    var extra = S.phase === 'dropped' && !!S.turn && !!S.turn.drop && S.turn.drop.again;
+    if (!extra && (S.phase !== 'graded' || !S.turn || S.turn.drop)) return null;
     var kind = reward(S.turn.final);
     if (!kind) return null;
     var side = S.turn.side, other = 1 - side;
     var random = (function (n) { return function () { return seeded(S.seed, n++); }; })(S.drops * 16);
-    var slot = pickSlot(rules.slots, random());
+    var level = extra ? S.turn.drop.level : levelFor(S.drops, rules); // the board holds still between a turn's two balls
+    var slots = board(rules, S.seed, level);
+    var slot = pickSlot(slots, random());
     var steps = pathTo(slot, random);
     var before = S.scores.slice();
     var hadDouble = S.dbl[side];
-    var res = effect(rules.slots[slot], rules, { half: kind === 'half', double: hadDouble, own: S.scores[side], other: S.scores[other] });
+    var res = effect(slots[slot], rules, { half: kind === 'half', double: hadDouble, own: S.scores[side], other: S.scores[other], level: level });
     S.scores[side] = res.own;
     S.scores[other] = res.other;
     S.dbl[side] = res.double;
     S.drops += 1;
-    S.turn.drop = { id: S.drops, slot: slot, steps: steps, half: kind === 'half', doubled: hadDouble, gain: res.gain, before: before };
+    S.turn.drop = {
+      id: S.drops, slot: slot, kind: slots[slot].kind, level: level, steps: steps, half: kind === 'half', doubled: hadDouble,
+      gain: res.gain, before: before, again: slots[slot].kind === 'again',
+    };
     S.phase = 'dropped';
     return S.turn.drop;
   }
@@ -387,13 +398,13 @@
   }
 
   /**
-   * Per student: turns, last and best score, error tags (most common first).
+   * Per student: turns, last and best score.
    * roster = [{ key, name }] for the class in front of Henry; students only in the gradebook are listed too.
    */
   function summary(rows, roster) {
     var byKey = {}, list = [];
     function add(key, name) {
-      if (!byKey[key]) { byKey[key] = { key: key, name: name, turns: 0, last: null, best: null, tags: {} }; list.push(byKey[key]); }
+      if (!byKey[key]) { byKey[key] = { key: key, name: name, turns: 0, last: null, best: null }; list.push(byKey[key]); }
       return byKey[key];
     }
     roster.forEach(function (m) { add(m.key, m.name); });
@@ -402,20 +413,14 @@
       s.turns += 1;
       s.last = r.final_score;
       s.best = s.best === null ? r.final_score : Math.max(s.best, r.final_score);
-      (r.error_tags || []).forEach(function (t) { s.tags[t] = (s.tags[t] || 0) + 1; });
     });
-    return list.map(function (s) {
-      s.tags = Object.keys(s.tags).sort(function (a, b) { return s.tags[b] - s.tags[a] || a.localeCompare(b); })
-        .map(function (t) { return { tag: t, n: s.tags[t] }; });
-      return s;
-    });
+    return list;
   }
-  function tagText(tags) { return tags.map(function (t) { return t.tag + (t.n > 1 ? ' x' + t.n : ''); }).join(', '); }
   /** Tab-separated, so it pastes into a spreadsheet as a table. */
   function summaryText(list) {
     var clean = function (v) { return String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' '); };
-    return [['student', 'turns', 'last', 'best', 'error_tags']].concat(list.map(function (s) {
-      return [s.name, s.turns, s.last, s.best, tagText(s.tags)];
+    return [['student', 'turns', 'last', 'best']].concat(list.map(function (s) {
+      return [s.name, s.turns, s.last, s.best];
     })).map(function (r) { return r.map(clean).join('\t'); }).join('\n');
   }
 
@@ -427,7 +432,7 @@
     var view = {
       phase: S.phase,
       teams: teams.map(function (t, i) { return { name: t.name, no: t.no, score: S.scores[i], double: S.dbl[i], active: S.side === i }; }),
-      slots: rules.slots.map(function (s) { return { kind: s.kind, points: s.points }; }),
+      level: levelFor(S.drops, rules),
       winners: winners(S.scores),
     };
     var t = S.turn;
@@ -444,8 +449,8 @@
     if (t.reveal) view.answer = adj.comparative;
     if (t.drop) {
       view.drop = t.drop;
-      // the board shows what each slot is worth for THIS drop (halved, doubled)
-      view.slots = rules.slots.map(function (s) { return { kind: s.kind, points: s.points, value: slotValue(s, rules, t.drop.half, t.drop.doubled) }; });
+      // the board shows what each slot is worth for THIS drop (level, halved, doubled)
+      view.slots = board(rules, S.seed, t.drop.level).map(function (s) { return { kind: s.kind, points: s.points, value: slotValue(s, rules, t.drop.half, t.drop.doubled, t.drop.level) }; });
     }
     return view;
   }
@@ -453,9 +458,9 @@
   var api = {
     CATEGORIES: CATEGORIES, ROWS: ROWS, validate: validate, checkContent: checkContent, rulesFrom: rulesFrom, presetOpts: presetOpts, seeded: seeded,
     subjectsIn: subjectsIn, adjectivesFor: adjectivesFor, categoriesFor: categoriesFor, dealCard: dealCard, eligible: eligible, nextSide: nextSide,
-    fresh: fresh, spin: spin, notHere: notHere, grade: grade, skipRetry: skipRetry, annotate: annotate, reward: reward, pickSlot: pickSlot, pathTo: pathTo,
+    fresh: fresh, spin: spin, notHere: notHere, grade: grade, skipRetry: skipRetry, levelFor: levelFor, board: board, reward: reward, pickSlot: pickSlot, pathTo: pathTo,
     halve: halve, slotValue: slotValue, effect: effect, drop: drop, next: next, undo: undo, winners: winners, placePoints: placePoints,
-    upsert: upsert, without: without, gradedKeys: gradedKeys, csv: csv, summary: summary, summaryText: summaryText, tagText: tagText, publicView: publicView,
+    upsert: upsert, without: without, gradedKeys: gradedKeys, csv: csv, summary: summary, summaryText: summaryText, publicView: publicView,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.KruPlinko = api;
