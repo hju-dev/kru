@@ -180,6 +180,11 @@
       teamCallbacks.push(cb);
     },
 
+    /** A title screen is up: Kru keeps its Home button solid (it fades during play). */
+    title: function (on) {
+      if (!mock) post({ type: 'kru:title', on: !!on });
+    },
+
     score: function (teamId, delta, reason) {
       post({ type: 'kru:score', teamId: teamId, delta: delta, reason: reason });
     },

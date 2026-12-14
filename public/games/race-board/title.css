@@ -1,0 +1,52 @@
+/* Quiz Grand Prix title screen (title.js). Fits 812 x 375 and the smaller box inside an iPhone's safe areas. */
+.kt-gp { background: linear-gradient(#0c1430, #1c2a5e 45%, #3a3f8a 62%, #17151f 62%); }
+
+.gpt-lights { align-self: center; display: flex; gap: 10px; padding: 6px 14px; border-radius: 14px; background: #0b0d12; border: 3px solid #4b5578; }
+.gpt-lights i { width: 20px; height: 20px; border-radius: 50%; background: #2a2e3a; animation: gpt-red 0.01s linear var(--d) forwards, gpt-green 0.01s linear 1.4s forwards; }
+@keyframes gpt-red { to { background: #ff3b3b; box-shadow: 0 0 14px #ff3b3b; } }
+@keyframes gpt-green { to { background: #39e66b; box-shadow: 0 0 16px #39e66b; } }
+
+.gpt-head { position: relative; text-align: center; padding: 4px 0 2px; }
+.gpt-title {
+  margin: 0; font: 800 58px/1.05 var(--display, sans-serif); letter-spacing: 0.01em; color: #fff; white-space: nowrap;
+  text-shadow: 0 5px 0 #0a2a40, 0 0 30px rgb(255 210 63 / 0.35); animation: gpt-slam 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) 1.45s backwards;
+}
+.gpt-title b { color: #ffd23f; }
+.gpt-tag { margin: 0; font: 700 19px/1.3 var(--body, sans-serif); color: #e6e9ff; animation: gpt-fade 0.4s ease-out 1.9s backwards; }
+@keyframes gpt-slam { from { opacity: 0; transform: scale(2.1); } }
+@keyframes gpt-fade { from { opacity: 0; transform: translateY(8px); } }
+.gpt-die { position: absolute; top: 16px; width: 54px; animation: gpt-tumble 2.6s ease-in-out infinite alternate; }
+.gpt-die svg { display: block; width: 100%; }
+.gpt-die.left { left: 24px; }
+.gpt-die.right { right: 24px; animation-delay: -1.3s; }
+@keyframes gpt-tumble { from { transform: rotate(-18deg) translateY(-4px); } to { transform: rotate(16deg) translateY(8px); } }
+
+.gpt-road {
+  position: relative; flex: 1; min-height: 0; margin: 4px 0 6px; border-radius: 14px; background: #343a46; overflow: hidden;
+  border-top: 5px solid #f6f3ec; border-bottom: 5px solid #f6f3ec;
+}
+.gpt-lane { position: absolute; left: 0; right: -48px; bottom: 30%; height: 5px; background: repeating-linear-gradient(90deg, #ffd23f 0 26px, transparent 26px 48px); animation: gpt-road 0.5s linear infinite; }
+@keyframes gpt-road { to { transform: translateX(-48px); } }
+.gpt-cars { position: absolute; left: 14px; right: 44px; top: 2px; display: flex; justify-content: space-between; align-items: flex-end; }
+.gpt-car { width: 19%; max-width: 124px; animation: gpt-drive 0.75s cubic-bezier(0.15, 0.9, 0.3, 1.12) var(--d) backwards; }
+.gpt-car svg { display: block; width: 100%; height: auto; overflow: visible; animation: gpt-idle 0.45s ease-in-out var(--d) infinite alternate; }
+@keyframes gpt-drive { from { transform: translateX(-110vw) skewX(-12deg); } }
+@keyframes gpt-idle { to { transform: translateY(-3px); } }
+.gpt-trap { position: absolute; bottom: 2px; display: block; }
+.gpt-trap svg { display: block; width: 100%; }
+.gpt-trap.oil { left: 16%; width: 96px; }
+.gpt-trap.block { right: 19%; width: 58px; animation: gpt-wobble 1.4s ease-in-out infinite alternate; }
+@keyframes gpt-wobble { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.gpt-chance {
+  position: absolute; left: 49%; bottom: 4px; width: 32px; height: 38px; border-radius: 7px; border: 3px solid #14202b; background: #9b7bff; color: #fff;
+  display: grid; place-items: center; font: 800 24px/1 var(--display, sans-serif); animation: gpt-flip 2.2s ease-in-out infinite;
+}
+@keyframes gpt-flip { 0%, 60% { transform: scaleX(1); } 75% { transform: scaleX(0.1); } 90%, 100% { transform: scaleX(1); } }
+.gpt-flag { position: absolute; top: 0; bottom: 0; right: 0; width: 30px; background: repeating-conic-gradient(#f6f3ec 0 25%, #14202b 0 50%) 0 0 / 20px 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gpt-lights i { background: #39e66b; }
+}
+
+/* Settings on the title screen: nothing to skip, undo or restart yet */
+body.kt-on #skip, body.kt-on #undoMove, body.kt-on #restart { display: none; }

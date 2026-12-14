@@ -72,6 +72,8 @@ function PlayFrame({ session }: { session: Session }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [showHome, setShowHome] = useState(true)
+  // the game is on its title screen: the home button stays solid
+  const [onTitle, setOnTitle] = useState(false)
   const [menu, setMenu] = useState(false)
   const [armedRestart, setArmedRestart] = useState(false)
   const finishTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -129,6 +131,10 @@ function PlayFrame({ session }: { session: Session }) {
             })
           break
         }
+        case 'kru:title':
+          setOnTitle(!!(d as { on?: unknown }).on)
+          if (!(d as { on?: unknown }).on) wake()
+          break
         case 'kru:keep':
           void storage.setKeepState(current.game, classKeyOf(current.class), (d as { data?: unknown }).data).catch(() => undefined)
           break
@@ -163,7 +169,7 @@ function PlayFrame({ session }: { session: Session }) {
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [goToResults, patch, session.id, markReady])
+  }, [goToResults, patch, session.id, markReady, wake])
 
   // Taps inside the game bring the home button back
   function onFrameLoad() {
@@ -186,6 +192,7 @@ function PlayFrame({ session }: { session: Session }) {
     patch(session.id, { state: undefined, log: [] })
     setArmedRestart(false)
     setMenu(false)
+    setOnTitle(false)
     setReloadKey((k) => k + 1)
   }
 
@@ -202,7 +209,7 @@ function PlayFrame({ session }: { session: Session }) {
       />
       {stuck && <FrameStuck title={game?.title ?? 'The game'} onRetry={() => setReloadKey((k) => k + 1)} />}
       <button
-        className={`home-btn${showHome ? '' : ' faded'}`}
+        className={`home-btn${onTitle ? ' solid' : showHome ? '' : ' faded'}`}
         onClick={() => {
           wake()
           setMenu(true)

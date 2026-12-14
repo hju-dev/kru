@@ -1,0 +1,99 @@
+import { readFileSync } from 'node:fs'
+import vm from 'node:vm'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+// Title screens (Henry, Dec 2026): a cutscene, then START and RULES. Quiz Grand Prix is the first game with one.
+const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
+
+interface Flow { phase(): string; begin(): void; skip(): boolean; rules(): boolean; back(): void; start(): boolean; close(): void }
+interface Opts { introMs?: unknown; calm?: boolean; set: typeof setTimeout; clear: typeof clearTimeout; ready(): void }
+
+const window: { KruTitle?: { flow(o: Opts): Flow } } = {}
+vm.runInNewContext(read('public/games/shared/kru-title.js'), { window, document: {} })
+
+describe('KruTitle flow', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  const make = (extra: Partial<Opts> = {}) => {
+    const ready = vi.fn()
+    const f = window.KruTitle!.flow({ introMs: 2400, set: setTimeout, clear: clearTimeout, ready, ...extra })
+    f.begin()
+    return { f, ready }
+  }
+
+  it('holds START and RULES back until the scene has played', () => {
+    const { f, ready } = make()
+    expect(f.start()).toBe(false)
+    expect(f.rules()).toBe(false)
+    vi.advanceTimersByTime(2399)
+    expect(ready).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(ready).toHaveBeenCalledTimes(1)
+    expect(f.phase()).toBe('ready')
+  })
+
+  it('a tap skips the scene once and leaves no timer running', () => {
+    const { f, ready } = make()
+    expect(f.skip()).toBe(true)
+    expect(f.skip()).toBe(false)
+    expect(vi.getTimerCount()).toBe(0)
+    vi.advanceTimersByTime(10_000)
+    expect(ready).toHaveBeenCalledTimes(1)
+  })
+
+  it('RULES comes back to the title screen, and START works only once', () => {
+    const { f } = make()
+    f.skip()
+    expect(f.rules()).toBe(true)
+    expect(f.start()).toBe(false) // not while the slides are up
+    f.back()
+    expect(f.start()).toBe(true)
+    expect(f.start()).toBe(false)
+    expect(f.phase()).toBe('done')
+  })
+
+  it('closing mid-scene clears the timer', () => {
+    const { f, ready } = make()
+    f.close()
+    expect(vi.getTimerCount()).toBe(0)
+    vi.advanceTimersByTime(10_000)
+    expect(ready).not.toHaveBeenCalled()
+  })
+
+  it('never gets stuck on a bad or huge delay', () => {
+    for (const introMs of [NaN, undefined, 'soon', -5, Infinity, 1e9]) {
+      const { f } = make({ introMs })
+      vi.advanceTimersByTime(6000)
+      expect(f.phase(), String(introMs)).toBe('ready')
+    }
+  })
+
+  it('shows the buttons at once with Reduce Motion', () => {
+    const { f } = make({ calm: true })
+    expect(f.phase()).toBe('ready')
+    expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
+describe('Quiz Grand Prix title screen', () => {
+  const html = read('public/games/race-board/index.html')
+
+  it('loads the title screen; North Pole Grand Prix keeps its slides', () => {
+    for (const f of ['/games/shared/kru-title.js', '/games/shared/kru-title.css', 'title.js', 'title.css']) expect(html, f).toContain(f)
+    expect(read('public/games/christmas-race-board/index.html')).not.toContain('title.js')
+  })
+
+  it('opens on the title screen until START, then carries on to the ride reveal', () => {
+    const app = read('public/games/race-board/app.js')
+    expect(app).toContain('window.KruTitleGP ? KruTitle.run(')
+    expect(app).toContain('if (!S.introDone) opening().then(function () { S.introDone = true; save(); begin(); }); else begin();')
+  })
+
+  it("keeps Kru's home button solid while it is up", () => {
+    expect(read('public/sdk/kru.js')).toContain("post({ type: 'kru:title', on: !!on })")
+    const play = read('src/routes/Play.tsx')
+    expect(play).toContain("case 'kru:title':")
+    expect(play).toContain("onTitle ? ' solid'")
+  })
+})

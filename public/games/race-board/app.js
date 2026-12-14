@@ -908,7 +908,9 @@
       renderTrack();
       INTRO = KruIntro.forLevel(c, QZ.level);
       var begin = function () { startReveal(function () { renderTrack(); upFlash(); host.show(); }); }; // show(): closed before or during a Wildcard
-      if (!S.introDone) KruIntro.show(INTRO, { title: GAME_TITLE }).then(function () { S.introDone = true; save(); begin(); }); else begin();
+      // Quiz Grand Prix opens on its title screen (slides behind RULES); North Pole Grand Prix still opens on the slides
+      var opening = function () { return window.KruTitleGP ? KruTitle.run(Object.assign(window.KruTitleGP(), { slides: INTRO })) : KruIntro.show(INTRO, { title: GAME_TITLE }); };
+      if (!S.introDone) opening().then(function () { S.introDone = true; save(); begin(); }); else begin();
     }).catch(function (err) {
       $('track').textContent = 'Could not load the questions. Close the game and open it again.';
       if (window.console) console.error(err);
