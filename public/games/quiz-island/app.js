@@ -46,7 +46,7 @@
   var S = null;
   var host = null; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
   // gold for a match, a cleared board and a duel; a die scores one gold for every four dots, 8 gold at most
-  var MINI = { match: 2, clear: 3, bonus: 5, every: 2, turns: 1, wildCount: 3, pip: 0.25, cap: 8 };
+  var MINI = { bonus: 5, every: 2, wildCount: 3, pip: 0.25, cap: 8 };
   var busy = false, left = 0, total = 0, running = false, endAt = 0, timer = 0, audio = null;
   var Q = null, shown = false, raid = false, who = '';
   var shownGold = {};

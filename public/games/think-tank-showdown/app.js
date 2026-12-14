@@ -17,8 +17,8 @@
   var left = 0, total = 0, running = false, endAt = 0, timer = 0, audio = null;
   var panelTeam = null;
   var host = null; // mini games and Wildcard duels (games/shared/kru-mini.js); the saved part is S.mini
-  // points for a match, a cleared board and a duel, between rounds
-  var MINI = { match: 1, clear: 2, bonus: 3, every: 1, turns: 1, wildCount: 2, pip: 0.25, cap: 5 };
+  // points for a duel and for each dot on a die, between rounds
+  var MINI = { bonus: 3, every: 1, wildCount: 2, pip: 0.25, cap: 5 };
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });

@@ -154,7 +154,7 @@
     var mode = breakMode(), next = mode === 'wildcard' && S.wild ? S.wild : picker().id;
     if (!S.mini.active) { if (mode === 'wildcard') S.wild = null; else S.mini.due = false; } // saved with the new game
     KruMini.start({
-      mode: mode, teams: players, order: KruMini.turnOrder(ids(), next, mode === 'break' ? S.mini.set.turns : 1), activeTeamId: next,
+      mode: mode, teams: players, order: KruMini.turnOrder(ids(), next), activeTeamId: next,
       level: SESSION.level, classId: SESSION.class, sessionId: SESSION.sessionId,
       store: S.mini, content: MINI, color: color, save: save,
       onAward: function (id, points) { S.scores = L.bump(S.scores, id, points); renderRail(); },
@@ -587,7 +587,7 @@
     },
     mini: {
       name: 'Mini games', settings: 'break', button: 'Mini game settings', icon: svg('<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>', '#9be564'),
-      text: 'Every few rounds, all the teams play Memory Tiles or Dice Push Your Luck for extra points.',
+      text: 'Every few rounds, all the teams play Dice Push Your Luck for extra points.',
       value: function () { return S.mini.set.on ? 'On' : 'Off'; }, on: function () { return !!S.mini.set.on; },
     },
     how: { name: 'How to play', icon: svg('<circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.800.400-1 .900-1 1.700M12 17v.100"/>', '#ffd166') },
