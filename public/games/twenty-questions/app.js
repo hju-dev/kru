@@ -385,7 +385,7 @@
       var saved = session.resume;
       if (saved && saved.v === 1 && saved.solo === solo) S = saved;
       else S = { v: 1, solo: solo, total: 20, round: 1, cat: null, left: {}, winner: null, done: null, pts: {}, log: [], introDone: false };
-      S.opts = S.opts || { timer: false, secs: 60, picker: false };
+      S.opts = S.opts || { timer: false, secs: 60, picker: true };
       S.asked = S.asked || [];
       S.cur = S.cur || null;
       tTotal = tLeft = S.opts.secs;

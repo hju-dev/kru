@@ -888,6 +888,7 @@
       S.skipWhy = S.skipWhy || {};
       S.tiersOff = S.tiersOff || {};
       S.mpicked = S.mpicked || {};
+      if (S.who === undefined) S.who = true; // the student picker is on unless switched off (Henry, Dec 2026)
       S.xdeck = S.xdeck || {};
       S.mini = KruMini.fix(S.mini, MINI);
       S.rounds = S.rounds || 0;
@@ -908,8 +909,8 @@
       renderTrack();
       INTRO = KruIntro.forLevel(c, QZ.level);
       var begin = function () { startReveal(function () { renderTrack(); upFlash(); host.show(); }); }; // show(): closed before or during a Wildcard
-      // Quiz Grand Prix opens on its title screen (slides behind RULES); North Pole Grand Prix still opens on the slides
-      var opening = function () { return window.KruTitleGP ? KruTitle.run(Object.assign(window.KruTitleGP(), { slides: INTRO })) : KruIntro.show(INTRO, { title: GAME_TITLE }); };
+      // each Grand Prix opens on its own title screen (slides behind RULES)
+      var opening = function () { var title = window.KruTitleGP || window.KruTitleNP; return title ? KruTitle.run(Object.assign(title(), { slides: INTRO })) : KruIntro.show(INTRO, { title: GAME_TITLE }); };
       if (!S.introDone) opening().then(function () { S.introDone = true; save(); begin(); }); else begin();
     }).catch(function (err) {
       $('track').textContent = 'Could not load the questions. Close the game and open it again.';

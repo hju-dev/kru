@@ -1,0 +1,18 @@
+/* North Pole Grand Prix title screen (title.js): a snowy night. */
+.kt-np { background: radial-gradient(ellipse at 50% -20%, #27507a 0%, #122a45 55%, #0a1a2c); }
+.kt-np .kt-title b { color: #ffd23f; }
+.kt-np .kt-title { text-shadow: 0 5px 0 #8f1525; }
+.npt-over { margin: 0; font: 800 24px/1.1 var(--display, sans-serif); letter-spacing: 0.34em; text-transform: uppercase; color: #bfe9ff; animation: kt-rise 0.4s ease-out 0.9s backwards; }
+.npt-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.npt-snow i { position: absolute; top: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: 0.8; animation: npt-fall 3.2s linear infinite; }
+.npt-santa { position: absolute; left: 14px; top: 10px; width: 92px; height: 92px; animation: npt-drop 0.8s cubic-bezier(0.2, 1.5, 0.4, 1) 1.7s backwards; }
+.npt-santa svg { display: block; width: 100%; height: 100%; }
+.npt-road { position: relative; flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding: 0 44px 12px 8px; background: linear-gradient(transparent 68%, #dcefff 68%, #f7fbff); border-radius: 14px; }
+.npt-ride { width: 23%; max-width: 165px; animation: npt-slide 1.2s cubic-bezier(0.15, 0.8, 0.3, 1.05) var(--d) backwards; }
+.npt-ride svg { display: block; width: 100%; height: auto; animation: npt-bump 0.45s ease-in-out infinite alternate; }
+.npt-finish { position: absolute; right: 12px; top: 8%; bottom: 8px; width: 24px; background: conic-gradient(#d7263d 25%, #fff 0 50%, #d7263d 0 75%, #fff 0) 0 0 / 12px 12px; border: 2px solid #0a1a2c; border-radius: 3px; }
+@keyframes npt-fall { to { transform: translate(-30px, 400px); } }
+@keyframes npt-drop { from { transform: translateY(-140px) rotate(-30deg); } }
+@keyframes npt-slide { from { transform: translateX(-90vw); } }
+@keyframes npt-bump { to { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .npt-snow { display: none; } }
