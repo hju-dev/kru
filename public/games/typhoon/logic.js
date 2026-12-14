@@ -273,6 +273,30 @@
     return list.map(function (t) { return { teamId: t.id, points: played ? table[Math.min(t.rank, table.length) - 1] : 0 }; });
   }
 
+  // ---------- answer cards and point prizes (Henry, Dec 14) ----------
+  /** The pop-up lines. Short enough for one line on the card; kind to a team that missed. */
+  var LINES = {
+    right: ['CORRECT!', 'NAILED IT!', 'YOU GOT IT!', 'SPOT ON!', 'YES!', 'BRILLIANT!', 'WELL DONE!', 'THAT IS IT!', 'SUPER!', 'SHARP THINKING!', 'BOOM! RIGHT!', 'PERFECT!',
+      'NICE ONE!', 'TOP ANSWER!', 'SO SMART!', 'EXACTLY!', 'GREAT WORK!', 'ON FIRE!', 'AWESOME!', 'BIG BRAIN!'],
+    wrong: ['NOT QUITE', 'SO CLOSE!', 'GOOD TRY!', 'OOPS!', 'NOT THIS TIME', 'NICE EFFORT!', 'ALMOST!', 'KEEP GOING!', 'NEXT ONE!', 'SHAKE IT OFF!', 'TRICKY ONE!', 'NOT YET!',
+      'CHIN UP!', 'STAY IN IT!', 'BRAVE TRY!'],
+    small: ['NICE!', 'POINTS!', 'KEEP IT UP!', 'GOOD PICK!', 'ON THE BOARD!', 'COOL!', 'GOT SOME!', 'EVERY BIT HELPS!', 'SWEET!', 'ROLLING!', 'NICE FIND!', 'ADD IT UP!'],
+    mid: ['GREAT PICK!', 'AMAZING!', 'FANTASTIC!', 'WHAT A FIND!', 'ON A ROLL!', 'WAY TO GO!', 'SUPERSTARS!', 'LOOK AT THAT!', 'WOW, NICE!', 'MOVING UP!', 'SHINING!', 'EXCELLENT!'],
+    big: ['JACKPOT!', 'LEGENDARY!', 'UNSTOPPABLE!', 'HUGE!', 'INCREDIBLE!', 'CHAMPIONS!', 'MASSIVE WIN!', 'OH WOW!', 'EPIC!', 'KINGS AND QUEENS!', 'SKY HIGH!', 'UNBELIEVABLE!'],
+  };
+  /** One line of a list: every line is used once before any comes back, and never the same one twice in a row.
+   *  state = the caller's memory for this list ({} at first). */
+  function nextLine(state, list, random) {
+    if (!state.left || !state.left.length) {
+      state.left = shuffle(list, random);
+      if (list.length > 1 && state.left[state.left.length - 1] === state.last) state.left.unshift(state.left.pop());
+    }
+    state.last = state.left.pop();
+    return state.last;
+  }
+  /** 1 to 6: the more points, the cooler the prize (under 20, 20, 30, 50, 100, 200 and up). */
+  function prizeTier(amount) { return [20, 30, 50, 100, 200].filter(function (n) { return amount >= n; }).length + 1; }
+
   // ---------- power-ups: one of each per team per game ----------
   var POWERS = ['fifty', 'time', 'free', 'risk'];
   function powerUsed(powers, id, p) { return !!(powers && powers[id] && powers[id][p]); }
@@ -327,7 +351,7 @@
   }
 
   var api = {
-    fromPack: fromPack, deckFor: deckFor,
+    fromPack: fromPack, deckFor: deckFor, LINES: LINES, nextLine: nextLine, prizeTier: prizeTier,
     LEVELS: LEVELS, rng: rng, shuffle: shuffle, coords: coords, parseCoord: parseCoord, bag: bag, layout: layout,
     validate: validate, pronounParts: pronounParts, remaining: remaining, counts: counts, shortfall: shortfall, pick: pick, turnsLeft: turnsLeft,
     targets: targets, apply: apply, bonus: bonus, remember: remember, undo: undo, ranking: ranking, placePoints: placePoints, roundsEnded: roundsEnded,

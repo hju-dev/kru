@@ -434,3 +434,30 @@ describe('rounds (mini games open between them)', () => {
     expect([roundsEnded(2, 1, 3), roundsEnded(0, 1, 3), roundsEnded(1, 2, 3), roundsEnded(2, 4, 3), roundsEnded(0, 2, 0)]).toEqual([1, 0, 1, 2, 0])
   })
 })
+
+describe('Typhoon: answer cards and point prizes', () => {
+  const X = T as unknown as {
+    LINES: Record<string, string[]>
+    nextLine: (state: object, list: string[], random: () => number) => string
+    prizeTier: (n: number) => number
+  }
+  it('uses every line before one comes back, never twice in a row', () => {
+    for (const list of Object.values(X.LINES)) {
+      expect(new Set(list).size).toBe(list.length)
+      expect(list.length).toBeGreaterThanOrEqual(12)
+      // short enough for one line on the card
+      for (const l of list) expect(l.length).toBeLessThanOrEqual(18)
+      const state = {}
+      let last = ''
+      for (let round = 0; round < 3; round++) {
+        const seen = list.map(() => X.nextLine(state, list, Math.random))
+        expect(new Set(seen).size).toBe(list.length)
+        expect(seen[0]).not.toBe(last)
+        last = seen[seen.length - 1]
+      }
+    }
+  })
+  it('gives a cooler prize for more points', () => {
+    expect([10, 20, 30, 40, 50, 60, 100, 200].map(X.prizeTier)).toEqual([1, 2, 3, 3, 4, 4, 5, 6])
+  })
+})
