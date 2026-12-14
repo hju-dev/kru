@@ -33,6 +33,12 @@
 .home-btn.faded {
   opacity: 0.15;
 }
+/* on a game's title screen */
+.home-btn.solid {
+  background: rgb(23 21 31);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 
 .play-menu-backdrop {
   position: absolute;
