@@ -16,7 +16,7 @@
  */
 (function () {
   'use strict';
-  var DEFAULTS = { on: false, when: 'surprise', every: 2, wildCount: 3, bonus: 30, pip: 2, cap: 0, off: {} };
+  var DEFAULTS = { on: true, when: 'surprise', every: 2, wildCount: 3, bonus: 30, pip: 2, cap: 0, off: {} };
   var GAMES = {}, ORDER = [];
 
   function register(def) { if (!GAMES[def.id]) ORDER.push(def.id); GAMES[def.id] = def; }

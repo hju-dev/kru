@@ -79,14 +79,14 @@ describe('KruTitle flow', () => {
 describe('Quiz Grand Prix title screen', () => {
   const html = read('public/games/race-board/index.html')
 
-  it('loads the title screen; North Pole Grand Prix keeps its slides', () => {
+  it('loads the title screen, and North Pole Grand Prix its own', () => {
     for (const f of ['/games/shared/kru-title.js', '/games/shared/kru-title.css', 'title.js', 'title.css']) expect(html, f).toContain(f)
-    expect(read('public/games/christmas-race-board/index.html')).not.toContain('title.js')
+    expect(read('public/games/christmas-race-board/index.html')).toContain('title.js')
   })
 
   it('opens on the title screen until START, then carries on to the ride reveal', () => {
     const app = read('public/games/race-board/app.js')
-    expect(app).toContain('window.KruTitleGP ? KruTitle.run(')
+    expect(app).toContain('window.KruTitleGP || window.KruTitleNP')
     expect(app).toContain('if (!S.introDone) opening().then(function () { S.introDone = true; save(); begin(); }); else begin();')
   })
 
@@ -101,6 +101,7 @@ describe('Quiz Grand Prix title screen', () => {
 describe('each title screen has its own scene', () => {
   const games = [
     { slug: 'race-board', fn: 'KruTitleGP', art: 'racing.js', skin: 'gp', name: 'GRAND PRIX' },
+    { slug: 'christmas-race-board', fn: 'KruTitleNP', art: 'xmas-rides.js', skin: 'np', name: 'Prix' },
     { slug: 'quiz-island', fn: 'KruTitleQI', art: 'art.js', skin: 'qi', name: 'Island' },
     { slug: 'fortress', fn: 'KruTitleRP', art: 'art.js', skin: 'rp', name: 'Point' },
     { slug: 'typhoon', fn: 'KruTitleTY', art: 'art.js', skin: 'ty', name: 'phoon' },
@@ -113,11 +114,12 @@ describe('each title screen has its own scene', () => {
       const dir = `public/games/${g.slug}`
       const html = read(`${dir}/index.html`)
       for (const f of ['/games/shared/kru-title.js', '/games/shared/kru-title.css', '"title.js"', '"title.css"']) expect(html, f).toContain(f)
-      expect(read(`${dir}/app.js`)).toContain(`window.${g.fn}(`)
+      expect(read(`${dir === 'public/games/christmas-race-board' ? 'public/games/race-board' : dir}/app.js`)).toContain(g.fn === 'KruTitleGP' || g.fn === 'KruTitleNP' ? `window.${g.fn}` : `window.${g.fn}(`)
 
       const win: Record<string, unknown> = {}
-      const context = { window: win, document: {}, navigator: {}, Math }
+      const context = { window: win, document: { documentElement: { style: { setProperty() {} } } }, navigator: {}, Math, encodeURIComponent }
       if (g.art) vm.runInNewContext(read(`${dir}/${g.art}`), context)
+      if (g.slug === 'christmas-race-board') vm.runInNewContext(read(`${dir}/xmas-art.js`), context)
       vm.runInNewContext(read(`${dir}/title.js`), context)
       const icons = Object.fromEntries(['treasure', 'typhoon', 'lightning', 'shield'].map((k) => [k, '<svg></svg>']))
       const o = (win[g.fn] as (i: unknown) => { skin: string; scene: string; introMs: number })(icons)

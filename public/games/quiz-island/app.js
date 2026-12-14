@@ -885,7 +885,7 @@
 
   // ---------- start ----------
   function fresh(deck) {
-    S = { v: 3, level: S ? S.level : '', deck: deck || '', map: newMap(), pts: {}, turn: 0, skip: {}, powers: {}, mpicked: {}, who: S ? !!S.who : false, mini: KruMini.fresh(S && S.mini, MINI),
+    S = { v: 3, level: S ? S.level : '', deck: deck || '', map: newMap(), pts: {}, turn: 0, skip: {}, powers: {}, mpicked: {}, who: S ? !!S.who : true, mini: KruMini.fresh(S && S.mini, MINI),
       secs: S ? S.secs : 30, hist: [], claim: null, choice: null, phase: 'play', lastEnd: 0, reveal: false, introDone: S ? S.introDone : false, order: {}, qi: {} };
     shownGold = {};
     buildPool();
