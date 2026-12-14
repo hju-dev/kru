@@ -1,20 +1,21 @@
 /**
  * Kru mini games (Henry, Dec 2026): short games a board game can stop for. One shared system, any host.
  *
- *   KruMini.register({ id, name, load, setup, act, view })       // a mini game (kru-memory.js)
+ *   KruMini.register({ id, name, modes, load, setup, act, view }) // a mini game (kru-memory.js, kru-duels.js, kru-dice.js)
  *   KruMini.load(level, unitId) -> promise of the content         // once, at the host's start
  *   KruMini.start({ mode, teams, order, activeTeamId, level, classId, sessionId,
  *                   store, content, color, save, onAward(teamId, points, reason), onDone() })
  *   KruMini.openSettings(store, onChange)
  *
- * `mode` is 'break' (between rounds) today; 'wildcard' (1v1) uses the same call later.
+ * `mode` is 'break' (between rounds, all teams) or 'wildcard' (a duel). Each game lists the modes it plays in.
  * `store` lives inside the host's saved state (S.mini), so ONE save writes a mini game's step, the points it gave
  * and what is left, together: a reload can never pay twice. onAward must only change the host's scores (no save);
  * onDone must save. The host keeps its timers stopped and holds the next turn until onDone.
  */
 (function () {
   'use strict';
-  var DEFAULTS = { on: false, every: 2, turns: 1, size: '4x4', persistent: true, match: 20, clear: 30 };
+  var DEFAULTS = { on: false, every: 2, turns: 1, size: '4x4', persistent: true, match: 20, clear: 30,
+    wildOn: false, wildCount: 3, bonus: 30, pip: 2, off: {} };
   var GAMES = {}, ORDER = [];
 
   function register(def) { if (!GAMES[def.id]) ORDER.push(def.id); GAMES[def.id] = def; }
@@ -25,11 +26,12 @@
   function fix(store, defaults) {
     var s = store || {};
     s.set = Object.assign({}, DEFAULTS, defaults || {}, s.set || {});
+    s.set.off = Object.assign({}, s.set.off); // games switched off by name
     s.active = s.active || null;
     s.data = s.data || {};
     s.picked = s.picked || {};
     s.awards = s.awards || [];
-    s.last = s.last || null;
+    s.last = typeof s.last === 'string' ? { break: s.last } : Object.assign({}, s.last); // the last game played, per mode
     return s;
   }
   /** A new game keeps Henry's settings and nothing else. */
@@ -68,17 +70,19 @@
     req.store.awards.push({ game: a.game, name: name, mode: a.mode, teamId: teamId, points: points });
     req.onAward(teamId, points, (a.mode === 'wildcard' ? 'Wildcard: ' : 'Mini game: ') + name + (reason ? ' (' + reason + ')' : ''));
   }
-  /** Sets up a new mini game in the store. false = none has content, so the host just goes on. */
+  /** The games that play in a mode. */
+  function gamesFor(mode) { return ORDER.filter(function (id) { return (GAMES[id].modes || ['break']).indexOf(mode) >= 0; }); }
+  /** Sets up a new mini game in the store. false = none is switched on or can play, so the host just goes on. */
   function begin(req, random) {
-    var pool = ORDER.slice();
+    var pool = gamesFor(req.mode).filter(function (id) { return !req.store.set.off[id]; });
     while (pool.length) {
-      var id = pickGame(pool, req.store.last, random);
+      var id = pickGame(pool, req.store.last[req.mode], random);
       var state = GAMES[id].setup(req, random || Math.random);
       if (state) {
         state.game = id;
         state.mode = req.mode;
         req.store.active = state;
-        req.store.last = id;
+        req.store.last[req.mode] = id;
         return true;
       }
       pool.splice(pool.indexOf(id), 1);
@@ -122,10 +126,11 @@
   }
   function team(id) { return req.teams.filter(function (t) { return t.id === id; })[0]; }
   function badge(id) { var t = team(id); return t ? Kru.badge(t, req.color(id)) : ''; }
-  function draw() {
+  function skipLabel() { return req && req.store.active && req.store.active.mode === 'wildcard' ? 'Skip Wildcard' : 'Skip mini game'; }
+  function draw(acted) {
     if (!req) return;
     var a = req.store.active, g = GAMES[a.game];
-    var v = g.view(req, { badge: badge, team: team, now: Date.now() });
+    var v = g.view(req, { badge: badge, team: team, now: Date.now(), acted: acted || '' });
     box.querySelector('.km-main').innerHTML = v.main;
     box.querySelector('.km-info').innerHTML = v.side;
     box.querySelector('.km-skip').hidden = !!v.over;
@@ -136,7 +141,7 @@
     if (action === 'pick') { spin(); return; }
     if (act(req, action, value, Date.now())) { finish(); return; }
     req.save();
-    draw();
+    draw(action);
   }
   /** "Who answers?": the pick is only kept when Henry taps OK, so a reload never loses a student's turn. */
   function spin() {
@@ -159,15 +164,15 @@
   }
   function disarm() {
     var b = box && box.querySelector('.km-skip');
-    if (b) { b.classList.remove('armed'); b.textContent = 'Skip mini game'; }
+    if (b) { b.classList.remove('armed'); b.textContent = skipLabel(); }
   }
   function show() {
     box = document.createElement('div');
     box.className = 'km';
     box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', 'Mini game: ' + title(req.store.active.game));
+    box.setAttribute('aria-label', (req.store.active.mode === 'wildcard' ? 'Wildcard: ' : 'Mini game: ') + title(req.store.active.game));
     box.innerHTML = '<div class="km-main"></div><div class="km-side"><div class="km-info" aria-live="polite"></div>' +
-      '<button type="button" class="btn ghost km-skip">Skip mini game</button></div>';
+      '<button type="button" class="btn ghost km-skip">' + skipLabel() + '</button></div>';
     document.body.appendChild(box);
     box.addEventListener('click', function (e) {
       var b = e.target.closest('button');
@@ -198,10 +203,12 @@
   }
 
   // ---------- settings ----------
-  function openSettings(store, onChange, defaults) {
+  /** mode 'break' = the games between rounds; 'wildcard' = the duels. */
+  function openSettings(store, onChange, defaults, mode) {
+    var duel = mode === 'wildcard', kind = duel ? 'wildcard' : 'break';
     var back = document.createElement('div');
     back.className = 'backdrop km-setback';
-    back.innerHTML = '<div class="menu km-set" role="dialog" aria-label="Mini games"></div>';
+    back.innerHTML = '<div class="menu km-set" role="dialog" aria-label="' + (duel ? 'Wildcards' : 'Mini games') + '"></div>';
     document.body.appendChild(back);
     var panel = back.firstChild;
     function seg(key, list) {
@@ -210,25 +217,47 @@
       }).join('') + '</div>';
     }
     function row(label, control) { return '<div class="km-row"><span class="menu-label">' + label + '</span>' + control + '</div>'; }
+    function pool() {
+      return '<div class="km-pool' + (gamesFor(kind).length < 3 ? ' two' : '') + '"><span class="menu-label">' + (duel ? 'Duels that can come up' : 'Games that can come up') + '</span><div>' + gamesFor(kind).map(function (id) {
+        return '<button type="button" class="btn" data-game="' + id + '" aria-pressed="' + !store.set.off[id] + '">' + (GAMES[id].short || GAMES[id].name) + '</button>';
+      }).join('') + '</div></div>';
+    }
+    var STEPS = { match: 'points for a match', clear: 'points for a cleared board', bonus: 'points for winning a duel', pip: 'points for each dot on a die' };
     function render() {
-      panel.innerHTML = '<div class="km-rows">' +
-        row('Mini games', seg('on', [[false, 'Off'], [true, 'On']])) +
-        row('After every', seg('every', [[1, '1 round'], [2, '2'], [3, '3']])) +
-        row('Turns per team', seg('turns', [[1, '1'], [2, '2']])) +
-        row('Tiles', seg('size', [['4x4', '8 pairs'], ['3x4', '6 pairs']])) +
-        row('Keep the board', seg('persistent', [[true, 'On'], [false, 'Off']])) +
-        row('A match', '<div data-step="match"></div>') +
-        row('Board cleared', '<div data-step="clear"></div>') +
-        '</div><button type="button" class="btn gold" data-close>Done</button>';
-      ['match', 'clear'].forEach(function (key) {
+      var rows = duel
+        ? row('Wildcards', seg('wildOn', [[false, 'Off'], [true, 'On']])) +
+          row('Per game', seg('wildCount', [[2, '2'], [3, '3'], [4, '4']])) +
+          row('Duel winner', '<div data-step="bonus"></div>') +
+          row('Dice: each dot', '<div data-step="pip"></div>')
+        : row('Mini games', seg('on', [[false, 'Off'], [true, 'On']])) +
+          row('After every', seg('every', [[1, '1 round'], [2, '2'], [3, '3']])) +
+          row('Tiles: turns', seg('turns', [[1, '1'], [2, '2']])) +
+          row('Tiles', seg('size', [['4x4', '8 pairs'], ['3x4', '6 pairs']])) +
+          row('Keep the board', seg('persistent', [[true, 'On'], [false, 'Off']])) +
+          row('A match', '<div data-step="match"></div>') +
+          row('Board cleared', '<div data-step="clear"></div>') +
+          row('Dice: each dot', '<div data-step="pip"></div>');
+      panel.innerHTML = '<div class="km-rows">' + rows + '</div>' + pool() + '<button type="button" class="btn gold" data-close>Done</button>';
+      Object.keys(STEPS).forEach(function (key) {
+        var el = panel.querySelector('[data-step="' + key + '"]');
+        if (!el) return;
         // a host that scores in tens steps in fives; a host that scores in ones steps in ones
-        var unit = Object.assign({}, DEFAULTS, defaults)[key] >= 20 ? 5 : 1;
-        KruMenu.stepper(panel.querySelector('[data-step="' + key + '"]'), store.set[key], function (v) { store.set[key] = v; onChange(); },
-          { min: unit, max: unit === 5 ? 200 : 20, step: unit, label: key === 'match' ? 'points for a match' : 'points for a cleared board' });
+        var unit = key !== 'pip' && Object.assign({}, DEFAULTS, defaults).match >= 20 ? 5 : 1;
+        KruMenu.stepper(el, store.set[key], function (v) { store.set[key] = v; onChange(); },
+          { min: unit, max: key === 'pip' ? 100 : unit === 5 ? 200 : 20, step: unit, label: STEPS[key] });
       });
     }
     back.addEventListener('click', function (e) {
       if (e.target === back || e.target.closest('[data-close]')) { back.remove(); return; }
+      var g = e.target.closest('[data-game]');
+      if (g) {
+        var id = g.dataset.game, on = gamesFor(kind).filter(function (x) { return !store.set.off[x]; });
+        if (store.set.off[id]) delete store.set.off[id];
+        else if (on.length > 1) store.set.off[id] = true; // one game always stays on
+        onChange();
+        render();
+        return;
+      }
       var b = e.target.closest('[data-k]');
       if (!b) return;
       var v = b.dataset.v;
@@ -241,7 +270,7 @@
 
   var api = {
     DEFAULTS: DEFAULTS, register: register, fix: fix, fresh: fresh, due: due, pickGame: pickGame,
-    turnOrder: turnOrder, notes: notes, begin: begin, act: act, award: award, load: load, start: start, close: close,
+    turnOrder: turnOrder, gamesFor: gamesFor, notes: notes, begin: begin, act: act, award: award, load: load, start: start, close: close,
     title: title, openSettings: openSettings,
   };
   window.KruMini = api;
