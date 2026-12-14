@@ -47,7 +47,7 @@
       if (a.step !== 'play') return;
       if (action === 'roll') {
         a.face = throwDie(ctx.random);
-        if (a.face === 1) { a.pot = 0; a.bust = true; a.step = 'result'; } else a.pot += a.face * pip;
+        if (a.face === 1) { a.pot = 0; a.bust = true; a.step = 'result'; } else { a.dots = (a.dots || 0) + a.face; a.pot = Math.ceil(a.dots * pip); }
       } else if (action === 'stop' && a.pot) {
         a.order.forEach(function (id) { pay(id, a.pot); });
         a.step = 'result';
@@ -59,7 +59,7 @@
     if (action === 'roll') {
       seat.face = throwDie(ctx.random);
       a.last = value;
-      if (seat.face === 1) { seat.pot = 0; seat.state = 'bust'; } else seat.pot += seat.face * pip;
+      if (seat.face === 1) { seat.pot = 0; seat.state = 'bust'; } else { seat.dots = (seat.dots || 0) + seat.face; seat.pot = Math.ceil(seat.dots * pip); }
     } else if (action === 'stop') {
       seat.state = 'kept';
       a.last = '';
@@ -116,7 +116,7 @@
       var t = a.turn;
       if (action === 'roll') {
         a.face[t] = throwDie(ctx.random);
-        if (a.face[t] === 1) { a.pot[t] = 0; a.done[t] = true; } else a.pot[t] += a.face[t] * req.store.set.pip;
+        if (a.face[t] === 1) { a.pot[t] = 0; a.done[t] = true; } else { a.dots = a.dots || [0, 0]; a.dots[t] += a.face[t]; a.pot[t] = Math.ceil(a.dots[t] * req.store.set.pip); }
       } else if (action === 'stop' && a.pot[t]) a.done[t] = true;
       else return;
       if (!a.done[t]) return;

@@ -167,6 +167,20 @@
 .km-seat.big .km-die { width: 100px; height: 100px; }
 .km-seat.big b { font-size: 48px; }
 
+/* the card a host shows before a mini game, and its two menu entries */
+.km-offer { align-items: center; justify-content: center; }
+.km-offer .km-result { gap: 12px; }
+.km-offer .btn { min-width: 200px; }
+.menu-row.km-menu { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.menu-row.km-menu .btn { width: 100%; min-width: 0; min-height: 48px; padding: 4px 6px; font-size: 14px; line-height: 1.15; white-space: normal; }
+.menu-row.km-menu .btn[hidden] { display: none; }
+@media (max-height: 365px) {
+  .menu:has(> .km-menu) { gap: 3px; padding-top: 5px; padding-bottom: 4px; }
+  .menu-row.km-menu { gap: 5px 8px; }
+  .menu-row.km-menu .btn { min-height: 44px; }
+  .menu:has(> .km-menu) .kmenu-foot { margin-top: 2px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .km, .km-tile.up, .km-wild, .km-cell svg, .km-draw, .km-card-big.turn, .km-odd.lit, .km-die.roll { animation: none; }
   .km-hand:active { transform: none; }

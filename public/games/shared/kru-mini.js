@@ -15,7 +15,7 @@
 (function () {
   'use strict';
   var DEFAULTS = { on: false, every: 2, turns: 1, size: '4x4', persistent: true, match: 20, clear: 30,
-    wildOn: false, wildCount: 3, bonus: 30, pip: 2, off: {} };
+    wildOn: false, wildCount: 3, bonus: 30, pip: 2, cap: 0, off: {} };
   var GAMES = {}, ORDER = [];
 
   function register(def) { if (!GAMES[def.id]) ORDER.push(def.id); GAMES[def.id] = def; }
@@ -32,6 +32,7 @@
     s.picked = s.picked || {};
     s.awards = s.awards || [];
     s.last = typeof s.last === 'string' ? { break: s.last } : Object.assign({}, s.last); // the last game played, per mode
+    s.wild = s.wild || null; s.due = !!s.due; s.used = s.used || 0; s.lastRound = s.lastRound || 0; // what host() keeps
     return s;
   }
   /** A new game keeps Henry's settings and nothing else. */
@@ -74,9 +75,12 @@
   function award(req, teamId, points, reason) {
     var a = req.store.active;
     if (!a || !points) return;
+    if (req.store.set.cap) points = Math.min(points, req.store.set.cap); // a host with a short track
     var name = GAMES[a.game].name;
-    req.store.awards.push({ game: a.game, name: name, mode: a.mode, teamId: teamId, points: points });
-    req.onAward(teamId, points, (a.mode === 'wildcard' ? 'Wildcard: ' : 'Mini game: ') + name + (reason ? ' (' + reason + ')' : ''));
+    // a host that can only give part of the points returns what it gave, so the Notes line matches
+    var given = req.onAward(teamId, points, (a.mode === 'wildcard' ? 'Wildcard: ' : 'Mini game: ') + name + (reason ? ' (' + reason + ')' : ''));
+    if (typeof given === 'number') points = given;
+    if (points) req.store.awards.push({ game: a.game, name: name, mode: a.mode, teamId: teamId, points: points });
   }
   /** The games that play in a mode. */
   function gamesFor(mode) { return ORDER.filter(function (id) { return (GAMES[id].modes || ['break']).indexOf(mode) >= 0; }); }
@@ -211,6 +215,13 @@
   }
 
   // ---------- settings ----------
+  /** Stepper limits for a points setting, from the host's own scale (ones, tens or hundreds). */
+  function range(key, defaults) {
+    var d = Object.assign({}, DEFAULTS, defaults);
+    var base = key === 'pip' ? d.pip : d.match;
+    var step = base >= 500 ? 250 : base >= 100 ? 25 : key === 'pip' ? 1 : base >= 20 ? 5 : 1;
+    return { min: step, max: Math.max(step * 20, d[key] * 4), step: step };
+  }
   /** mode 'break' = the games between rounds; 'wildcard' = the duels. */
   function openSettings(store, onChange, defaults, mode) {
     var duel = mode === 'wildcard', kind = duel ? 'wildcard' : 'break';
@@ -236,7 +247,7 @@
         ? row('Wildcards', seg('wildOn', [[false, 'Off'], [true, 'On']])) +
           row('Per game', seg('wildCount', [[2, '2'], [3, '3'], [4, '4']])) +
           row('Duel winner', '<div data-step="bonus"></div>') +
-          row('Dice: each dot', '<div data-step="pip"></div>')
+          (store.set.pip >= 1 ? row('Dice: each dot', '<div data-step="pip"></div>') : '')
         : row('Mini games', seg('on', [[false, 'Off'], [true, 'On']])) +
           row('After every', seg('every', [[1, '1 round'], [2, '2'], [3, '3']])) +
           row('Tiles: turns', seg('turns', [[1, '1'], [2, '2']])) +
@@ -244,15 +255,13 @@
           row('Keep the board', seg('persistent', [[true, 'On'], [false, 'Off']])) +
           row('A match', '<div data-step="match"></div>') +
           row('Board cleared', '<div data-step="clear"></div>') +
-          row('Dice: each dot', '<div data-step="pip"></div>');
+          (store.set.pip >= 1 ? row('Dice: each dot', '<div data-step="pip"></div>') : '');
       panel.innerHTML = '<div class="km-rows">' + rows + '</div>' + pool() + '<button type="button" class="btn gold" data-close>Done</button>';
       Object.keys(STEPS).forEach(function (key) {
         var el = panel.querySelector('[data-step="' + key + '"]');
         if (!el) return;
-        // a host that scores in tens steps in fives; a host that scores in ones steps in ones
-        var unit = key !== 'pip' && Object.assign({}, DEFAULTS, defaults).match >= 20 ? 5 : 1;
-        KruMenu.stepper(el, store.set[key], function (v) { store.set[key] = v; onChange(); },
-          { min: unit, max: key === 'pip' ? 100 : unit === 5 ? 200 : 20, step: unit, label: STEPS[key] });
+        var r = range(key, defaults);
+        KruMenu.stepper(el, store.set[key], function (v) { store.set[key] = v; onChange(); }, { min: r.min, max: r.max, step: r.step, label: STEPS[key] });
       });
     }
     back.addEventListener('click', function (e) {
@@ -276,10 +285,123 @@
     render();
   }
 
+  // ---------- the shared host (Quiz Island, Grand Prix, RedPoint) ----------
+  /**
+   * A game marks what is due (round(), wildcard()) BEFORE it saves its turn, then calls show(): a card over the game,
+   * then the mini game. Nothing else in the game changes, so a reload only has to call show() again.
+   * cfg = { store() -> S.mini, save(), defaults, level, unit, teams() -> living teams, color(id), award(id, points),
+   *         after(), over?() -> the game has ended, wait?(fn) -> after the game's own banners, session }
+   */
+  function host(cfg) {
+    var card = null, content = {}, ready = null;
+    var h = {};
+    function st() { return cfg.store(); }
+    function removeCard() { if (card) card.remove(); card = null; }
+    function ids() { return cfg.teams().map(function (t) { return t.id; }); }
+    h.busy = function () { return !!(card || box); };
+    h.waiting = function () { var s = st(); return !!(s.active || s.wild || s.due); };
+    /** Round n has just ended. The same round is never counted twice (Undo, then playing it again). */
+    h.round = function (n) {
+      var s = st();
+      if (due(n, s.set) && n !== s.lastRound) { s.due = true; s.lastRound = n; }
+    };
+    /** Team `id` had an event that can hide a Wildcard. `left` = how many such events are still to come, this one
+     *  included: the chosen number of Wildcards is spread over them. */
+    h.wildcard = function (id, left, random) {
+      var s = st(), todo = s.set.wildCount - s.used;
+      if (!s.set.wildOn || s.wild || todo <= 0 || (random || Math.random)() >= todo / Math.max(1, left)) return false;
+      s.wild = id; s.used++;
+      return true;
+    };
+    /** Undo: a card that has not been played is taken back with the move that caused it. */
+    h.undone = function () {
+      var s = st();
+      if (s.wild) { s.wild = null; s.used = Math.max(0, s.used - 1); }
+      if (s.due) { s.due = false; s.lastRound = 0; }
+      removeCard();
+    };
+    /** New Game. */
+    h.stop = function () { removeCard(); close(); };
+    function drop() { var s = st(); if (s.wild) s.wild = null; else s.due = false; }
+    function start() {
+      var s = st(), wild = s.active ? s.active.mode === 'wildcard' : !!s.wild;
+      var living = ids(), first = wild && living.indexOf(s.wild) >= 0 ? s.wild : living[0];
+      if (!s.active) drop(); // saved with the new game
+      removeCard();
+      api.start({
+        mode: wild ? 'wildcard' : 'break', teams: cfg.teams(), order: turnOrder(living, first, wild ? 1 : s.set.turns), activeTeamId: first,
+        level: cfg.level, classId: cfg.session && cfg.session.class, sessionId: cfg.session && cfg.session.sessionId,
+        store: s, content: content, color: cfg.color, save: cfg.save,
+        onAward: cfg.award,
+        onDone: function () { cfg.after(); cfg.save(); open(); }, // a break that waited behind a Wildcard comes next
+      });
+    }
+    function open() {
+      var s = st();
+      if (card || box) return;
+      if (s.active) { start(); return; }
+      if (cfg.over && cfg.over()) { if (s.wild || s.due) { s.wild = null; s.due = false; cfg.save(); } return; }
+      if (!s.wild && !s.due) return;
+      var wild = !!s.wild, t = wild ? cfg.teams().filter(function (x) { return x.id === s.wild; })[0] : null;
+      card = document.createElement('div');
+      card.className = 'km km-offer';
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-label', wild ? 'Wildcard' : 'Mini game time');
+      card.innerHTML = '<div class="km-result">' + (t ? Kru.badge(t, cfg.color(t.id)) : '') + '<div class="km-wild">' + (wild ? 'Wildcard!' : 'Mini game time!') + '</div>' +
+        '<div class="km-none">' + (wild ? 'A duel for bonus points.' : 'Every team plays.') + '</div>' +
+        '<button type="button" class="btn gold km-go" data-go>Start ▶</button><button type="button" class="btn ghost km-skip" data-skip>' + (wild ? 'Skip Wildcard' : 'Skip mini game') + '</button></div>';
+      document.body.appendChild(card);
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('[data-go]')) start();
+        else if (e.target.closest('[data-skip]')) { drop(); removeCard(); cfg.save(); open(); }
+      });
+    }
+    h.show = function () {
+      if (!h.waiting()) return;
+      if (!ready) ready = load(cfg.level, cfg.unit).then(function (c) { content = c; }).catch(function () {}); // never blocks the game
+      ready.then(function () { if (cfg.wait) cfg.wait(open); else open(); });
+    };
+    /** The two menu entries. The game's own plain button rows join them in one four-wide grid, so the menu still fits a
+     *  phone without scrolling. Call refresh() when the menu opens. */
+    h.menu = function (panel, closeMenu) {
+      var rows = [].filter.call(panel.children, function (el) {
+        return el.classList.contains('menu-row') && !el.id && el.children.length && [].every.call(el.children, function (c) { return c.tagName === 'BUTTON'; });
+      });
+      var row = document.createElement('div');
+      row.className = 'menu-row km-menu';
+      row.innerHTML = '<button type="button" class="btn" data-mode="break"></button><button type="button" class="btn" data-mode="wildcard"></button>';
+      var mine = [].slice.call(row.children);
+      panel.insertBefore(row, rows[0] || panel.querySelector('#menuClose'));
+      rows.forEach(function (r) { while (r.firstElementChild) row.appendChild(r.firstElementChild); r.remove(); });
+      row.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-mode]');
+        if (!b) return;
+        closeMenu();
+        openSettings(st(), function () {
+          var s = st();
+          cfg.save();
+          if (card && !s.active && !(s.wild ? s.set.wildOn : s.set.on)) { drop(); removeCard(); cfg.save(); open(); } // switched off at its card
+          h.refresh();
+        }, cfg.defaults, b.dataset.mode);
+      });
+      h.refresh = function () {
+        var set = st().set;
+        mine[0].textContent = 'Mini games: ' + (set.on ? 'On' : 'Off');
+        mine[1].textContent = 'Wildcards: ' + (set.wildOn ? 'On' : 'Off');
+      };
+    };
+    h.refresh = function () {};
+    /** For the Sheet's Notes column. */
+    h.notes = function (teams) {
+      return notes(st().awards, function (id) { var t = teams.filter(function (x) { return x.id === id; })[0]; return t ? 'T' + Kru.teamNo(t) : id; }) || undefined;
+    };
+    return h;
+  }
+
   var api = {
     DEFAULTS: DEFAULTS, register: register, fix: fix, fresh: fresh, due: due, pickGame: pickGame,
     turnOrder: turnOrder, gamesFor: gamesFor, notes: notes, begin: begin, act: act, award: award, load: load, start: start, close: close,
-    title: title, openSettings: openSettings,
+    title: title, openSettings: openSettings, host: host, range: range,
   };
   window.KruMini = api;
 })();
