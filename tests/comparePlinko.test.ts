@@ -393,11 +393,16 @@ describe('what the class sees', () => {
     const adj = content.adjectives.find((a: { id: string }) => a.id === S.turn.card.adj)
     const see = () => JSON.stringify(P.publicView(S, content, rules, T, (k: string) => k))
     expect(see()).not.toContain(adj.comparative)
+    expect(P.reveal(S)).toBe(true)
+    expect(P.reveal(S)).toBe(false) // already shown
+    expect(see()).toContain(adj.comparative)
     tap(S, 0, [])
+    expect(S.turn.reveal).toBe(false) // hidden again for the second try
     expect(see()).toContain(adj.retryHint)
     expect(see()).not.toContain(adj.comparative)
+    P.reveal(S)
+    expect(see()).not.toContain(adj.retryHint)
     tap(S, 1, [])
-    S.turn.reveal = true
     expect(see()).toContain(adj.comparative)
   })
 })

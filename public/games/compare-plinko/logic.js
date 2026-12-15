@@ -219,6 +219,7 @@
       t.final = tap;
       S.spoken = S.spoken.concat([t.key]);
       S.phase = tap === 0 && rules.retries > 0 ? 'retry' : 'graded';
+      if (S.phase === 'retry') t.reveal = false; // the second try starts with the answer hidden again
     }
     var row = before ? copy(before) : {
       id: id, key: t.key, date: info.date, session_id: info.session_id, class: info.class, team: info.team, student: info.student,
@@ -230,11 +231,20 @@
     return row;
   }
 
+  /** Show the answer to the class: the countdown stops, and the teacher can grade. */
+  function reveal(S) {
+    if ((S.phase !== 'speak' && S.phase !== 'retry') || !S.turn || S.turn.reveal) return false;
+    S.turn.reveal = true;
+    S.turn.ends = 0;
+    return true;
+  }
+
   /** No second try after all (the student stays on 0). */
   function skipRetry(S) {
     if (S.phase !== 'retry') return false;
     S.phase = 'graded';
     S.turn.ends = null;
+    S.turn.reveal = true;
     return true;
   }
 
@@ -425,7 +435,7 @@
   }
 
   /**
-   * What the class may see. The comparative is in it only after Henry taps Reveal.
+   * What the class may see. The comparative is in it only after Henry taps Reveal (he grades after that).
    * names(key) -> student name; teams = [{ name, no, members }]
    */
   function publicView(S, content, rules, teams, names) {
@@ -445,7 +455,7 @@
     view.final = t.final;
     view.retried = t.retried;
     view.wheel = { names: t.pool.map(names), index: t.pool.indexOf(t.key) };
-    if (S.phase === 'retry') view.hint = adj.retryHint;
+    if (S.phase === 'retry' && !t.reveal) view.hint = adj.retryHint;
     if (t.reveal) view.answer = adj.comparative;
     if (t.drop) {
       view.drop = t.drop;
@@ -458,7 +468,7 @@
   var api = {
     CATEGORIES: CATEGORIES, ROWS: ROWS, validate: validate, checkContent: checkContent, rulesFrom: rulesFrom, presetOpts: presetOpts, seeded: seeded,
     subjectsIn: subjectsIn, adjectivesFor: adjectivesFor, categoriesFor: categoriesFor, dealCard: dealCard, eligible: eligible, nextSide: nextSide,
-    fresh: fresh, spin: spin, notHere: notHere, grade: grade, skipRetry: skipRetry, levelFor: levelFor, board: board, reward: reward, pickSlot: pickSlot, pathTo: pathTo,
+    fresh: fresh, spin: spin, notHere: notHere, grade: grade, skipRetry: skipRetry, reveal: reveal, levelFor: levelFor, board: board, reward: reward, pickSlot: pickSlot, pathTo: pathTo,
     halve: halve, slotValue: slotValue, effect: effect, drop: drop, next: next, undo: undo, winners: winners, placePoints: placePoints,
     upsert: upsert, without: without, gradedKeys: gradedKeys, csv: csv, summary: summary, summaryText: summaryText, publicView: publicView,
   };

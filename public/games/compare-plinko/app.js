@@ -112,12 +112,14 @@
     } else if (S.phase === 'ready') {
       h = btn('spin', 'Spin ▶', 'gold big');
     } else if (S.phase === 'speak' || S.phase === 'retry') {
-      h = btn('g2', '2 · Correct', 'good big', spinning) + btn('g1', '1 · Partly', 'amber big', spinning) + btn('g0', '0 · Not yet', 'bad big', spinning) +
-        (S.phase === 'retry' ? btn('noretry', 'No retry', 'ghost') : btn('nothere', 'Not here', 'ghost', spinning));
+      // the answer first; the three grades take its place
+      h = (S.turn && S.turn.reveal ?
+        btn('g2', '2 · Correct', 'good big') + btn('g1', '1 · Partly', 'amber big') + btn('g0', '0 · Not yet', 'bad big') :
+        btn('reveal', 'Reveal answer', 'gold big', spinning)) +
+        (S.phase === 'retry' ? btn('noretry', 'No retry', 'ghost') : S.turn && S.turn.reveal ? '' : btn('nothere', 'Not here', 'ghost', spinning)); // once the answer is up, they were heard
     } else if (S.phase === 'graded') {
       var t = S.turn, drop = P.reward(t.final);
-      h = btn('reveal', t.reveal ? 'Hide answer' : 'Reveal answer', 'ghost') +
-        (drop ? btn('drop', drop === 'half' ? 'Half drop ▼' : 'Drop ▼', 'gold big') : btn('next', 'Next team ▶', 'gold big'));
+      h = (drop ? btn('drop', drop === 'half' ? 'Half drop ▼' : 'Drop ▼', 'gold big') : btn('next', 'Next team ▶', 'gold big'));
     } else if (S.phase === 'dropped') {
       h = S.turn.drop.again ? btn('drop', 'Drop again ▼', 'gold big', dropping) : btn('next', 'Next team ▶', 'gold big', dropping);
     } else if (S.phase === 'over') {
@@ -189,7 +191,7 @@
     };
   }
   function gradeTap(n) {
-    if (spinning || (S.phase !== 'speak' && S.phase !== 'retry')) return;
+    if (spinning || (S.phase !== 'speak' && S.phase !== 'retry') || !S.turn.reveal) return;
     var row = P.grade(S, n, RULES, rows, info());
     if (!row) return;
     putRow(row);
@@ -272,7 +274,7 @@
     else if (a === 'g2' || a === 'g1' || a === 'g0') return gradeTap(Number(a.slice(1)));
     else if (a === 'noretry') { if (!P.skipRetry(S)) return; }
     else if (a === 'nothere') { if (P.notHere(S)) { toast('Marked absent. Spinning again.'); spin(); } return; }
-    else if (a === 'reveal') S.turn.reveal = !S.turn.reveal;
+    else if (a === 'reveal') { if (!P.reveal(S)) return; }
     else if (a === 'drop') return dropTap();
     else if (a === 'next') return nextTurn();
     else if (a === 'winners') return KruEnd.show({ keepPlaying: again });
@@ -297,7 +299,7 @@
 
   // ---------- keyboard ----------
   function somethingOpen() {
-    return !$('book').hidden || !$('menuBack').hidden || !!document.querySelector('.ki:not([hidden]), .kp, .ke, .kroster-back:not([hidden])');
+    return !$('book').hidden || !$('menuBack').hidden || !!document.querySelector('.kt, .ki:not([hidden]), .kp, .ke, .kroster-back:not([hidden])');
   }
   document.addEventListener('keydown', function (e) {
     if (!S) return;
@@ -515,7 +517,7 @@
       KruEnd.setup({ standings: function () { return teams().map(function (t, i) { return { name: t.name, points: S.scores[i] }; }); } });
       render();
       clock = setInterval(tick, 200);
-      if (!S.introDone) KruIntro.show(INTRO, { title: 'Compare Plinko' }).then(function () { S.introDone = true; Kru.saveState(S); });
+      if (!S.introDone) KruTitle.run(Object.assign(window.KruTitlePK(), { slides: INTRO })).then(function () { S.introDone = true; Kru.saveState(S); });
     }).catch(function (e) {
       fail('Could not load the game. Close it and open it again. ' + (e && /config/.test(e.message) ? e.message : ''));
     });

@@ -6,13 +6,18 @@
       "example": { "chips": ["an elephant", "big", "a mouse"], "result": "An elephant is bigger than a mouse." }
     },
     {
+      "title": "Your turn",
+      "text": ["You have 10 seconds to say your sentence.", "Then we check the answer together."],
+      "example": { "chips": ["Spin", "Say it", "Answer", "Grade", "Drop"] }
+    },
+    {
       "title": "Your grade",
-      "text": ["You have 10 seconds.", "After a 0 your team gets one more try, with a hint."],
+      "text": ["After a 0, you get one more try with a hint.", "The best grade for a second try is 1."],
       "example": { "rows": [["Correct", "2"], ["One mistake", "1"], ["No answer", "0"]] }
     },
     {
       "title": "Drop the ball",
-      "text": ["2 = a full drop. 1 = a half drop.", "After a second try, the best grade is 1."],
+      "text": ["2 points = a full drop. 1 point = a half drop.", "No points = no ball."],
       "example": { "rows": [["100", "the big one"], ["\u00d72, \u00d73", "the board grows as you play"]] }
     },
     {
