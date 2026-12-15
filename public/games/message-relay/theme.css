@@ -1,0 +1,5 @@
+/* Color theme: Air mail (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #08294f; --stage: #10457f; --panel: #10457f; --line: #2a68ab; --gold: #ffcc33; --muted: #acbbc9; }
+body { background: radial-gradient(ellipse at 50% -10%, #10457f, #08294f 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #10457f 0%, #08294f 70%); }
+.p1 .kp-name { color: #ffd25e; }

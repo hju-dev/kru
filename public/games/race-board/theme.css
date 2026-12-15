@@ -1,0 +1,5 @@
+/* Color theme: Asphalt and racing red (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #141519; --stage: #2a2c34; --panel: #2a2c34; --line: #4a4d59; --gold: #ff5a4f; --muted: #a8a7a6; }
+body { background: radial-gradient(ellipse at 50% -10%, #2a2c34, #141519 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #2a2c34 0%, #141519 70%); }
+.p1 .kp-name { color: #ffd25e; }

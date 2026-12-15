@@ -74,7 +74,7 @@ button.small {
 }
 .cat.Person { background: var(--sky); }
 .cat.Place { background: var(--lime); }
-.cat.Thing { background: var(--gold); }
+.cat.Thing { background: #ffb703; }
 .cat.Idea { background: var(--violet); }
 .word {
   font: 800 84px/1 var(--display); /* shrunk by app.js until it fits */

@@ -1,0 +1,5 @@
+/* Color theme: Two sides (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #3a0f1c; --stage: #14303a; --panel: #14303a; --line: #4b5a70; --gold: #ffd166; --muted: #a0a9a8; }
+body { background: radial-gradient(ellipse at 50% -10%, #14303a, #3a0f1c 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #14303a 0%, #3a0f1c 70%); }
+.p1 .kp-name { color: #ffd25e; }

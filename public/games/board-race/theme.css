@@ -1,0 +1,5 @@
+/* Color theme: Running track (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #2e1408; --stage: #56280f; --panel: #56280f; --line: #85461f; --gold: #ff9f43; --muted: #b9a698; }
+body { background: radial-gradient(ellipse at 50% -10%, #56280f, #2e1408 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #56280f 0%, #2e1408 70%); }
+.p1 .kp-name { color: #ffd25e; }

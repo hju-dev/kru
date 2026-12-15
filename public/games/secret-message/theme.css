@@ -1,0 +1,5 @@
+/* Color theme: Spy terminal (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #070b08; --stage: #122017; --panel: #122017; --line: #264a32; --gold: #5dff8f; --muted: #9fa39b; }
+body { background: radial-gradient(ellipse at 50% -10%, #122017, #070b08 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #122017 0%, #070b08 70%); }
+.p1 .kp-name { color: #ffd25e; }

@@ -1,0 +1,5 @@
+/* Color theme: Library leather (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #2a1114; --stage: #4a2226; --panel: #4a2226; --line: #713a39; --gold: #f2c14e; --muted: #b5a4a1; }
+body { background: radial-gradient(ellipse at 50% -10%, #4a2226, #2a1114 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #4a2226 0%, #2a1114 70%); }
+.p1 .kp-name { color: #ffd25e; }

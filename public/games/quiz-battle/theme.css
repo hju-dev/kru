@@ -1,0 +1,5 @@
+/* Color theme: Arena purple (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #1b0e35; --stage: #32205a; --panel: #32205a; --line: #523a85; --gold: #ffd23f; --muted: #aca3b5; }
+body { background: radial-gradient(ellipse at 50% -10%, #32205a, #1b0e35 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #32205a 0%, #1b0e35 70%); }
+.p1 .kp-name { color: #ffd25e; }
