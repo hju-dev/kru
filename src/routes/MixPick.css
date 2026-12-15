@@ -72,6 +72,67 @@
   border: 2px solid var(--line);
   background: var(--surface);
 }
+/* the six ready-made groups */
+.mix-groups {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mix-groups-label {
+  font-size: 14px;
+  color: var(--muted);
+}
+.mix-group {
+  flex: 1 1 0;
+  min-width: 40px;
+  max-width: 76px;
+  min-height: var(--tap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--panel);
+  cursor: pointer;
+}
+.mix-group b {
+  font: 600 20px var(--mono);
+}
+.mix-group small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.mix-group.on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+}
+.mix-group.on small {
+  color: var(--bg);
+}
+/* phone upright: the six buttons fill one row, Edit goes under them */
+@media (max-width: 600px) {
+  .mix-groups-label {
+    display: none;
+  }
+  .mix-groups .btn {
+    flex-basis: 100%;
+  }
+}
+.mix-editing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  padding-bottom: 6px;
+}
+.mix-editing .btn {
+  flex-shrink: 0;
+}
 .mix-list {
   flex: 1;
   min-height: 0;

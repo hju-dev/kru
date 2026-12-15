@@ -35,6 +35,8 @@ export interface Session {
   setKey?: string
   /** a mixed group from several classes (Christmas Race Board): the students picked, with session ids 1..n */
   mix?: MixStudent[]
+  /** the ready-made Christmas group (1-6) the mix came from, if any */
+  mixGroup?: number
 
   // team setup (status "setup")
   size: number

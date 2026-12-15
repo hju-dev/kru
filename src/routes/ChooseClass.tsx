@@ -56,8 +56,8 @@ export function ChooseClass() {
   function mixed() {
     if (!game) return
     useLibrary.getState().played(game.slug)
-    const open = Object.values(sessions).some((s) => s.status === 'setup' && s.game === game.slug && !!s.mix)
-    navigate(open ? `/setup/${game.slug}?mix=1` : `/mix/${game.slug}`)
+    // always the group list: an unfinished setup is picked up there (same students = same teams)
+    navigate(`/mix/${game.slug}`)
   }
 
   return (
