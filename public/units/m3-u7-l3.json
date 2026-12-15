@@ -18,7 +18,8 @@
      "hint": "Use: fell from ... to ...",
      "answer": "Support for the death penalty fell from 80% in 1994 to 53% in 2023.",
      "why": "Check: fell (past tense), from 80% to 53%, and both years.",
-     "double": false
+     "double": false,
+     "tier": "easy"
     },
     {
      "q": "Describe the trend.",
@@ -26,7 +27,8 @@
      "hint": "Use: rose from ... to ...",
      "answer": "Opposition to the death penalty rose from 16% in 1994 to 44% in 2023.",
      "why": "Check: rose (past tense), from 16% to 44%, and both years.",
-     "double": false
+     "double": false,
+     "tier": "regular"
     },
     {
      "q": "How big is the change?",
@@ -34,7 +36,8 @@
      "hint": "Use: dropped by ...",
      "answer": "Support dropped by 27 percentage points between 1994 and 2023.",
      "why": "80 − 53 = 27. “Dropped by” tells the size of the change.",
-     "double": false
+     "double": false,
+     "tier": "easy"
     },
     {
      "q": "How big is the change?",
@@ -42,7 +45,8 @@
      "hint": "Use: increased by ...",
      "answer": "Opposition increased by 28 percentage points between 1994 and 2023.",
      "why": "44 − 16 = 28. “Increased by” tells the size of the change.",
-     "double": false
+     "double": false,
+     "tier": "regular"
     },
     {
      "q": "Compare the numbers.",
@@ -50,7 +54,8 @@
      "hint": "Use: more ... than ...",
      "answer": "In 2023, more Americans supported the death penalty than opposed it.",
      "why": "Check: “more ... than” and the past tense, because it is 2023.",
-     "double": false
+     "double": false,
+     "tier": "regular"
     },
     {
      "q": "Describe it.",
@@ -58,7 +63,8 @@
      "hint": "Use: stayed the same",
      "answer": "Support stayed the same, at 64%, in 2004 and 2010.",
      "why": "Both numbers are 64%, so there is no change.",
-     "double": false
+     "double": false,
+     "tier": "easy"
     },
     {
      "q": "Describe the trend.",
@@ -66,7 +72,8 @@
      "hint": "Start: Over the years, ...",
      "answer": "Over the years, American support for the death penalty has slowly decreased.",
      "why": "A trend is the general direction. Here it goes down.",
-     "double": false
+     "double": false,
+     "tier": "hard"
     },
     {
      "q": "Make a prediction.",
@@ -74,7 +81,8 @@
      "hint": "Use: might ... because ...",
      "answer": "Support might fall below 50% because it has decreased for many years.",
      "why": "Check: “might” for a guess, and “because” with a reason from the data.",
-     "double": false
+     "double": false,
+     "tier": "hard"
     },
     {
      "q": "Top reason?",
@@ -82,7 +90,8 @@
      "hint": "Use: the most common reason",
      "answer": "The most common reason for supporting the death penalty is “an eye for an eye.”",
      "why": "35% is the biggest number, so it is the most common reason.",
-     "double": false
+     "double": false,
+     "tier": "easy"
     },
     {
      "q": "Compare them.",
@@ -90,7 +99,8 @@
      "hint": "Use: more than twice as many",
      "answer": "More than twice as many supporters chose “an eye for an eye” as chose saving money.",
      "why": "35 is more than 2 × 14. Check: “twice as many ... as”.",
-     "double": false
+     "double": false,
+     "tier": "regular"
     },
     {
      "q": "Compare them.",
@@ -98,7 +108,8 @@
      "hint": "Use: the same ... as",
      "answer": "The same percentage of supporters chose deterring crime as chose heinous crimes.",
      "why": "Both are 11%, so use “the same ... as”.",
-     "double": false
+     "double": false,
+     "tier": "regular"
     },
     {
      "q": "Describe the smallest.",
@@ -106,7 +117,8 @@
      "hint": "Use: only",
      "answer": "Only 7% of supporters chose support for victims' families.",
      "why": "“Only” shows that the number is small.",
-     "double": false
+     "double": false,
+     "tier": "easy"
     },
     {
      "q": "Justice or revenge?",
@@ -114,7 +126,8 @@
      "hint": "Use: I think ... because ...",
      "answer": "I think it is revenge because it means hurting someone who hurt another person.",
      "why": "Any opinion is right with “because” and a reason.",
-     "double": false
+     "double": false,
+     "tier": "hard"
     },
     {
      "q": "Explain it.",
@@ -122,7 +135,8 @@
      "hint": "Start: This means ...",
      "answer": "This means people may not commit a crime because they are afraid of the punishment.",
      "why": "To deter = to stop someone from doing something.",
-     "double": false
+     "double": false,
+     "tier": "regular"
     },
     {
      "q": "Explain the word.",
@@ -130,7 +144,8 @@
      "hint": "Start: An exoneration is when ...",
      "answer": "An exoneration is when a person who was found guilty is later proved innocent.",
      "why": "Check: guilty first, then proved innocent.",
-     "double": false
+     "double": false,
+     "tier": "hard"
     },
     {
      "q": "Write a sentence.",
@@ -138,7 +153,8 @@
      "hint": "Use: have been ...",
      "answer": "Since 1973, more than 185 death row prisoners have been found innocent.",
      "why": "“Since 1973” needs the present perfect: have been found.",
-     "double": false
+     "double": false,
+     "tier": "regular"
     },
     {
      "q": "What does it suggest?",
@@ -146,7 +162,8 @@
      "hint": "Start: This suggests that ...",
      "answer": "This suggests that the justice system can make serious mistakes.",
      "why": "Say what the fact shows. Do not just repeat the number.",
-     "double": false
+     "double": false,
+     "tier": "hard"
     },
     {
      "q": "Argue ANTI.",
@@ -154,7 +171,8 @@
      "hint": "Use: should ... because ...",
      "answer": "The death penalty should be abolished because innocent people could be executed.",
      "why": "Check: a clear side (anti) and a reason that uses the data.",
-     "double": false
+     "double": false,
+     "tier": "hard"
     },
     {
      "q": "Argue PRO.",
@@ -162,7 +180,8 @@
      "hint": "Use: should ... because ...",
      "answer": "The death penalty should be kept because many people believe it is fair for murder.",
      "why": "Check: a clear side (pro) and a reason that uses the data.",
-     "double": false
+     "double": false,
+     "tier": "hard"
     },
     {
      "q": "Argue ANTI.",
@@ -170,7 +189,8 @@
      "hint": "Start: This shows that ...",
      "answer": "This shows that more and more Americans doubt that the death penalty is right.",
      "why": "Falling support can show growing doubt.",
-     "double": false
+     "double": false,
+     "tier": "impossible"
     },
     {
      "q": "Finish the sentence.",
@@ -178,7 +198,8 @@
      "hint": "Add: ... because ...",
      "answer": "However, this does not mean it is just, because a popular idea can still be wrong.",
      "why": "Popular and just are not the same thing.",
-     "double": false
+     "double": false,
+     "tier": "impossible"
     },
     {
      "q": "Finish the sentence.",
@@ -186,7 +207,8 @@
      "hint": "Write the reason",
      "answer": "... because a chart shows numbers and facts, not what is right or wrong.",
      "why": "Data shows what is true. A moral question asks what is right.",
-     "double": false
+     "double": false,
+     "tier": "impossible"
     },
     {
      "q": "Fix the mistake.",
@@ -194,7 +216,8 @@
      "hint": "Write the whole sentence",
      "answer": "Support for the death penalty has decreased since 1994.",
      "why": "“Support” is one thing, so use “has”.",
-     "double": false
+     "double": false,
+     "tier": "easy"
     },
     {
      "q": "Fix the mistake.",
@@ -202,7 +225,8 @@
      "hint": "Write the whole sentence",
      "answer": "Most countries have abolished capital punishment.",
      "why": "“Countries” is plural, so use “have”.",
-     "double": false
+     "double": false,
+     "tier": "easy"
     },
     {
      "q": "Fix the mistake.",
@@ -210,7 +234,8 @@
      "hint": "Write the whole sentence",
      "answer": "In 1999, 71% of Americans supported the death penalty.",
      "why": "1999 is in the past, so use “supported”.",
-     "double": false
+     "double": false,
+     "tier": "regular"
     },
     {
      "q": "Fix the mistake.",
@@ -218,7 +243,8 @@
      "hint": "Write the whole sentence",
      "answer": "The number of people who oppose it has risen.",
      "why": "“The number of ...” takes a singular verb.",
-     "double": false
+     "double": false,
+     "tier": "regular"
     },
     {
      "q": "Join the sentences with “but”.",
@@ -226,7 +252,8 @@
      "hint": "Write ONE sentence",
      "answer": "Support was 80% in 1994, but it was 53% in 2023.",
      "why": "“But” joins two different facts. Use a comma before it.",
-     "double": false
+     "double": false,
+     "tier": "easy"
     },
     {
      "q": "Join the sentences with “while”.",
@@ -234,7 +261,8 @@
      "hint": "Write ONE sentence",
      "answer": "Support has fallen while opposition has risen.",
      "why": "“While” shows two things happening together.",
-     "double": false
+     "double": false,
+     "tier": "easy"
     },
     {
      "q": "Name two first steps.",
@@ -242,7 +270,8 @@
      "hint": "Use: First ... Then ...",
      "answer": "First, I read the title. Then, I read the labels.",
      "why": "Steps: title, labels, key, main trend, surprises, connect to the topic.",
-     "double": false
+     "double": false,
+     "tier": "regular"
     },
     {
      "q": "Surprised? Why?",
@@ -250,7 +279,8 @@
      "hint": "Use: ... surprises me / does not surprise me because ...",
      "answer": "This surprises me because I often see it in movies and on the news.",
      "why": "Any answer is right with a clear opinion and a reason.",
-     "double": false
+     "double": false,
+     "tier": "regular"
     }
    ]
   }
