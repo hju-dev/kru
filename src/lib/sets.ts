@@ -52,7 +52,8 @@ function getJson<T>(url: string): Promise<T> {
 }
 
 const prev = (sets: { name?: string; questions?: unknown[] }[]): SetPreview => ({
-  items: sets.flatMap((x) => (x.questions ?? []) as PreviewItem[]),
+  // a unit question may keep its material in `quote` (shown big in Battle of Wits)
+  items: sets.flatMap((x) => (x.questions ?? []) as (PreviewItem & { quote?: string })[]).map((q) => (q.quote ? { ...q, q: `${q.q} ${q.quote}` } : q)),
   parts: sets.map((x) => ({ name: x.name ?? 'Questions', count: x.questions?.length ?? 0 })),
 })
 type WitsContent = Record<string, { sets?: { name?: string; questions?: unknown[] }[] }>

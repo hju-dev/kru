@@ -327,7 +327,7 @@
   function fromPack(q, set, id, bank) {
     var ch = Array.isArray(q.choices) ? q.choices.map(String) : null;
     var tier = LEVELS.indexOf(q.tier) >= 0 ? q.tier : bank ? 'regular' : (q.double || !ch ? 'hard' : 'regular');
-    var out = { id: id, skill: 'grammar', lesson: 'L1', difficulty: tier, prompt: String(q.q), set: set || '' };
+    var out = { id: id, skill: 'grammar', lesson: 'L1', difficulty: tier, prompt: q.quote ? q.q + ' ' + q.quote : String(q.q), set: set || '' };
     var why = [q.why, q.read_aloud ? 'Read aloud: ' + q.read_aloud : ''].filter(Boolean).join(' ');
     if (why) out.explanation = why;
     var isTf = ch && ch.length === 2 && ch.map(function (c) { return c.toLowerCase(); }).sort().join() === 'false,true';
