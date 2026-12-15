@@ -9,6 +9,7 @@ import type { Student } from '../types'
 import { binCountFor, resizeBins } from './teams'
 import { newSessionId, type Member, type Session, type Team } from './session'
 import type { Level } from '../types'
+import { levelFromClass } from './bootstrap'
 
 /** The class name on the Sessions row (the Results rows keep each student's own class). */
 export const MIXED_CLASS = 'Christmas mix'
@@ -27,6 +28,47 @@ export interface MixStudent {
 export interface MixPick {
   class: string
   student: Pick<Student, 'id' | 'no' | 'nick'>
+}
+
+/**
+ * The six ready-made Christmas groups (Henry, Dec 15): by student number, the same numbers from every
+ * class. Group 1 = 1, 7, 13, 19, 25; group 2 = 2, 8, 14, 20, 26; ... group 6 = 6, 12, 18, 24, 30.
+ * Henry's own changes are kept on the phone as "class|student id" -> group (0 = in no group), so
+ * only the number rule is in the code, never a name.
+ */
+export const GROUP_COUNT = 6
+export const GROUP_MAX_NO = 30
+
+export type GroupEdits = Record<string, number>
+
+/** The group a student number belongs to before any changes (0 = none: not 1-30). */
+export function groupByNumber(cls: string, no: number): number {
+  // only real M classes: a club list would put the same students in a group twice
+  if (!levelFromClass(cls) || !Number.isInteger(no) || no < 1 || no > GROUP_MAX_NO) return 0
+  return ((no - 1) % GROUP_COUNT) + 1
+}
+
+/** A student's group now: Henry's change if there is one, otherwise the number rule. */
+export function groupOf(edits: GroupEdits, cls: string, sid: number, no: number): number {
+  return edits[mixKey(cls, sid)] ?? groupByNumber(cls, no)
+}
+
+/** Put a student in a group (0 = none). A student is only ever in one group, so this also moves them. */
+export function setGroup(edits: GroupEdits, cls: string, sid: number, no: number, group: number): GroupEdits {
+  const out = { ...edits }
+  if (group === groupByNumber(cls, no)) delete out[mixKey(cls, sid)]
+  else out[mixKey(cls, sid)] = group
+  return out
+}
+
+/** Back to the number rule for one group: everyone who belongs there by number, or was added to it. */
+export function resetGroup(edits: GroupEdits, students: { class: string; sid: number; no: number }[], group: number): GroupEdits {
+  const out = { ...edits }
+  for (const s of students) {
+    const k = mixKey(s.class, s.sid)
+    if (out[k] !== undefined && (out[k] === group || groupByNumber(s.class, s.no) === group)) delete out[k]
+  }
+  return out
 }
 
 /** "class|student id": the same student on every screen, even when two classes share numbers. */

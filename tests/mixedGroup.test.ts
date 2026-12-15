@@ -4,6 +4,10 @@ import { findGame, GAMES } from '../src/lib/games'
 import {
   applyMix,
   displayTeams,
+  groupByNumber,
+  groupOf,
+  resetGroup,
+  setGroup,
   markPlayed,
   mixedSession,
   MIXED_CLASS,
@@ -109,5 +113,40 @@ describe('Mixed group (Christmas Race Board)', () => {
     expect(setup).toContain("get('mix') === '1'")
     expect(setup).toContain('storage.setPlayed')
     expect(readFileSync('src/routes/Play.tsx', 'utf8')).toContain("session.mix ? '?mix=1' : ''")
+  })
+})
+
+describe('the six ready-made Christmas groups', () => {
+  it('follow Henry’s student numbers, the same in every M class', () => {
+    for (let g = 1; g <= 6; g++) {
+      expect([0, 6, 12, 18, 24].map((n) => groupByNumber('M.2/3', g + n))).toEqual([g, g, g, g, g])
+      expect(groupByNumber('M.1/2', g)).toBe(g)
+    }
+  })
+
+  it('leave out numbers above 30 and lists that are not an M class', () => {
+    expect(groupByNumber('M.1/2', 31)).toBe(0)
+    expect(groupByNumber('M.1/2', 0)).toBe(0)
+    expect(groupByNumber('Club', 1)).toBe(0)
+  })
+
+  it('uses the number, not the internal id (two students sharing a number)', () => {
+    expect(groupOf({}, 'M.1/2', 1001, 7)).toBe(1)
+  })
+
+  it('a student is only ever in one group: adding moves them', () => {
+    const moved = setGroup({}, 'M.1/2', 1, 1, 3)
+    expect(groupOf(moved, 'M.1/2', 1, 1)).toBe(3)
+    expect(setGroup(moved, 'M.1/2', 1, 1, 1)).toEqual({}) // back to the rule = nothing stored
+    expect(groupOf(setGroup({}, 'M.1/2', 1, 1, 0), 'M.1/2', 1, 1)).toBe(0)
+    expect(groupOf(setGroup({}, 'M.1/2', 31, 31, 2), 'M.1/2', 31, 31)).toBe(2)
+  })
+
+  it('reset puts back who left and sends visitors home, other groups stay', () => {
+    const students = [1, 2, 3].map((n) => ({ class: 'M.1/2', sid: n, no: n }))
+    let e = setGroup({}, 'M.1/2', 1, 1, 0) // left group 1
+    e = setGroup(e, 'M.1/2', 2, 2, 1) // visitor in group 1
+    e = setGroup(e, 'M.1/2', 3, 3, 4) // nothing to do with group 1
+    expect(resetGroup(e, students, 1)).toEqual({ [mixKey('M.1/2', 3)]: 4 })
   })
 })
