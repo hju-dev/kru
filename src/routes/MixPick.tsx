@@ -77,7 +77,7 @@ export function MixPick() {
     setChosen(g)
     setSure(false)
     setQuery('')
-    if (!editing) setPicked(new Set(members(g)))
+    setPicked(new Set(members(g))) // also while editing, or Next would play the old group
   }
 
   function saveEdits(next: GroupEdits) {
