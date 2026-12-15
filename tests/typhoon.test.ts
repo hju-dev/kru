@@ -358,6 +358,8 @@ describe('Typhoon: every question pack', () => {
     expect(T.deckFor('bank', src)[0].difficulty).toBe('regular')
     expect(T.deckFor('sheet:Mine', src)[0].type).toBe('mc')
     expect(T.deckFor('unit:Nope', src)).toEqual([])
+    const quoted = { unit: { sets: [{ name: 'W', questions: [{ q: 'Fix it.', quote: 'He have gone.', answer: 'He has gone.' }] }] } }
+    expect(T.deckFor('unit', quoted as never)[0].prompt).toBe('Fix it. He have gone.')
   })
   it('ids are unique and stable', () => {
     const ids = T.deckFor('unit', src).map((q: { id: string }) => q.id)

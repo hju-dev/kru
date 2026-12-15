@@ -46,6 +46,16 @@
       "title": "English Unit 7: Capital Punishment"
     },
     {
+      "id": "m3-u7-l3",
+      "level": "M.3",
+      "course": "M.3 English",
+      "title": "English Unit 7 L3: Capital Punishment in Numbers",
+      "games": [
+        "quiz-battle",
+        "typhoon"
+      ]
+    },
+    {
       "id": "m3-rw-u5",
       "level": "M.3",
       "course": "M.3 R&W",

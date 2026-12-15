@@ -1,0 +1,258 @@
+{
+ "id": "m3-u7-l3",
+ "level": "M.3",
+ "course": "M.3 English",
+ "title": "English Unit 7 L3: Capital Punishment in Numbers",
+ "games": [
+  "quiz-battle",
+  "typhoon"
+ ],
+ "source": "Henry's Gamma deck \"M.3 Unit 7 Lesson 3\" (Reading 2: charts and data). Writing tasks. The deck's exoneration bars are not used (they do not add up to its total).",
+ "sets": [
+  {
+   "name": "Writing about data",
+   "questions": [
+    {
+     "q": "Describe the trend.",
+     "quote": "Support:  1994 = 80%,  2023 = 53%",
+     "hint": "Use: fell from ... to ...",
+     "answer": "Support for the death penalty fell from 80% in 1994 to 53% in 2023.",
+     "why": "Check: fell (past tense), from 80% to 53%, and both years.",
+     "double": false
+    },
+    {
+     "q": "Describe the trend.",
+     "quote": "Opposition:  1994 = 16%,  2023 = 44%",
+     "hint": "Use: rose from ... to ...",
+     "answer": "Opposition to the death penalty rose from 16% in 1994 to 44% in 2023.",
+     "why": "Check: rose (past tense), from 16% to 44%, and both years.",
+     "double": false
+    },
+    {
+     "q": "How big is the change?",
+     "quote": "Support:  1994 = 80%,  2023 = 53%",
+     "hint": "Use: dropped by ...",
+     "answer": "Support dropped by 27 percentage points between 1994 and 2023.",
+     "why": "80 − 53 = 27. “Dropped by” tells the size of the change.",
+     "double": false
+    },
+    {
+     "q": "How big is the change?",
+     "quote": "Opposition:  1994 = 16%,  2023 = 44%",
+     "hint": "Use: increased by ...",
+     "answer": "Opposition increased by 28 percentage points between 1994 and 2023.",
+     "why": "44 − 16 = 28. “Increased by” tells the size of the change.",
+     "double": false
+    },
+    {
+     "q": "Compare the numbers.",
+     "quote": "2023:  support = 53%,  oppose = 44%",
+     "hint": "Use: more ... than ...",
+     "answer": "In 2023, more Americans supported the death penalty than opposed it.",
+     "why": "Check: “more ... than” and the past tense, because it is 2023.",
+     "double": false
+    },
+    {
+     "q": "Describe it.",
+     "quote": "Support:  2004 = 64%,  2010 = 64%",
+     "hint": "Use: stayed the same",
+     "answer": "Support stayed the same, at 64%, in 2004 and 2010.",
+     "why": "Both numbers are 64%, so there is no change.",
+     "double": false
+    },
+    {
+     "q": "Describe the trend.",
+     "quote": "Support:  80% (1994) → 64% (2004) → 53% (2023)",
+     "hint": "Start: Over the years, ...",
+     "answer": "Over the years, American support for the death penalty has slowly decreased.",
+     "why": "A trend is the general direction. Here it goes down.",
+     "double": false
+    },
+    {
+     "q": "Make a prediction.",
+     "quote": "Support has fallen from 80% to 53% since 1994.",
+     "hint": "Use: might ... because ...",
+     "answer": "Support might fall below 50% because it has decreased for many years.",
+     "why": "Check: “might” for a guess, and “because” with a reason from the data.",
+     "double": false
+    },
+    {
+     "q": "Top reason?",
+     "quote": "Eye for an eye 35% · Money 14% · Deters 11%",
+     "hint": "Use: the most common reason",
+     "answer": "The most common reason for supporting the death penalty is “an eye for an eye.”",
+     "why": "35% is the biggest number, so it is the most common reason.",
+     "double": false
+    },
+    {
+     "q": "Compare them.",
+     "quote": "Eye for an eye 35% · Saves money 14%",
+     "hint": "Use: more than twice as many",
+     "answer": "More than twice as many supporters chose “an eye for an eye” as chose saving money.",
+     "why": "35 is more than 2 × 14. Check: “twice as many ... as”.",
+     "double": false
+    },
+    {
+     "q": "Compare them.",
+     "quote": "Deters crime 11% · Heinous crimes 11%",
+     "hint": "Use: the same ... as",
+     "answer": "The same percentage of supporters chose deterring crime as chose heinous crimes.",
+     "why": "Both are 11%, so use “the same ... as”.",
+     "double": false
+    },
+    {
+     "q": "Describe the smallest.",
+     "quote": "Stops reoffending 9% · Victims' families 7%",
+     "hint": "Use: only",
+     "answer": "Only 7% of supporters chose support for victims' families.",
+     "why": "“Only” shows that the number is small.",
+     "double": false
+    },
+    {
+     "q": "Justice or revenge?",
+     "quote": "“An eye for an eye.”",
+     "hint": "Use: I think ... because ...",
+     "answer": "I think it is revenge because it means hurting someone who hurt another person.",
+     "why": "Any opinion is right with “because” and a reason.",
+     "double": false
+    },
+    {
+     "q": "Explain it.",
+     "quote": "“The death penalty deters crime.”",
+     "hint": "Start: This means ...",
+     "answer": "This means people may not commit a crime because they are afraid of the punishment.",
+     "why": "To deter = to stop someone from doing something.",
+     "double": false
+    },
+    {
+     "q": "Explain the word.",
+     "quote": "exoneration",
+     "hint": "Start: An exoneration is when ...",
+     "answer": "An exoneration is when a person who was found guilty is later proved innocent.",
+     "why": "Check: guilty first, then proved innocent.",
+     "double": false
+    },
+    {
+     "q": "Write a sentence.",
+     "quote": "Since 1973 · more than 185 death row prisoners · found innocent",
+     "hint": "Use: have been ...",
+     "answer": "Since 1973, more than 185 death row prisoners have been found innocent.",
+     "why": "“Since 1973” needs the present perfect: have been found.",
+     "double": false
+    },
+    {
+     "q": "What does it suggest?",
+     "quote": "More than 185 death row prisoners were later found innocent.",
+     "hint": "Start: This suggests that ...",
+     "answer": "This suggests that the justice system can make serious mistakes.",
+     "why": "Say what the fact shows. Do not just repeat the number.",
+     "double": false
+    },
+    {
+     "q": "Argue ANTI.",
+     "quote": "More than 185 death row prisoners were later found innocent.",
+     "hint": "Use: should ... because ...",
+     "answer": "The death penalty should be abolished because innocent people could be executed.",
+     "why": "Check: a clear side (anti) and a reason that uses the data.",
+     "double": false
+    },
+    {
+     "q": "Argue PRO.",
+     "quote": "An eye for an eye is the most common reason (35%).",
+     "hint": "Use: should ... because ...",
+     "answer": "The death penalty should be kept because many people believe it is fair for murder.",
+     "why": "Check: a clear side (pro) and a reason that uses the data.",
+     "double": false
+    },
+    {
+     "q": "Argue ANTI.",
+     "quote": "Support fell from 80% in 1994 to 53% in 2023.",
+     "hint": "Start: This shows that ...",
+     "answer": "This shows that more and more Americans doubt that the death penalty is right.",
+     "why": "Falling support can show growing doubt.",
+     "double": false
+    },
+    {
+     "q": "Finish the sentence.",
+     "quote": "The data shows that many people support it. However, this does not mean ...",
+     "hint": "Add: ... because ...",
+     "answer": "However, this does not mean it is just, because a popular idea can still be wrong.",
+     "why": "Popular and just are not the same thing.",
+     "double": false
+    },
+    {
+     "q": "Finish the sentence.",
+     "quote": "A chart cannot tell us if the death penalty is morally right because ...",
+     "hint": "Write the reason",
+     "answer": "... because a chart shows numbers and facts, not what is right or wrong.",
+     "why": "Data shows what is true. A moral question asks what is right.",
+     "double": false
+    },
+    {
+     "q": "Fix the mistake.",
+     "quote": "Support for the death penalty have decreased since 1994.",
+     "hint": "Write the whole sentence",
+     "answer": "Support for the death penalty has decreased since 1994.",
+     "why": "“Support” is one thing, so use “has”.",
+     "double": false
+    },
+    {
+     "q": "Fix the mistake.",
+     "quote": "Most countries has abolished capital punishment.",
+     "hint": "Write the whole sentence",
+     "answer": "Most countries have abolished capital punishment.",
+     "why": "“Countries” is plural, so use “have”.",
+     "double": false
+    },
+    {
+     "q": "Fix the mistake.",
+     "quote": "In 1999, 71% of Americans support the death penalty.",
+     "hint": "Write the whole sentence",
+     "answer": "In 1999, 71% of Americans supported the death penalty.",
+     "why": "1999 is in the past, so use “supported”.",
+     "double": false
+    },
+    {
+     "q": "Fix the mistake.",
+     "quote": "The number of people who oppose it have risen.",
+     "hint": "Write the whole sentence",
+     "answer": "The number of people who oppose it has risen.",
+     "why": "“The number of ...” takes a singular verb.",
+     "double": false
+    },
+    {
+     "q": "Join the sentences with “but”.",
+     "quote": "Support was 80% in 1994.  +  It was 53% in 2023.",
+     "hint": "Write ONE sentence",
+     "answer": "Support was 80% in 1994, but it was 53% in 2023.",
+     "why": "“But” joins two different facts. Use a comma before it.",
+     "double": false
+    },
+    {
+     "q": "Join the sentences with “while”.",
+     "quote": "Support has fallen.  +  Opposition has risen.",
+     "hint": "Write ONE sentence",
+     "answer": "Support has fallen while opposition has risen.",
+     "why": "“While” shows two things happening together.",
+     "double": false
+    },
+    {
+     "q": "Name two first steps.",
+     "quote": "Reading a chart",
+     "hint": "Use: First ... Then ...",
+     "answer": "First, I read the title. Then, I read the labels.",
+     "why": "Steps: title, labels, key, main trend, surprises, connect to the topic.",
+     "double": false
+    },
+    {
+     "q": "Surprised? Why?",
+     "quote": "Most countries in the world have abolished capital punishment.",
+     "hint": "Use: ... surprises me / does not surprise me because ...",
+     "answer": "This surprises me because I often see it in movies and on the news.",
+     "why": "Any answer is right with a clear opinion and a reason.",
+     "double": false
+    }
+   ]
+  }
+ ]
+}
