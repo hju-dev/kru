@@ -1,0 +1,45 @@
+/* Compare Plinko title screen (title.js). */
+.kt-pk { background: radial-gradient(ellipse at 50% 60%, #6b1a86, #3a0b4b 55%, #20042b); }
+.kt-pk .kt-title { font-size: 46px; line-height: 1.15; }
+.kt-pk .kt-title b { color: #ffd23f; }
+.tpk-floor { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.tpk-board { flex: 0 1 860px; min-width: 0; height: 100%; max-height: 340px; }
+.tpk-pegs circle { fill: #f3d9ff; }
+.tpk-slot rect { fill: #54146a; stroke: #b25ccc; stroke-width: 2; }
+.tpk-slot text { fill: #fff; font: 800 24px var(--display, sans-serif); text-anchor: middle; }
+.tpk-slot text.word { font-size: 14.5px; }
+.tpk-slot.bad rect { fill: #8c2231; }
+.tpk-slot.bonus rect { fill: #4a3590; }
+.tpk-slot.swap rect { fill: #1d4a7a; }
+.tpk-slot.high rect { fill: #1f4f4a; }
+.tpk-slot.top rect { fill: #8a6500; stroke: #ffd23f; stroke-width: 4; animation: tpk-hit 0.35s ease 2.1s 3; }
+.tpk-ball { fill: #fff; stroke: #ffd23f; stroke-width: 5; animation: tpk-fall 1.8s linear 0.35s backwards; }
+.tpk-chips { display: flex; flex-direction: column; gap: 14px; width: 112px; flex-shrink: 0; }
+.tpk-chip { display: block; text-align: center; font: 800 22px/1.1 var(--display, sans-serif); color: #14202b; background: #ffd23f; border-radius: 16px; padding: 6px 4px 9px; box-shadow: 0 5px 0 rgb(0 0 0 / 0.4); animation: tpk-pop 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) var(--d) backwards; }
+.tpk-chip small { display: block; font: 700 13px var(--body, sans-serif); color: #5b4a00; }
+.tpk-chips:last-of-type .tpk-chip { background: #5fe0b0; }
+.tpk-chips:last-of-type .tpk-chip small { color: #0d4a36; }
+/* from the top of the board to its rest on the 100, a hop at every peg row */
+@keyframes tpk-fall {
+  0% { transform: translate(0, -122px); }
+  22% { transform: translate(-30px, -92px); }
+  30% { transform: translate(-30px, -104px); }
+  45% { transform: translate(0, -62px); }
+  52% { transform: translate(0, -74px); }
+  67% { transform: translate(30px, -32px); }
+  74% { transform: translate(30px, -46px); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes tpk-hit { 50% { fill: #ffd23f; } }
+@keyframes tpk-pop { from { transform: scale(0); } }
+/* a laptop or the class screen has the room: bigger words and title */
+@media (min-height: 600px) {
+  .kt-pk .kt-title { font-size: 84px; }
+  .kt-pk .kt-tag { font-size: 30px; }
+  .tpk-chips { width: 190px; gap: 28px; }
+  .tpk-chip { font-size: 38px; }
+  .tpk-chip small { font-size: 22px; }
+  .tpk-board { max-height: 440px; }
+}
+/* nothing to change or look up in the slides from here: RULES is on the screen */
+body.kt-on #howTo, body.kt-on #settings { display: none; }

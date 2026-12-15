@@ -108,6 +108,7 @@ describe('each title screen has its own scene', () => {
     { slug: 'quiz-battle', fn: 'KruTitleBW', art: '', skin: 'bw', name: 'Wits' },
     { slug: 'think-tank-showdown', fn: 'KruTitleTT', art: '', skin: 'tt', name: 'Showdown' },
     { slug: 'word-rush', fn: 'KruTitleWR', art: '', skin: 'wr', name: 'Word Rush' },
+    { slug: 'compare-plinko', fn: 'KruTitlePK', art: '', skin: 'pk', name: 'Plinko' },
   ]
   for (const g of games) {
     it(`${g.slug}: loads it, opens on it and draws a scene with nothing missing`, () => {
@@ -124,8 +125,8 @@ describe('each title screen has its own scene', () => {
       const icons = Object.fromEntries(['treasure', 'typhoon', 'lightning', 'shield'].map((k) => [k, '<svg></svg>']))
       const o = (win[g.fn] as (i: unknown) => { skin: string; scene: string; introMs: number })(icons)
       expect(o.skin).toBe(g.skin)
-      // Typhoon's setup card has its own Start, so its title button says SET UP
-      expect((o as { startLabel?: string }).startLabel).toBe(g.slug === 'typhoon' ? 'SET UP' : undefined)
+      // Typhoon and Compare Plinko have a setup screen with its own Start, so their title button says SET UP
+      expect((o as { startLabel?: string }).startLabel).toBe(g.slug === 'typhoon' || g.slug === 'compare-plinko' ? 'SET UP' : undefined)
       expect(o.scene).toContain(g.name)
       expect(o.scene).not.toMatch(/NaN|undefined|\[object/)
       expect(o.introMs).toBeGreaterThan(0)
