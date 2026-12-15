@@ -1,0 +1,5 @@
+/* Color theme: Embers (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #2c0a04; --stage: #591608; --panel: #591608; --line: #8a2c14; --gold: #ff7a1a; --muted: #ba9f95; }
+body { background: radial-gradient(ellipse at 50% -10%, #591608, #2c0a04 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #591608 0%, #2c0a04 70%); }
+.p1 .kp-name { color: #ffd25e; }

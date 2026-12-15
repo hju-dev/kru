@@ -1,0 +1,5 @@
+/* Color theme: Midnight mystery (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #0c1140; --stage: #1c2670; --panel: #1c2670; --line: #33429c; --gold: #8ab4ff; --muted: #a3a5bd; }
+body { background: radial-gradient(ellipse at 50% -10%, #1c2670, #0c1140 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #1c2670 0%, #0c1140 70%); }
+.p1 .kp-name { color: #ffd25e; }

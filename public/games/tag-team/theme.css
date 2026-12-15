@@ -1,0 +1,5 @@
+/* Color theme: Turquoise (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #04302e; --stage: #0a504c; --panel: #0a504c; --line: #17756f; --gold: #4ff0e0; --muted: #afc2bc; }
+body { background: radial-gradient(ellipse at 50% -10%, #0a504c, #04302e 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #0a504c 0%, #04302e 70%); }
+.p1 .kp-name { color: #ffd25e; }

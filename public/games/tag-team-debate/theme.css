@@ -1,0 +1,8 @@
+/* Color theme: Courtroom (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #0c1530; --stage: #1a2a55; --panel: #1a2a55; --line: #38497f; --gold: #ff7b6b; --muted: #a2a7b3; }
+body { background: radial-gradient(ellipse at 50% -10%, #1a2a55, #0c1530 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #1a2a55 0%, #0c1530 70%); }
+.p1 .kp-name { color: #ffd25e; }
+/* the accent is close to AGAINST red: the huddle clock bar and the leading score stay gold */
+#fill { --gold: #ffb703; }
+body .tile.lead .tp { color: #ffb703; }

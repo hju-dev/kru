@@ -1,0 +1,5 @@
+/* Color theme: Emerald (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #052a1d; --stage: #0d4a34; --panel: #0d4a34; --line: #1d6f52; --gold: #c8fd03; --muted: #a7baad; }
+body { background: radial-gradient(ellipse at 50% -10%, #0d4a34, #052a1d 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #0d4a34 0%, #052a1d 70%); }
+.p1 .kp-name { color: #ffd25e; }

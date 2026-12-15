@@ -1,0 +1,5 @@
+/* Color theme: Lab teal (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #0a2430; --stage: #12475a; --panel: #12475a; --line: #22718a; --gold: #5fe0b0; --muted: #a8b9ba; }
+body { background: radial-gradient(ellipse at 50% -10%, #12475a, #0a2430 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #12475a 0%, #0a2430 70%); }
+.p1 .kp-name { color: #ffd25e; }

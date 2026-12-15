@@ -1,0 +1,5 @@
+/* Color theme: Workshop slate (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #1c222d; --stage: #2f3947; --panel: #2f3947; --line: #4d5a6e; --gold: #edb158; --muted: #aaacad; }
+body { background: radial-gradient(ellipse at 50% -10%, #2f3947, #1c222d 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #2f3947 0%, #1c222d 70%); }
+.p1 .kp-name { color: #ffd25e; }

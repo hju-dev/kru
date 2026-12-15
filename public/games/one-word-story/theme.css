@@ -1,0 +1,5 @@
+/* Color theme: Old paper ink (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #24200e; --stage: #443c1b; --panel: #443c1b; --line: #6c612f; --gold: #f0d67a; --muted: #b2ad9d; }
+body { background: radial-gradient(ellipse at 50% -10%, #443c1b, #24200e 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #443c1b 0%, #24200e 70%); }
+.p1 .kp-name { color: #ffd25e; }

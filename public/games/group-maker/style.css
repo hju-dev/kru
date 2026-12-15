@@ -39,7 +39,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .card li .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
 .card li.t .nm { color: var(--violet); }
 .card li.t .nm::before { content: '★'; }
-.card li.sel { outline: 3px solid var(--gold); background: rgb(255 183 3 / 0.2); }
+.card li.sel { outline: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 20%, transparent); }
 .card li button { all: unset; display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; cursor: pointer; }
 .rb { flex: 0 0 auto; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 6px; font: 800 0.72em var(--mono); color: var(--bg); }
 .rb.ask { background: var(--gold); }
@@ -67,7 +67,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .tip { line-height: 1; }
 .rn { font: 800 22px var(--display); }
 .left.qbar { display: flex; align-items: center; gap: 12px; overflow: visible; font-family: var(--body); font-size: inherit; color: var(--fg); }
-.card li.ask { background: rgb(255 183 3 / 0.22); }
+.card li.ask { background: color-mix(in srgb, var(--gold) 22%, transparent); }
 .card li.report { background: rgb(76 201 240 / 0.18); }
 .card li.check { background: rgb(167 209 41 / 0.18); }
 .legend { justify-content: center; min-height: 28px; }

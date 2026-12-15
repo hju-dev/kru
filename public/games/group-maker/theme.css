@@ -1,0 +1,5 @@
+/* Color theme: Rose (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #3b0c22; --stage: #62183b; --panel: #62183b; --line: #8f2c5a; --gold: #ff9ec7; --muted: #bea0a9; }
+body { background: radial-gradient(ellipse at 50% -10%, #62183b, #3b0c22 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #62183b 0%, #3b0c22 70%); }
+.p1 .kp-name { color: #ffd25e; }

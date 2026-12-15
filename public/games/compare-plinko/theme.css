@@ -1,0 +1,5 @@
+/* Color theme: Carnival (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #2f083c; --stage: #54146a; --panel: #54146a; --line: #7d2b99; --gold: #ff6fd0; --muted: #b89ebb; }
+body { background: radial-gradient(ellipse at 50% -10%, #54146a, #2f083c 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #54146a 0%, #2f083c 70%); }
+.p1 .kp-name { color: #ffd25e; }

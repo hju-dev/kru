@@ -1,0 +1,5 @@
+/* Color theme: Storm sea (Henry, Dec 15). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #0a1c2a; --stage: #17384d; --panel: #17384d; --line: #2f5f7a; --gold: #8fd3e8; --muted: #a1acb0; }
+body { background: radial-gradient(ellipse at 50% -10%, #17384d, #0a1c2a 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #17384d 0%, #0a1c2a 70%); }
+.p1 .kp-name { color: #ffd25e; }
