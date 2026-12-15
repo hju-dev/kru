@@ -3,3 +3,6 @@
 body { background: radial-gradient(ellipse at 50% -10%, #1a2a55, #0c1530 65%); }
 .kp { background: radial-gradient(ellipse at 50% 110%, #1a2a55 0%, #0c1530 70%); }
 .p1 .kp-name { color: #ffd25e; }
+/* the accent is close to AGAINST red: the huddle clock bar and the leading score stay gold */
+#fill { --gold: #ffb703; }
+body .tile.lead .tp { color: #ffb703; }

@@ -442,6 +442,11 @@
 /* gold means Golden Dice: it stays gold under the color theme */
 .gp .powers .pw[data-pw='risk'] { border-color: #ffb703; }
 .gp .dice-text { color: #ffb703; }
+/* the accent is red: chance cards stay gold, so they never read as a bad card or a "back" square */
+.gp .chance-box:not(.bad) { border-color: #ffb703; }
+.gp .chance-box:not(.bad) .chance-title { color: #ffb703; }
+.gp .track .chance { background: color-mix(in srgb, #ffb703 16%, var(--stage)); }
+.gp .track .chance .num { color: #ffb703; }
 .gp .track .chance { border-color: #ffb703; }
 .gp .track .sq.secret { border-color: #ffb703; background-color: #3a3220; }
 .gp .piece { border-radius: 4px 9px 9px 4px; width: 20px; height: 15px; border: 2px solid #14202b; }

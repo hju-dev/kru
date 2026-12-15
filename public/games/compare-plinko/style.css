@@ -142,3 +142,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 80; max-width: 90%; padding: 8px 16px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 700; font-size: 16px; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) { .pk-slot.hit rect { animation: none; fill: #8a6500; } }
+/* the accent is pink: "Partly" stays amber, apart from the red "Not yet" */
+.pk-grade.g1 { color: #ffb703; }
+.btn.amber { border-color: #ffb703; color: #ffb703; }

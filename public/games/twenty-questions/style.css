@@ -360,3 +360,5 @@ button:focus-visible {
 .asker.landed .asker-name { animation: asker-pop 0.5s ease-out; }
 @keyframes asker-pop { from { transform: scale(0.6); } 60% { transform: scale(1.12); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .asker.landed .asker-name { animation: none; } }
+/* low time stays amber under the color theme */
+.clock .digits.warn { color: #ffb703; }
