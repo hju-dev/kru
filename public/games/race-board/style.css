@@ -160,13 +160,16 @@
   box-shadow: 0 6px 0 #b9b4a6;
 }
 .die.rolling {
-  animation: rb-wobble 0.12s linear infinite;
+  animation: rb-tumble 0.34s linear infinite;
 }
-@keyframes rb-wobble {
-  50% { transform: rotate(9deg) scale(0.95); }
-}
+/* the same motion as the Mini Game die (kru-mini.css), in each die's own colors */
+@keyframes rb-tumble { 0% { transform: translate(0, 0) rotate(0) scale(1); } 25% { transform: translate(-10px, -20px) rotate(90deg) scale(1.15); } 50% { transform: translate(0, 0) rotate(180deg) scale(0.95); } 75% { transform: translate(10px, -14px) rotate(270deg) scale(1.1); } 100% { transform: translate(0, 0) rotate(360deg) scale(1); } }
+.die.slam { animation: rb-slam 0.45s ease-out; }
+@keyframes rb-slam { 0% { transform: scale(1.9) rotate(-14deg); } 55% { transform: scale(0.85) rotate(5deg); } 100% { transform: none; } }
+#die2.rolling { animation-delay: -0.11s; animation-direction: reverse; }
+#die3.rolling { animation-delay: -0.22s; }
 @media (prefers-reduced-motion: reduce) {
-  .die.rolling { animation: none; }
+  .die.rolling, .die.slam { animation: none; }
 }
 .pip {
   width: 22px;
@@ -381,10 +384,10 @@
   pointer-events: none;
 }
 @keyframes rb-shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
-.die.big.rolling { animation: rb-wobble 0.12s linear infinite, rb-gold-pulse 0.5s ease-in-out infinite alternate; }
+.die.big.rolling { animation: rb-tumble 0.34s linear infinite, rb-gold-pulse 0.5s ease-in-out infinite alternate; }
 @keyframes rb-gold-pulse { to { box-shadow: 0 6px 0 #9a6a00, 0 0 42px rgb(255 214 90 / 0.95); } }
 .dice-box.back .die.big { box-shadow: 0 6px 0 #a33, 0 0 0 4px var(--coral), 0 0 22px rgb(255 201 74 / 0.5); }
-@media (prefers-reduced-motion: reduce) { .die.big::after, .die.big.rolling { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .die.big::after, .die.big.rolling, .die.big.slam { animation: none; } }
 .dice-row .die[hidden] { display: none; }
 
 /* Christmas Race Board: 🎄 Challenge squares */

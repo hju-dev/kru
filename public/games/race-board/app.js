@@ -644,6 +644,7 @@
     for (var i = 0; i < 9; i++) h += '<span class="pip' + (FACES[n].indexOf(i) >= 0 ? ' on' : '') + '"></span>';
     return h;
   }
+  var TUMBLE = [70, 70, 75, 80, 90, 100, 115, 135, 160, 190, 220]; // ms between faces, slowing down
   /** spec: { n: 1-3 dice, big: Golden Dice (4-9), back: move backwards }. */
   /** One die face. Ordinary forward dice lean high (Henry, Nov 25: games were not finishing): 4, 5 and 6 are twice as likely as 1, 2 and 3 (average 4.0 instead of 3.5). Golden Dice and backward dice stay fair; `show` = the fair faces used while the die tumbles. */
   var DIE_WEIGHTS = [1, 1, 1, 2, 2, 2];
@@ -658,18 +659,18 @@
     for (var d = 0; d < spec.n; d++) values.push(face(spec.big, spec.back));
     var sum = values.reduce(function (a, b) { return a + b; }, 0), k = 0;
     var t = racer(id), dice = [$('die'), $('die2'), $('die3')];
-    dice.forEach(function (el, i) { el.hidden = i >= spec.n; el.classList.toggle('big', spec.big); el.classList.add('rolling'); });
+    dice.forEach(function (el, i) { el.hidden = i >= spec.n; el.classList.toggle('big', spec.big); el.classList.remove('slam'); el.classList.add('rolling'); });
     $('diceBox').className = 'dice-box' + (spec.back ? ' back' : '');
     var what = spec.big ? spec.n + ' Golden ' + (spec.n > 1 ? 'Dice' : 'Die') + (spec.back ? ' backwards' : '') : spec.n + (spec.back ? ' back' : '') + (spec.n > 1 ? ' dice' : ' die');
     $('diceText').textContent = t.name + ' rolls ' + (spec.n === 1 && !spec.big ? 'the ' + (spec.back ? 'back ' : '') + 'die' : what) + '…';
     $('diceBack').hidden = false;
     S.last = snapshot();
+    // the Mini Game die's motion: it bounces and turns while the faces flash by, then slams down on its number
     (function spin() {
-      var last = k >= 11;
+      var last = k >= TUMBLE.length;
       dice.forEach(function (el, i) { if (i < spec.n) el.innerHTML = dieHtml(last ? values[i] : face(spec.big, true)); });
-      tone([300 + k * 35], 0, 0.05);
-      if (++k <= 11) { setTimeout(spin, 50 + k * 14); return; }
-      dice.forEach(function (el) { el.classList.remove('rolling'); });
+      if (!last) { tone([300 + k * 35], 0, 0.05); setTimeout(spin, TUMBLE[k++]); return; }
+      dice.forEach(function (el) { el.classList.remove('rolling'); el.classList.add('slam'); });
       var total = (spec.n > 1 ? values.join(' + ') + ' = ' : '') + sum;
       $('diceText').textContent = spec.back ? t.name + ': back ' + total + '!' : t.name + ' rolled ' + total + '!';
       tone(spec.back ? [330, 262] : [880], 0.15, 0.2);
@@ -677,7 +678,7 @@
         $('diceBack').hidden = true;
         if (spec.back) move(id, -sum, function () { landedBack(id); });
         else move(id, sum, function () { landed(id); }, { boost: spec.big || spec.n > 1 });
-      }, 1100);
+      }, 1300);
     })();
   }
 
