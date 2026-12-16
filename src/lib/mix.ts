@@ -9,7 +9,6 @@ import type { Student } from '../types'
 import { binCountFor, resizeBins } from './teams'
 import { newSessionId, type Member, type Session, type Team } from './session'
 import type { Level } from '../types'
-import { levelFromClass } from './bootstrap'
 
 /** The class name on the Sessions row (the Results rows keep each student's own class). */
 export const MIXED_CLASS = 'Christmas mix'
@@ -36,6 +35,17 @@ export interface MixPick {
  * Henry's own changes are kept on the phone as "class|student id" -> group (0 = in no group), so
  * only the number rule is in the code, never a name.
  */
+/**
+ * The only classes in a mixed group (Henry, Dec 16). Other lists are left alone, and 3/2P and 3/3P
+ * are repeats of students already here.
+ */
+export const MIX_CLASSES = ['1/2', '1/3', '2/2P', '2/3P', '3/2', '3/3']
+
+/** "M.2/2P", "m 2/2 p" and "2/2P" are the same class. */
+export function inMixClasses(cls: string): boolean {
+  return MIX_CLASSES.includes(shortClass(cls).toUpperCase().replace(/[^0-9A-Z/]/g, ''))
+}
+
 export const GROUP_COUNT = 6
 export const GROUP_MAX_NO = 30
 
@@ -43,8 +53,7 @@ export type GroupEdits = Record<string, number>
 
 /** The group a student number belongs to before any changes (0 = none: not 1-30). */
 export function groupByNumber(cls: string, no: number): number {
-  // only real M classes: a club list would put the same students in a group twice
-  if (!levelFromClass(cls) || !Number.isInteger(no) || no < 1 || no > GROUP_MAX_NO) return 0
+  if (!inMixClasses(cls) || !Number.isInteger(no) || no < 1 || no > GROUP_MAX_NO) return 0
   return ((no - 1) % GROUP_COUNT) + 1
 }
 
