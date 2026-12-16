@@ -112,9 +112,9 @@
   ],
   "final": [
    {
-    "q": "Abolish the death penalty? Write 5 to 6 sentences: opinion, two reasons, one idea from the other side.",
-    "answer": "I think it should be abolished. Courts make mistakes. An execution is irreversible. Some say it deters crime. However, there is no proof. Prison can protect society.",
-    "why": "Check: opinion, two reasons, the other side."
+    "q": "Abolish the death penalty? Write 4 sentences: your opinion, two reasons, one idea from the other side.",
+    "answer": "I think we should abolish it. First, courts make mistakes, and an execution cannot be undone. Second, prison can also protect society. Although some say execution deters crime, there is no clear proof.",
+    "why": "Check: 4 sentences, opinion, two reasons, the other side."
    }
   ]
  }
