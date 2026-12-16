@@ -1,4 +1,4 @@
-/* Battle of Readers graphs: window.KruGraph(chart) -> an SVG string. Types: line, bar, hbar, pie, people.
+/* Graph questions (Battle of Readers, Battle of Wits): window.KruGraph(chart) -> an SVG string. Types: line, bar, hbar, pie, people.
    Drawn on black-on-white so the class reads them like the question card. The data is in graphs.json. */
 (function () {
   'use strict';

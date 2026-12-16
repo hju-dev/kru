@@ -1,0 +1,121 @@
+{
+ "about": "Battle of Wits \"Midterm Review\" set (Henry, Dec 16), M.3. Round 1 = one graph from battle-of-readers/graphs.json (\"graph\" = its round number; \"swap\" replaces that question). Round 2 reviews the Reading paper (two editorials), round 3 its grammar and the Writing paper, the final the opinion paragraph. New sentences only: never put the exam's own items here (the site is public).",
+ "M.3": {
+  "name": "Midterm Review",
+  "secs": 60,
+  "graph": 0,
+  "swap": {
+   "0": {
+    "q": "Which side does this graph help more: supporting or opposing the death penalty? Why?",
+    "hint": "Write one sentence",
+    "answer": "Opposing: support fell and opposition rose.",
+    "why": "Name the side, then give the numbers as your reason."
+   }
+  },
+  "rounds": [
+   {
+    "read": {
+     "title": "Eastport: two editorials (imaginary city)",
+     "sentences": [
+      "A: Eastport should keep the death penalty for the worst murders.",
+      "It shows families that their loss matters.",
+      "Courts can make mistakes. That is a real worry.",
+      "However, three judges can check every case.",
+      "\nB: Eastport should abolish the death penalty.",
+      "Courts make mistakes, and an execution is irreversible.",
+      "Some say families deserve justice.",
+      "We agree, but life in prison can give justice too."
+     ]
+    },
+    "questions": [
+     {
+      "q": "A prisoner is found innocent years later. Which writer would use this case? What is that writer's main claim?",
+      "hint": "Write two sentences",
+      "answer": "Writer B. The claim: Eastport should abolish the death penalty.",
+      "why": "The case shows the danger of an execution that cannot be undone."
+     },
+     {
+      "q": "Which idea do BOTH writers accept?",
+      "hint": "Write one sentence",
+      "answer": "Courts can make mistakes. (Also good: families' loss matters.)",
+      "why": "Accepting the other side's point, then answering it, is a concession."
+     },
+     {
+      "q": "How does Writer A answer the worry about mistakes? Is the answer strong enough? Why?",
+      "hint": "Write two sentences",
+      "answer": "Three judges can check every case. It may be weak, because judges can also be wrong.",
+      "why": "Any clear judgment with \"because\" is good."
+     },
+     {
+      "q": "Which fact best supports A's answer?",
+      "choices": [
+       "Most people like the law",
+       "Three judges rarely make errors",
+       "Prisons are very full",
+       "A family wants revenge"
+      ],
+      "answer": 1,
+      "why": "The answer is about checking cases, so the fact must be about errors."
+     },
+     {
+      "q": "Which sentence is an OPINION?",
+      "choices": [
+       "We should end this law.",
+       "The court met on Monday.",
+       "He spent ten years in prison.",
+       "The poll asked 900 adults."
+      ],
+      "answer": 0,
+      "why": "\"Should\" shows an opinion. The others can be checked."
+     }
+    ]
+   },
+   {
+    "questions": [
+     {
+      "q": "Write the two missing words.",
+      "quote": "He is guilty ___ theft. Many groups are opposed ___ the law.",
+      "hint": "Write two words",
+      "answer": "of, to",
+      "why": "We say \"guilty of\" and \"opposed to\"."
+     },
+     {
+      "q": "Write the two verbs in the correct form.",
+      "quote": "In 2019, the law ___ (change). Since then, ten prisoners ___ (free).",
+      "hint": "Write the verbs",
+      "answer": "changed, have been freed",
+      "why": "\"In 2019\" = past simple. \"Since then\" = present perfect; the prisoners receive the action, so passive."
+     },
+     {
+      "q": "Write it again in the passive. Keep the same meaning.",
+      "quote": "The police arrested the woman.",
+      "hint": "Write the whole sentence",
+      "answer": "The woman was arrested by the police.",
+      "why": "Passive voice: was / were + past participle."
+     },
+     {
+      "q": "TWO mistakes. Write the correct sentence.",
+      "quote": "Opposition rose quick from 20% at 35%.",
+      "hint": "Write the whole sentence",
+      "answer": "Opposition rose quickly from 20% to 35%.",
+      "why": "An adverb describes a verb, and we say \"from ... to\"."
+     },
+     {
+      "q": "Change \"abolish\" into a noun.",
+      "quote": "Many groups work for the ___ (abolish) of the death penalty.",
+      "hint": "Write one word",
+      "answer": "abolition",
+      "why": "After \"the\" we need a noun: abolish (verb), abolition (noun)."
+     }
+    ]
+   }
+  ],
+  "final": [
+   {
+    "q": "Abolish the death penalty? Write 5 to 6 sentences: opinion, two reasons, one idea from the other side.",
+    "answer": "I think it should be abolished. Courts make mistakes. An execution is irreversible. Some say it deters crime. However, there is no proof. Prison can protect society.",
+    "why": "Check: opinion, two reasons, the other side."
+   }
+  ]
+ }
+}

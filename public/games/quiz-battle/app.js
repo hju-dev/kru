@@ -9,6 +9,9 @@
   'use strict';
   var contentReady = fetch('content.json').then(function (r) { return r.json(); });
   var storiesReady = fetch('/games/shared/stories.json').then(function (r) { return r.json(); });
+  // Dec 16: the Midterm Review set (midterm.json); its first round is one of the Battle of Readers graphs
+  var midtermReady = fetch('midterm.json').then(function (r) { return r.json(); });
+  var graphsReady = fetch('/games/battle-of-readers/graphs.json').then(function (r) { return r.json(); });
   KruBattle.start({
     theme: 'arena',
     titleScreen: function () { return window.KruTitleBW(); },
@@ -16,11 +19,19 @@
     logo: 'Battle of <b>Wits</b>',
     // Wildcards between rounds: points for a duel and for each dot on a die
     mini: { bonus: 3, every: 1, wildCount: 2, pip: 0.25, cap: 5 },
+    chart: function (c) { return window.KruGraph(c); },
     load: function (session) {
-      return Promise.all([contentReady, KruQuiz.unit(session), storiesReady]).then(function (both) {
+      return Promise.all([contentReady, KruQuiz.unit(session), storiesReady, midtermReady, graphsReady]).then(function (both) {
         var content = both[0], unit = both[1], stories = both[2] || {}, sets = [];
         var level = content[session.level] ? session.level : 'M.2';
         var builtIn = content[level].sets;
+        var mid = both[3][session.level];
+        if (mid) {
+          var g = both[4][session.level].rounds[mid.graph];
+          var onGraph = g.questions.map(function (q, i) { return Object.assign({ chart: g.chart }, (mid.swap || {})[i] || q); });
+          var mids = [{ questions: onGraph }].concat(mid.rounds);
+          sets.push({ key: 'midterm', group: 'Midterm Review', name: mid.name, sub: mids.length + ' rounds', secs: mid.secs, keepOrder: true, planned: mids.length, final: mid.final, rounds: mids });
+        }
         if (unit) {
           var all = [].concat.apply([], unit.sets.map(function (s) { return s.questions; }));
           sets.push({ key: 'uall', group: unit.title, name: unit.title.replace(/^.*Unit \d+[^:]*: /, '') + ': all, shuffled', questions: all });

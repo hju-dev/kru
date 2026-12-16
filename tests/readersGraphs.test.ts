@@ -12,7 +12,7 @@ const data = JSON.parse(read('public/games/battle-of-readers/graphs.json'))['M.3
   final: (Q & { chart: NonNullable<Q['chart']> })[]
 }
 const win: { KruGraph?: (c: unknown) => string } = {}
-vm.runInNewContext(read('public/games/battle-of-readers/graphs.js'), { window: win, Math })
+vm.runInNewContext(read('public/games/shared/kru-graph.js'), { window: win, Math })
 
 describe('Battle of Readers graphs', () => {
   it('has a round of 5 questions for every graph, 30 in all', () => {

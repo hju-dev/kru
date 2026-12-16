@@ -1,0 +1,29 @@
+/* Graph rounds (Henry, Dec 16): the graph on the left stays up while the class answers, one question at a time.
+   The graph gets the whole height; the question, then the timer and buttons, sit in the right column. */
+.kbt.has-graph.ph-ask .strip, .kbt.has-graph.ph-gap .strip, .kbt.has-graph.ph-review .strip, .kbt.has-graph.ph-ask .kbt-mark, .kbt.has-graph.ph-review .kbt-mark { display: none; }
+.kbt.has-graph { position: relative; }
+.kbt.has-graph .kbt-stage { padding: 6px; }
+.kbt.has-graph.ph-ask .kbt-controls, .kbt.has-graph.ph-gap .kbt-controls, .kbt.has-graph.ph-review .kbt-controls { position: absolute; right: max(env(safe-area-inset-right), 18px); bottom: max(env(safe-area-inset-bottom), 14px); width: calc(44% - 30px); gap: 6px; z-index: 2; }
+.kbt.has-graph .kbt-controls .progress { display: none; }
+.kbt.has-graph.ph-ask .kbt-controls .digits, .kbt.has-graph.ph-gap .kbt-controls .digits { margin-right: auto; font-size: 28px; }
+.kbt-graph { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 56%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 10px; }
+.kbt-graph figure { margin: 0; min-height: 0; display: flex; flex-direction: column; padding: 6px 8px; border-radius: 12px; background: #fff; color: #14202b; }
+.kbt-graph figure svg { flex: 1; min-height: 0; width: 100%; font-family: var(--body); }
+.kg-title { font: 800 16px/1.15 var(--display); }
+.kg-source { font: 500 11px/1.2 var(--body); color: #4a5563; }
+.kbt-gq { min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: safe center; gap: 6px; padding-bottom: 52px; }
+.kbt-gq .kbt-q.kbt-mat, .kbt-gq .kbt-rq.kbt-mat { padding: 4px 10px; }
+.kbt-gq .kbt-choices { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.kbt-gq .kbt-choice { padding: 2px 8px; gap: 8px; line-height: 1.1; }
+.kbt-gq .kbt-choices + .kbt-hint { display: none; }
+/* the final question on a graph: same full-height graph; on the answer screen the team buttons keep the bottom row */
+.kbt.has-graph.ph-fask .strip, .kbt.has-graph.ph-freview .strip { display: none; }
+.kbt.has-graph.ph-fask .kbt-controls { position: absolute; right: max(env(safe-area-inset-right), 18px); bottom: max(env(safe-area-inset-bottom), 14px); width: calc(44% - 30px); gap: 6px; z-index: 2; }
+.kbt.has-graph.ph-fask .kbt-controls .digits { margin-right: auto; font-size: 28px; }
+.kbt.has-graph.ph-freview .kbt-gq { padding-bottom: 0; }
+.kbt.has-graph .kbt-controls .btn { padding: 0 10px; }
+.kbt.has-graph.ph-fask .kbt-controls .digits { font-size: 24px; }
+.kbt.has-graph.ph-freview .kbt-why { display: none; } /* the model answer already says it, and there is no room for both */
+.kbt.has-graph .kbt-controls .digits { font-size: 24px; }
+.kbt-story p { white-space: pre-line; }
+.kbt.has-graph .kbt-controls { gap: 6px; }
