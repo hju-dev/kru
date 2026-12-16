@@ -47,7 +47,7 @@
   function unlockAudio() {
     try {
       // ask iOS to treat this as media playback, so the chime is less likely to be muted by the silent switch
-      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      if (navigator.audioSession) navigator.audioSession.type = 'ambient';
     } catch (e) {}
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();

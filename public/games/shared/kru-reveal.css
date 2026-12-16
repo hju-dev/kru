@@ -50,7 +50,7 @@
 /* square mascots (the pirate crew) are limited by height, wide vehicles by width */
 .krv.skin-cabin .krv-item { width: auto; }
 .krv.skin-cabin .krv-item svg { height: 176px; width: auto; margin: 0 auto; }
-/* choosing a style (Typical / Wildcard) before the door */
+/* choosing a style (Typical / Wacky) before the door */
 .krv-pick { flex: 1; min-height: 0; width: min(720px, 100%); display: flex; gap: 12px; align-items: stretch; padding: 4px 0; }
 .krv-pick[hidden] { display: none; }
 .krv.choosing .krv-stage, .krv.choosing .krv-btns { display: none; }

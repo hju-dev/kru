@@ -16,9 +16,9 @@
   var BONUS = [];
   var left = 0, total = 0, running = false, endAt = 0, timer = 0, audio = null;
   var panelTeam = null;
-  var host = null; // Wildcards (games/shared/kru-mini.js); the saved part is S.mini
+  var host = null; // Mini Games (games/shared/kru-mini.js); the saved part is S.mini
   // points for a duel and for each dot on a die, between rounds
-  var MINI = { bonus: 3, every: 1, wildCount: 2, pip: 0.25, cap: 5 };
+  var MINI = { bonus: 3, pip: 0.25, cap: 5 };
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
@@ -34,7 +34,7 @@
 
   // ---------- sound (started inside a tap, for the iPhone) ----------
   function unlockAudio() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       if (audio.state === 'suspended') audio.resume();
@@ -289,19 +289,17 @@
   }
   function hideToast() { $('toast').hidden = true; }
 
-  // ---------- Wildcards between rounds ----------
+  // ---------- Mini Games between rounds ----------
   function miniTeams() { return teams.filter(function (t) { return !t.teacher; }); }
-  /** From an answer key to the next round: a Wildcard for a random team can come in between. */
+  /** From an answer key to the next round: a Mini Game can come in between. */
   function between() {
     if (!host) { enterRound(S.r + 1); return; }
-    var done = S.r + 1, ids = miniTeams();
-    host.round(done);
-    if (ids.length) host.wildcard(ids[Math.floor(Math.random() * ids.length)].id, ROUNDS.length - done);
+    host.round(S.r + 1);
     save();
     if (host.waiting()) host.show(); else enterRound(S.r + 1);
   }
   function miniDone() {
-    S.log = []; closePanel(); hideToast(); // Undo never reaches back past a Wildcard
+    S.log = []; closePanel(); hideToast(); // Undo never reaches back past a Mini Game
     if (S.key && !host.waiting() && S.r + 1 < ROUNDS.length) enterRound(S.r + 1); else load(true);
   }
   function startMini(session, level) {
@@ -317,7 +315,7 @@
     host.menu(panel, closeMenu);
     var grid = panel.querySelector('.km-menu');
     ['prev', 'spare', 'undo', 'howTo'].forEach(function (id) { grid.appendChild($(id)); });
-    host.show(); // closed before or during a Wildcard
+    host.show(); // closed before or during a Mini Game
   }
 
   // ---------- points panel ----------

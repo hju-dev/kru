@@ -1,22 +1,23 @@
 /**
- * Kru Wildcards (Henry, Dec 2026): short games a board game can stop for. One shared system, any host.
- * (Once two things, "mini games" and "Wildcards"; the file names still say mini.)
+ * Kru Mini Games (Henry, Dec 2026): short games a board game stops for after a round. One shared system, any host.
  *
- *   KruMini.register({ id, name, short, setup, act, view })     // one Wildcard game (kru-duels.js, kru-dice.js)
- *   KruMini.load(level, unitId) -> promise of the content       // once, at the host's start
- *   KruMini.start({ teams, order, activeTeamId, level, classId, sessionId,
- *                   store, content, color, save, onAward(teamId, points, reason), onDone() })
- *   KruMini.openSettings(store, onChange, defaults)
+ *   KruMini.register({ id, name, short, setup, players, rules, start, act, view })   // one Mini Game (kru-duels.js, kru-dice.js)
+ *   KruMini.load(level, unitId) -> promise of the content                            // once, at the host's start
+ *   KruMini.start({ teams, order, level, classId, sessionId, store, content, color, save,
+ *                   unit?: { one, many }, skin?, mascot?(teamId), onAward(teamId, points, reason), onDone() })
+ *   KruMini.openSettings(store, onChange, defaults, unit)
  *
- * set.when says when one comes up: 'surprise' (an event in the game, set.wildCount per game, for one team) or 'rounds'
- * (after every set.every rounds, activeTeamId null). Any game in the pool can come up either way.
- * `store` lives inside the host's saved state (S.mini), so ONE save writes a Wildcard's step, the points it gave
+ * One comes up after every set.every rounds. Every team takes part; each game has its own rules for 2 teams and for more.
+ * The steps: pick (draw the students) -> who (show them) -> rules (how to play) -> play -> result.
+ * `store` lives inside the host's saved state (S.mini), so ONE save writes a Mini Game's step, the points it gave
  * and what is left, together: a reload can never pay twice. onAward must only change the host's scores (no save);
  * onDone must save. The host keeps its timers stopped and holds the next turn until onDone.
+ * `unit` is what a host's score is called (points, spaces, gold); `skin` dresses the screens ('xmas').
  */
 (function () {
   'use strict';
-  var DEFAULTS = { on: true, when: 'surprise', every: 2, wildCount: 3, bonus: 30, pip: 2, cap: 0, off: {} };
+  var DEFAULTS = { on: true, every: 1, bonus: 30, pip: 2, cap: 0, off: {} };
+  var UNIT = { one: 'point', many: 'points' };
   var GAMES = {}, ORDER = [];
 
   function register(def) { if (!GAMES[def.id]) ORDER.push(def.id); GAMES[def.id] = def; }
@@ -28,12 +29,16 @@
     var s = store || {};
     var had = s.set || {};
     s.set = Object.assign({}, DEFAULTS, defaults || {}, had);
-    // a game saved when this was two switches: either one on = on; only the round breaks on = 'rounds'
-    if (had.wildOn !== undefined) {
-      s.set.on = !!(had.on || had.wildOn);
-      s.set.when = had.on && !had.wildOn ? 'rounds' : 'surprise';
-      delete s.set.wildOn;
+    // a game saved while there was a "When" setting: a Mini Game now comes after rounds. Only a game that was already
+    // set to rounds keeps its number; a surprise one that was waiting is played as this round's.
+    if (had.wildOn !== undefined || had.when !== undefined || had.wildCount !== undefined) {
+      var rounds = had.wildOn !== undefined ? !!(had.on && !had.wildOn) : had.when === 'rounds';
+      if (had.wildOn !== undefined) s.set.on = !!(had.on || had.wildOn);
+      s.set.every = rounds && had.every ? had.every : (defaults && defaults.every) || 1;
+      delete s.set.wildOn; delete s.set.when; delete s.set.wildCount;
     }
+    if (s.wild) s.due = true;
+    delete s.wild; delete s.used;
     s.set.off = Object.assign({}, s.set.off); // games switched off by name
     s.active = s.active || null;
     s.data = s.data || {};
@@ -41,16 +46,12 @@
     s.awards = s.awards || [];
     s.last = typeof s.last === 'string' ? s.last : (s.last && (s.last.wildcard || s.last.break)) || null; // the last game played
     s.played = s.played || (s.last ? [s.last] : []); // games already used; New Game starts empty
-    s.wild = s.wild || null; s.due = !!s.due; s.used = s.used || 0; s.lastRound = s.lastRound || 0; // what host() keeps
+    s.due = !!s.due; s.lastRound = s.lastRound || 0; // what host() keeps
     return s;
   }
   /** A new game keeps Henry's settings and nothing else. */
   function fresh(old, defaults) { return fix({ set: old && old.set ? copy(old.set) : undefined }, defaults); }
-  function due(rounds, set) { return !!(set && set.on && set.when === 'rounds' && rounds > 0 && rounds % (set.every || 1) === 0); }
-  /** Do events in the game bring one up? */
-  function surprise(set) { return !!(set && set.on && set.when === 'surprise'); }
-  /** Is a card that is waiting still wanted? `wild` = an event brought it up, else a round did. */
-  function wanted(set, wild) { return !!(set && set.on && set.when === (wild ? 'surprise' : 'rounds')); }
+  function due(rounds, set) { return !!(set && set.on && rounds > 0 && rounds % (set.every || 1) === 0); }
   /** A random game from the pool that has not been played in this round of the list (`played`). When they have all
    *  had a turn a new round starts, still never the same game twice in a row when there are others. */
   function pickGame(pool, last, random, played) {
@@ -58,12 +59,12 @@
     if (!list.length || !played) list = pool.length > 1 ? pool.filter(function (id) { return id !== last; }) : pool;
     return list[Math.floor((random || Math.random)() * list.length)] || null;
   }
-  /** The team order for a break: the main game's order, starting with the team that is next. */
-  function turnOrder(ids, next) {
-    var i = Math.max(0, ids.indexOf(next));
-    return ids.slice(i).concat(ids.slice(0, i));
+  function shuffle(list, random) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
   }
-  /** One line for the Sheet's Notes, team totals: "Wildcard: Lucky Draw, Dice (T1 +40, T3 +20)". The box holds 200
+  /** One line for the Sheet's Notes, team totals: "Mini Games: Lucky Draw, Dice (T1 +40, T3 +20)". The box holds 200
    *  characters, so a busy game says "total" instead of naming the games. '' when nothing was won. */
   function notes(awards, label) {
     var names = [], teams = [], pts = {};
@@ -75,25 +76,45 @@
     if (!teams.length) return '';
     function line(named) {
       var games = !named ? 'total' : names.length > 1 ? names.map(function (n) { return n === 'Dice Push Your Luck' ? 'Dice' : n; }).join(', ') : names[0];
-      return 'Wildcard: ' + games + ' (' + teams.map(function (id) { return label(id) + ' +' + pts[id]; }).join(', ') + ')';
+      return 'Mini Games: ' + games + ' (' + teams.map(function (id) { return label(id) + ' +' + pts[id]; }).join(', ') + ')';
     }
     var full = line(true);
     return full.length > 190 ? line(false) : full;
   }
-  /** Points for a team: recorded in the store and handed to the host, both before the same save. */
+  /** "1 space", "3 spaces": a host's own word for what a team wins. */
+  function amount(unit, n) { var u = unit || UNIT; return n + ' ' + (n === 1 ? u.one : u.many); }
+  /** Points for a team: recorded in the store and handed to the host, both before the same save. Returns what it got. */
   function award(req, teamId, points, reason) {
     var a = req.store.active;
-    if (!a || !points) return;
+    if (!a || !points) return 0;
     if (req.store.set.cap) points = Math.min(points, req.store.set.cap); // a host with a short track
     var name = GAMES[a.game].name;
     // a host that can only give part of the points returns what it gave, so the Notes line matches
-    var given = req.onAward(teamId, points, 'Wildcard: ' + name + (reason ? ' (' + reason + ')' : ''));
+    var given = req.onAward(teamId, points, 'Mini Game: ' + name + (reason ? ' (' + reason + ')' : ''));
     if (typeof given === 'number') points = given;
     if (points) req.store.awards.push({ game: a.game, name: name, teamId: teamId, points: points });
+    return points;
   }
-  /** Every Wildcard game, in the order they were registered. */
+  /** Every Mini Game, in the order they were registered. */
   function games() { return ORDER.slice(); }
-  /** Sets up a new Wildcard in the store. false = none is switched on or can play, so the host just goes on. */
+
+  // ---------- the players ----------
+  /** The teams that send a student to this Mini Game. */
+  function seats(a) { var g = GAMES[a.game]; return g && g.players ? g.players(a) : a.order; }
+  /** One student of a team at random; nobody twice until the whole team has had a turn. '' for a team with no list. */
+  function pickStudent(req, teamId, random) {
+    var t = (req.teams || []).filter(function (x) { return x.id === teamId; })[0], list = (t && t.members) || [];
+    if (!list.length) return '';
+    var ids = list.map(function (m) { return String(m.id != null ? m.id : m.no); });
+    var done = (req.store.picked[teamId] || []).map(String).filter(function (x) { return ids.indexOf(x) >= 0; });
+    var left = ids.filter(function (x) { return done.indexOf(x) < 0; });
+    if (!left.length) { done = []; left = ids.slice(); }
+    var id = left[Math.floor(random() * left.length)];
+    req.store.picked[teamId] = done.concat([id]);
+    return list[ids.indexOf(id)].nick;
+  }
+
+  /** Sets up a new Mini Game in the store. false = none is switched on or can play, so the host just goes on. */
   function begin(req, random) {
     var pool = games().filter(function (id) { return !req.store.set.off[id]; });
     while (pool.length) {
@@ -102,6 +123,7 @@
       if (state) {
         state.game = id;
         req.store.active = state;
+        state.step = seats(state).length ? 'pick' : 'rules';
         req.store.last = id;
         // picking one that was already used means the list has been gone through: start counting again
         req.store.played = req.store.played.indexOf(id) >= 0 ? [id] : req.store.played.concat(id);
@@ -111,15 +133,39 @@
     }
     return false;
   }
-  /** One tap. Returns true when the Wildcard is over (the store no longer holds one). */
+  /** One tap. Returns true when the Mini Game is over (the store no longer holds one). */
   function act(req, action, value, now, random) {
     var a = req.store.active;
     if (!a) return true;
     if (action === 'done' || action === 'skip') { req.store.active = null; return true; }
-    GAMES[a.game].act(req, action, value, {
-      now: now, random: random || Math.random,
-      award: function (teamId, points, reason) { award(req, teamId, points, reason); },
-    });
+    var rnd = random || Math.random, g = GAMES[a.game];
+    var ctx = {
+      now: now, random: rnd,
+      award: function (teamId, points, reason) { return award(req, teamId, points, reason); },
+      /** What just happened, for the pop-up. mood: good | bad | flat. */
+      say: function (mood, title, sub, teamId) { a.ev = { n: ((a.ev && a.ev.n) || 0) + 1, mood: mood, title: title, sub: sub || '', team: teamId || null }; },
+      /** The end of a duel. Several ids = a draw between them, and every one of them gets the points. */
+      win: function (ids) {
+        a.step = 'result';
+        a.winners = ids;
+        a.given = {};
+        ids.forEach(function (id) { a.given[id] = award(req, id, req.store.set.bonus, ''); });
+      },
+    };
+    if (action === 'players' && a.step === 'pick') {
+      if (typeof a.who !== 'object' || !a.who) a.who = {};
+      seats(a).forEach(function (id) { if (!a.who[id]) a.who[id] = pickStudent(req, id, rnd); });
+      a.step = 'who';
+    } else if (action === 'repick' && (a.step === 'who' || a.step === 'rules') && seats(a).indexOf(value) >= 0) {
+      a.who[value] = pickStudent(req, value, rnd);
+    } else if (action === 'rules' && a.step === 'who') {
+      a.step = 'rules';
+    } else if (action === 'go' && a.step === 'rules') {
+      a.step = 'play';
+      if (g.start) g.start(a, ctx, req);
+    } else if (a.step === 'play') {
+      g.act(req, action, value, ctx);
+    }
     return false;
   }
 
@@ -133,56 +179,164 @@
   }
 
   // ---------- the screen ----------
-  var box = null, req = null, ticker = 0, armed = 0, picking = false;
+  var box = null, req = null, ticker = 0, armed = 0, busy = 0, spins = [], seen = 0;
   function title(id) { return GAMES[id] ? GAMES[id].name : ''; }
+  function stopSpins() { spins.forEach(clearTimeout); spins = []; clearTimeout(busy); busy = 0; }
   function close() {
+    stopSpins();
     clearInterval(ticker);
     clearTimeout(armed);
     if (box) box.remove();
-    box = null; req = null; picking = false;
+    box = null; req = null;
   }
   function finish() {
     var done = req.onDone;
     close();
     done();
   }
+  function fx() { return window.KruMiniFx || null; }
+  function sound(name) { if (fx()) fx().play(name, req && req.skin); }
+  function calm() { return !fx() || fx().calm(); }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function team(id) { return req.teams.filter(function (t) { return t.id === id; })[0]; }
   function badge(id) { var t = team(id); return t ? Kru.badge(t, req.color(id)) : ''; }
-  var SKIP = 'Skip Wildcard';
+  function mascot(id) { return req.mascot ? '<span class="km-mascot">' + req.mascot(id) + '</span>' : ''; }
+  function scenery(skin) { return skin === 'xmas' ? '<div class="snow" aria-hidden="true"></div><div class="lights km-lights" aria-hidden="true"></div>' : ''; }
+  var SKIP = 'Skip Mini Game';
+
+  /** The player cards: who each team sends. `tap` = a card can be tapped to draw someone else. */
+  function cards(a, ids, tap, cls) {
+    var n = ids.length, cols = n <= 3 ? n : n <= 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : 5;
+    return '<div class="km-players ' + (cls || '') + (n > 4 ? ' many' : '') + '" style="--cols:' + cols + '">' + ids.map(function (id) {
+      var nick = a.who && typeof a.who === 'object' ? a.who[id] : '';
+      var inner = badge(id) + mascot(id) + (a.step === 'pick' ? '<span class="km-nick wait">?</span>' : '<span class="km-nick">' + esc(nick || 'The team') + '</span>');
+      return tap && nick ? '<button type="button" class="km-player" data-a="repick" data-v="' + esc(id) + '" style="--c:' + req.color(id) + '" aria-label="' + esc(nick) + '. Tap to pick someone else">' + inner + '</button>'
+        : '<div class="km-player" data-team="' + esc(id) + '" style="--c:' + req.color(id) + '">' + inner + '</div>';
+    }).join('') + '</div>';
+  }
+  /** The screens every Mini Game shares: draw the students, show them, explain. */
+  function shared(a, g) {
+    var head = '<div class="km-title">' + esc(g.name) + '</div>', ids = seats(a);
+    var go = function (action, label) { return '<button type="button" class="btn gold km-go km-pulse" data-a="' + action + '">' + label + '</button>'; };
+    if (a.step === 'pick') return { main: '<div class="km-stage"><div class="km-banner">' + esc(g.name) + '</div>' + cards(a, ids) + '</div>', side: head + go('players', ids.length > 1 ? '🎲 Pick the players' : '🎲 Pick a player') };
+    if (a.step === 'who') return { main: '<div class="km-stage"><div class="km-banner">' + (ids.length > 1 ? 'Your players!' : 'Your player!') + '</div>' + cards(a, ids, true) + '</div>', side: head + go('rules', 'How to play ▶') + '<p class="km-hint">Tap a name to pick again.</p>' };
+    var lines = g.rules ? g.rules(a, req) : [];
+    return {
+      main: '<div class="km-stage"><div class="km-banner">How to play</div><ol class="km-rules">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>' +
+        (ids.length ? cards(a, ids, true, 'small') : '') + '</div>',
+      side: head + go('go', 'Start ▶'),
+    };
+  }
+  function result(a, g, ui) {
+    var n = a.winners.length;
+    var heading = !n ? 'No winner' : n === 1 ? '🏆 WINNER!' : n === 2 ? "It's a draw! Both teams win!" : n === seats(a).length ? "It's a draw! Everyone wins!" : "It's a draw! They all win!";
+    var rows = a.winners.map(function (id) {
+      var got = a.given && a.given[id] !== undefined ? a.given[id] : req.store.set.bonus;
+      return '<div class="km-score" style="--c:' + req.color(id) + '">' + badge(id) + mascot(id) + (ui.nick(id) ? '<span class="km-nick">' + esc(ui.nick(id)) + '</span>' : '') +
+        '<b>' + (got ? '+' + amount(req.unit, got) : 'Already at the finish') + '</b></div>';
+    }).join('');
+    return {
+      over: true,
+      main: '<div class="km-rays" aria-hidden="true"></div><div class="km-result">' + (g.after ? g.after(a, ui) : '') + '<div class="km-big">' + esc(heading) + '</div><div class="km-scores' + (n > 2 ? ' many' : '') + '">' + rows + '</div></div>',
+      side: '<div class="km-title">' + esc(g.name) + '</div><button type="button" class="btn gold km-go km-pulse" data-a="done">Back to the game ▶</button>',
+    };
+  }
+  function uiFor(acted) {
+    var a = req.store.active;
+    return {
+      badge: badge, team: team, mascot: mascot, now: Date.now(), acted: acted || '', unit: req.unit || UNIT,
+      amount: function (n) { return amount(req.unit, n); }, color: function (id) { return req.color(id); },
+      nick: function (id) { return (a.who && typeof a.who === 'object' && a.who[id]) || ''; },
+    };
+  }
   function draw(acted) {
     if (!req) return;
-    var a = req.store.active, g = GAMES[a.game];
-    var v = g.view(req, { badge: badge, team: team, now: Date.now(), acted: acted || '' });
+    var a = req.store.active, g = GAMES[a.game], ui = uiFor(acted);
+    var v = a.step === 'pick' || a.step === 'who' || a.step === 'rules' ? shared(a, g) : a.step === 'result' && a.winners ? result(a, g, ui) : g.view(req, ui);
     box.querySelector('.km-main').innerHTML = v.main;
     box.querySelector('.km-info').innerHTML = v.side;
     box.querySelector('.km-skip').hidden = !!v.over;
+    box.dataset.step = a.step;
     if (v.fit) v.fit(box);
+    fitNames();
+    var wait = calm() ? 0 : v.anim ? v.anim(box) : acted === 'draw' ? drumroll(box) : 0;
+    if (wait) {
+      box.classList.add('km-busy');
+      busy = setTimeout(function () { busy = 0; if (!box) return; box.classList.remove('km-busy'); announce(a, acted); }, wait);
+    } else announce(a, acted);
+  }
+  /** The pop-up for what a tap just did, and the winner's fanfare. Never again after a reload. */
+  function announce(a, acted) {
+    if (!acted) { seen = a.ev ? a.ev.n : 0; return; }
+    var said = !!(a.ev && a.ev.n !== seen);
+    if (said) {
+      seen = a.ev.n;
+      if (fx()) fx().pop(box, { mood: a.ev.mood, title: a.ev.title, sub: a.ev.sub, html: a.ev.team ? '<div class="km-pop-team">' + badge(a.ev.team) + mascot(a.ev.team) + '</div>' : '' }, req.skin);
+    }
+    if (a.step === 'result' && a.winners) {
+      var party = function () { if (!box) return; sound(a.winners.length > 1 ? 'draw' : a.winners.length ? 'win' : 'bad'); if (a.winners.length && fx()) fx().confetti(box, req.skin); };
+      if (said) spins.push(setTimeout(party, 1900)); else party();
+    }
+  }
+  /** Lucky Draw: numbers race past before the Lucky Number shows. */
+  function drumroll(b) {
+    var el = b.querySelector('.km-draw');
+    if (!el) return 0;
+    var real = el.textContent, at = 0, k = 0;
+    el.classList.add('racing');
+    for (; k < 18; k++) {
+      at += 45 + k * k * 0.7;
+      spins.push(setTimeout(function () { el.textContent = 1 + Math.floor(Math.random() * 100); sound('tick'); }, at));
+    }
+    at += 160;
+    spins.push(setTimeout(function () { el.textContent = real; el.classList.remove('racing'); el.classList.add('landed'); sound('slam'); }, at));
+    return Math.round(at) + 500;
+  }
+  /** Long nicknames shrink until they sit inside their card. */
+  function fitNames() {
+    [].forEach.call(box.querySelectorAll('.km-nick, .km-who'), function (el) {
+      el.style.fontSize = '';
+      var size = parseFloat(getComputedStyle(el).fontSize) || 24;
+      while (size > 16 && el.scrollWidth > el.clientWidth + 1) el.style.fontSize = (size -= 2) + 'px';
+    });
+  }
+  /** The names flash past on every card and land one after another. */
+  function spinNames(a) {
+    var list = [].slice.call(box.querySelectorAll('.km-player .km-nick'));
+    if (calm() || !list.length) { sound('land'); return; }
+    box.classList.add('km-busy');
+    var ids = seats(a);
+    list.forEach(function (el, i) {
+      var t = team(ids[i]), names = ((t && t.members) || []).map(function (m) { return m.nick; }), real = el.textContent, k = 0, steps = 9 + i * 4;
+      el.classList.add('spinning');
+      (function step() {
+        if (!box) return;
+        if (k < steps && names.length > 1) {
+          el.textContent = names[(k + Math.floor(Math.random() * names.length)) % names.length];
+          k++;
+          if (i === list.length - 1) sound('tick');
+          spins.push(setTimeout(step, 50 + k * 4));
+          return;
+        }
+        el.textContent = real;
+        el.classList.remove('spinning');
+        el.parentNode.classList.add('landed');
+        sound('land');
+        fitNames();
+        if (i === list.length - 1) box.classList.remove('km-busy');
+      })();
+    });
   }
   function step(action, value) {
     if (!req) return;
-    if (action === 'pick') { spin(); return; }
+    stopSpins();
+    box.classList.remove('km-busy');
+    sound(action === 'go' ? 'go' : action === 'call' || action === 'cell' ? 'flip' : 'tap');
     if (act(req, action, value, Date.now())) { finish(); return; }
     req.save();
     draw(action);
-  }
-  /** "Who answers?": the pick is only kept when Henry taps OK, so a reload never loses a student's turn. */
-  function spin() {
-    var a = req.store.active, t = team(a.order[a.i]);
-    if (picking) return;
-    if (!t || !t.members || !t.members.length || !window.KruPicker) { step('picked', ''); return; }
-    var pending = null;
-    picking = true;
-    KruPicker.member({
-      team: t,
-      get: function () { return pending || (req && req.store.picked[t.id]) || []; },
-      set: function (ids) { pending = ids; },
-      onDone: function (m) {
-        picking = false;
-        if (!req) return;
-        if (pending) req.store.picked[t.id] = pending;
-        step('picked', m ? m.nick : '');
-      },
-    });
+    if (action === 'players') spinNames(req.store.active);
+    else if (action === 'repick') sound('land');
   }
   function disarm() {
     var b = box && box.querySelector('.km-skip');
@@ -190,15 +344,15 @@
   }
   function show() {
     box = document.createElement('div');
-    box.className = 'km';
+    box.className = 'km' + (req.skin ? ' km-' + req.skin : '');
     box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', 'Wildcard: ' + title(req.store.active.game));
-    box.innerHTML = '<div class="km-main"></div><div class="km-side"><div class="km-info" aria-live="polite"></div>' +
+    box.setAttribute('aria-label', 'Mini Game: ' + title(req.store.active.game));
+    box.innerHTML = scenery(req.skin) + '<div class="km-main"></div><div class="km-side"><div class="km-info" aria-live="polite"></div>' +
       '<button type="button" class="btn ghost km-skip">' + SKIP + '</button></div>';
     document.body.appendChild(box);
     box.addEventListener('click', function (e) {
       var b = e.target.closest('button');
-      if (!b || b.disabled) return;
+      if (!b || b.disabled || box.classList.contains('km-busy')) return;
       if (b.classList.contains('km-skip')) {
         // two taps, so a slip of the thumb never ends the break
         if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to skip'; armed = setTimeout(disarm, 3000); return; }
@@ -214,14 +368,18 @@
     }, 250);
     draw();
   }
-  /** Opens a new Wildcard, or goes on with the saved one. */
+  /** Opens a new Mini Game, or goes on with the saved one. */
   function start(request) {
     close();
     req = request;
-    if (!req.store.active && !begin(req)) { var done = req.onDone; req = null; done(); return; }
-    if (!GAMES[req.store.active.game]) { req.store.active = null; var next = req.onDone; req = null; next(); return; }
+    var isNew = !req.store.active;
+    if (isNew && !begin(req)) { var done = req.onDone; req = null; done(); return; }
+    var a = req.store.active;
+    if (!GAMES[a.game]) { req.store.active = null; var next = req.onDone; req = null; next(); return; }
+    seen = a.ev ? a.ev.n : 0;
     req.save();
     show();
+    if (isNew) sound('open');
   }
 
   // ---------- settings ----------
@@ -232,10 +390,10 @@
     var step = base >= 500 ? 250 : base >= 100 ? 25 : key === 'pip' ? 1 : base >= 20 ? 5 : 1;
     return { min: step, max: Math.max(step * 40, d[key] * 4), step: step };
   }
-  function openSettings(store, onChange, defaults) {
+  function openSettings(store, onChange, defaults, unit) {
     var back = document.createElement('div');
     back.className = 'backdrop km-setback';
-    back.innerHTML = '<div class="menu km-set" role="dialog" aria-label="Wildcards"></div>';
+    back.innerHTML = '<div class="menu km-set" role="dialog" aria-label="Mini Games"></div>';
     document.body.appendChild(back);
     var panel = back.firstChild;
     function seg(key, list) {
@@ -243,21 +401,19 @@
         return '<button type="button" class="btn" data-k="' + key + '" data-v="' + o[0] + '" aria-pressed="' + (String(store.set[key]) === String(o[0])) + '">' + o[1] + '</button>';
       }).join('') + '</div>';
     }
-    function row(label, control) { return '<div class="km-row"><span class="menu-label">' + label + '</span>' + control + '</div>'; }
+    function row(label, control, wide) { return '<div class="km-row' + (wide ? ' wide' : '') + '"><span class="menu-label">' + label + '</span>' + control + '</div>'; }
     function pool() {
       return '<div class="km-pool"><span class="menu-label">Games that can come up</span><div>' + games().map(function (id) {
         return '<button type="button" class="btn" data-game="' + id + '" aria-pressed="' + !store.set.off[id] + '">' + (GAMES[id].short || GAMES[id].name) + '</button>';
       }).join('') + '</div></div>';
     }
-    var STEPS = { bonus: 'points for winning a duel', pip: 'points for each dot on a die' };
+    var words = unit || UNIT;
+    var STEPS = { bonus: words.many + ' for winning', pip: words.many + ' for each dot on a die' };
     function render() {
-      var rows = row('Wildcards', seg('on', [[false, 'Off'], [true, 'On']])) +
-        row('When', seg('when', [['surprise', 'Surprise'], ['rounds', 'Every few rounds']])) +
-        (store.set.when === 'rounds'
-          ? row('After every', seg('every', [[1, '1 round'], [2, '2'], [3, '3']]))
-          : row('Per game', seg('wildCount', [[2, '2'], [3, '3'], [4, '4']]))) +
-        row('Duel winner', '<div data-step="bonus"></div>') +
-        (store.set.pip >= 1 ? row('Dice: each dot', '<div data-step="pip"></div>') : '');
+      var rows = row('Mini Games', seg('on', [[false, 'Off'], [true, 'On']])) +
+        row('Winner gets (' + words.many + ')', '<div data-step="bonus"></div>') +
+        row('One after every … rounds', seg('every', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]), true) +
+        (store.set.pip >= 1 ? row('Dice: each dot (' + words.many + ')', '<div data-step="pip"></div>') : '');
       panel.innerHTML = '<div class="km-rows">' + rows + '</div>' + pool() + '<button type="button" class="btn gold" data-close>Done</button>';
       Object.keys(STEPS).forEach(function (key) {
         var el = panel.querySelector('[data-step="' + key + '"]');
@@ -287,12 +443,18 @@
     render();
   }
 
-  // ---------- the shared host (Quiz Island, Grand Prix, RedPoint) ----------
+  // ---------- the shared host (Quiz Island, Grand Prix, RedPoint, Battle of Wits, Think Tank) ----------
+  /** The inside of the "Mini Game!" card, up to its buttons (Typhoon's own card uses it too). */
+  function offer(teams, sub, pic) {
+    var parade = pic ? '<div class="km-parade">' + teams.map(function (t) { return '<span class="km-mascot">' + pic(t.id) + '</span>'; }).join('') + '</div>' : '';
+    return '<div class="km-result">' + parade + '<div class="km-wild">Mini Game!</div><div class="km-none">' + esc(sub) + '</div>';
+  }
   /**
-   * A game marks what is due (round(), wildcard()) BEFORE it saves its turn, then calls show(): a card over the game,
-   * then the Wildcard. Only the one that matches set.when does anything. Nothing else in the game changes, so a reload only has to call show() again.
+   * A game calls round(n) when a round ends (BEFORE it saves its turn), then show(): a card over the game, then the
+   * Mini Game. Nothing else in the game changes, so a reload only has to call show() again.
    * cfg = { store() -> S.mini, save(), defaults, level, unit, teams() -> living teams, color(id), award(id, points),
-   *         after(), over?() -> the game has ended, wait?(fn) -> after the game's own banners, session }
+   *         after(), skipped?(), over?() -> the game has ended, wait?(fn) -> after the game's own banners, session,
+   *         words?: { one, many }, skin?, mascot?(teamId) -> svg }
    */
   function host(cfg) {
     var card = null, content = {}, ready = null;
@@ -301,64 +463,54 @@
     function removeCard() { if (card) card.remove(); card = null; }
     function ids() { return cfg.teams().map(function (t) { return t.id; }); }
     h.busy = function () { return !!(card || box); };
-    h.waiting = function () { var s = st(); return !!(s.active || s.wild || s.due); };
+    h.waiting = function () { var s = st(); return !!(s.active || s.due); };
     /** Round n has just ended. The same round is never counted twice (Undo, then playing it again). */
     h.round = function (n) {
       var s = st();
       if (due(n, s.set) && n !== s.lastRound) { s.due = true; s.lastRound = n; }
     };
-    /** Team `id` had an event that can hide a Wildcard. `left` = how many such events are still to come, this one
-     *  included: the chosen number of Wildcards is spread over them. */
-    h.wildcard = function (id, left, random) {
-      var s = st(), todo = s.set.wildCount - s.used;
-      if (!surprise(s.set) || s.wild || todo <= 0 || (random || Math.random)() >= todo / Math.max(1, left)) return false;
-      s.wild = id; s.used++;
-      return true;
-    };
     /** Undo: a card that has not been played is taken back with the move that caused it. */
     h.undone = function () {
       var s = st();
-      if (s.wild) { s.wild = null; s.used = Math.max(0, s.used - 1); }
       if (s.due) { s.due = false; s.lastRound = 0; }
       removeCard();
     };
     /** New Game. */
     h.stop = function () { removeCard(); close(); };
-    function drop() { var s = st(); if (s.wild) s.wild = null; else s.due = false; }
-    /** The card was skipped or switched off: the next one, or back to the game. */
+    /** The card was skipped or switched off: back to the game. */
     function pass() {
-      drop(); removeCard(); cfg.save();
-      if (h.waiting()) open(); else if (cfg.skipped) cfg.skipped();
+      st().due = false; removeCard(); cfg.save();
+      if (cfg.skipped) cfg.skipped();
     }
-    function start() {
-      var s = st(), living = ids(), by = s.wild && living.indexOf(s.wild) >= 0 ? s.wild : null;
-      if (!s.active) drop(); // saved with the new game
+    function begun() {
+      var s = st();
+      if (!s.active) s.due = false; // saved with the new game
       removeCard();
       api.start({
-        teams: cfg.teams(), order: turnOrder(living, by || living[0]), activeTeamId: by,
+        teams: cfg.teams(), order: ids(),
         level: cfg.level, classId: cfg.session && cfg.session.class, sessionId: cfg.session && cfg.session.sessionId,
         store: s, content: content, color: cfg.color, save: cfg.save,
+        unit: cfg.words, skin: cfg.skin, mascot: cfg.mascot,
         onAward: cfg.award,
-        onDone: function () { cfg.after(); cfg.save(); open(); }, // a card left waiting comes next
+        onDone: function () { cfg.after(); cfg.save(); open(); },
       });
     }
     function open() {
       var s = st();
       if (card || box) return;
-      if (s.active) { start(); return; }
-      if (cfg.over && cfg.over()) { if (s.wild || s.due) { s.wild = null; s.due = false; cfg.save(); } return; }
-      if (!s.wild && !s.due) return;
-      var wild = !!s.wild, t = wild ? cfg.teams().filter(function (x) { return x.id === s.wild; })[0] : null;
+      if (s.active) { begun(); return; }
+      if (cfg.over && cfg.over()) { if (s.due) { s.due = false; cfg.save(); } return; }
+      if (!s.due) return;
       card = document.createElement('div');
-      card.className = 'km km-offer';
+      card.className = 'km km-offer' + (cfg.skin ? ' km-' + cfg.skin : '');
       card.setAttribute('role', 'dialog');
-      card.setAttribute('aria-label', 'Wildcard');
-      card.innerHTML = '<div class="km-result">' + (t ? Kru.badge(t, cfg.color(t.id)) : '') + '<div class="km-wild">Wildcard!</div>' +
-        '<div class="km-none">A game for bonus points.</div>' +
-        '<button type="button" class="btn gold km-go" data-go>Start ▶</button><button type="button" class="btn ghost km-skip" data-skip>' + SKIP + '</button></div>';
+      card.setAttribute('aria-label', 'Mini Game');
+      card.innerHTML = scenery(cfg.skin) + offer(cfg.teams(), 'A game for bonus ' + (cfg.words || UNIT).many + '!', cfg.mascot) +
+        '<button type="button" class="btn gold km-go km-pulse" data-go>Start ▶</button><button type="button" class="btn ghost km-skip" data-skip>' + SKIP + '</button></div>';
       document.body.appendChild(card);
+      if (window.KruMiniFx) { window.KruMiniFx.play('open', cfg.skin); window.KruMiniFx.confetti(card, cfg.skin); }
       card.addEventListener('click', function (e) {
-        if (e.target.closest('[data-go]')) start();
+        if (e.target.closest('[data-go]')) begun();
         else if (e.target.closest('[data-skip]')) pass();
       });
     }
@@ -375,7 +527,7 @@
       });
       var row = document.createElement('div');
       row.className = 'menu-row km-menu';
-      row.innerHTML = '<button type="button" class="btn" data-wild></button>';
+      row.innerHTML = '<button type="button" class="btn" data-mini></button>';
       var mine = row.firstElementChild;
       panel.insertBefore(row, rows[0] || panel.querySelector('#menuClose'));
       rows.forEach(function (r) { while (r.firstElementChild) row.appendChild(r.firstElementChild); r.remove(); });
@@ -384,11 +536,11 @@
         openSettings(st(), function () {
           var s = st();
           cfg.save();
-          if (card && !s.active && !wanted(s.set, !!s.wild)) pass(); // switched off at its card
+          if (card && !s.active && !s.set.on) pass(); // switched off at its card
           h.refresh();
-        }, cfg.defaults);
+        }, cfg.defaults, cfg.words);
       });
-      h.refresh = function () { mine.textContent = 'Wildcards: ' + (st().set.on ? 'On' : 'Off'); };
+      h.refresh = function () { mine.textContent = 'Mini Games: ' + (st().set.on ? 'On' : 'Off'); };
     };
     h.refresh = function () {};
     /** For the Sheet's Notes column. */
@@ -399,9 +551,9 @@
   }
 
   var api = {
-    DEFAULTS: DEFAULTS, register: register, fix: fix, fresh: fresh, due: due, surprise: surprise, wanted: wanted, pickGame: pickGame,
-    turnOrder: turnOrder, games: games, notes: notes, begin: begin, act: act, award: award, load: load, start: start, close: close,
-    title: title, openSettings: openSettings, host: host, range: range,
+    DEFAULTS: DEFAULTS, register: register, fix: fix, fresh: fresh, due: due, pickGame: pickGame, shuffle: shuffle, amount: amount,
+    games: games, notes: notes, begin: begin, act: act, award: award, load: load, start: start, close: close,
+    title: title, seats: seats, offer: offer, openSettings: openSettings, host: host, range: range,
   };
   window.KruMini = api;
 })();

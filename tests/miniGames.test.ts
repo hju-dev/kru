@@ -3,10 +3,10 @@ import { createContext, runInContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import { mergeNotes } from '../src/lib/results'
 
-// Dec 2026: the shared Wildcard system (kru-mini.js).
+// Dec 2026: the shared Mini Game system (kru-mini.js).
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-interface Set_ { on: boolean; when: string; every: number; wildCount: number; bonus: number; pip: number }
+interface Set_ { on: boolean; every: number; bonus: number; pip: number }
 interface Active { game: string; order: string[] }
 interface Award { game: string; name: string; teamId: string; points: number }
 interface Store { set: Set_; active: Active | null; data: Record<string, unknown>; picked: Record<string, string[]>; awards: Award[]; last: string | null }
@@ -16,7 +16,6 @@ interface Mini {
   fresh(old: unknown, d?: Partial<Set_>): Store
   due(rounds: number, set: Set_): boolean
   pickGame(pool: string[], last: string | null, random: () => number, played?: string[]): string | null
-  turnOrder(ids: string[], next: string): string[]
   notes(a: Award[], label: (id: string) => string): string
   register(def: { id: string; name: string; setup: () => object | null; act: () => void }): void
   begin(req: Req, random?: () => number): boolean
@@ -29,33 +28,31 @@ function engine() {
   for (const f of ['kru-mini.js', 'kru-duels.js', 'kru-dice.js']) runInContext(read(`public/games/shared/${f}`), ctx)
   return ctx as unknown as { KruMini: Mini }
 }
-const plain = <T>(x: T) => JSON.parse(JSON.stringify(x)) as T
 
-describe('Wildcards: the shared rules', () => {
+describe('Mini Games: the shared rules', () => {
   const e = engine()
-  it('one comes after every 1, 2 or 3 rounds, only when switched on and set to rounds', () => {
-    const at = (every: number) => [1, 2, 3, 4, 5, 6].filter((r) => e.KruMini.due(r, { ...e.KruMini.fix({}).set, on: true, when: 'rounds', every }))
+  it('one comes after every chosen number of rounds, only when switched on; on and every round by default', () => {
+    const at = (every: number) => [1, 2, 3, 4, 5, 6].filter((r) => e.KruMini.due(r, { ...e.KruMini.fix({}).set, every }))
     expect([at(1), at(2), at(3)]).toEqual([[1, 2, 3, 4, 5, 6], [2, 4, 6], [3, 6]])
-    expect(e.KruMini.due(2, e.KruMini.fix({}).set)).toBe(false) // off by default
-    expect(e.KruMini.due(2, { ...e.KruMini.fix({}).set, on: true })).toBe(false) // surprise, not rounds
+    expect(e.KruMini.due(2, { ...e.KruMini.fix({}).set, on: false })).toBe(false)
+    expect([e.KruMini.fix({}).set.on, e.KruMini.fix({}).set.every]).toEqual([true, 1])
   })
-  it('two old switches become one, with When saying which was on', () => {
-    const from = (on: boolean, wildOn: boolean) => { const s = e.KruMini.fix({ set: { on, wildOn, every: 3 } }).set; return [s.on, s.when, s.every, 'wildOn' in s] }
-    expect(from(false, false)).toEqual([false, 'surprise', 3, false])
-    expect(from(true, false)).toEqual([true, 'rounds', 3, false])
-    expect(from(false, true)).toEqual([true, 'surprise', 3, false])
-    expect(from(true, true)).toEqual([true, 'surprise', 3, false])
-    expect(e.KruMini.fix({ set: { on: true, when: 'rounds' } }).set.when).toBe('rounds') // a new save is left alone
+  it('a game saved with the old "When" setting loads: after rounds, and a waiting surprise is played', () => {
+    const from = (set: Record<string, unknown>) => { const s = e.KruMini.fix({ set }).set as unknown as Record<string, unknown>; return [s.on, s.every, 'when' in s, 'wildOn' in s, 'wildCount' in s] }
+    expect(from({ on: true, when: 'surprise', every: 3, wildCount: 3 })).toEqual([true, 1, false, false, false])
+    expect(from({ on: true, when: 'rounds', every: 3, wildCount: 2 })).toEqual([true, 3, false, false, false])
+    expect(from({ on: true, wildOn: false, every: 3 })).toEqual([true, 3, false, false, false])
+    expect(from({ on: false, wildOn: true, every: 3 })).toEqual([true, 1, false, false, false])
+    expect(from({ on: false, when: 'surprise' })).toEqual([false, 1, false, false, false])
+    expect(e.KruMini.fix({ set: { on: true, every: 2 } }).set.every).toBe(2) // a new save is left alone
+    const waiting = e.KruMini.fix({ wild: 'a', used: 1 }) as unknown as Record<string, unknown>
+    expect([waiting.due, 'wild' in waiting, 'used' in waiting]).toEqual([true, false, false])
     expect(e.KruMini.fix({ last: { break: 'dice', wildcard: 'rps' } }).last).toBe('rps')
     expect(e.KruMini.fix({ last: 'dice' }).last).toBe('dice')
   })
   it('never picks the same game twice in a row when there is another', () => {
     for (const r of [0, 0.4, 0.99]) expect(e.KruMini.pickGame(['dice', 'other'], 'dice', () => r)).toBe('other')
     expect(e.KruMini.pickGame(['dice'], 'dice', () => 0)).toBe('dice')
-  })
-  it('teams take their turns from the one that is next', () => {
-    expect(plain(e.KruMini.turnOrder(['a', 'b', 'c'], 'b'))).toEqual(['b', 'c', 'a'])
-    expect(plain(e.KruMini.turnOrder(['a', 'b', 'c'], 'c'))).toEqual(['c', 'a', 'b'])
   })
   it('a new game keeps the settings and nothing else', () => {
     const old = e.KruMini.fix(undefined, { bonus: 20 })
@@ -66,15 +63,16 @@ describe('Wildcards: the shared rules', () => {
   it('writes one Notes line with every game, empty when nothing was won', () => {
     const a = (teamId: string, points: number, name = 'Dice Push Your Luck') => ({ game: 'x', name, teamId, points })
     expect(e.KruMini.notes([a('a', 20), a('c', 20), a('a', 30), a('b', 30, 'Lucky Draw')], (id) => 'T' + ({ a: 1, b: 2, c: 3 } as Record<string, number>)[id]))
-      .toBe('Wildcard: Dice, Lucky Draw (T1 +50, T3 +20, T2 +30)')
+      .toBe('Mini Games: Dice, Lucky Draw (T1 +50, T3 +20, T2 +30)')
     expect(e.KruMini.notes([], String)).toBe('')
   })
   it('the game summary joins typed notes and is never doubled', () => {
-    const s = 'Wildcard: Dice Push Your Luck (T1 +20)'
+    const s = 'Mini Games: Dice Push Your Luck (T1 +20)'
     expect(mergeNotes('', s)).toBe(s)
     expect(mergeNotes('Friday', s)).toBe('Friday · ' + s)
-    expect(mergeNotes('Friday · ' + s, 'Wildcard: Dice Push Your Luck (T1 +40)')).toBe('Friday · Wildcard: Dice Push Your Luck (T1 +40)')
-    expect(mergeNotes('Friday · Mini game: Dice Push Your Luck (T1 +5)', s)).toBe('Friday · ' + s) // a line saved before the merge
+    expect(mergeNotes('Friday · ' + s, 'Mini Games: Dice Push Your Luck (T1 +40)')).toBe('Friday · Mini Games: Dice Push Your Luck (T1 +40)')
+    expect(mergeNotes('Friday · Mini game: Dice Push Your Luck (T1 +5)', s)).toBe('Friday · ' + s) // lines saved before the names changed
+    expect(mergeNotes('Friday · Wildcard: Lucky Draw (T1 +5)', s)).toBe('Friday · ' + s)
     expect(mergeNotes('Friday', undefined)).toBe('Friday')
     expect(mergeNotes('x'.repeat(199), s)).toHaveLength(200)
   })

@@ -353,3 +353,44 @@ body {
 @media (prefers-reduced-motion: reduce) { .xstage *, .xstage::before, .xstage::after { animation: none !important; } .xs-flash { display: none; } }
 .xs-gym.live .xs-who.on, .xs-gym.live .xs-kind, .xs-ice.live .xs-kind { color: #d7263d; text-shadow: none; }
 .xs-ice.live .xs-title.big, .xs-ice.live .xs-clock, .xs-ice.live .xs-top { color: #0b2a4a; text-shadow: 0 3px 0 rgb(255 255 255 / 0.6); }
+
+/* ---------- Mini Games in Santa's colors (kru-mini.js, skin 'xmas'): night sky and snow, candy-cane cards ---------- */
+.km.km-xmas {
+  background: radial-gradient(ellipse at 50% -10%, #25603f 0%, #0b1d15 62%, #081510 100%);
+}
+.km.km-xmas .snow { position: absolute; z-index: 0; }
+.km.km-xmas .km-lights { position: absolute; left: 0; right: 0; top: 0; margin: 0; z-index: 1; }
+.km.km-xmas::before { /* snowdrifts along the bottom */
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0; height: 26px;
+  background: radial-gradient(60px 24px at 40px 26px, #eef6ff 98%, transparent) 0 0 / 110px 26px repeat-x;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.km.km-xmas .km-main,
+.km.km-xmas .km-side,
+.km.km-xmas > .km-result { position: relative; z-index: 2; }
+.km.km-xmas .km-title { color: #ffc94a; text-shadow: 0 3px 0 #7c1020; }
+.km.km-xmas .km-banner { background: #d7263d; color: #fff; border: 3px solid #fff; box-shadow: 0 0 0 3px #d7263d, 0 6px 0 rgb(0 0 0 / 0.35); }
+.km.km-xmas .km-wild { color: #fff; text-shadow: 0 4px 0 #d7263d, 0 8px 0 #7c1020, 0 0 26px #ffc94a; }
+.km.km-xmas .km-player,
+.km.km-xmas .km-hand,
+.km.km-xmas .km-seat,
+.km.km-xmas .km-slice,
+.km.km-xmas .km-pickteam { background: linear-gradient(#1f4c34, #143222); }
+.km.km-xmas .km-player,
+.km.km-xmas .km-hand,
+.km.km-xmas .km-score { border-top-color: #fff; border-top-width: 9px; } /* a cap of snow */
+.km.km-xmas .km-slice.lit,
+.km.km-xmas .km-slice.hit { background: #fff; }
+.km.km-xmas .km-rules li { border: 3px solid transparent; background: linear-gradient(#fbf7ef, #fbf7ef) padding-box, var(--cane) border-box; }
+.km.km-xmas .km-rules li::before { background: #d7263d; color: #fff; }
+.km.km-xmas .km-go.gold { background: #d7263d; border-color: #fff; color: #fff; }
+.km.km-xmas .km-pop-card { border-image: none; border-color: #d7263d; box-shadow: 0 0 0 5px #fff, 0 0 40px #ffc94a; }
+.km.km-xmas .km-pop.good .km-pop-card { border-color: #1d7a43; }
+.km.km-xmas .km-cell { background: #fbf7ef; color: #1d5b3a; border-color: #d7263d; }
+.km.km-xmas .km-odd:not(.lit) { background: #1f4c34; border-color: #9ad8ff; }
+.km.km-xmas .km-card-big { border-color: #d7263d; box-shadow: 0 0 0 5px #fff, 0 0 24px #ffc94a; }
+.km.km-xmas .km-rays { background: repeating-conic-gradient(#ffc94a 0 10deg, transparent 10deg 24deg); opacity: 0.22; }
+@media (prefers-reduced-motion: reduce) { .km.km-xmas .snow::before, .km.km-xmas .snow::after { animation: none; } }

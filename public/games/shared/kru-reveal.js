@@ -33,7 +33,7 @@
   // ---------- sound (the first tap unlocks it on iPhone) ----------
   var audio = null;
   function unlock() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
   }
   document.addEventListener('pointerdown', unlock, true);
@@ -71,7 +71,7 @@
     var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var choices = cfg.choices && cfg.choices.length ? cfg.choices : null, assign = {}, colors = {}, bags = {}, usedColors = {};
     if (!choices) { var picks = draw(teams.length, pool.length); teams.forEach(function (t, i) { assign[t.id] = picks[i]; }); }
-    /** Choice mode: a team's pick of Typical / Wildcard gives it a vehicle from that pool (no repeats until the pool is used up) in its own colour. */
+    /** Choice mode: a team's pick of Typical / Wacky gives it a vehicle from that pool (no repeats until the pool is used up) in its own colour. */
     function give(t, choice) {
       if (!bags[choice.id] || !bags[choice.id].length) bags[choice.id] = shuffle(choice.pool);
       var idx = bags[choice.id].shift(), col = pool[idx].color;

@@ -42,7 +42,7 @@
   function start(cfg) {
     var SETS = [], HIDDEN = [], INTRO = [], PROBLEMS = [], FINALS = [], teams = [];
     var S = null, timer = 0, audio = null;
-    var host = null; // Wildcards, only in a game that passes cfg.mini (shared/kru-mini.js); saved in S.mini
+    var host = null; // Mini Games, only in a game that passes cfg.mini (shared/kru-mini.js); saved in S.mini
     var theme = cfg.theme || 'arena';
     function fx(o) { if (window.KruFx) KruFx.show(o); else if (o.then) o.then(); }
     if (window.KruFx) KruFx.theme(theme);
@@ -110,7 +110,7 @@
 
     // ---------- sound (after a tap) ----------
     function unlockAudio() {
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
       try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
     }
     function tone(freqs, gap, dur) {
@@ -389,16 +389,14 @@
     }
     function players() { return teams.filter(function (t) { return !t.teacher; }); }
     function nextRound() { S.round++; S.phase = 'start'; save(); render(); }
-    /** From the results of a round to the next one: a Wildcard for a random team can come in between. */
+    /** From the results of a round to the next one: a Mini Game can come in between. */
     function between() {
       if (!host) { nextRound(); return; }
-      var done = S.round + 1, ids = players();
-      host.round(done);
-      if (ids.length) host.wildcard(ids[Math.floor(Math.random() * ids.length)].id, maxRounds() - done);
+      host.round(S.round + 1);
       save();
       if (host.waiting()) host.show(); else nextRound();
     }
-    /** A Wildcard or its card is over (or skipped): on to the round that was waiting. */
+    /** A Mini Game or its card is over (or skipped): on to the round that was waiting. */
     function miniDone() { render(); if (S.phase === 'result' && !host.waiting() && S.round + 1 < maxRounds()) nextRound(); }
     function color(t) { return COLORS[Math.max(0, teams.indexOf(t)) % COLORS.length]; }
     function renderStrip() {
@@ -612,7 +610,7 @@
         }
         render();
         if (S.running) runTick();
-        if (host) host.show(); // closed before or during a Wildcard
+        if (host) host.show(); // closed before or during a Mini Game
         var after = function () { S.introDone = true; save(); if (!set()) openSets(); };
         // a game with a title screen (cfg.titleScreen) opens on it, its slides behind RULES; the others open on the slides
         var opening = function () { return cfg.titleScreen ? KruTitle.run(Object.assign(cfg.titleScreen(), { slides: INTRO })) : KruIntro.show(INTRO, { title: cfg.title }); };

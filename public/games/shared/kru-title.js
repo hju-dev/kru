@@ -51,7 +51,7 @@
   function play(notes) {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
-      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      if (navigator.audioSession) navigator.audioSession.type = 'ambient';
       var audio = new AC(), end = 0;
       notes.forEach(function (n) {
         var t = audio.currentTime + n[3], o = audio.createOscillator(), g = audio.createGain();

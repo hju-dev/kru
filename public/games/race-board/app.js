@@ -132,7 +132,7 @@
   /** "Team 2 is up!" in a quick banner with its vehicle (never blocks a tap). */
   function upFlash() {
     var t = current();
-    if (!RACING || !window.KruFx || !t || S.finished.length >= racers.length) return;
+    if (!RACING || !window.KruFx || !t || raceOver()) return;
     KruFx.flash({ art: KruRacing.vehicle(rideIdx(t), color(t)), title: t.name + ' is up!', sub: KruRacing.name(rideIdx(t)), mood: 'good', wait: 1800 });
   }
 
@@ -145,28 +145,24 @@
   var Q = null; // the question on screen: { q, tier, ... }
 
   function save() { Kru.saveState(S); }
-  var host = null; // Wildcards (games/shared/kru-mini.js); the saved part is S.mini
-  // squares for a match, a cleared board and a duel; a die moves one square for every four dots, 5 squares at most
-  var MINI = { bonus: 3, every: 3, wildCount: 3, pip: 0.25, cap: 5 };
+  var host = null; // Mini Games (games/shared/kru-mini.js); the saved part is S.mini
+  // squares for winning a duel; a die moves one square for every four dots, 5 squares at most
+  var MINI = { bonus: 3, pip: 0.25, cap: 5 };
+  // Henry, Dec 2026: with 2 or 3 teams the race ends when only one team is still running (it takes the last place);
+  // with more teams it can be raced to the end (the podium shows once three are home)
+  function endsAt() { var n = racers.length; return n > 3 ? n : Math.max(1, n - 1); }
+  function raceOver() { return S.finished.length >= endsAt(); }
   /** Teams that can still move (everybody, once only one is left: a duel needs two). */
   function miniTeams() {
     var on = racers.filter(function (t) { return S.finished.indexOf(t.id) < 0; });
     return on.length > 1 ? on : racers;
   }
-  /** Wildcard points move the vehicle. It stops one square short of FINISH and sets off no squares. */
+  /** Mini Game points move the vehicle. It stops one square short of FINISH and sets off no squares. */
   function miniAward(id, n) {
     if (S.finished.indexOf(id) >= 0) return 0;
     var from = pos(id), to = Math.max(from, Math.min(FINISH - 1, from + n));
     if (to !== from) { setPos(id, to); renderTrack(); }
     return to - from;
-  }
-  function plain(n) { return n > 0 && n < FINISH && !SPECIAL[n] && n !== S.secret.trap && n !== S.secret.slide; }
-  /** A plain square that no team has crossed yet can hide a Wildcard; they are spread over all of them. */
-  function cross(id, n) {
-    if (!host || !plain(n) || S.passed[n]) return;
-    var left = range(FINISH).filter(function (x) { return plain(x) && !S.passed[x]; }).length;
-    S.passed[n] = 1;
-    host.wildcard(id, left);
   }
   function shuffle(a) {
     for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var x = a[j]; a[j] = a[k]; a[k] = x; }
@@ -194,7 +190,7 @@
 
   // ---------- sound (after a tap) ----------
   function unlockAudio() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
   }
   function tone(freqs, gap, dur) {
@@ -279,7 +275,7 @@
         '<i style="background:' + color(t) + '">' + Kru.teamNo(t) + '</i>' + (RACING ? '<span class="lgv">' + KruRacing.vehicle(rideIdx(t), color(t)) + '</span>' : '') + flags +
         (f >= 0 && f < 3 ? ' <b>' + ['1st', '2nd', '3rd'][f] + '</b>' : f >= 3 ? ' <b>done</b>' : '') + '</button>';
     }).join('');
-    var t = current(), done = S.finished.length >= racers.length;
+    var t = current(), done = raceOver();
     $('turn').innerHTML = done ? 'Race over!' : t ? '<span class="dot" style="background:' + color(t) + '"></span>TEAM ' + esc(Kru.teamNo(t)) : ''; // Nov 26: just "TEAM 2"
     $('ask').disabled = done || busy || !t;
   }
@@ -319,7 +315,7 @@
 
   // ---------- turns ----------
   function nextTurn() {
-    if (S.finished.length >= racers.length) { S.turn = 0; save(); renderTrack(); return; }
+    if (raceOver()) { S.turn = 0; save(); renderTrack(); return; }
     for (var k = 0; k < racers.length * 3; k++) {
       S.turn = (S.turn + 1) % racers.length;
       if (S.turn === 0 && host) host.round(++S.rounds);
@@ -331,7 +327,7 @@
     save();
     renderTrack();
     upFlash();
-    if (host) host.show(); // a break or a Wildcard is due
+    if (host) host.show(); // a break or a Mini Game is due
   }
   function setPos(id, n) {
     var before = points(id);
@@ -369,7 +365,6 @@
       if (dir > 0 && pos(id) >= FINISH) { dir = -1; bounced = true; wentBack = true; if (fxMove) { fxMove.back = true; fxMove.boost = false; } }
       if (boost && fxMove) fxMove.trail.push(pos(id));
       S.pos[id] = pos(id) + dir; n--; if (bounced) backBy++;
-      if (dir > 0) cross(id, pos(id));
       if (boost && dir > 0) zoom(k++); else tone([dir > 0 ? 520 + pos(id) * 6 : 300], 0, 0.08);
       renderTrack();
       setTimeout(step, 200);
@@ -383,8 +378,8 @@
       toast(t.name + ' finished ' + (['1st', '2nd', '3rd'][place] || '') + (place < 3 ? '! +' + BONUS[place] + ' bonus' : '!'));
       busy = false; nextTurn();
       fx('finish', { t: t.name, id: id, place: ['1st', '2nd', '3rd'][place] || 'the race' });
-      // 1st, 2nd and 3rd are decided (or everyone is home): the podium. Keep playing to race on.
-      if (S.finished.length === Math.min(3, racers.length)) { if (window.KruFx) KruFx.after(function () { KruEnd.show(); }); else setTimeout(function () { KruEnd.show(); }, 1600); }
+      // the places are decided: the podium. With more than three teams, keep playing to race on.
+      if (S.finished.length === Math.min(3, endsAt())) { if (window.KruFx) KruFx.after(function () { KruEnd.show(); }); else setTimeout(function () { KruEnd.show(); }, 1600); }
       return;
     }
     // the secret squares: only the first team to land there
@@ -495,6 +490,21 @@
   /** Landing on a 🎄 square: draw a Challenge card. The team just does it (no points). */
   function challenge(id) {
     var c = draw('challenge'), t = racer(id);
+    if (window.XmasStage) {
+      var on = racers.filter(function (o) { return S.finished.indexOf(o.id) < 0; }).map(function (o) { return o.id; });
+      var to = XmasStage.turnFor(S, id, on);
+      save();
+      if (to !== id && window.KruFx) {
+        busy = true;
+        KruFx.show({ art: 'gift', title: 'SANTA PASSES IT ON!', sub: t.name + ' already had one. ' + racer(to).name + ' takes this Challenge!', mood: 'magic', wait: 3200, then: function () { runChallenge(c, racer(to)); } });
+        return;
+      }
+      t = racer(to);
+    }
+    runChallenge(c, t);
+  }
+  function runChallenge(c, t) {
+    var id = t.id;
     // Nov 26: North Pole Grand Prix shows the challenge on its own themed screen (xmas-stage.js): Santa picks a student,
     // a timer Henry starts himself, then "Challenge complete"
     if (window.XmasStage) { busy = true; XmasStage.run({ kind: 'challenge', card: c, team: t, badge: Kru.badge(t, color(t)), picked: xpick(id), done: function () { busy = false; save(); nextTurn(); } }); return; }
@@ -587,7 +597,7 @@
 
   // ---------- undo: the whole board as it was before the last roll ----------
   function snapshot() {
-    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, rounds: S.rounds, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret }));
+    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, rounds: S.rounds, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret, xchal: S.xchal || [], xlast: S.xlast || null }));
   }
 
   // ---------- the question ----------
@@ -802,7 +812,7 @@
     var before = {};
     racers.forEach(function (t) { before[t.id] = points(t.id); });
     if (host) host.undone();
-    S.pos = L.pos; S.finished = L.finished; S.rounds = L.rounds || 0; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.last = null;
+    S.pos = L.pos; S.finished = L.finished; S.rounds = L.rounds || 0; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.xchal = L.xchal || []; S.xlast = L.xlast || null; S.last = null;
     racers.forEach(function (t) { var d = points(t.id) - before[t.id]; if (d) Kru.score(t.id, d, 'undo'); });
     save(); closeMenu(); renderTrack();
   });
@@ -812,7 +822,7 @@
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
     racers.forEach(function (t) { var p = points(t.id); if (p) Kru.score(t.id, -p, 'reset'); });
     if (host) host.stop();
-    S.mini = KruMini.fresh(S.mini, MINI); S.rounds = 0; S.passed = {};
+    S.mini = KruMini.fresh(S.mini, MINI); S.rounds = 0; S.xchal = []; S.xlast = null;
     S.pos = {}; S.finished = []; S.turn = 0; S.last = null; S.skip = {}; S.shield = {}; S.dbl = {}; S.mathsci = {}; S.secret = newSecret(); S.powers = {}; S.rides = {}; S.rcol = {};
     save(); closeMenu(); renderTrack(); startReveal(function () { upFlash(); });
   });
@@ -892,14 +902,15 @@
       S.xdeck = S.xdeck || {};
       S.mini = KruMini.fix(S.mini, MINI);
       S.rounds = S.rounds || 0;
-      S.passed = S.passed || {};
       host = KruMini.host({
         store: function () { return S.mini; }, save: save, defaults: MINI, session: session, level: session.level || QZ.level, unit: session.unit,
         teams: miniTeams, color: function (id) { return color(racer(id)); },
         wait: function (fn) { if (window.KruFx) KruFx.after(fn); else fn(); },
-        over: function () { return S.finished.length >= racers.length; },
+        over: raceOver,
+        words: { one: 'space', many: 'spaces' }, skin: c.christmas ? 'xmas' : '',
+        mascot: c.christmas && RACING ? function (id) { var t = racer(id); return KruRacing.vehicle(rideIdx(t), color(t)); } : null,
         award: miniAward,
-        after: function () { S.last = null; renderTrack(); }, // Undo never reaches back past a Wildcard
+        after: function () { S.last = null; renderTrack(); }, // Undo never reaches back past a Mini Game
       });
       host.menu($('menuClose').closest('.menu'), closeMenu);
       if (XMAS) ['challenge', 'forfeit'].forEach(function (k) {
@@ -908,7 +919,7 @@
       });
       renderTrack();
       INTRO = KruIntro.forLevel(c, QZ.level);
-      var begin = function () { startReveal(function () { renderTrack(); upFlash(); host.show(); }); }; // show(): closed before or during a Wildcard
+      var begin = function () { startReveal(function () { renderTrack(); upFlash(); host.show(); }); }; // show(): closed before or during a Mini Game
       // each Grand Prix opens on its own title screen (slides behind RULES)
       var opening = function () { var title = window.KruTitleGP || window.KruTitleNP; return title ? KruTitle.run(Object.assign(title(), { slides: INTRO })) : KruIntro.show(INTRO, { title: GAME_TITLE }); };
       if (!S.introDone) opening().then(function () { S.introDone = true; save(); begin(); }); else begin();

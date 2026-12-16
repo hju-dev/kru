@@ -52,6 +52,8 @@
     if (stream) return stop();
     $('msg').textContent = '';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('msg').textContent = 'This device can\'t use the microphone here.'; return; }
+    // the other games leave the phone in "ambient" (mix with Spotify); the microphone needs the normal setting back
+    try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {}
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (s) {
       stream = s;
       ctx = new (window.AudioContext || window.webkitAudioContext)();

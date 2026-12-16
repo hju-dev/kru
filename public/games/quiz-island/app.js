@@ -44,9 +44,9 @@
 
   var DECKS = [], POOL = {}, teams = [], players = [], INTRO = [];
   var S = null;
-  var host = null; // Wildcards (games/shared/kru-mini.js); the saved part is S.mini
+  var host = null; // Mini Games (games/shared/kru-mini.js); the saved part is S.mini
   // gold for a match, a cleared board and a duel; a die scores one gold for every four dots, 8 gold at most
-  var MINI = { bonus: 5, every: 2, wildCount: 3, pip: 0.25, cap: 8 };
+  var MINI = { bonus: 5, pip: 0.25, cap: 8 };
   var busy = false, left = 0, total = 0, running = false, endAt = 0, timer = 0, audio = null;
   var Q = null, shown = false, raid = false, who = '';
   var shownGold = {};
@@ -77,7 +77,7 @@
 
   // ---------- sound (after a tap) ----------
   function unlockAudio() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
   }
   function tone(freqs, gap, dur, type) {
@@ -397,12 +397,6 @@
     { title: 'THE KRAKEN RETURNS!', say: '"You again?! I have been HUNTING you!"' },
     { title: 'THE KRAKEN IS FURIOUS!', say: '"The last of the hunt! No more hiding, little sailors!"' },
   ];
-  /** Empty islands with nothing on them or under them: the Wildcards are spread over these. */
-  function plainLeft() {
-    var m = S.map;
-    var special = ['treasure', 'volcano', 'hurricane', 'tsunami', 'pirate', 'chest', 'seaMonster', 'beard', 'kidd', 'raid'];
-    return emptyCells().filter(function (x) { return !special.some(function (k) { return has(m[k] || [], x); }); }).length;
-  }
   function claimEmpty(id, c, step) {
     var t = tname(id), m = S.map;
     var nat = ['volcano', 'hurricane', 'tsunami'].filter(function (n) { return has(m[n], c); })[0];
@@ -432,7 +426,6 @@
       return;
     }
     var beard = has(m.beard, c), kidd = has(m.kidd, c), raidIsle = has(m.raid, c), chest = has(m.chest, c), gem = has(m.treasure, c);
-    if (host && !beard && !kidd && !raidIsle && !chest && !gem) host.wildcard(id, plainLeft());
     var worth = step.v + (beard || kidd ? BEARD : 0) + (chest ? CHEST : 0) + (gem ? GEM : 0);
     if (kidd) drop(m.kidd, c);
     if (raidIsle) { drop(m.raid, c); if (S.claim) S.claim.raidAfter = true; } // a free Pirate Raid after this claim
@@ -559,7 +552,7 @@
       if (advance()) return;
     }
     save(); render();
-    if (host) host.show(); // a break or a Wildcard is due
+    if (host) host.show(); // a break or a Mini Game is due
   }
   /** One step forward. Returns true when the game ended. */
   function advance() {
@@ -927,8 +920,9 @@
         store: function () { return S.mini; }, save: save, defaults: MINI, session: session, level: session.level || QZ.level, unit: session.unit,
         teams: function () { return players; }, color: color, wait: afterBanners,
         over: function () { return S.phase === 'done'; },
+        words: { one: 'gold', many: 'gold' },
         award: function (id, points, why) { addPts(id, points, why); render(); },
-        after: function () { S.hist = []; render(); }, // Undo never reaches back past a Wildcard
+        after: function () { S.hist = []; render(); }, // Undo never reaches back past a Mini Game
       });
       host.menu($('menuClose').closest('.menu'), closeMenu);
       S.tiersOff = S.tiersOff || {};
@@ -943,7 +937,7 @@
           if (!S.deck) openDecks();
           else if (S.choice) openChoice();
           else if (S.claim) prepStep();
-          if (S.mini.active || (!S.choice && !S.claim)) host.show(); // closed before or in the middle of a Wildcard
+          if (S.mini.active || (!S.choice && !S.claim)) host.show(); // closed before or in the middle of a Mini Game
         });
       };
       if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleQI(), { slides: INTRO })).then(afterIntro); else afterIntro();
