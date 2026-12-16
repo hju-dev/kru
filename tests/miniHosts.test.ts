@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createContext, runInContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 
-// Dec 2026: Wildcards in every quiz game with turns (Typhoon has its own tests).
+// Dec 2026: Mini Games in every quiz game with turns (Typhoon has its own tests).
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -17,13 +17,13 @@ function engine() {
 function setUp(set: Record<string, unknown> = {}) {
   const e = engine()
   const store = e.KruMini.fix(undefined, { bonus: 5 })
-  Object.assign(store.set, { on: true, when: 'surprise', every: 2, wildCount: 3 }, set)
+  Object.assign(store.set, { on: true, every: 2 }, set)
   return { e, store, host: e.KruMini.host({ store: () => store }) }
 }
 
 describe('the shared host', () => {
-  it('set to rounds, one is due every chosen number of rounds, and a round is never counted twice', () => {
-    const { store, host } = setUp({ when: 'rounds' })
+  it('one is due every chosen number of rounds, and a round is never counted twice', () => {
+    const { store, host } = setUp()
     host.round(1)
     expect(store.due).toBe(false)
     host.round(2)
@@ -32,44 +32,19 @@ describe('the shared host', () => {
     host.round(2)
     expect(store.due).toBe(false)
   })
-  it('the chosen number of Wildcards always turns up, one waiting at a time', () => {
-    const { store, host } = setUp()
-    let found = 0
-    for (let left = 10; left > 0; left--) {
-      if (host.wildcard('a', left, () => 0.999)) found++
-      store.wild = null // played
-    }
-    expect(found).toBe(3)
-    expect(store.used).toBe(3)
-    const again = setUp()
-    expect(again.host.wildcard('a', 1, () => 0)).toBe(true)
-    expect(again.host.wildcard('b', 1, () => 0)).toBe(false)
-  })
-  it('only the chosen timing does anything', () => {
-    const rounds = setUp({ when: 'rounds' })
-    expect(rounds.host.wildcard('a', 1, () => 0)).toBe(false)
-    const surprise = setUp()
-    surprise.host.round(2)
-    expect(surprise.store.due).toBe(false)
-  })
   it('nothing is due when switched off', () => {
     const { store, host } = setUp({ on: false })
     host.round(2)
-    expect(host.wildcard('a', 1, () => 0)).toBe(false)
     expect(host.waiting()).toBe(false)
-    expect(store.used).toBe(0)
+    expect(store.due).toBe(false)
   })
   it('Undo takes back a card that was not played', () => {
     const { store, host } = setUp()
-    host.wildcard('a', 1, () => 0)
+    host.round(2)
     host.undone()
-    expect([store.wild, store.used]).toEqual([null, 0])
-    const rounds = setUp({ when: 'rounds' })
-    rounds.host.round(2)
-    rounds.host.undone()
-    expect(rounds.store.due).toBe(false)
-    rounds.host.round(2) // played again after the Undo
-    expect(rounds.store.due).toBe(true)
+    expect(store.due).toBe(false)
+    host.round(2) // played again after the Undo
+    expect(store.due).toBe(true)
   })
   it('records what the game really gave, and caps a short track', () => {
     const e = engine()
@@ -78,7 +53,7 @@ describe('the shared host', () => {
     const asked: number[] = []
     const req: any = { order: ['a', 'b'], activeTeamId: 'a', store, content: {}, onAward: (_: string, n: number) => (asked.push(n), 2) }
     e.KruMini.begin(req, () => 0)
-    while (store.active.step === 'pick') e.KruMini.act(req, 'picked', 'S1', 0)
+    for (const action of ['players', 'rules', 'go']) e.KruMini.act(req, action, undefined, 0)
     for (let i = 0; i < 2; i++) e.KruMini.act(req, 'won', '0', 0)
     expect(asked).toEqual([5])
     expect(store.awards.map((a: any) => a.points)).toEqual([2])
@@ -96,7 +71,7 @@ describe('the games that have them', () => {
   it('load the shared scripts, the picker and the styles', () => {
     for (const g of PAGES) {
       const html = read(`public/games/${g}/index.html`)
-      for (const f of ['kru-mini.js', 'kru-duels.js', 'kru-dice.js', 'kru-mini.css', 'kru-picker.js', 'kru-picker.css', 'kru-menu.js'])
+      for (const f of ['kru-mini-fx.js', 'kru-mini.js', 'kru-duels.js', 'kru-dice.js', 'kru-mini.css', 'kru-picker.js', 'kru-picker.css', 'kru-menu.js'])
         expect(html, `${g} ${f}`).toContain(`/games/shared/${f}`)
     }
   })

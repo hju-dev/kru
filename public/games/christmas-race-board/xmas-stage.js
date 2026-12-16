@@ -35,7 +35,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function reduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function unlock() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
   }
   function tone(freqs, gap, dur, vol, type) {
@@ -153,5 +153,19 @@
     cardView();
   }
 
-  window.XmasStage = { run: run, close: close, secsOf: secsOf, CARDS: CARDS };
+  /** Who takes the Challenge (Henry, Dec 2026): no team gets a second one until every team still racing has had one,
+   *  and never twice in a row. The team that landed keeps it when it may; otherwise Santa passes it to one that may.
+   *  `state` = the game's save (xchal = who has had one this time round, xlast = who had the last one). */
+  function turnFor(state, id, ids, random) {
+    var had = (state.xchal || []).filter(function (x) { return ids.indexOf(x) >= 0; });
+    if (ids.every(function (x) { return had.indexOf(x) >= 0; })) had = [];
+    var may = ids.filter(function (x) { return had.indexOf(x) < 0 && (ids.length < 2 || x !== state.xlast); });
+    if (!may.length) may = ids.filter(function (x) { return had.indexOf(x) < 0; });
+    var to = may.indexOf(id) >= 0 ? id : may[Math.floor((random || Math.random)() * may.length)] || id;
+    state.xchal = had.concat([to]);
+    state.xlast = to;
+    return to;
+  }
+
+  window.XmasStage = { run: run, close: close, secsOf: secsOf, turnFor: turnFor, CARDS: CARDS };
 })();

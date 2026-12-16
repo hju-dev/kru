@@ -148,7 +148,7 @@
   // ---------- sound (End game is a tap, so the iPhone lets it play) ----------
   var audio = null;
   function unlock() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
   }
   function note(f, at, dur, vol, type) {

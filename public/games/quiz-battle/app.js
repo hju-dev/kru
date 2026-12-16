@@ -17,8 +17,8 @@
     titleScreen: function () { return window.KruTitleBW(); },
     title: 'Battle of Wits',
     logo: 'Battle of <b>Wits</b>',
-    // Wildcards between rounds: points for a duel and for each dot on a die
-    mini: { bonus: 3, every: 1, wildCount: 2, pip: 0.25, cap: 5 },
+    // Mini Games between rounds: points for a duel and for each dot on a die
+    mini: { bonus: 3, pip: 0.25, cap: 5 },
     chart: function (c) { return window.KruGraph(c); },
     load: function (session) {
       return Promise.all([contentReady, KruQuiz.unit(session), storiesReady, midtermReady, graphsReady]).then(function (both) {
