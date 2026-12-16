@@ -397,3 +397,7 @@ body {
 
 /* what a finished Challenge wins */
 .xs-prize { font: 800 18px/1.2 var(--display); color: #b0102a; }
+/* a Challenge card has three buttons: one row, and nothing taller than it needs to be */
+.xs-challenge .xs-btns { gap: 8px; flex-wrap: nowrap; }
+.xs-challenge .xs-card .xs-btn { padding-left: 14px; padding-right: 14px; font-size: 16px; }
+.xs-challenge .xs-who:empty { display: none; }

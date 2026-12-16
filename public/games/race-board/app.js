@@ -451,7 +451,7 @@
   function gift(id, p) {
     (S.secret.found = S.secret.found || []).push(p);
     save(); renderTrack();
-    pickPower(id, '🎁 Bonus power-up!', racer(id).name + ' found a hidden present. Pick a power-up to keep:', function () { busy = false; nextTurn(); });
+    pickPower(id, 'Bonus power-up!', racer(id).name + ' found a hidden present. Pick a power-up to keep:', function () { busy = false; nextTurn(); });
   }
   function pickPower(id, title, text, then) {
     busy = true;
@@ -591,7 +591,7 @@
           if (pos(id) === 0) { toast(t.name + ' is on START: no move back.'); busy = false; save(); nextTurn(); return; }
           roll(id, { n: 1, big: false, back: true }); // one ordinary back die, fair
         },
-        done: function () { pickPower(id, '🎁 Challenge complete!', t.name + ' wins a power-up. Pick one:', function () { busy = false; nextTurn(); }); } });
+        done: function () { pickPower(id, 'Challenge complete!', t.name + ' wins a power-up. Pick one:', function () { busy = false; nextTurn(); }); } });
       return;
     }
     card('🎄 Challenge: ' + c.title, c.text, function () { busy = false; nextTurn(); }, 'good');
