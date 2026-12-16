@@ -49,7 +49,7 @@
 html,
 body,
 #root {
-  height: 100%;
+  height: var(--app-h, 100%);
 }
 
 body {

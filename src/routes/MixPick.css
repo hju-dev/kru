@@ -1,6 +1,6 @@
 /* Mixed group pick list: every class, a header per class, tap students to add them. Phone (both ways) and laptop. */
 .mix {
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   display: flex;
   flex-direction: column;
   gap: 8px;
