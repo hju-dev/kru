@@ -6,6 +6,7 @@ import {
   displayTeams,
   groupByNumber,
   groupOf,
+  inMixClasses,
   resetGroup,
   setGroup,
   markPlayed,
@@ -117,17 +118,22 @@ describe('Mixed group (Christmas Race Board)', () => {
 })
 
 describe('the six ready-made Christmas groups', () => {
-  it('follow Henry’s student numbers, the same in every M class', () => {
+  it('follow Henry’s student numbers, the same in every class', () => {
     for (let g = 1; g <= 6; g++) {
-      expect([0, 6, 12, 18, 24].map((n) => groupByNumber('M.2/3', g + n))).toEqual([g, g, g, g, g])
+      expect([0, 6, 12, 18, 24].map((n) => groupByNumber('M.2/3P', g + n))).toEqual([g, g, g, g, g])
       expect(groupByNumber('M.1/2', g)).toBe(g)
     }
   })
 
-  it('leave out numbers above 30 and lists that are not an M class', () => {
+  it('use only Henry’s six classes', () => {
+    for (const c of ['M.1/2', 'M.1/3', 'M.2/2P', 'M.2/3P', 'M.3/2', 'M.3/3', '2/2P', 'm 2/3 p']) expect(inMixClasses(c)).toBe(true)
+    for (const c of ['M.2/2', 'M.2/3', 'M.3/2P', 'M.3/3P', 'M.2', 'M.3', 'M.1/1', 'Club']) expect(inMixClasses(c)).toBe(false)
+  })
+
+  it('leave out numbers above 30 and other classes', () => {
     expect(groupByNumber('M.1/2', 31)).toBe(0)
     expect(groupByNumber('M.1/2', 0)).toBe(0)
-    expect(groupByNumber('Club', 1)).toBe(0)
+    expect(groupByNumber('M.3/2P', 1)).toBe(0)
   })
 
   it('uses the number, not the internal id (two students sharing a number)', () => {

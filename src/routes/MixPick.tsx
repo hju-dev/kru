@@ -5,6 +5,7 @@ import {
   applyMix,
   GROUP_COUNT,
   groupOf,
+  inMixClasses,
   mixedSession,
   mixKey,
   MIXED_CLASS,
@@ -23,7 +24,7 @@ import './MixPick.css'
 import '../components/Christmas.css'
 
 /**
- * Mixed group (Christmas Race Board): one list of every class, with a header per class.
+ * Mixed group (Christmas Race Board): one list of the classes in MIX_CLASSES, with a header per class.
  * Tap one of the six ready-made groups (or pick by hand), untap anyone who is away; Next goes to the
  * normal team setup with only them. "Edit group" changes who is in a group for good (on this phone).
  */
@@ -53,7 +54,7 @@ export function MixPick() {
   const classes = useMemo(
     () =>
       (data?.classes ?? [])
-        .filter((c) => !c.archived)
+        .filter((c) => !c.archived && inMixClasses(c.name))
         .map((c) => ({ name: c.name, students: (data?.rosters[c.name] ?? []).filter((s) => s.active) }))
         .filter((c) => c.students.length > 0),
     [data],
@@ -61,7 +62,8 @@ export function MixPick() {
 
   // until Henry taps: the group already picked (when changing it), otherwise nobody
   const start = useMemo(() => new Set((session?.mix ?? []).map((m) => mixKey(m.class, m.sid))), [session?.mix])
-  const sel = picked ?? start
+  // an older unfinished setup may hold students from classes no longer in mixed groups: don't count them
+  const sel = picked ?? new Set([...start].filter((k) => inMixClasses(k.split('|')[0])))
   const q = query.trim().toLowerCase()
   const match = (s: { no: number; nick: string }) => !q || s.nick.toLowerCase().includes(q) || String(s.no) === q
 
