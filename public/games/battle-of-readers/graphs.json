@@ -1,0 +1,533 @@
+{
+ "about": "Battle of Readers graph set (Henry, Dec 16; replaces the Unit 7 L3 writing set \"Capital Punishment in Numbers\"). One graph per round, 5 questions about it, the graph stays on screen. Figures: Henry's Google Slides deck \"M.3 Unit 7 Lesson 3\"; the yearly trend and 1994/2026 from Gallup's October 2026 topline.",
+ "M.3": {
+  "name": "Graphs: Capital Punishment in Numbers",
+  "secs": 60,
+  "rounds": [
+   {
+    "chart": {
+     "type": "line",
+     "title": "Do Americans support the death penalty for murder?",
+     "source": "Source: Gallup polls, 1994 to 2026",
+     "unit": "%",
+     "x": [
+      1994,
+      2004,
+      2014,
+      2021,
+      2026
+     ],
+     "max": 100,
+     "series": [
+      {
+       "name": "Support",
+       "values": [
+        80,
+        64,
+        63,
+        54,
+        49
+       ]
+      },
+      {
+       "name": "Oppose",
+       "values": [
+        16,
+        31,
+        33,
+        43,
+        45
+       ]
+      }
+     ]
+    },
+    "questions": [
+     {
+      "q": "What percent supported the death penalty in 1994?",
+      "hint": "Write a short answer",
+      "answer": "80%",
+      "why": "Read the \"Support\" line above 1994."
+     },
+     {
+      "q": "How many points did support fall from 1994 to 2026?",
+      "hint": "Write a short answer",
+      "answer": "31 points",
+      "why": "80 − 49 = 31. A change between two percents is in \"points\"."
+     },
+     {
+      "q": "Describe the trend of the \"Oppose\" line.",
+      "hint": "Write one sentence",
+      "answer": "Opposition rose from 16% in 1994 to 45% in 2026.",
+      "why": "Check: rose (past tense), \"from … to …\" and both years."
+     },
+     {
+      "q": "What does the graph suggest about this issue?",
+      "choices": [
+       "Americans are now split almost in half",
+       "Almost everyone now opposes it",
+       "Opinions have not changed",
+       "Support is higher than in 1994"
+      ],
+      "answer": 0,
+      "why": "In 2026 the two lines are close: 49% and 45%."
+     },
+     {
+      "q": "Which idea can this graph NOT prove?",
+      "choices": [
+       "Support fell after 1994",
+       "The death penalty is wrong",
+       "Opposition grew over time",
+       "Most supported it in 1994"
+      ],
+      "answer": 1,
+      "why": "A poll shows what people think, not what is right."
+     }
+    ]
+   },
+   {
+    "chart": {
+     "type": "bar",
+     "title": "Who supports the death penalty? (USA, by age)",
+     "source": "Source: Gallup, November 2026",
+     "unit": "%",
+     "max": 100,
+     "bars": [
+      [
+       "18–29",
+       39
+      ],
+      [
+       "30–49",
+       49
+      ],
+      [
+       "50–64",
+       54
+      ],
+      [
+       "65+",
+       53
+      ]
+     ],
+     "axis": "Age group"
+    },
+    "questions": [
+     {
+      "q": "Which age group supports the death penalty the least?",
+      "hint": "Write a short answer",
+      "answer": "Ages 18–29 (39%)",
+      "why": "The shortest bar."
+     },
+     {
+      "q": "How many points higher is support at 50–64 than at 18–29?",
+      "hint": "Write a short answer",
+      "answer": "15 points",
+      "why": "54 − 39 = 15."
+     },
+     {
+      "q": "Finish: \"As people get older, support …\"",
+      "hint": "Finish the sentence",
+      "answer": "generally increases, then stays about the same.",
+      "why": "39 → 49 → 54, then 53."
+     },
+     {
+      "q": "If young people keep their views, what may happen?",
+      "choices": [
+       "Support will certainly rise",
+       "Support may keep falling",
+       "Old people will change",
+       "Nothing will ever change"
+      ],
+      "answer": 1,
+      "why": "\"May\" is right: it is a possibility, not a promise. People can change as they grow older."
+     },
+     {
+      "q": "What does this graph NOT tell us?",
+      "choices": [
+       "Which group supports it most",
+       "WHY young people think differently",
+       "Support at ages 30–49",
+       "That the groups differ"
+      ],
+      "answer": 1,
+      "why": "The graph gives numbers, not reasons."
+     }
+    ]
+   },
+   {
+    "chart": {
+     "type": "hbar",
+     "title": "Why do supporters support it? (top 4 reasons)",
+     "source": "Source: Gallup, October 2014. Only people who support it.",
+     "unit": "%",
+     "max": 40,
+     "bars": [
+      [
+       "An eye for an eye",
+       35
+      ],
+      [
+       "Saves taxpayers money",
+       14
+      ],
+      [
+       "They deserve it",
+       14
+      ],
+      [
+       "Stops other crimes",
+       6
+      ]
+     ]
+    },
+    "questions": [
+     {
+      "q": "What is the most common reason?",
+      "hint": "Write a short answer",
+      "answer": "An eye for an eye (35%)",
+      "why": "The longest bar."
+     },
+     {
+      "q": "About how many times bigger is \"an eye for an eye\" than \"stops other crimes\"?",
+      "hint": "Write a short answer",
+      "answer": "About 6 times",
+      "why": "35 ÷ 6 is almost 6."
+     },
+     {
+      "q": "What do supporters care about most?",
+      "choices": [
+       "Saving money",
+       "Stopping future crimes",
+       "Punishment to match the crime",
+       "Helping the criminal change"
+      ],
+      "answer": 2,
+      "why": "\"An eye for an eye\" means the punishment matches the crime."
+     },
+     {
+      "q": "Is \"an eye for an eye\" justice or revenge? Say why.",
+      "hint": "Write one sentence",
+      "answer": "Any clear opinion with \"because\".",
+      "why": "For example: It is revenge because it only hurts someone back."
+     },
+     {
+      "q": "Why should we be careful with this graph today?",
+      "choices": [
+       "It has no title",
+       "It is from 2014: views may differ",
+       "It adds up to over 100%",
+       "It only asked opponents"
+      ],
+      "answer": 1,
+      "why": "Always check the date. Gallup last asked this in 2014."
+     }
+    ]
+   },
+   {
+    "chart": {
+     "type": "bar",
+     "title": "Executions recorded around the world",
+     "source": "Source: Amnesty International, 2026. Does not include China.",
+     "unit": "",
+     "max": 3000,
+     "bars": [
+      [
+       "2024",
+       1518
+      ],
+      [
+       "2025",
+       2707
+      ]
+     ],
+     "axis": "Year"
+    },
+    "questions": [
+     {
+      "q": "How many executions were recorded in 2025?",
+      "hint": "Write a short answer",
+      "answer": "2,707",
+      "why": "Read the number above the 2025 bar."
+     },
+     {
+      "q": "About how much did the number grow from 2024 to 2025?",
+      "hint": "Write a short answer",
+      "answer": "About 1,200 (1,189)",
+      "why": "2,707 − 1,518 = 1,189."
+     },
+     {
+      "q": "Describe the change using a trend word.",
+      "hint": "Write one sentence",
+      "answer": "Recorded executions rose sharply from 1,518 in 2024 to 2,707 in 2025.",
+      "why": "\"Sharply\" means a big change in a short time."
+     },
+     {
+      "q": "More countries stopped. How can executions rise?",
+      "choices": [
+       "The graph must be wrong",
+       "A few countries executed far more",
+       "Every country added one",
+       "All of them started again"
+      ],
+      "answer": 1,
+      "why": "Fewer countries can still carry out more executions."
+     },
+     {
+      "q": "Why is the real world total probably higher?",
+      "choices": [
+       "The graph starts at zero",
+       "China is not included",
+       "Only two years are shown",
+       "Each case is counted twice"
+      ],
+      "answer": 1,
+      "why": "Read the note under the graph."
+     }
+    ]
+   },
+   {
+    "chart": {
+     "type": "pie",
+     "title": "Thailand poll: use the death penalty more strictly?",
+     "source": "Source: Nation Thailand, 2026",
+     "slices": [
+      [
+       "Yes, more strictly",
+       70.6
+      ],
+      [
+       "Did not say yes",
+       29.4
+      ]
+     ]
+    },
+    "questions": [
+     {
+      "q": "What percent said it should be used more strictly?",
+      "hint": "Write a short answer",
+      "answer": "70.6%",
+      "why": "The big part of the circle."
+     },
+     {
+      "q": "Which sentence matches the graph?",
+      "choices": [
+       "About half said yes",
+       "Fewer than 1 in 10 said yes",
+       "About 7 in 10 said yes",
+       "Everyone said yes"
+      ],
+      "answer": 2,
+      "why": "70.6% is about 7 in 10."
+     },
+     {
+      "q": "How could a SUPPORTER of the death penalty use this graph?",
+      "hint": "Write one sentence",
+      "answer": "Most people want it, so the law should follow the public.",
+      "why": "Use the number and say what it shows."
+     },
+     {
+      "q": "What must we know to trust this poll?",
+      "choices": [
+       "Who was asked, and how many",
+       "The color of the graph",
+       "The day of the week",
+       "Nothing: numbers are true"
+      ],
+      "answer": 0,
+      "why": "A small or one-sided group can give a different answer."
+     },
+     {
+      "q": "Most people want it. Does that make it just?",
+      "choices": [
+       "Yes, the majority is always right",
+       "No: popular is not always just",
+       "Yes, 70.6 is more than 50",
+       "Only if the graph is a circle"
+      ],
+      "answer": 1,
+      "why": "A popular idea can still be unfair."
+     }
+    ]
+   },
+   {
+    "chart": {
+     "type": "people",
+     "title": "USA since 1973: for every 8 people executed…",
+     "source": "Source: Death Penalty Information Center, 2026",
+     "groups": [
+      [
+       "8 executed",
+       8
+      ],
+      [
+       "1 found innocent and freed from death row",
+       1
+      ]
+     ]
+    },
+    "questions": [
+     {
+      "q": "For every 8 people executed, how many were later found innocent and freed?",
+      "hint": "Write a short answer",
+      "answer": "1",
+      "why": "Count the red figure."
+     },
+     {
+      "q": "If 40 people were executed, about how many would be freed, at the same rate?",
+      "hint": "Write a short answer",
+      "answer": "5",
+      "why": "40 ÷ 8 = 5."
+     },
+     {
+      "q": "What does this graph say about the justice system?",
+      "hint": "Write one sentence",
+      "answer": "It can make serious mistakes.",
+      "why": "Say what the fact shows. Do not just repeat the number."
+     },
+     {
+      "q": "How could a SUPPORTER answer this?",
+      "choices": [
+       "\"Mistakes do not exist.\"",
+       "\"The system found and fixed them.\"",
+       "\"Eight is smaller than one.\"",
+       "\"Punish innocent people.\""
+      ],
+      "answer": 1,
+      "why": "The same number can help both sides."
+     },
+     {
+      "q": "What does this graph NOT show?",
+      "choices": [
+       "That some were innocent",
+       "How many innocent were executed",
+       "The time period",
+       "Where the data is from"
+      ],
+      "answer": 1,
+      "why": "It shows people who were freed, not people who were executed by mistake."
+     }
+    ]
+   }
+  ],
+  "final": [
+   {
+    "chart": {
+     "type": "line",
+     "title": "Do Americans support the death penalty for murder?",
+     "source": "Source: Gallup polls, 1994 to 2026",
+     "unit": "%",
+     "x": [
+      1994,
+      2004,
+      2014,
+      2021,
+      2026
+     ],
+     "max": 100,
+     "series": [
+      {
+       "name": "Support",
+       "values": [
+        80,
+        64,
+        63,
+        54,
+        49
+       ]
+      },
+      {
+       "name": "Oppose",
+       "values": [
+        16,
+        31,
+        33,
+        43,
+        45
+       ]
+      }
+     ]
+    },
+    "q": "Write 3 sentences: (1) describe the graph with numbers, (2) say which side it helps more, (3) say what it does NOT prove.",
+    "answer": "Support fell from 80% to 49% (1994 to 2026). This helps opponents. However, it does not prove the death penalty is wrong.",
+    "why": "Check: numbers, a side, \"does not prove\"."
+   },
+   {
+    "chart": {
+     "type": "hbar",
+     "title": "Why do supporters support it? (top 4 reasons)",
+     "source": "Source: Gallup, October 2014. Only people who support it.",
+     "unit": "%",
+     "max": 40,
+     "bars": [
+      [
+       "An eye for an eye",
+       35
+      ],
+      [
+       "Saves taxpayers money",
+       14
+      ],
+      [
+       "They deserve it",
+       14
+      ],
+      [
+       "Stops other crimes",
+       6
+      ]
+     ]
+    },
+    "q": "Choose ONE reason on the graph. Explain how someone who is against the death penalty could answer it.",
+    "answer": "For \"stops other crimes\": research cannot show that the death penalty stops murder.",
+    "why": "Name the reason, then give a clear answer with \"because\"."
+   }
+  ],
+  "intro": [
+   {
+    "title": "Read the graph",
+    "text": [
+     "Each round has one graph and 5 questions.",
+     "The graph stays on the screen."
+    ],
+    "example": {
+     "rows": [
+      [
+       "📊 Look",
+       "title, numbers, source"
+      ],
+      [
+       "✍ Answer",
+       "one question at a time"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Think deeper",
+    "text": [
+     "What happened? What does it suggest?",
+     "What can the graph NOT prove?"
+    ],
+    "example": {
+     "chips": [
+      "numbers",
+      "trend",
+      "meaning",
+      "limits"
+     ]
+    }
+   },
+   {
+    "title": "One board per team",
+    "text": [
+     "Write the letter A to D, or a short answer.",
+     "Then we check the answers together."
+    ],
+    "example": {
+     "big": "1 board",
+     "tag": "work as a team"
+    }
+   }
+  ]
+ }
+}

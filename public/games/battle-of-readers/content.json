@@ -135,6 +135,7 @@
   },
   {
    "id": "detective",
+   "story": true,
    "icon": "🔍",
    "name": "Story Detective",
    "text": "Tell the class one more detail from the story: +1!",
@@ -142,6 +143,7 @@
   },
   {
    "id": "title",
+   "story": true,
    "icon": "📚",
    "name": "Remember the Title",
    "text": "Write the story’s title from memory: +1!",

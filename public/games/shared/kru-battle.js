@@ -87,7 +87,9 @@
 
     function save() { Kru.saveState(S); }
     function maxRounds() { return Math.min(rounds(), S.maxRounds || DEFAULT_ROUNDS); }
-    function finalItem() { return FINALS[S.finalIdx] || null; }
+    /** A set may bring its own final questions (the graph set); the others use the game's. */
+    function finals() { var s = set(); return s && s.final || FINALS; }
+    function finalItem() { return finals()[S.finalIdx] || null; }
     function pts(id) { return S.pts[id] || 0; }
     function set() { return SETS.filter(function (s) { return s.key === S.setKey; })[0] || null; }
     function count(s) { return s.rounds ? s.rounds.length : s.questions.length; }
@@ -177,7 +179,7 @@
     }
     /** After the planned rounds (3 by default): add a round, or go to the final question. */
     function openNext() {
-      var exhausted = S.round + 1 >= rounds(), fin = FINALS.length > 0;
+      var exhausted = S.round + 1 >= rounds(), fin = finals().length > 0;
       $('nextTitle').textContent = 'That was round ' + (S.round + 1) + '!';
       $('nextSub').textContent = exhausted ? 'There are no more rounds in this set.' : 'Play one more round, or finish with one very hard question.';
       $('nextAdd').hidden = exhausted;
@@ -186,8 +188,8 @@
     }
     function startFinal() {
       nextBack.hidden = true;
-      if (!FINALS.length) { KruEnd.show({ keepPlaying: function () { render(); } }); return; }
-      if (S.finalIdx == null || !FINALS[S.finalIdx]) S.finalIdx = Math.floor(Math.random() * FINALS.length);
+      if (!finals().length) { KruEnd.show({ keepPlaying: function () { render(); } }); return; }
+      if (S.finalIdx == null || !finals()[S.finalIdx]) S.finalIdx = Math.floor(Math.random() * finals().length);
       S.final = { marks: {}, done: false };
       S.phase = 'fstart'; S.peek = false; save(); render();
       fx({ art: 'trophy', title: 'FINAL QUESTION!', sub: 'One task. Very challenging. ' + FINAL_PTS + ' points!', mood: 'magic', sound: 'fanfare', wait: 2200 });
@@ -234,8 +236,8 @@
     /** Two hidden bonuses that fit this round's questions (not the same ones as last round). */
     function pickBonuses() {
       var qs = roundQs(), hasShort = qs.some(function (x) { return !Array.isArray(x.choices); }), hasChoice = qs.some(function (x) { return Array.isArray(x.choices); });
-      var ok = HIDDEN.filter(function (b) { return (!b.needs || (b.needs === 'short' && hasShort) || (b.needs === 'choice' && hasChoice)) && (S.lastBonus || []).indexOf(b.id) < 0; });
-      if (ok.length < 2) ok = HIDDEN.slice();
+      var ok = HIDDEN.filter(function (b) { return (!b.story || !!reading()) && (!b.needs || (b.needs === 'short' && hasShort) || (b.needs === 'choice' && hasChoice)) && (S.lastBonus || []).indexOf(b.id) < 0; });
+      if (ok.length < 2) ok = HIDDEN.filter(function (b) { return !b.story || !!reading(); });
       var pick = shuffle(ok.slice()).slice(0, 2);
       S.lastBonus = pick.map(function (b) { return b.id; });
       var letters = qs.map(rightText).map(function (t) { return (t.match(/[A-Za-z]/) || [''])[0].toUpperCase(); }).filter(Boolean);
@@ -260,6 +262,12 @@
       if (Array.isArray(x.choices)) return '<span class="kbt-letter">' + 'ABCD'.charAt(x.answer) + '</span> ' + esc(x.choices[x.answer]);
       return esc(x.answer);
     }
+    /** A question with a chart (cfg.chart): the graph on the left, the text on the right. */
+    function framed(x, html) {
+      if (!x || !x.chart || !cfg.chart) return html;
+      main.classList.add('has-graph');
+      return '<div class="kbt-graph"><figure>' + cfg.chart(x.chart) + '</figure><div class="kbt-gq">' + html + '</div></div>';
+    }
     function render() {
       var s = set(), ph = S.phase, st = $('kbtStage'), ct = $('kbtControls'), where = $('kbtWhere');
       main.className = 'game kbt ph-' + ph;
@@ -281,7 +289,7 @@
       } else if (ph === 'ask' || ph === 'gap') {
         var x = q();
         where.textContent = roundLabel + ' · Question ' + (S.qi + 1) + '/' + qs.length;
-        st.innerHTML = (cfg.question ? cfg.question(x, { esc: esc }) : defaultQuestion(x)) +
+        st.innerHTML = framed(x, cfg.question ? cfg.question(x, { esc: esc }) : defaultQuestion(x)) +
           (ph === 'gap' ? '<div class="kbt-gapbox"><span>⏱ Time’s up! Next question in</span><b id="kbtGap">3</b></div>' : '') +
           (S.peek && reading() ? '<div class="kbt-peek">' + storyHtml(reading()) + '</div>' : '');
         ct.innerHTML = '<span class="digits" id="kbtDigits"></span><div class="progress"><i id="kbtFill"></i></div>' +
@@ -296,11 +304,11 @@
       } else if (ph === 'review') {
         var r = qs[S.rev];
         where.textContent = roundLabel + ' · Answer ' + (S.rev + 1) + '/' + qs.length;
-        st.innerHTML = '<div class="kbt-rq' + (r.quote ? '' : ' kbt-mat') + '"><span class="kbt-n">' + (S.rev + 1) + '</span>' + esc(r.q) + (r.quote ? ' <i class="kbt-rquote">' + esc(r.quote) + '</i>' : '') + '</div>' +
+        st.innerHTML = framed(r, '<div class="kbt-rq' + (r.quote ? '' : ' kbt-mat') + '"><span class="kbt-n">' + (S.rev + 1) + '</span>' + esc(r.q) + (r.quote ? ' <i class="kbt-rquote">' + esc(r.quote) + '</i>' : '') + '</div>' +
           '<div class="kbt-ans">✓ ' + (cfg.answer ? cfg.answer(r, { esc: esc }) : defaultAnswer(r)) + '</div>' +
           (r.why ? '<div class="kbt-why">💡 ' + esc(r.why) + '</div>' : '') +
           (r.read_aloud ? '<div class="kbt-why">🔊 ' + esc(r.read_aloud) + '</div>' : '') + // a lesson pack's read-aloud sentence
-          '<div class="kbt-mark">Mark your answer: ✓ or ✗</div>';
+          '<div class="kbt-mark">Mark your answer: ✓ or ✗</div>');
         ct.innerHTML = '<button class="btn" data-do="back"' + (S.rev ? '' : ' disabled') + '>◀ Back</button><span class="grow"></span>' +
           (S.rev + 1 < qs.length ? '<button class="btn gold big" data-do="fwd">Next answer ▶</button>' : '<button class="btn gold big" data-do="bonus">Hidden bonuses! ▶</button>');
         fit();
@@ -337,7 +345,7 @@
       } else if (ph === 'fask') {
         var fx0 = finalItem();
         where.textContent = '🏆 Final question';
-        st.innerHTML = (cfg.question ? cfg.question(fx0, { esc: esc }) : defaultQuestion(fx0)) +
+        st.innerHTML = framed(fx0, cfg.question ? cfg.question(fx0, { esc: esc }) : defaultQuestion(fx0)) +
           (S.peek && reading() ? '<div class="kbt-peek">' + storyHtml(reading()) + '</div>' : '');
         ct.innerHTML = '<span class="digits" id="kbtDigits"></span><div class="progress"><i id="kbtFill"></i></div>' +
           (reading() ? '<button class="btn" data-do="peek" aria-pressed="' + !!S.peek + '">📖 Story</button>' : '') +
@@ -347,9 +355,9 @@
       } else if (ph === 'freview') {
         var f = finalItem(), done = S.final.done;
         where.textContent = '🏆 Final question · Answer';
-        st.innerHTML = '<div class="kbt-rq' + (f.quote ? '' : ' kbt-mat') + '"><span class="kbt-n">🏆</span>' + esc(f.q) + (f.quote ? ' <i class="kbt-rquote">' + esc(f.quote) + '</i>' : '') + '</div>' +
+        st.innerHTML = framed(f, '<div class="kbt-rq' + (f.quote ? '' : ' kbt-mat') + '"><span class="kbt-n">🏆</span>' + esc(f.q) + (f.quote ? ' <i class="kbt-rquote">' + esc(f.quote) + '</i>' : '') + '</div>' +
           '<div class="kbt-ans">✓ ' + (cfg.answer ? cfg.answer(f, { esc: esc }) : defaultAnswer(f)) + '</div>' +
-          (f.why ? '<div class="kbt-why">💡 ' + esc(f.why) + '</div>' : '');
+          (f.why ? '<div class="kbt-why">💡 ' + esc(f.why) + '</div>' : ''));
         // Nov 26: the team buttons sit in the bottom row (with 5+ teams they were pushed off the stage and could not be tapped)
         var many = players().length > 6;
         ct.innerHTML = '<div class="kbt-fteams' + (many ? ' many' : '') + '"><span class="kbt-ftip">' + (done ? 'Points added.' : 'Right? +' + FINAL_PTS) + '</span>' + players().map(function (t) {
@@ -404,9 +412,11 @@
     function fit() {
       var st = $('kbtStage'), el = st.querySelector('.kbt-q, .kbt-rq');
       if (!el) return;
-      var over = function () { return st.scrollHeight > st.clientHeight + 1; };
+      var column = st.querySelector('.kbt-gq'); // beside a graph the text has its own, narrower column
+      var over = function () { var box = column || st; return box.scrollHeight > box.clientHeight + 1; };
       // [element, start size, smallest]: the question shrinks to 26 first, then the rest, then the question again
       var parts = [[el, 34, 26], [st.querySelector('.kbt-choices'), 26, 18], [st.querySelector('.kbt-quote'), 28, 18], [st.querySelector('.kbt-ans'), 34, 22], [st.querySelector('.kbt-why'), 20, 16], [st.querySelector('.kbt-hint'), 20, 16], [el, 26, 18]];
+      if (column) parts.forEach(function (p) { p[1] = Math.min(p[1], 24); p[2] = Math.min(p[2], 16); });
       parts.forEach(function (p) { if (p[0]) p[0].style.fontSize = p[1] + 'px'; });
       parts.forEach(function (p) {
         if (!p[0]) return;
@@ -483,13 +493,14 @@
     }
 
     // ---------- sets ----------
+    function orderFor(s) { return s.keepOrder ? range(count(s)) : shuffle(range(count(s))); }
     function openSets() {
       var groups = {};
       SETS.forEach(function (s) { (groups[s.group || ''] = groups[s.group || ''] || []).push(s); });
       $('sets').innerHTML = Object.keys(groups).map(function (g) {
         return (g ? '<h3>' + esc(g) + '</h3>' : '') + groups[g].map(function (s) {
           var n = s.rounds ? s.rounds.length : Math.ceil(s.questions.length / ROUND);
-          return '<button class="btn" data-set="' + esc(s.key) + '"><b>' + esc(s.name) + '</b><br /><small>' + (s.rounds ? n + ' stories · ' : s.questions.length + ' questions · ') + n + ' round' + (n > 1 ? 's' : '') + '</small></button>';
+          return '<button class="btn" data-set="' + esc(s.key) + '"><b>' + esc(s.name) + '</b><br /><small>' + (s.rounds ? n + (s.group === 'Graphs' ? ' graphs · ' : ' stories · ') : s.questions.length + ' questions · ') + n + ' round' + (n > 1 ? 's' : '') + '</small></button>';
         }).join('');
       }).join('') + (cfg.noSheetNote ? '' : '');
       if (PROBLEMS.length) {
@@ -504,7 +515,7 @@
       var b = e.target.closest('[data-set]');
       if (!b) return;
       S.setKey = b.dataset.set; S.setName = set().name;
-      S.order = shuffle(range(count(set()))); S.round = 0; S.phase = 'start'; S.running = false; S.roundPts = {};
+      S.order = orderFor(set()); if (set().secs) S.secs = set().secs; S.round = 0; S.phase = 'start'; S.running = false; S.roundPts = {};
       if (host) S.mini.lastRound = 0;
       save(); $('setsBack').hidden = true; render();
     });
@@ -576,7 +587,7 @@
         else S = { v: 2, level: session.level, setKey: null, order: [], round: 0, phase: 'start', qi: 0, rev: 0, flipped: [], bonus: [], tally: {}, roundPts: {}, pts: {}, secs: 30, running: false, left: 0, total: 0, endAt: 0 };
         // the set picked before the team builder: start with it (no set menu)
         var pre = session.setKey ? SETS.filter(function (x) { return x.key === session.setKey; })[0] : null;
-        if (pre && S.setKey === null && S.order.length === 0) { S.setKey = pre.key; S.setName = pre.name; S.order = shuffle(range(count(pre))); }
+        if (pre && S.setKey === null && S.order.length === 0) { S.setKey = pre.key; S.setName = pre.name; S.order = orderFor(pre); if (pre.secs) S.secs = pre.secs; }
         S.maxRounds = S.maxRounds || DEFAULT_ROUNDS; S.finalSecs = KruMenu.snap(S.finalSecs || FINAL_SECS, 30, 300);
         S.secs = KruMenu.snap(S.secs); if (S.readSecs) S.readSecs = KruMenu.snap(S.readSecs); // whole 10-second steps
         if (cfg.mini && window.KruMini) {

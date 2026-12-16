@@ -106,6 +106,7 @@ describe('each title screen has its own scene', () => {
     { slug: 'fortress', fn: 'KruTitleRP', art: 'art.js', skin: 'rp', name: 'Point' },
     { slug: 'typhoon', fn: 'KruTitleTY', art: 'art.js', skin: 'ty', name: 'phoon' },
     { slug: 'quiz-battle', fn: 'KruTitleBW', art: '', skin: 'bw', name: 'Wits' },
+    { slug: 'battle-of-readers', fn: 'KruTitleBR', art: '', skin: 'br', name: 'Readers' },
     { slug: 'think-tank-showdown', fn: 'KruTitleTT', art: '', skin: 'tt', name: 'Showdown' },
     { slug: 'word-rush', fn: 'KruTitleWR', art: '', skin: 'wr', name: 'Word Rush' },
     { slug: 'compare-plinko', fn: 'KruTitlePK', art: '', skin: 'pk', name: 'Plinko' },
@@ -115,7 +116,7 @@ describe('each title screen has its own scene', () => {
       const dir = `public/games/${g.slug}`
       const html = read(`${dir}/index.html`)
       for (const f of ['/games/shared/kru-title.js', '/games/shared/kru-title.css', '"title.js"', '"title.css"']) expect(html, f).toContain(f)
-      expect(read(`${dir === 'public/games/christmas-race-board' ? 'public/games/race-board' : dir}/app.js`)).toContain(g.fn === 'KruTitleGP' || g.fn === 'KruTitleNP' ? `window.${g.fn}` : `window.${g.fn}(`)
+      expect(read(`${dir === 'public/games/christmas-race-board' ? 'public/games/race-board' : dir}/app.js`)).toContain(g.fn === 'KruTitleGP' || g.fn === 'KruTitleNP' ? `window.${g.fn}` : `window.${g.fn}${g.fn === 'KruTitleBR' ? ',' : '('}`)
 
       const win: Record<string, unknown> = {}
       const context = { window: win, document: { documentElement: { style: { setProperty() {} } } }, navigator: {}, Math, encodeURIComponent }
@@ -135,10 +136,9 @@ describe('each title screen has its own scene', () => {
   }
 })
 
-describe('Battle of Readers keeps its slides', () => {
-  it('only a game that gives the Battle engine a title screen gets one', () => {
+describe('the Battle games', () => {
+  it('both give the engine a title screen', () => {
     expect(read('public/games/shared/kru-battle.js')).toContain('cfg.titleScreen ? KruTitle.run(')
-    expect(read('public/games/quiz-battle/app.js')).toContain('titleScreen:')
-    expect(read('public/games/battle-of-readers/app.js')).not.toContain('titleScreen')
+    for (const slug of ['quiz-battle', 'battle-of-readers']) expect(read(`public/games/${slug}/app.js`)).toContain('titleScreen:')
   })
 })

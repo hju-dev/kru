@@ -5,7 +5,7 @@ import type { Mode } from './session'
 /** Library sections: A-Z, with Tools last (Henry). Colours match the theme. */
 export type SectionId = 'quizzes' | 'reading' | 'speaking' | 'writing' | 'tools'
 export const SECTIONS: { id: SectionId; title: string; color: string }[] = [
-  { id: 'quizzes', title: 'Quizzes', color: '#9b7bff' },
+  { id: 'quizzes', title: 'Games', color: '#9b7bff' },
   { id: 'reading', title: 'Reading', color: '#4cc9f0' },
   { id: 'speaking', title: 'Speaking', color: '#ff6b6b' },
   { id: 'writing', title: 'Writing', color: '#2ec4b6' },

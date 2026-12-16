@@ -1,0 +1,17 @@
+/* Battle of Readers title screen (title.js): a lamp-lit library. */
+.kt-br { background: radial-gradient(ellipse at 50% 85%, #8a4a3a, #4a2226 55%, #2a1114); }
+.kt-br .kt-title { font-size: 38px; line-height: 1.4; }
+.kt-br .kt-title b { color: #f2c14e; }
+.brt-desk { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
+.brt-open { position: relative; height: 100%; max-height: 200px; aspect-ratio: 260 / 200; }
+.brt-book { position: absolute; left: 0; bottom: 0; width: 100%; transform-origin: 50% 100%; animation: brt-open 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.2s backwards; }
+.brt-bars { position: absolute; left: 0; right: 0; bottom: 34%; display: flex; justify-content: center; align-items: flex-end; gap: 12px; }
+.brt-bars i { width: 30px; border-radius: 6px 6px 0 0; border: 3px solid #2a1114; border-bottom: 0; background: #2ec4b6; transform-origin: bottom; animation: brt-grow 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) backwards; }
+.brt-bars i:nth-child(2) { background: #f2c14e; }
+.brt-bars i:nth-child(3) { background: #ff6b6b; }
+.brt-lens { position: absolute; width: 30%; right: 2%; top: 8%; animation: brt-sweep 1.1s ease-in-out 1.7s backwards; }
+@keyframes brt-open { from { transform: scaleX(0.08); } }
+@keyframes brt-grow { from { transform: scaleY(0); } }
+@keyframes brt-sweep { from { transform: translate(-190px, 30px) rotate(-30deg); opacity: 0; } }
+body.kt-on #kbtToFinal, body.kt-on #kbtSet, body.kt-on #kbtRestartRound, body.kt-on #howTo { display: none; }
+@media (prefers-reduced-motion: reduce) { .brt-book, .brt-bars i, .brt-lens { animation: none; } }
