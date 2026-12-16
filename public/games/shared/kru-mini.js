@@ -181,6 +181,7 @@
     } else if (action === 'real' && a.practice) {
       var real = JSON.parse(a.pre);
       real.step = 'play';
+      real.ev = a.ev; // pop-ups keep counting, so the first real one is not taken for an old one
       req.store.active = a = real;
       if (g.start) g.start(a, ctx, req);
     } else if (a.step === 'play' && !a.practiceDone) {

@@ -167,6 +167,15 @@ describe('Three-in-a-Row: a tic-tac-toe knockout', () => {
       expect([active(g).step, active(g).winners.length], String(n)).toEqual(['result', 1])
     }
   })
+  it('the first pop-up of the real game still shows after a practice', () => {
+    const g = game('three')
+    tap(g, 'players'); tap(g, 'rules'); tap(g, 'practice')
+    win(g)
+    const last = active(g).ev.n
+    tap(g, 'real')
+    win(g)
+    expect(active(g).ev.n).toBeGreaterThan(last)
+  })
   it('a practice round scores nothing and the real game starts clean', () => {
     const g = game('three', 3)
     tap(g, 'players'); tap(g, 'rules'); tap(g, 'practice')
