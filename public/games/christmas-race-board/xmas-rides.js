@@ -1,8 +1,8 @@
 /* North Pole Grand Prix (the old Christmas Dash, Henry Nov 25): the winter version of the racing theme. It gives
    Race Board's code (race-board/app.js) the same API as race-board/racing.js, so both games play the same:
-   ten winter rides (one per team, in the team's colour), Christmas puns for the pop-ups, Christmas versions of the
+   four animated winter rides (a team's colour is painted on its ride; with more than four teams a ride comes back in another colour), Christmas puns for the pop-ups, Christmas versions of the
    12 chance cards and the two secret squares (same effects), and the overtaking scene on a snowy road.
-   window.KruRacing = { count, name(i), vehicle(i, color), overtake(...), POOLS, ENC, CHANCE, SECRET, PREFIX, OVERTAKE }. */
+   window.KruRacing = { count, SET, CHOICES, palette, upgrade(rides, rcol), name(i), vehicle(i, color), overtake(...), POOLS, ENC, CHANCE, SECRET, PREFIX, OVERTAKE }. */
 (function () {
   'use strict';
   function shade(hex, amt) {
@@ -15,28 +15,111 @@
   var INK = '#1b2a3a', WOOD = '#8b5a2b', GOLD = '#e0b13c', SNOW = '#f7fbff', SKIN = '#ffd6b8', GLASS = '#cfe9ff';
   function wrap(inner) { return '<svg viewBox="0 0 160 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="' + INK + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' + inner + '</g></svg>'; }
   function wheel(cx, cy, r) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#2a2a32"/><circle cx="' + cx + '" cy="' + cy + '" r="' + Math.round(r * 0.45) + '" fill="#d8dde6" stroke-width="2"/>'; }
-  var NAMES = ["Santa's sleigh", 'Reindeer sled', 'Snowmobile', 'Gingerbread van', 'Snowman on skis', 'Penguin toboggan', 'Elf skateboard', 'Polar bear sled', 'Toy train', 'Cocoa mug truck'];
+  var NAMES = ["Santa's sleigh", 'Turbo snowmobile', 'Snowman on skis', 'Polar bear & penguin toboggan'];
+  // Fine lines (faces, beard, texture) use .xr-fine; small pieces on the board hide the ones that only add noise.
+  // Moving parts carry an xr- class; the loops are in christmas.css (off with Reduce Motion).
+  function fine(inner, w) { return '<g stroke-width="' + (w || 1.4) + '">' + inner + '</g>'; }
+  function dot(cx, cy, r, fill, more) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + fill + '" stroke="none"' + (more || '') + '/>'; }
+  function eye(cx, cy, r) {
+    return '<g class="xr-blink"><ellipse cx="' + cx + '" cy="' + cy + '" rx="' + r + '" ry="' + (r * 1.15).toFixed(1) + '" fill="#fff" stroke-width="1.3"/>' +
+      dot(cx + r * 0.25, cy + r * 0.15, (r * 0.62).toFixed(1), INK) + dot(cx + r * 0.5, cy - r * 0.3, (r * 0.24).toFixed(1), '#fff') + '</g>';
+  }
+  function spray(x, y) { return '<g class="xr-puff" stroke="none" fill="#fff">' + dot(x, y, 3.5, '#fff') + dot(x + 6, y + 3, 2.5, '#fff') + dot(x - 3, y + 4, 2, '#fff') + '</g>'; }
+  function thick(d, color, w) { return '<path d="' + d + '" fill="none" stroke-width="' + (w + 3) + '"/><path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + w + '"/>'; }
+  var RED = '#e63946', FUR = '#a8683c', TAN = '#e9c39a', POLE = '#39ff14';
+
   var ART = [
-    // 0 Santa's sleigh (a big sack of presents at the back)
-    function (c) { return wrap('<path d="M16 76L132 76Q152 76 150 58" fill="none" stroke="' + GOLD + '" stroke-width="5"/><path d="M44 66V76M112 66V76" fill="none"/><path d="M22 50L122 50Q134 50 136 36L150 36Q152 58 132 67L36 67Q20 65 22 50Z" fill="' + c + '"/><path d="M24 52Q16 28 36 22L52 22Q72 28 64 52Z" fill="' + WOOD + '"/><rect x="26" y="9" width="13" height="14" rx="2" fill="#e63946" stroke-width="2.5"/><path d="M32.5 9v14M26 16h13" stroke="' + SNOW + '" stroke-width="2" fill="none"/><rect x="41" y="4" width="14" height="18" rx="2" fill="#2f9e5a" stroke-width="2.5"/><path d="M48 4v18M41 13h14" stroke="' + GOLD + '" stroke-width="2" fill="none"/><rect x="52" y="12" width="11" height="11" rx="2" fill="#4cc9f0" stroke-width="2.5"/><path d="M33 22h20" fill="none" stroke="#5b3a1e" stroke-width="3"/><circle cx="82" cy="34" r="9" fill="' + SKIN + '"/><path d="M72 30Q82 8 96 28Z" fill="#e63946"/><circle cx="96" cy="28" r="4" fill="' + SNOW + '" stroke-width="2"/><path d="M74 38Q82 54 90 38Z" fill="' + SNOW + '" stroke-width="2"/>'); },
-    // 1 Reindeer sled
-    function (c) { return wrap('<path d="M14 76L102 76Q114 76 110 66" fill="none" stroke="' + GOLD + '" stroke-width="5"/><path d="M26 58L96 58L102 70L22 70Z" fill="' + c + '"/><path d="M30 60L33 46L49 46L52 60Z" fill="#2f9e5a"/><circle cx="41" cy="38" r="8" fill="' + SKIN + '"/><path d="M33 34Q41 18 49 34Z" fill="#e63946"/><circle cx="49" cy="29" r="3" fill="' + SNOW + '" stroke-width="2"/><path d="M96 60L112 54" fill="none"/><ellipse cx="128" cy="52" rx="16" ry="10" fill="#a0643a"/><path d="M118 60V72M138 60V72" fill="none"/><circle cx="146" cy="40" r="8" fill="#a0643a"/><circle cx="152" cy="42" r="3.5" fill="#e63946" stroke-width="2"/><path d="M142 33L136 20L142 24L146 14M148 33L152 20L158 22" fill="none" stroke-width="2.5"/>'); },
-    // 2 Snowmobile
-    function (c) { return wrap('<rect x="20" y="62" width="62" height="14" rx="7" fill="#2b2b30"/><path d="M92 72Q130 76 150 64" fill="none" stroke="' + GOLD + '" stroke-width="5"/><path d="M30 56Q34 40 56 40L88 40L108 50L136 52L140 64L30 64Z" fill="' + c + '"/><path d="M90 40L100 28L112 50Z" fill="' + GLASS + '"/><circle cx="66" cy="26" r="8" fill="' + SNOW + '"/><path d="M60 36L58 46L76 44L72 34Z" fill="#2f9e5a"/>'); },
-    // 3 Gingerbread van
-    function (c) { return wrap('<path d="M14 56Q16 40 36 40L100 40L120 56L146 58L148 72L14 72Z" fill="#b8743a"/><path d="M36 40L100 40L108 48L28 48Z" fill="' + c + '"/><path d="M40 52h20v10H40zM66 52h20v10H66z" fill="' + GLASS + '" stroke-width="2"/><path d="M16 66q6 6 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0" fill="none" stroke="' + SNOW + '" stroke-width="3"/><circle cx="108" cy="62" r="4" fill="#e63946" stroke-width="2"/>' + wheel(42, 74, 12) + wheel(122, 74, 12)); },
-    // 4 Snowman on skis
-    function (c) { return wrap('<g transform="translate(12 -9)"><path d="M12 76L132 76Q150 76 154 64Q158 86 134 86L12 86Z" fill="#a82222"/></g><path d="M12 76L132 76Q150 76 154 64Q158 86 134 86L12 86Z" fill="#e63946"/><path d="M24 80H128" stroke="#ffb3b8" stroke-width="2" fill="none"/><circle cx="78" cy="58" r="17" fill="' + SNOW + '"/><circle cx="78" cy="32" r="12" fill="' + SNOW + '"/><path d="M66 24h24M70 24V10h16v14" fill="#2a2a32"/><path d="M66 40q12 8 24 0" fill="none" stroke="' + c + '" stroke-width="6"/><path d="M80 32l16 3-16 3z" fill="#ff8a1f" stroke-width="2"/><path d="M62 54L36 44M94 54L120 66M120 66L124 80" fill="none" stroke="' + WOOD + '" stroke-width="3"/>'); },
-    // 5 Penguin toboggan
-    function (c) { return wrap('<path d="M16 76L136 76Q152 76 150 54" fill="none" stroke="' + GOLD + '" stroke-width="5"/><path d="M22 62L132 62L140 52L148 54Q148 70 132 70L26 70Z" fill="' + c + '"/><ellipse cx="82" cy="44" rx="14" ry="19" fill="#1d2330"/><ellipse cx="85" cy="48" rx="8" ry="13" fill="' + SNOW + '" stroke-width="2"/><path d="M94 32l12 4-12 4z" fill="#ff8a1f" stroke-width="2"/><path d="M70 28q12 8 24 0" fill="none" stroke="' + c + '" stroke-width="5"/><path d="M76 62l-4 6M92 62l4 6" stroke="#ff8a1f"/>'); },
-    // 6 Elf on a skateboard
-    function (c) { return wrap('<rect x="30" y="68" width="100" height="8" rx="4" fill="' + c + '"/>' + wheel(46, 80, 6) + wheel(114, 80, 6) + '<path d="M70 66L76 46L92 46L98 66" fill="#2f9e5a"/><path d="M68 66h8M96 66h8" /><circle cx="84" cy="34" r="9" fill="' + SKIN + '"/><path d="M74 30L88 6L96 30Z" fill="#2f9e5a"/><circle cx="88" cy="6" r="4" fill="' + GOLD + '" stroke-width="2"/><path d="M74 50L58 56M94 50L112 44" fill="none"/>'); },
-    // 7 Polar bear sled
-    function (c) { return wrap('<path d="M14 78L126 78Q142 78 140 66" fill="none" stroke="' + GOLD + '" stroke-width="5"/><path d="M26 62L132 62L138 74L22 74Z" fill="' + c + '"/><ellipse cx="86" cy="48" rx="26" ry="15" fill="' + SNOW + '"/><circle cx="116" cy="40" r="11" fill="' + SNOW + '"/><circle cx="108" cy="30" r="4" fill="' + SNOW + '" stroke-width="2"/><circle cx="124" cy="31" r="4" fill="' + SNOW + '" stroke-width="2"/><circle cx="124" cy="43" r="3.5" fill="#1d2330"/><path d="M72 62v-8M98 62v-8" /><path d="M112 52q8 6 16 0" fill="none" stroke="' + c + '" stroke-width="5"/>'); },
-    // 8 Toy train
-    function (c) { return wrap('<rect x="12" y="44" width="56" height="24" rx="5" fill="' + shade(c, -30) + '"/><rect x="26" y="30" width="22" height="16" rx="3" fill="#e63946"/><path d="M26 38h22M37 30v16" stroke="' + SNOW + '" stroke-width="2.5"/><path d="M68 56h14" fill="none"/><rect x="82" y="40" width="60" height="28" rx="6" fill="' + c + '"/><rect x="82" y="30" width="26" height="14" rx="3" fill="' + c + '"/><rect x="124" y="24" width="12" height="16" rx="2" fill="#2a2a32"/><circle cx="130" cy="16" r="5" fill="' + SNOW + '" stroke-width="2"/><rect x="88" y="33" width="14" height="8" fill="' + GLASS + '" stroke-width="2"/>' + wheel(28, 72, 8) + wheel(54, 72, 8) + wheel(98, 72, 9) + wheel(128, 72, 9)); },
-    // 9 Cocoa mug truck
-    function (c) { return wrap('<path d="M40 38L112 38L106 70L46 70Z" fill="' + c + '"/><path d="M40 46Q14 46 22 62L44 62" fill="none" stroke="' + SNOW + '" stroke-width="5"/><path d="M46 46h60" stroke="' + SNOW + '" stroke-width="3" fill="none"/><circle cx="58" cy="34" r="7" fill="' + SNOW + '"/><circle cx="76" cy="31" r="8" fill="' + SNOW + '"/><circle cx="94" cy="34" r="7" fill="' + SNOW + '"/><path d="M70 22q-4-6 0-12M84 22q-4-6 0-12" fill="none" stroke="#c9ced6" stroke-width="2.5"/>' + wheel(58, 74, 11) + wheel(100, 74, 11)); },
+    // 0 Santa's sleigh: Santa with a big curly beard, waving, and his sack of presents behind him
+    function (c) { return wrap(
+      spray(7, 74) +
+      thick('M20 81H134Q155 80 151 62', GOLD, 4) + '<path d="M42 73V80M114 72V80" fill="none"/>' +
+      '<path d="M16 56Q6 32 28 24L50 23Q74 30 66 56Z" fill="' + WOOD + '"/>' +
+      fine('<rect x="22" y="10" width="14" height="16" rx="2" fill="' + RED + '"/><path d="M29 10v16M22 17h14" stroke="#fff" fill="none"/>' +
+        '<rect x="39" y="6" width="15" height="19" rx="2" fill="#2f9e5a"/><path d="M46.500 6v19M39 15h15" stroke="' + GOLD + '" fill="none"/>' +
+        '<rect x="56" y="14" width="11" height="12" rx="2" fill="#4cc9f0"/><path d="M61.500 14v12" stroke="#fff" fill="none"/>' +
+        '<path class="xr-fine" d="M24 34q6 8 3 18M56 32q-5 10-1 20" fill="none"/>') +
+      '<path d="M70 58Q72 40 92 40Q114 41 118 58Z" fill="' + RED + '"/>' +
+      '<g class="xr-wave">' + thick('M110 50Q124 46 126 33', RED, 7) + fine('<path d="M122 36L131 37" stroke="#fff" stroke-width="4" fill="none"/><circle cx="127" cy="27" r="6" fill="#2f9e5a"/><path d="M122 29q-4 0-3-5 3 0 5 2" fill="#2f9e5a"/>') + '</g>' +
+      '<path d="M20 54L122 54Q138 54 138 38L153 38Q158 63 134 74L40 74Q19 73 20 54Z" fill="' + c + '"/>' +
+      fine('<path d="M27 60H122Q142 60 146 44" fill="none" stroke="' + GOLD + '" stroke-width="2.500"/><path class="xr-fine" d="M40 67q8 6 16 0t16 0 16 0 16 0 16 0" fill="none" stroke="#fff" stroke-width="2"/>') +
+      '<g class="xr-bob">' + fine(
+        '<circle cx="94" cy="29" r="13" fill="' + SKIN + '"/>' +
+        '<path d="M80 29Q74 35 79 40Q73 46 81 49Q79 57 88 56Q91 65 97 59Q104 64 105 55Q114 55 109 48Q117 44 109 40Q114 34 108 29Q105 37 98 36L90 36Q83 37 80 29Z" fill="#fff"/>' +
+        '<path class="xr-fine" d="M84 45q3 4 7 3M97 50q4 2 7-2M90 54q3 3 6 1M103 43q3 1 4-2" fill="none" stroke="#b9c7d6"/>' +
+        '<path d="M90 42Q94 49 98 42Z" fill="#8c2f2f"/>' +
+        '<path d="M94 37Q87 33 81 40Q87 45 94 40Q101 45 107 40Q101 33 94 37Z" fill="#fff"/>' +
+        dot(84.500, 33, 2.600, '#ff8f8f') + dot(103.500, 33, 2.600, '#ff8f8f') +
+        eye(89, 27, 2.800) + eye(99, 27, 2.800) +
+        '<path d="M84.500 23q4-3.500 8.500-.500M95 22.500q4.500-3 8.500.500" fill="none" stroke="#fff" stroke-width="3"/>' +
+        '<circle cx="94" cy="33.500" r="3.600" fill="#f4907c"/>' +
+        '<path d="M81 20Q86 1 104 5Q117 9 117 22L108 14L108 20Z" fill="' + RED + '"/>' +
+        '<path d="M79 18Q94 12 109 18L109 23Q94 18 79 23Z" fill="#fff"/>' +
+        '<circle class="xr-flutter" cx="117" cy="23" r="4.500" fill="#fff"/>') + '</g>'); },
+    // 1 Turbo snowmobile, driven by a red-nosed reindeer (our own design)
+    function (c) { return wrap(
+      '<g class="xr-flame" stroke="none"><path d="M18 43Q6 44 1 49Q8 50 3 53Q10 56 18 55Z" fill="#ff8a1f"/><path d="M18 46Q10 48 8 50Q12 53 18 53Z" fill="#ffe066"/></g>' +
+      '<g class="xr-flame" stroke="none"><path d="M18 58Q8 59 2 64Q9 65 5 69Q12 71 18 69Z" fill="#ff8a1f"/><path d="M18 61Q11 63 9 65Q13 68 18 67Z" fill="#ffe066"/></g>' +
+      '<rect x="30" y="64" width="58" height="16" rx="8" fill="#2b2b30"/>' + fine(dot(40, 72, 3.500, '#c9ced6') + dot(53, 72, 3.500, '#c9ced6') + dot(66, 72, 3.500, '#c9ced6') + dot(79, 72, 3.500, '#c9ced6')) +
+      thick('M96 79Q136 83 153 68', GOLD, 4) + '<path d="M120 66L126 79" fill="none"/>' +
+      '<g class="xr-bob"><path d="M60 52Q58 30 76 30Q90 32 90 52Z" fill="' + FUR + '"/>' +
+      fine('<path class="xr-antler" d="M78 16L70 7M74 12L65 12M72 9L73 4M90 14L98 6M95 9L104 11M96 8L95 4" fill="none" stroke="#6b4423" stroke-width="3.200"/>' +
+        '<path d="M73 20Q62 13 63 23Q68 28 76 26Z" fill="' + FUR + '"/><path class="xr-fine" d="M67 19q3 1 6 4" fill="none" stroke="#e79aa0"/>' +
+        '<circle cx="85" cy="25" r="13.500" fill="' + FUR + '"/>' +
+        '<ellipse cx="96" cy="32" rx="11" ry="8.500" fill="' + TAN + '"/>' +
+        '<path d="M90 34Q96 42 104 34Z" fill="#8c2f2f"/><path class="xr-fine" d="M95 37.500q3-2 5 0" fill="none" stroke="#ff8f8f" stroke-width="2"/>' +
+        eye(83, 21, 3.600) + eye(93.500, 20, 3.600) +
+        '<path class="xr-fine" d="M79 15.500q3-2.500 7-1M91 13.500q4-1.500 7 1" fill="none"/>' +
+        dot(105, 27.500, 10, '#ff3b30', ' class="xr-nose" opacity="0.35"') + '<circle cx="105" cy="27.500" r="5.800" fill="#ff2d2d"/>' + dot(103.300, 25.600, 1.700, '#fff') +
+        '<path d="M70 38Q80 46 94 39L93 44Q81 51 71 43Z" fill="#2f9e5a"/><path class="xr-flutter" d="M72 40L54 34L58 41L52 45L71 45Z" fill="#2f9e5a"/>') + '</g>' +
+      '<path d="M26 68Q26 48 50 48L92 48L112 52L140 56Q152 62 140 68Z" fill="' + c + '"/>' +
+      fine('<path d="M34 60L128 61" fill="none" stroke="#fff" stroke-width="3"/><path d="M104 50L111 38L122 54Z" fill="' + GLASS + '"/><path d="M84 46Q98 40 106 44" fill="none" stroke="' + FUR + '" stroke-width="6"/><path d="M106 40v9" fill="none" stroke-width="3.500"/><circle cx="141" cy="61" r="3" fill="#ffe066"/>') +
+      '<rect x="16" y="43" width="22" height="12" rx="3" fill="#aab4c3"/><rect x="16" y="58" width="22" height="12" rx="3" fill="#aab4c3"/>' +
+      fine('<path d="M22 43v12M32 43v12M22 58v12M32 58v12" fill="none"/>')); },
+    // 2 Snowman on one front ski, a bright green pole in each hand
+    function (c) { return wrap(
+      spray(10, 70) +
+      '<g class="xr-push">' + thick('M52 40L34 78', POLE, 3.500) + fine('<path d="M29 73h11" stroke="' + POLE + '" stroke-width="3" fill="none"/>') + '</g>' +
+      '<circle cx="80" cy="60" r="18" fill="' + SNOW + '"/>' +
+      '<path d="M66 49Q80 43 94 49L97 66Q88 71 82 68L80 54L78 68Q72 71 63 66Z" fill="' + c + '"/>' +
+      fine(dot(80, 57, 2.200, INK) + dot(80, 64, 2.200, INK)) +
+      '<path d="M16 76L126 76Q146 76 151 63Q162 86 132 86L16 86Q9 81 16 76Z" fill="' + c + '"/>' +
+      fine('<path class="xr-fine" d="M24 81H132" stroke="#fff" fill="none" stroke-width="2.500"/><path d="M68 72h24v5H68z" fill="#2a2a32"/>') +
+      thick('M66 50L51 45', WOOD, 3) + thick('M94 50L111 45', WOOD, 3) +
+      '<g class="xr-push">' + thick('M108 36L126 77', POLE, 3.500) + fine('<path d="M121 72h11" stroke="' + POLE + '" stroke-width="3" fill="none"/>') + '</g>' +
+      fine('<circle cx="51" cy="45" r="4.500" fill="' + RED + '"/><circle cx="111" cy="45" r="4.500" fill="' + RED + '"/>') +
+      '<g class="xr-bob"><circle cx="80" cy="30" r="16" fill="' + SNOW + '"/>' +
+      fine(eye(74, 25, 3.400) + eye(86, 25, 3.400) +
+        '<path d="M69.500 19q4-3 8-1M82.500 18q4-2 8 1" fill="none" stroke-width="1.800"/>' +
+        dot(68, 33, 2.800, '#ffa3ad') + dot(91, 33, 2.800, '#ffa3ad') +
+        '<path d="M72 36Q80 45 89 36Q80 40 72 36Z" fill="#8c2f2f"/>' +
+        '<path d="M80 29L101 33L80 35Z" fill="#ff8a1f"/><path class="xr-fine" d="M86 31v3M92 32v2" fill="none"/>' +
+        '<path d="M66 17h28M70 17V3h20v14" fill="#2a2a32" stroke-width="3"/><path d="M70 12h20" fill="none" stroke="' + c + '" stroke-width="4"/>' +
+        '<path d="M65 41Q80 50 95 41L94 47Q80 56 66 47Z" fill="' + c + '"/><path class="xr-flutter" d="M68 45L48 54L54 58L50 64L71 50Z" fill="' + c + '"/>') + '</g>'); },
+    // 3 Polar bear and penguin, sharing one toboggan
+    function (c) { return wrap(
+      spray(7, 64) +
+      thick('M20 83H132Q150 83 154 73', GOLD, 3) +
+      '<ellipse cx="50" cy="56" rx="24" ry="17" fill="' + SNOW + '"/>' +
+      '<g class="xr-bob"><circle cx="43" cy="19" r="6.500" fill="' + SNOW + '"/><circle cx="70" cy="19" r="6.500" fill="' + SNOW + '"/>' +
+      fine(dot(43, 19, 2.800, '#f2b5bd') + dot(70, 19, 2.800, '#f2b5bd')) +
+      '<circle cx="56" cy="31" r="18" fill="' + SNOW + '"/>' +
+      fine('<ellipse cx="62" cy="39" rx="10.500" ry="8" fill="#e3eef7"/>' +
+        '<ellipse cx="64" cy="35" rx="4.200" ry="3.200" fill="' + INK + '"/>' + dot(62.800, 34, 1.100, '#fff') +
+        '<path d="M64 38v3M57 42q7 6 13-1" fill="none" stroke-width="1.700"/>' +
+        eye(50, 27, 3.400) + eye(66, 25, 3.400) +
+        '<path class="xr-fine" d="M45 21q4-3 8-1M63 19q4-1 7 2" fill="none"/>' + dot(46, 36, 3, '#ffa3ad') +
+        '<path d="M40 44Q56 55 73 44L72 51Q56 61 42 51Z" fill="' + RED + '"/><path class="xr-flutter" d="M43 49L22 52L28 57L22 62L45 56Z" fill="' + RED + '"/>') + '</g>' +
+      '<g class="xr-bob xr-late"><ellipse cx="106" cy="46" rx="18" ry="23" fill="#1d2330"/>' +
+      fine('<path d="M106 32Q97 24 93 34Q90 42 94 48Q92 66 106 66Q120 66 118 48Q122 42 119 34Q115 24 106 32Z" fill="' + SNOW + '"/>' +
+        eye(100, 37, 3.400) + eye(112, 37, 3.400) +
+        '<path d="M100 43Q106 40 112 43L106 50Z" fill="#ff8a1f"/><path class="xr-fine" d="M101.500 44h9" fill="none"/>' +
+        dot(96, 45, 2.800, '#ffa3ad') + dot(116, 45, 2.800, '#ffa3ad') +
+        '<path d="M92 26Q94 12 108 13Q120 15 121 27Q107 20 92 26Z" fill="#2f9e5a"/><circle class="xr-flutter" cx="108" cy="11" r="4" fill="#fff"/>' +
+        '<path d="M92 53Q106 60 120 53L119 58Q106 66 93 58Z" fill="#2f9e5a"/>') +
+      '<path class="xr-wave" d="M121 45Q138 36 136 27Q128 34 119 37Z" fill="#1d2330"/></g>' +
+      '<path d="M14 64L130 64Q151 64 148 45Q166 71 136 80L26 80Q12 76 14 64Z" fill="' + c + '"/>' +
+      fine('<path d="M24 72H134" fill="none" stroke="#fff" stroke-width="3"/><path class="xr-fine" d="M46 65v14M74 65v14M102 65v14" fill="none"/>') +
+      fine('<ellipse cx="66" cy="63" rx="7" ry="5" fill="' + SNOW + '"/><ellipse cx="100" cy="64" rx="7" ry="3.500" fill="#ff8a1f"/>')); },
   ];
   function vehicle(i, color) { return ART[((i % ART.length) + ART.length) % ART.length](color || '#ffb703'); }
   function name(i) { return NAMES[((i % NAMES.length) + NAMES.length) % NAMES.length]; }
@@ -87,7 +170,20 @@
     trapSq: '🧊', slideSq: '🛷',
   };
 
+  /* One pool for the reveal: a ride only repeats after all four are out, and then in an unused colour. */
+  var CHOICES = [{ id: 'all', label: 'All', sub: 'Every ride', pool: [0, 1, 2, 3] }];
+  /* A game saved when there were ten rides: every team keeps its colour and moves to a ride that is still here. */
+  var SET = 'np4', OLD = [0, 1, 1, 2, 2, 3, 0, 3, 2, 1];
+  function upgrade(rides, rcol) {
+    Object.keys(rides).forEach(function (id) {
+      var was = rides[id];
+      rcol[id] = rcol[id] || COLORS[was % COLORS.length];
+      rides[id] = OLD[was % OLD.length];
+    });
+  }
+
   window.KruRacing = {
+    SET: SET, CHOICES: CHOICES, palette: COLORS, upgrade: upgrade,
     WHY: { skip: 'a hot cocoa break', trap: 'a snowbank trap' }, REVEAL: REVEAL, color: function (i) { return COLORS[((i % COLORS.length) + COLORS.length) % COLORS.length]; }, pool: NAMES.map(function (n, i) { return { name: n, color: COLORS[i % COLORS.length] }; }),
     count: ART.length, name: name, vehicle: vehicle, overtake: overtake, shade: shade, POOLS: POOLS, ENC: ENC, CHANCE: CHANCE, SECRET: SECRET,
     PREFIX: '🎄 ', OVERTAKE: { title: 'SLEIGH SWITCH!', verb: 'swooshes past' },

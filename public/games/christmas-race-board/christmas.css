@@ -401,3 +401,26 @@ body {
 .xs-challenge .xs-btns { gap: 8px; flex-wrap: nowrap; }
 .xs-challenge .xs-card .xs-btn { padding-left: 14px; padding-right: 14px; font-size: 16px; }
 .xs-challenge .xs-who:empty { display: none; }
+
+/* The North Pole rides move (Henry, Dec 17): small loops on parts inside each drawing. */
+[class*='xr-'] { transform-box: fill-box; transform-origin: center; }
+.xr-bob { animation: xr-bob 1.1s ease-in-out infinite alternate; }
+.xr-late { animation-delay: -0.55s; }
+.xr-blink { animation: xr-blink 3.6s infinite; }
+.xr-flame { transform-origin: 100% 50%; animation: xr-flame 0.16s linear infinite alternate; }
+.xr-nose { animation: xr-nose 0.9s ease-in-out infinite alternate; }
+.xr-flutter { transform-origin: 100% 50%; animation: xr-flutter 0.5s ease-in-out infinite alternate; }
+.xr-wave { transform-origin: 0 100%; animation: xr-wave 0.6s ease-in-out infinite alternate; }
+.xr-push { transform-origin: 50% 20%; animation: xr-push 0.7s ease-in-out infinite alternate; }
+.xr-puff { animation: xr-puff 0.8s ease-out infinite; }
+@keyframes xr-bob { to { transform: translateY(-2px); } }
+@keyframes xr-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes xr-flame { from { transform: scaleX(0.7); } to { transform: scaleX(1.1); } }
+@keyframes xr-nose { from { opacity: 0.15; transform: scale(0.8); } to { opacity: 0.7; transform: scale(1.25); } }
+@keyframes xr-flutter { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes xr-wave { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+@keyframes xr-push { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+@keyframes xr-puff { from { transform: translateX(3px); opacity: 1; } to { transform: translateX(-7px); opacity: 0; } }
+/* on the board and the scoreboard the rides are tiny: leave out the finest lines */
+.piece.ride .xr-fine, .lgv .xr-fine { display: none; }
+@media (prefers-reduced-motion: reduce) { [class*='xr-'] { animation: none; } }

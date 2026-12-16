@@ -1007,6 +1007,7 @@
       if (!S.secret.gifts) { S.secret.gifts = newGifts(S.secret); S.secret.found = []; } // a game saved before the 🎁 squares
       S.rides = S.rides || {};
       S.rcol = S.rcol || {};
+      if (RACING && KruRacing.SET && S.rideSet !== KruRacing.SET) { KruRacing.upgrade(S.rides, S.rcol); S.rideSet = KruRacing.SET; } // the set of rides changed under a saved game
       S.skipWhy = S.skipWhy || {};
       S.tiersOff = S.tiersOff || {};
       S.mpicked = S.mpicked || {};

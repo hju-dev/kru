@@ -66,9 +66,9 @@ describe('North Pole Grand Prix (the old Christmas Dash): the same engine in Chr
     expect(games.find((g) => g.slug === 'christmas-race-board')!.title).toBe('North Pole Grand Prix')
     for (const key of ['vehicle: vehicle', 'overtake: overtake', 'POOLS: POOLS', 'ENC: ENC', 'CHANCE: CHANCE', 'SECRET: SECRET', "PREFIX: '🎄 '", 'OVERTAKE:']) expect(x, key).toContain(key)
   })
-  it('ten winter rides, Christmas pop-up pools, all 12 chance cards and the two secret squares retold', () => {
-    expect(x).toContain("var NAMES = [\"Santa's sleigh\", 'Reindeer sled', 'Snowmobile', 'Gingerbread van', 'Snowman on skis', 'Penguin toboggan', 'Elf skateboard', 'Polar bear sled', 'Toy train', 'Cocoa mug truck'];")
-    expect((x.match(/^\s+\/\/ \d+ /gm) ?? []).length).toBe(10)
+  it('four winter rides, Christmas pop-up pools, all 12 chance cards and the two secret squares retold', () => {
+    expect(x).toContain("var NAMES = [\"Santa's sleigh\", 'Turbo snowmobile', 'Snowman on skis', 'Polar bear & penguin toboggan'];")
+    expect((x.match(/^\s+\/\/ \d+ /gm) ?? []).length).toBe(4)
     for (const k of ['right', 'riskWin', 'go', 'back', 'again', 'finish', 'shield', 'free']) expect(x, k).toContain(`${k}: [[`)
     for (const id of ['back2', 'ahead3', 'ahead1', 'roll2', 'again', 'dbl', 'skip', 'mathsci', 'swap', 'shield', 'others', 'leap']) expect(x, id).toMatch(new RegExp(String.raw`${id}: \['[A-Z ]+!'`))
     expect(x).toContain('Secret snow trap!')
