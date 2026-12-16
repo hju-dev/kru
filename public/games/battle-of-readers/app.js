@@ -8,6 +8,8 @@
   var UP = { 'M.1': 'M.2', 'M.2': 'M.3', 'M.3': 'M.4' };
   var storiesReady = fetch('/games/shared/stories.json').then(function (r) { return r.json(); });
   var contentReady = fetch('content.json').then(function (r) { return r.json(); });
+  // Dec 16: graph rounds (graphs.json), for the levels that have them
+  var graphsReady = fetch('graphs.json').then(function (r) { return r.json(); });
 
   /** A small seeded random (so a reload keeps the same questions). */
   function seeded(text) {
@@ -41,16 +43,25 @@
   KruBattle.start({
     theme: 'library',
     title: 'Battle of Readers',
+    titleScreen: window.KruTitleBR,
     logo: 'Battle of <b>Readers</b>',
     reading: true,
+    chart: function (c) { return window.KruGraph(c); },
     load: function (session) {
-      return Promise.all([storiesReady, contentReady]).then(function (both) {
-        var stories = both[0], content = both[1];
+      return Promise.all([storiesReady, contentReady, graphsReady]).then(function (both) {
+        var stories = both[0], content = both[1], graphs = both[2][session.level];
         var level = stories[session.level] ? session.level : 'M.2', up = UP[level];
         var rand = seeded(String(session.id || '') + level);
         var sets = [{ key: 'lv', group: 'Stories', name: 'Stories (' + level + ')', rounds: stories[level].map(function (s) { return round(s, rand); }) }];
         if (stories[up]) sets.push({ key: 'up', group: 'Stories', name: 'Harder stories', rounds: stories[up].map(function (s) { return round(s, rand); }) });
-        return { sets: sets, hidden: content.hidden, final: (content.final || {})[level] || [], intro: KruIntro.forLevel(content, level) };
+        if (graphs) {
+          // the graph stays with every question; rounds keep their order (the lesson's order)
+          var onGraph = function (chart) { return function (q) { return Object.assign({ chart: chart }, q); }; };
+          sets.unshift({ key: 'graphs', group: 'Graphs', name: graphs.name, secs: graphs.secs, keepOrder: true, planned: graphs.rounds.length, final: graphs.final,
+            rounds: graphs.rounds.map(function (r) { return { questions: r.questions.map(onGraph(r.chart)) }; }) });
+        }
+        var intro = graphs && session.setKey === 'graphs' ? graphs.intro : KruIntro.forLevel(content, level);
+        return { sets: sets, hidden: content.hidden, final: (content.final || {})[level] || [], intro: intro };
       });
     },
   });

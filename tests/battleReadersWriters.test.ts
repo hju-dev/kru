@@ -18,7 +18,7 @@ describe('the old games are retired, the new ones are in the library', () => {
     }
   })
   it('Battle of Readers (Reading); Battle of Writers is retired (Nov 30): its tasks are question sets in Battle of Wits', () => {
-    expect(games.find((g) => g.slug === 'battle-of-readers')).toMatchObject({ title: 'Battle of Readers', section: 'reading', status: 'ready', modes: ['group'] })
+    expect(games.find((g) => g.slug === 'battle-of-readers')).toMatchObject({ title: 'Battle of Readers', section: 'quizzes', status: 'ready', modes: ['group'] })
     expect(games.find((g) => g.slug === 'battle-of-writers')).toBeUndefined()
     expect(existsSync(new URL('../public/games/battle-of-writers', import.meta.url))).toBe(false)
     expect(gameTitle('battle-of-writers')).toBe('Battle of Writers')

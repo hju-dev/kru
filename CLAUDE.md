@@ -185,6 +185,8 @@ Demo mode: on the Sign-in screen, "Try demo" uses made-up students (S1…S30) wi
 
 - **Color themes** (Henry, Dec 15): 18 games have their own `public/games/<slug>/theme.css` (bg, panel, line, accent = `--gold`, muted), linked after the shared stylesheets and before the game's own `style.css`. Quiz Island, Word Rush, RedPoint and North Pole keep their own looks; the tools keep the default. `--gold` is the game's accent, so anything that must stay gold (Golden Dice, ✓, Hard label, first place, chance cards, "Partly", low time) is written as a literal color. Tested in `tests/themes.test.ts`; a new game should get its own theme.
 
+- **Battle of Readers graphs** (Henry, Dec 16): `battle-of-readers/graphs.json` (per level; M.3 only) is the set "Graphs: Capital Punishment in Numbers": 6 graphs, 5 questions each (read, calculate, trend, meaning, limits), one at a time with the graph on screen; 60 s; all 6 rounds planned, in order (`planned`); its own final questions. Drawn by `graphs.js` (`KruGraph`); the engine hook is `cfg.chart` + `question.chart`. It replaces the Unit 7 L3 writing set `m3-u7-l3` (removed: "made no sense"). Figures: Henry's Slides deck and Gallup's October 2026 topline. Readers has its own title screen (`title.js`), sits in the first library section, now titled **Games** (id still `quizzes`); the Reading section is empty and hidden.
+
 ## graphify
 
 If `graphify-out/graph.json` exists, use `graphify query` / `path` / `explain` for codebase questions, and run `graphify update .` after code changes.

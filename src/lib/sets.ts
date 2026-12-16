@@ -58,6 +58,7 @@ const prev = (sets: { name?: string; questions?: unknown[] }[]): SetPreview => (
 })
 type WitsContent = Record<string, { sets?: { name?: string; questions?: unknown[] }[] }>
 type Unit = { title: string; sets?: { name: string; questions?: unknown[] }[]; scramble?: { text?: string }[]; cards?: { who: string; direct: string; model: string }[] }
+type GraphSet = { name: string; rounds: { questions: { q: string; choices?: string[]; answer: number | string; why?: string }[] }[] }
 const UP: Record<string, string> = { 'M.1': 'M.2', 'M.2': 'M.3', 'M.3': 'M.4' }
 const WRITER_KINDS: [string, string][] = [
   ['scramble', '🔀 Put the words in order'],
@@ -89,9 +90,12 @@ export async function loadSets(slug: string, level: Level, className: string, sh
   if (slug === 'battle-of-readers') {
     const stories = await getJson<Record<string, unknown[]>>('/games/shared/stories.json')
     const lvl = stories[lv] ? lv : 'M.2'
+    const graphs = await getJson<Record<string, GraphSet | undefined>>('/games/battle-of-readers/graphs.json')
     const out: SetOption[] = [{ key: 'lv', group: 'Stories', label: `Stories (${lvl})`, sub: `${stories[lvl].length} stories`, preview: { items: [], note: `${stories[lvl].length} short stories at ${lvl} level. Each round the game shows one story, then 5 questions: 2 true/false, 2 questions about the story and 1 find-the-mistake.` } }]
     const up = UP[lvl]
     if (stories[up]) out.push({ key: 'up', group: 'Stories', label: 'Harder stories', sub: `${stories[up].length} stories (the next level up)`, preview: { items: [], note: `${stories[up].length} stories from the next level up: the same 5 question types, with harder reading.` } })
+    const g = graphs[lv]
+    if (g) out.unshift({ key: 'graphs', group: 'Graphs', label: g.name, sub: `${g.rounds.length} graphs, 5 questions each`, preview: { items: g.rounds.flatMap((r) => r.questions.map((q) => ({ q: q.q, choices: q.choices, answer: q.answer, why: q.why }))), note: 'One graph per round; it stays on the screen while the class answers.' } })
     return out
   }
 
