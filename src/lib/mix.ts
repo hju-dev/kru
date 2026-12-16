@@ -36,12 +36,12 @@ export interface MixPick {
  * only the number rule is in the code, never a name.
  */
 /**
- * The only classes in a mixed group (Henry, Dec 16). Other lists are left alone, and 3/2P and 3/3P
- * are repeats of students already here.
+ * The only classes in a mixed group (Henry, Dec 16). Other lists are left alone, and Henry's lists
+ * are 2/2 and 2/3, not the P ones (Dec 17).
  */
-export const MIX_CLASSES = ['1/2', '1/3', '2/2P', '2/3P', '3/2', '3/3']
+export const MIX_CLASSES = ['1/2', '1/3', '2/2', '2/3', '3/2', '3/3']
 
-/** "M.2/2P", "m 2/2 p" and "2/2P" are the same class. */
+/** "M.2/2", "m 2/2" and "2/2" are the same class. */
 export function inMixClasses(cls: string): boolean {
   return MIX_CLASSES.includes(shortClass(cls).toUpperCase().replace(/[^0-9A-Z/]/g, ''))
 }
