@@ -1,6 +1,8 @@
 .play {
   position: fixed;
   inset: 0;
+  /* --app-h: lib/viewport.ts, when iPhone reports a window shorter than the screen */
+  height: var(--app-h, auto);
   background: var(--bg);
 }
 .game-frame {

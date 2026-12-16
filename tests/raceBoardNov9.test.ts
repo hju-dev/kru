@@ -37,9 +37,9 @@ describe('Race Board dice (Henry, Nov 11)', () => {
 })
 
 describe('Race Board power-ups (Henry, Nov 11)', () => {
-  it('50/50, +20 s, Free answer, Risk it: one of each per team per game', () => {
+  it('50/50, +20 s, Free answer, Risk it: one of each per team per game, plus any won', () => {
     for (const p of ["{ id: 'fifty', label: '50/50' }", "{ id: 'time', label: '+20 s' }", "{ id: 'free', label: 'Free Play' }", "{ id: 'risk', label: 'Risk it' }"]) expect(js).toContain(p)
-    expect(js).toContain('function used(id, p) { return !!(S.powers[id] && S.powers[id][p]); }')
+    expect(js).toContain('function used(id, p) { return charges(id, p) === 0; }')
     expect(html).toContain('id="powers"')
   })
   it('+20 s works even after the clock hit zero', () => {

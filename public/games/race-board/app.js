@@ -2,7 +2,8 @@
    Questions come in 4 tiers: easy (1 die, mostly 1-3), regular (1 fair die), hard (2 dice, mostly 7+) and
    impossible (2 dice, mostly 9+); hard and impossible are rarer. Wrong = roll the back die and move back.
    Exact roll to finish: extra steps bounce back. Squares: ★ forward, ⚠ back, 🎲 roll again, ? chance card,
-   plus two secret squares (a trap that skips your next turn, a slide forward) that work only for the first team there.
+   plus hidden squares that work only for the first team there: a trap that skips your next turn, a slide forward and
+   four 🎁 bonus power-ups (pick any one). A bonus move forward (★, chance card, slide) sets off nothing where it lands.
    Points (for the Sheet and the podium) = squares from START, plus 3 / 2 / 1 for finishing 1st / 2nd / 3rd.
    Questions: Race Board's own bank for the level (+ Henry's Questions tab), or the unit picked on the setup screen.
    The teacher's team doesn't race.
@@ -25,6 +26,7 @@
   };
   var SLIDE = 8; // the secret slide: forward 8
   var BONUS = [3, 2, 1];
+  var GIFTS = 4; // hidden bonus power-up squares
   // how often each tier comes up, and its dice (Henry, Nov 11). A wrong answer rolls the same dice backwards.
   var TIERS = {
     easy: { label: 'Easy', share: 30, dice: 1, big: false, note: '1 die' },
@@ -129,18 +131,18 @@
     var t = racer(id || (current() && current().id));
     return t && window.KruRacing ? KruRacing.vehicle(rideIdx(t), color(t)) : '';
   }
-  /** "Team 2 is up!" in a quick banner with its vehicle (never blocks a tap). */
+  /** "Team 2 is up!" in the middle of the screen with a big picture of its vehicle (never blocks a tap). */
   function upFlash() {
     var t = current();
     if (!RACING || !window.KruFx || !t || raceOver()) return;
-    KruFx.flash({ art: KruRacing.vehicle(rideIdx(t), color(t)), title: t.name + ' is up!', sub: KruRacing.name(rideIdx(t)), mood: 'good', wait: 1800 });
+    KruFx.flash({ art: KruRacing.vehicle(rideIdx(t), color(t)), title: t.name + ' is up!', mood: 'good', wait: 1800, center: true });
   }
 
   var POOL = {}, MATHSCI = [], teams = [], racers = [], INTRO = [];
   // Christmas Race Board: questions already asked to any group, kept on the phone across games (Kru.saveKeep).
   // A question comes back only after every question in the bank has been asked once (Henry, Nov 18).
   var MEMORY = false, USED = {}, BANK = [];
-  var S = null; // saved: { v, level, pos, finished, turn, order: {tier: [i]}, qi: {tier: n}, msOrder, msI, secs, last, skip, shield, dbl, mathsci, secret }
+  var S = null; // saved: { v, level, pos, finished, turn, order: {tier: [i]}, qi: {tier: n}, msOrder, msI, secs, last, skip, shield, dbl, mathsci, secret, powers, extra }
   var busy = false, left = 0, total = 0, running = false, endAt = 0, timer = 0, audio = null;
   var Q = null; // the question on screen: { q, tier, ... }
 
@@ -161,7 +163,7 @@
   function miniAward(id, n) {
     if (S.finished.indexOf(id) >= 0) return 0;
     var from = pos(id), to = Math.max(from, Math.min(FINISH - 1, from + n));
-    if (to !== from) { setPos(id, to); renderTrack(); }
+    if (to !== from) { if (slide[id] == null) slide[id] = from; setPos(id, to); renderTrack(); } // drawn where it was until the game closes
     return to - from;
   }
   function shuffle(a) {
@@ -170,6 +172,29 @@
   }
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
   function pos(id) { return S.pos[id] || 0; }
+  /** Where a piece is drawn: behind its real square while Mini Game spaces still have to be walked. */
+  var slide = {};
+  function at(id) { return slide[id] != null ? slide[id] : pos(id); }
+  /** Back from a Mini Game: the winners' vehicles drive their spaces (no squares go off), then `then`. */
+  function walk(then) {
+    var ids = Object.keys(slide);
+    if (!ids.length) { then(); return; }
+    var k = 0;
+    busy = true;
+    (function step() {
+      var left = ids.filter(function (id) { return slide[id] != null && slide[id] < pos(id); });
+      if (!left.length) {
+        slide = {}; fxMove = null; busy = false; renderTrack();
+        setTimeout(then, 500);
+        return;
+      }
+      left.forEach(function (id) { slide[id]++; });
+      fxMove = { id: left[0], boost: true, back: false, trail: [], crash: false };
+      moveSound(k++, slide[left[0]]);
+      renderTrack();
+      setTimeout(step, 320);
+    })();
+  }
   function points(id) { var f = S.finished.indexOf(id); return pos(id) + (f >= 0 && f < BONUS.length ? BONUS[f] : 0); }
   /** The ride a team drew in the reveal (0-9); before the reveal, the team's place in the list. */
   function rideIdx(t) { var r = S && S.rides && S.rides[t.id]; return r != null ? r : Math.max(0, racers.indexOf(t)); }
@@ -233,6 +258,17 @@
     } catch (e) {}
   }
 
+  /** One forward step. North Pole Grand Prix plays Jingle Bells, a note a square; the other game a rising blip. */
+  var JINGLE = [659, 659, 659, 659, 659, 659, 659, 784, 523, 587, 659, 698, 698, 698, 698, 698, 659, 659, 659, 659, 587, 587, 659, 587, 784];
+  var jingleAt = 0, jingleTime = 0;
+  function moveSound(k, square) {
+    if (!XMAS) { tone([520 + square * 6], 0, 0.08); return; }
+    // one move goes on from the last: short moves still add up to the tune; a long pause starts it again
+    if (Date.now() - jingleTime > 30000) jingleAt = 0;
+    jingleTime = Date.now();
+    tone([JINGLE[jingleAt++ % JINGLE.length]], 0, 0.22);
+  }
+
   // ---------- the track ----------
   function squareLabel(n) {
     var sp = SPECIAL[n], sec = S.secret;
@@ -240,6 +276,7 @@
     if (n === FINISH) return 'FINISH';
     if (sec.trapUsed && n === sec.trap) return RACING ? KruRacing.SECRET.trapSq : '🪤';
     if (sec.slideUsed && n === sec.slide) return RACING ? KruRacing.SECRET.slideSq : '🛝';
+    if ((sec.found || []).indexOf(n) >= 0) return '🎁';
     if (!sp) return String(n);
     if (sp.t === 'xmas') return '🎄';
     return sp.t === 'go' ? '★+' + sp.n : sp.t === 'back' ? '⚠−' + sp.n : sp.t === 'again' ? '🎲' : '?';
@@ -256,8 +293,8 @@
     var html = '';
     for (var n = 0; n <= FINISH; n++) {
       var c = cell(n), sp = SPECIAL[n];
-      var used = (S.secret.trapUsed && n === S.secret.trap) || (S.secret.slideUsed && n === S.secret.slide);
-      var on = racers.filter(function (t) { return pos(t.id) === n; });
+      var used = (S.secret.trapUsed && n === S.secret.trap) || (S.secret.slideUsed && n === S.secret.slide) || (S.secret.found || []).indexOf(n) >= 0;
+      var on = racers.filter(function (t) { return at(t.id) === n; });
       var flame = !!(fxMove && fxMove.trail && fxMove.trail.indexOf(n) >= 0);
       var cls = 'sq' + (n === 0 ? ' start' : n === FINISH ? ' finish' : '') + (sp ? ' ' + sp.t : '') + (used ? ' secret' : '') + (on.length > 3 ? ' crowd' : '') + (flame ? ' flame' : '');
       var here = on.map(function (t) {
@@ -326,8 +363,12 @@
     }
     save();
     renderTrack();
-    upFlash();
-    if (host) host.show(); // a break or a Mini Game is due
+    turnStart();
+  }
+  /** A Mini Game that is due comes first; otherwise say whose turn it is. */
+  function turnStart() {
+    if (host && host.waiting()) host.show();
+    else upFlash();
   }
   function setPos(id, n) {
     var before = points(id);
@@ -365,7 +406,7 @@
       if (dir > 0 && pos(id) >= FINISH) { dir = -1; bounced = true; wentBack = true; if (fxMove) { fxMove.back = true; fxMove.boost = false; } }
       if (boost && fxMove) fxMove.trail.push(pos(id));
       S.pos[id] = pos(id) + dir; n--; if (bounced) backBy++;
-      if (boost && dir > 0) zoom(k++); else tone([dir > 0 ? 520 + pos(id) * 6 : 300], 0, 0.08);
+      if (dir > 0) { if (boost && !XMAS) zoom(k++); else moveSound(k++, pos(id)); } else tone([300], 0, 0.08);
       renderTrack();
       setTimeout(step, 200);
     })();
@@ -389,9 +430,10 @@
     }
     if (p === sec.slide && !sec.slideUsed) {
       sec.slideUsed = true; save();
-      return card(RACING ? KruRacing.SECRET.slide[0] : '🛝 Secret slide!', RACING ? fill(KruRacing.SECRET.slide[1], { t: t.name, n: SLIDE }) : t.name + ' slides forward ' + SLIDE + ' squares!', function () { move(id, SLIDE, function () { landed(id); }, { boost: true }); }, 'good');
+      return card(RACING ? KruRacing.SECRET.slide[0] : '🛝 Secret slide!', RACING ? fill(KruRacing.SECRET.slide[1], { t: t.name, n: SLIDE }) : t.name + ' slides forward ' + SLIDE + ' squares!', function () { move(id, SLIDE, function () { arrived(id); }, { boost: true }); }, 'good');
     }
-    if (sp && sp.t === 'go') { fx('go', { t: t.name, n: sp.n }, function () { move(id, sp.n, function () { landed(id); }, { boost: true }); }); return; }
+    if (giftAt(p)) return gift(id, p);
+    if (sp && sp.t === 'go') { fx('go', { t: t.name, n: sp.n }, function () { move(id, sp.n, function () { arrived(id); }, { boost: true }); }); return; }
     if (sp && sp.t === 'back') { fx('back', { t: t.name, n: sp.n }, function () { move(id, -sp.n, function () { landedBack(id); }); }); return; }
     if (sp && sp.t === 'again') { fx('again', { t: t.name }, function () { roll(id, { n: 1 }); }); return; }
     if (sp && sp.t === 'chance') return chance(id);
@@ -399,10 +441,45 @@
     busy = false; nextTurn();
   }
 
+  /** The end of a bonus move forward: no second bonus and no trap where it lands (FINISH still counts). */
+  function arrived(id) {
+    if (pos(id) === FINISH) return landed(id);
+    busy = false; nextTurn();
+  }
+  function giftAt(p) { return (S.secret.gifts || []).indexOf(p) >= 0 && (S.secret.found || []).indexOf(p) < 0; }
+  /** A hidden 🎁 square: the first team there keeps one power-up of its choice. */
+  function gift(id, p) {
+    (S.secret.found = S.secret.found || []).push(p);
+    save(); renderTrack();
+    pickPower(id, 'Bonus power-up!', racer(id).name + ' found a hidden present. Pick a power-up to keep:', function () { busy = false; nextTurn(); });
+  }
+  function pickPower(id, title, text, then) {
+    busy = true;
+    card(title, text, null, 'good');
+    $('cardOk').hidden = true;
+    $('cardTeams').innerHTML = POWERS.map(function (p) {
+      var have = charges(id, p.id);
+      return '<button class="btn pw" data-pw="' + p.id + '" data-gain="' + p.id + '">' + (PW_ICON[p.id] || '') + p.label + (have ? ' (have ' + have + ')' : '') + '</button>';
+    }).join('');
+    $('cardTeams').onclick = function (e) {
+      var b = e.target.closest('[data-gain]');
+      if (!b) return;
+      $('cardTeams').onclick = null;
+      $('cardBack').hidden = true;
+      var p = b.dataset.gain;
+      S.extra = S.extra || {};
+      (S.extra[id] = S.extra[id] || {})[p] = (S.extra[id][p] || 0) + 1;
+      save();
+      tone([659, 880, 1175], 0.09, 0.3);
+      toast('🎁 ' + racer(id).name + ' gets ' + POWERS.filter(function (x) { return x.id === p; })[0].label + '!');
+      then();
+    };
+  }
+
   /** After moving back: a secret square still springs (first team only); ★ / ⚠ / ? squares don't, so moves don't chain. */
   function landedBack(id) {
     var p = pos(id), sec = S.secret;
-    if ((p === sec.trap && !sec.trapUsed) || (p === sec.slide && !sec.slideUsed)) return landed(id);
+    if ((p === sec.trap && !sec.trapUsed) || (p === sec.slide && !sec.slideUsed) || giftAt(p)) return landed(id);
     busy = false; nextTurn();
   }
 
@@ -426,8 +503,8 @@
     var done = function () { busy = false; nextTurn(); };
     var after = {
       back2: function () { move(id, -2, function () { landedBack(id); }); },
-      ahead3: function () { move(id, 3, function () { landed(id); }, { boost: true }); },
-      ahead1: function () { move(id, 1, function () { landed(id); }); },
+      ahead3: function () { move(id, 3, function () { arrived(id); }, { boost: true }); },
+      ahead1: function () { move(id, 1, function () { arrived(id); }); },
       roll2: function () { roll(id, { n: 2 }); },
       again: function () { roll(id, { n: 1 }); },
       dbl: function () { S.dbl[id] = true; save(); done(); },
@@ -439,7 +516,7 @@
         var ahead = racers.filter(function (o) { return o.id !== id && S.finished.indexOf(o.id) < 0 && pos(o.id) > pos(id); })
           .map(function (o) { return pos(o.id); }).sort(function (a, b) { return a - b; })[0];
         if (ahead === undefined) { toast(t.name + ' is already in front!'); return done(); }
-        move(id, Math.min(ahead + 1, FINISH - 1) - pos(id), function () { landed(id); }, { boost: true });
+        move(id, Math.min(ahead + 1, FINISH - 1) - pos(id), function () { arrived(id); }, { boost: true });
       },
     };
     if (cd.id === 'swap') return swapCard(id);
@@ -507,7 +584,16 @@
     var id = t.id;
     // Nov 26: North Pole Grand Prix shows the challenge on its own themed screen (xmas-stage.js): Santa picks a student,
     // a timer Henry starts himself, then "Challenge complete"
-    if (window.XmasStage) { busy = true; XmasStage.run({ kind: 'challenge', card: c, team: t, badge: Kru.badge(t, color(t)), picked: xpick(id), done: function () { busy = false; save(); nextTurn(); } }); return; }
+    if (window.XmasStage) {
+      busy = true;
+      XmasStage.run({ kind: 'challenge', card: c, team: t, badge: Kru.badge(t, color(t)), picked: xpick(id),
+        refuse: function () {
+          if (pos(id) === 0) { toast(t.name + ' is on START: no move back.'); busy = false; save(); nextTurn(); return; }
+          roll(id, { n: 1, big: false, back: true }); // one ordinary back die, fair
+        },
+        done: function () { pickPower(id, 'Challenge complete!', t.name + ' wins a power-up. Pick one:', function () { busy = false; nextTurn(); }); } });
+      return;
+    }
     card('🎄 Challenge: ' + c.title, c.text, function () { busy = false; nextTurn(); }, 'good');
   }
   /** The students Santa already picked in this team (no repeats until everyone had a go). */
@@ -558,6 +644,7 @@
     for (var i = 0; i < 9; i++) h += '<span class="pip' + (FACES[n].indexOf(i) >= 0 ? ' on' : '') + '"></span>';
     return h;
   }
+  var TUMBLE = [70, 70, 75, 80, 90, 100, 115, 135, 160, 190, 220]; // ms between faces, slowing down
   /** spec: { n: 1-3 dice, big: Golden Dice (4-9), back: move backwards }. */
   /** One die face. Ordinary forward dice lean high (Henry, Nov 25: games were not finishing): 4, 5 and 6 are twice as likely as 1, 2 and 3 (average 4.0 instead of 3.5). Golden Dice and backward dice stay fair; `show` = the fair faces used while the die tumbles. */
   var DIE_WEIGHTS = [1, 1, 1, 2, 2, 2];
@@ -572,18 +659,18 @@
     for (var d = 0; d < spec.n; d++) values.push(face(spec.big, spec.back));
     var sum = values.reduce(function (a, b) { return a + b; }, 0), k = 0;
     var t = racer(id), dice = [$('die'), $('die2'), $('die3')];
-    dice.forEach(function (el, i) { el.hidden = i >= spec.n; el.classList.toggle('big', spec.big); el.classList.add('rolling'); });
+    dice.forEach(function (el, i) { el.hidden = i >= spec.n; el.classList.toggle('big', spec.big); el.classList.remove('slam'); el.classList.add('rolling'); });
     $('diceBox').className = 'dice-box' + (spec.back ? ' back' : '');
     var what = spec.big ? spec.n + ' Golden ' + (spec.n > 1 ? 'Dice' : 'Die') + (spec.back ? ' backwards' : '') : spec.n + (spec.back ? ' back' : '') + (spec.n > 1 ? ' dice' : ' die');
     $('diceText').textContent = t.name + ' rolls ' + (spec.n === 1 && !spec.big ? 'the ' + (spec.back ? 'back ' : '') + 'die' : what) + '…';
     $('diceBack').hidden = false;
     S.last = snapshot();
+    // the Mini Game die's motion: it bounces and turns while the faces flash by, then slams down on its number
     (function spin() {
-      var last = k >= 11;
+      var last = k >= TUMBLE.length;
       dice.forEach(function (el, i) { if (i < spec.n) el.innerHTML = dieHtml(last ? values[i] : face(spec.big, true)); });
-      tone([300 + k * 35], 0, 0.05);
-      if (++k <= 11) { setTimeout(spin, 50 + k * 14); return; }
-      dice.forEach(function (el) { el.classList.remove('rolling'); });
+      if (!last) { tone([300 + k * 35], 0, 0.05); setTimeout(spin, TUMBLE[k++]); return; }
+      dice.forEach(function (el) { el.classList.remove('rolling'); el.classList.add('slam'); });
       var total = (spec.n > 1 ? values.join(' + ') + ' = ' : '') + sum;
       $('diceText').textContent = spec.back ? t.name + ': back ' + total + '!' : t.name + ' rolled ' + total + '!';
       tone(spec.back ? [330, 262] : [880], 0.15, 0.2);
@@ -591,13 +678,13 @@
         $('diceBack').hidden = true;
         if (spec.back) move(id, -sum, function () { landedBack(id); });
         else move(id, sum, function () { landed(id); }, { boost: spec.big || spec.n > 1 });
-      }, 1100);
+      }, 1300);
     })();
   }
 
   // ---------- undo: the whole board as it was before the last roll ----------
   function snapshot() {
-    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, rounds: S.rounds, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret, xchal: S.xchal || [], xlast: S.xlast || null }));
+    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, rounds: S.rounds, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret, xchal: S.xchal || [], xlast: S.xlast || null, extra: S.extra || {} }));
   }
 
   // ---------- the question ----------
@@ -689,8 +776,15 @@
   ];
   var risk = false; // Risk It is on for the question on screen
   var PW_ICON = { fifty: '✂ ', time: '⏳ ', free: '🎟 ', risk: '🎲 ' }; // Nov 26: Quiz Island's power-up buttons (solid colors, an icon in front)
-  function used(id, p) { return !!(S.powers[id] && S.powers[id][p]); }
-  function use(id, p) { (S.powers[id] = S.powers[id] || {})[p] = true; save(); }
+  /** Power-ups a team can still use: the one it starts with, plus any it has won. */
+  function charges(id, p) { return (S.powers[id] && S.powers[id][p] ? 0 : 1) + ((S.extra && S.extra[id] && S.extra[id][p]) || 0); }
+  function used(id, p) { return charges(id, p) === 0; }
+  function use(id, p) {
+    var mine = (S.powers[id] = S.powers[id] || {});
+    if (!mine[p]) mine[p] = true;
+    else if (S.extra && S.extra[id] && S.extra[id][p]) S.extra[id][p]--;
+    save();
+  }
   function renderPowers() {
     var id = current().id;
     $('powers').innerHTML = '<span class="pw-lab">Power-ups:</span>' + POWERS.map(function (p) {
@@ -698,7 +792,7 @@
         (shown && p.id !== 'time');
       var on = p.id === 'risk' && risk;
       return '<button class="btn pw' + (on ? ' on' : '') + (used(id, p.id) ? ' used' : '') + '" data-pw="' + p.id + '"' + (off && !on ? ' disabled' : '') +
-        ' aria-pressed="' + on + '">' + (on ? '🎲 Risk it: ON' : (PW_ICON[p.id] || '') + p.label) + '</button>';
+        ' aria-pressed="' + on + '">' + (on ? '🎲 Risk it: ON' : (PW_ICON[p.id] || '') + p.label + (charges(id, p.id) > 1 ? ' ×' + charges(id, p.id) : '')) + '</button>';
     }).join('');
   }
   $('powers').addEventListener('click', function (e) {
@@ -812,7 +906,7 @@
     var before = {};
     racers.forEach(function (t) { before[t.id] = points(t.id); });
     if (host) host.undone();
-    S.pos = L.pos; S.finished = L.finished; S.rounds = L.rounds || 0; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.xchal = L.xchal || []; S.xlast = L.xlast || null; S.last = null;
+    S.pos = L.pos; S.finished = L.finished; S.rounds = L.rounds || 0; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.xchal = L.xchal || []; S.xlast = L.xlast || null; S.extra = L.extra || {}; S.last = null;
     racers.forEach(function (t) { var d = points(t.id) - before[t.id]; if (d) Kru.score(t.id, d, 'undo'); });
     save(); closeMenu(); renderTrack();
   });
@@ -822,8 +916,8 @@
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
     racers.forEach(function (t) { var p = points(t.id); if (p) Kru.score(t.id, -p, 'reset'); });
     if (host) host.stop();
-    S.mini = KruMini.fresh(S.mini, MINI); S.rounds = 0; S.xchal = []; S.xlast = null;
-    S.pos = {}; S.finished = []; S.turn = 0; S.last = null; S.skip = {}; S.shield = {}; S.dbl = {}; S.mathsci = {}; S.secret = newSecret(); S.powers = {}; S.rides = {}; S.rcol = {};
+    S.mini = KruMini.fresh(S.mini, MINI); slide = {}; S.rounds = 0; S.xchal = []; S.xlast = null;
+    S.pos = {}; S.finished = []; S.turn = 0; S.last = null; S.skip = {}; S.shield = {}; S.dbl = {}; S.mathsci = {}; S.secret = newSecret(); S.powers = {}; S.extra = {}; S.rides = {}; S.rcol = {};
     save(); closeMenu(); renderTrack(); startReveal(function () { upFlash(); });
   });
 
@@ -840,11 +934,27 @@
   Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : points(t.id) }; }), host ? host.notes(teams) : undefined); });
 
   // ---------- start ----------
-  /** Two secret squares on plain squares (not START, FINISH or a special), different every game. */
+  /** Plain squares: not START, FINISH or a special one. */
+  function plainSquares() { return range(FINISH).filter(function (n) { return n > 2 && !SPECIAL[n]; }); }
+  /** The hidden squares, different every game: a trap, a slide that lands on a plain square, and the 🎁 squares. */
   function newSecret() {
-    var plain = range(FINISH).filter(function (n) { return n > 2 && n < FINISH - SLIDE - 1 && !SPECIAL[n] && !SPECIAL[n + SLIDE]; });
-    shuffle(plain);
-    return { trap: plain[0], slide: plain[1], trapUsed: false, slideUsed: false };
+    var plain = shuffle(plainSquares());
+    var slide = plain.filter(function (n) { return n < FINISH - SLIDE - 1 && !SPECIAL[n + SLIDE]; })[0];
+    var trap = plain.filter(function (n) { return n < FINISH - SLIDE - 1 && n !== slide && n !== slide + SLIDE; })[0];
+    var sec = { trap: trap, slide: slide, trapUsed: false, slideUsed: false, found: [] };
+    sec.gifts = newGifts(sec);
+    return sec;
+  }
+  /** Spread along the track: one in each quarter, never on the other hidden squares or where the slide ends. */
+  function newGifts(sec) {
+    var free = shuffle(plainSquares().filter(function (n) { return n !== sec.trap && n !== sec.slide && n !== sec.slide + SLIDE; }));
+    var out = [];
+    for (var q = 0; q < GIFTS; q++) {
+      var n = free.filter(function (x) { return out.indexOf(x) < 0 && Math.floor((x - 1) * GIFTS / (FINISH - 1)) === q; })[0];
+      if (n === undefined) n = free.filter(function (x) { return out.indexOf(x) < 0; })[0];
+      out.push(n);
+    }
+    return out.sort(function (a, b) { return a - b; });
   }
   /** A unit's or the Sheet's question with no tier: A-D = regular; short answer or double = hard. */
   function guessTier(q) { return q.double || !Array.isArray(q.choices) ? 'hard' : 'regular'; }
@@ -893,6 +1003,8 @@
       }
       S.secs = KruMenu.snap(S.secs); // whole 10-second steps
       S.powers = S.powers || {};
+      S.extra = S.extra || {};
+      if (!S.secret.gifts) { S.secret.gifts = newGifts(S.secret); S.secret.found = []; } // a game saved before the 🎁 squares
       S.rides = S.rides || {};
       S.rcol = S.rcol || {};
       S.skipWhy = S.skipWhy || {};
@@ -910,7 +1022,8 @@
         words: { one: 'space', many: 'spaces' }, skin: c.christmas ? 'xmas' : '',
         mascot: c.christmas && RACING ? function (id) { var t = racer(id); return KruRacing.vehicle(rideIdx(t), color(t)); } : null,
         award: miniAward,
-        after: function () { S.last = null; renderTrack(); }, // Undo never reaches back past a Mini Game
+        after: function () { S.last = null; renderTrack(); walk(upFlash); }, // Undo never reaches back past a Mini Game
+        skipped: function () { upFlash(); },
       });
       host.menu($('menuClose').closest('.menu'), closeMenu);
       if (XMAS) ['challenge', 'forfeit'].forEach(function (k) {
@@ -919,7 +1032,7 @@
       });
       renderTrack();
       INTRO = KruIntro.forLevel(c, QZ.level);
-      var begin = function () { startReveal(function () { renderTrack(); upFlash(); host.show(); }); }; // show(): closed before or during a Mini Game
+      var begin = function () { startReveal(function () { renderTrack(); turnStart(); }); }; // show(): closed before or during a Mini Game
       // each Grand Prix opens on its own title screen (slides behind RULES)
       var opening = function () { var title = window.KruTitleGP || window.KruTitleNP; return title ? KruTitle.run(Object.assign(title(), { slides: INTRO })) : KruIntro.show(INTRO, { title: GAME_TITLE }); };
       if (!S.introDone) opening().then(function () { S.introDone = true; save(); begin(); }); else begin();

@@ -9,8 +9,10 @@ import '@fontsource-variable/bricolage-grotesque/wght.css'
 import './theme.css'
 import { App } from './App'
 import { requestPersistentStorage } from './lib/storage'
+import { watchViewport } from './lib/viewport'
 
 void requestPersistentStorage()
+watchViewport()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

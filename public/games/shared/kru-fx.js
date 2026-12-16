@@ -116,10 +116,10 @@
   window.KruFx = {
     theme: function (name) { themeName = name || ''; },
     show: function (o) { build(); queue.push(o); if (!on) next(); },
-    /** A quick banner at the top that never blocks a tap (e.g. points for one team). */
+    /** A quick banner at the top (center: true = big, in the middle) that never blocks a tap. */
     flash: function (o) {
       build();
-      flashBox.className = 'kfx-flash t-' + (themeName || 'none') + ' ' + (o.mood || 'good');
+      flashBox.className = 'kfx-flash t-' + (themeName || 'none') + ' ' + (o.mood || 'good') + (o.center ? ' center' : '');
       flashBox.innerHTML = (o.art ? '<span class="kfx-fart">' + art(o.art, o.color) + '</span>' : '') + '<b>' + esc(o.title) + '</b>' + (o.sub ? '<span>' + esc(o.sub) + '</span>' : '');
       flashBox.hidden = false;
       flashBox.classList.remove('go'); void flashBox.offsetWidth; flashBox.classList.add('go');

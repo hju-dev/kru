@@ -1,6 +1,6 @@
 /* Team setup: landscape-first (812 x 375). Top bar, tool row, then pool | teams. */
 .setup {
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   display: flex;
   flex-direction: column;
   gap: 6px;
