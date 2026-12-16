@@ -146,7 +146,44 @@
       anim: anim(ui.acted),
     };
   }
-  KruMini.register({ id: 'dice', name: 'Dice Push Your Luck', short: 'Dice (all)', setup: setup, players: players, rules: rules, act: act, view: view });
+  /**
+   * One die for the class: the team that rolls is drawn in the open. The light runs round the teams and one melts
+   * away, again and again, until one is left (it was decided at setup: this is only the show).
+   */
+  function pickStage(box, a, ui, timers, sound, done) {
+    var teams = a.order.slice(), winner = a.order[a.i];
+    box.querySelector('.km-main').innerHTML = '<div class="km-stage"><div class="km-banner">Who rolls for the class?</div><div class="km-elim">' + teams.map(function (id) {
+      return '<div class="km-slice" data-elim="' + esc(id) + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + ui.mascot(id) + '</div>';
+    }).join('') + '</div></div>';
+    var slice = function (id) { return box.querySelector('[data-elim="' + id + '"]'); };
+    var left = teams.slice(), losers = window.KruMini.shuffle(teams.filter(function (id) { return id !== winner; }), Math.random);
+    var at = 300, hand = 0;
+    var later = function (ms, fn) { at += ms; timers.push(setTimeout(fn, at)); };
+    losers.forEach(function (loser) {
+      var ring = left.slice(), stop = ring.indexOf(loser);
+      // once or twice round, slowing down, and onto the team that goes
+      var steps = (ring.length > 3 ? ring.length : ring.length * 2) + ((stop - hand) % ring.length + ring.length) % ring.length;
+      for (var s = 0; s <= steps; s++) {
+        (function (id, last) {
+          later(70 + Math.round(Math.pow(s / steps, 3) * 200), function () {
+            ring.forEach(function (t) { slice(t).classList.toggle('lit', t === id); });
+            sound(last ? 'land' : 'spin');
+          });
+        })(ring[(hand + s) % ring.length], s === steps);
+      }
+      later(350, function () { slice(loser).classList.remove('lit'); slice(loser).classList.add('melt'); sound('bust'); });
+      at += 500;
+      left.splice(stop, 1);
+      hand = stop % left.length;
+    });
+    later(300, function () { slice(winner).classList.add('hit'); box.querySelector('.km-banner').textContent = 'Last team standing!'; sound('win'); });
+    later(1300, done);
+  }
+  KruMini.register({
+    id: 'dice', name: 'Dice Push Your Luck', short: 'Dice (all)', setup: setup, players: players, rules: rules, act: act, view: view,
+    // the pick screen shows every team, then draws one in front of the class (only the one-die game has a roller)
+    pickIds: function (a) { return a.kind === 'one' ? a.order : players(a); }, pickLabel: '🎲 Who rolls?', pickStage: pickStage,
+  });
 
   // ---------- the duel ----------
   KruDuels.register({

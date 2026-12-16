@@ -43,7 +43,7 @@
     s.active = s.active || null;
     // a game saved in the middle of the older screens cannot be shown by these ones: play a fresh one instead
     // (one that was already at its result has been paid, so it is just closed)
-    if (s.active && s.active.v !== 2) { if (s.active.step !== 'result') s.due = true; s.active = null; }
+    if (s.active && s.active.v !== 3) { if (s.active.step !== 'result') s.due = true; s.active = null; }
     s.data = s.data || {};
     s.picked = s.picked || {};
     s.awards = s.awards || [];
@@ -125,7 +125,7 @@
       var state = GAMES[id].setup(req, random || Math.random);
       if (state) {
         state.game = id;
-        state.v = 2;
+        state.v = 3;
         req.store.active = state;
         state.step = seats(state).length ? 'pick' : 'rules';
         req.store.last = id;
@@ -145,11 +145,12 @@
     var rnd = random || Math.random, g = GAMES[a.game];
     var ctx = {
       now: now, random: rnd,
-      award: function (teamId, points, reason) { return award(req, teamId, points, reason); },
+      award: function (teamId, points, reason) { return a.practice ? 0 : award(req, teamId, points, reason); },
       /** What just happened, for the pop-up. mood: good | bad | flat. */
       say: function (mood, title, sub, teamId) { a.ev = { n: ((a.ev && a.ev.n) || 0) + 1, mood: mood, title: title, sub: sub || '', team: teamId || null }; },
       /** The end of a duel. Several ids = a draw between them, and every one of them gets the points. */
       win: function (ids) {
+        if (a.practice) { a.practiceDone = true; return; } // a practice round scores nothing
         a.step = 'result';
         a.winners = ids;
         a.given = {};
@@ -161,13 +162,29 @@
       seats(a).forEach(function (id) { if (!a.who[id]) a.who[id] = pickStudent(req, id, rnd); });
       a.step = 'who';
     } else if (action === 'repick' && (a.step === 'who' || a.step === 'rules') && seats(a).indexOf(value) >= 0) {
+      var before = a.who[value];
       a.who[value] = pickStudent(req, value, rnd);
+      // the student who was swapped out has not played: they stay in line
+      var t = (req.teams || []).filter(function (x) { return x.id === value; })[0];
+      var old = ((t && t.members) || []).filter(function (m) { return m.nick === before && before !== a.who[value]; })[0];
+      if (old) req.store.picked[value] = req.store.picked[value].filter(function (x) { return x !== String(old.id != null ? old.id : old.no); });
     } else if (action === 'rules' && a.step === 'who') {
       a.step = 'rules';
     } else if (action === 'go' && a.step === 'rules') {
       a.step = 'play';
       if (g.start) g.start(a, ctx, req);
-    } else if (a.step === 'play') {
+    } else if (action === 'practice' && a.step === 'rules' && g.practice) {
+      a.pre = JSON.stringify(a); // the real game starts again from here
+      a.practice = true;
+      a.step = 'play';
+      g.start(a, ctx, req);
+    } else if (action === 'real' && a.practice) {
+      var real = JSON.parse(a.pre);
+      real.step = 'play';
+      real.ev = a.ev; // pop-ups keep counting, so the first real one is not taken for an old one
+      req.store.active = a = real;
+      if (g.start) g.start(a, ctx, req);
+    } else if (a.step === 'play' && !a.practiceDone) {
       g.act(req, action, value, ctx);
     }
     return false;
@@ -222,14 +239,25 @@
   function shared(a, g) {
     var head = '<div class="km-title">' + esc(g.name) + '</div>', ids = seats(a);
     var go = function (action, label) { return '<button type="button" class="btn gold km-go km-pulse" data-a="' + action + '">' + label + '</button>'; };
-    if (a.step === 'pick') return { main: '<div class="km-stage"><div class="km-banner">' + esc(g.name) + '</div>' + cards(a, ids) + '</div>', side: head + go('players', ids.length > 1 ? '🎲 Pick the players' : '🎲 Pick a player') };
+    if (a.step === 'pick') {
+      // a game that draws its team in the open shows every team first
+      var everyone = g.pickIds ? g.pickIds(a) : ids;
+      return { main: '<div class="km-stage"><div class="km-banner">' + esc(g.name) + '</div>' + cards(a, everyone) + '</div>', side: head + go('players', g.pickLabel || (ids.length > 1 ? '🎲 Pick the players' : '🎲 Pick a player')) };
+    }
     if (a.step === 'who') return { main: '<div class="km-stage"><div class="km-banner">' + (ids.length > 1 ? 'Your players!' : 'Your player!') + '</div>' + cards(a, ids, true) + '</div>', side: head + go('rules', 'How to play ▶') + '<p class="km-hint">Tap a name to pick again.</p>' };
     var lines = g.rules ? g.rules(a, req) : [];
     return {
       main: '<div class="km-stage"><div class="km-banner">How to play</div><ol class="km-rules">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>' +
         (ids.length ? cards(a, ids, true, 'small') : '') + '</div>',
-      side: head + go('go', 'Start ▶'),
+      side: head + (g.practice ? go('practice', 'Practice round ▶') + '<button type="button" class="btn km-go" data-a="go">Start the game</button>' : go('go', 'Start ▶')),
     };
+  }
+  var REAL = '<button type="button" class="btn gold km-go km-pulse" data-a="real">Start the real game ▶</button>';
+  /** A game's own screen during its practice round: the way to the real one is always there. */
+  function practice(a, g, ui) {
+    if (a.practiceDone) return { main: '<div class="km-stage"><div class="km-banner">' + esc(g.name) + '</div><div class="km-big">Practice done!</div><div class="km-none">Now it counts.</div></div>', side: '<div class="km-title">' + esc(g.name) + '</div>' + REAL };
+    var v = g.view(req, ui);
+    return { main: v.main, side: '<div class="km-practice">Practice round</div>' + v.side + REAL, anim: v.anim, fit: v.fit };
   }
   function result(a, g, ui) {
     var n = a.winners.length;
@@ -256,7 +284,7 @@
   function draw(acted) {
     if (!req) return;
     var a = req.store.active, g = GAMES[a.game], ui = uiFor(acted);
-    var v = a.step === 'pick' || a.step === 'who' || a.step === 'rules' ? shared(a, g) : a.step === 'result' && a.winners ? result(a, g, ui) : g.view(req, ui);
+    var v = a.step === 'pick' || a.step === 'who' || a.step === 'rules' ? shared(a, g) : a.step === 'result' && a.winners ? result(a, g, ui) : a.practice ? practice(a, g, ui) : g.view(req, ui);
     box.querySelector('.km-main').innerHTML = v.main;
     box.querySelector('.km-info').innerHTML = v.side;
     box.querySelector('.km-skip').hidden = !!v.over;
@@ -338,6 +366,18 @@
     sound(action === 'go' ? 'go' : action === 'call' || action === 'cell' ? 'flip' : 'tap');
     if (act(req, action, value, Date.now())) { finish(); return; }
     req.save();
+    var a = req.store.active, g = GAMES[a.game];
+    if (action === 'players' && g.pickStage && !calm()) {
+      // the team is drawn in the open first, then its student
+      box.classList.add('km-busy');
+      g.pickStage(box, a, uiFor(action), spins, sound, function () {
+        if (!box) return;
+        box.classList.remove('km-busy');
+        draw(action);
+        spinNames(req.store.active);
+      });
+      return;
+    }
     draw(action);
     if (action === 'players') spinNames(req.store.active);
     else if (action === 'repick') sound('land');
@@ -369,7 +409,9 @@
       if (!req || !req.store.active) return;
       var el = box.querySelector('[data-until]');
       if (el) el.textContent = String(Math.max(0, Math.ceil((Number(el.dataset.until) - Date.now()) / 1000)));
-    }, 250);
+      var up = box.querySelector('[data-since]');
+      if (up) up.textContent = (Math.max(0, Date.now() - Number(up.dataset.since)) / 1000).toFixed(1);
+    }, 100);
     draw();
   }
   /** Opens a new Mini Game, or goes on with the saved one. */
@@ -381,6 +423,7 @@
     var a = req.store.active;
     if (!GAMES[a.game]) { req.store.active = null; var next = req.onDone; req = null; next(); return; }
     seen = a.ev ? a.ev.n : 0;
+    if (!isNew && a.step === 'play' && GAMES[a.game].resume) GAMES[a.game].resume(a);
     req.save();
     show();
     if (isNew) sound('open');

@@ -38,7 +38,7 @@ describe('Mini Games: the shared rules', () => {
     const paid = e.KruMini.fix({ active: { game: 'lucky', order: ['a', 'b'], step: 'result' } })
     expect(paid.active).toBeNull()
     expect((paid as Store & { due: boolean }).due).toBe(false)
-    const current = e.KruMini.fix({ active: { game: 'lucky', order: ['a', 'b'], step: 'play', v: 2 } })
+    const current = e.KruMini.fix({ active: { game: 'lucky', order: ['a', 'b'], step: 'play', v: 3 } })
     expect(current.active).not.toBeNull()
   })
   it('one comes after every chosen number of rounds, only when switched on; on and every round by default', () => {

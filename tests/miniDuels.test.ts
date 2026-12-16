@@ -106,45 +106,85 @@ describe('one pool of Mini Games', () => {
   })
 })
 
-describe('Three-in-a-Row', () => {
+describe('Three-in-a-Row: a tic-tac-toe knockout', () => {
+  /** The team that opens takes the top row. */
   const win = (g: G) => { for (const c of [0, 3, 1, 4, 2]) tap(g, 'cell', c) }
   const full = (g: G) => { for (const c of [0, 1, 2, 4, 3, 5, 7, 6, 8]) tap(g, 'cell', c) }
-  it('two teams: best of 3 on 3 x 3, the first move alternates', () => {
+  const spin = (g: G) => { tap(g, 'spin'); tap(g, 'next') }
+  it('two teams: straight to one match on 3 x 3; a draw is replayed and the other team opens', () => {
     const g = game('three')
     begin(g)
-    const [a] = active(g).order
-    expect(active(g).board).toHaveLength(9)
+    const [, b] = active(g).order
+    expect([active(g).phase, active(g).board.length, active(g).final]).toEqual(['match', 9, true])
+    full(g)
+    expect(active(g).ended.winner).toBeNull()
+    tap(g, 'next')
+    expect([active(g).step, active(g).turn]).toEqual(['play', 1])
     win(g)
     tap(g, 'next')
-    expect(active(g).turn).toBe(1)
-    for (const c of [0, 3, 6, 4, 1, 5]) tap(g, 'cell', c) // b starts, a takes the middle row
-    tap(g, 'next')
-    expect([active(g).step, plain(active(g).winners), g.scores]).toEqual(['result', [a], { [a]: 30 }])
+    expect([active(g).step, plain(active(g).winners), g.scores]).toEqual(['result', [b], { [b]: 30 }])
   })
-  it('two teams level after 3 rounds is a draw: both get the points', () => {
-    const g = game('three')
-    begin(g)
-    for (let round = 0; round < 3; round++) { full(g); tap(g, 'next') }
-    expect(active(g).winners).toHaveLength(2)
-    expect(g.scores).toEqual({ a: 30, b: 30 })
-  })
-  it('more teams share one bigger board and take turns; three in a row wins', () => {
-    for (const [n, size] of [[3, 4], [4, 5], [6, 7]]) {
-      const g = game('three', n)
-      begin(g)
-      expect(active(g).board).toHaveLength(size * size)
-    }
+  it('three teams: two are drawn to play, the third goes to the final', () => {
     const g = game('three', 3)
     begin(g)
-    const first = active(g).order[0]
-    for (const c of [0, 4, 8, 1, 5, 9, 2]) tap(g, 'cell', c)
+    const [x, y, z] = active(g).order
+    spin(g)
+    tap(g, 'spin')
+    expect([plain(active(g).picks), active(g).bye]).toEqual([[x, y], z])
     tap(g, 'next')
-    expect([plain(active(g).winners), g.scores]).toEqual([[first], { [first]: 30 }])
+    expect([plain(active(g).pair), active(g).final]).toEqual([[x, y], false])
+    win(g); tap(g, 'next')
+    expect([plain(active(g).pair), active(g).final]).toEqual([[z, x], true])
+    win(g); tap(g, 'next')
+    expect(g.scores).toEqual({ [z]: 30 })
   })
-  it('finds lines in every direction on any size', () => {
-    const { KruDuels } = engine()
-    expect(KruDuels.lines(3)).toHaveLength(8)
-    expect(KruDuels.lines(4)).toHaveLength(24)
+  it('five teams: two semifinals, then the spinner again among the three left', () => {
+    const g = game('three', 5)
+    begin(g)
+    spin(g); spin(g)
+    win(g); tap(g, 'next')
+    spin(g)
+    tap(g, 'spin')
+    expect(active(g).bye).toBeTruthy()
+    tap(g, 'next')
+    win(g); tap(g, 'next')
+    expect([active(g).phase, active(g).pool.length]).toEqual(['spin', 3])
+    spin(g); spin(g)
+    win(g); tap(g, 'next')
+    expect(active(g).final).toBe(true)
+    win(g); tap(g, 'next')
+    expect([active(g).step, active(g).winners.length]).toEqual(['result', 1])
+  })
+  it('from 2 to 6 teams it always ends with one winner', () => {
+    for (let n = 2; n <= 6; n++) {
+      const g = game('three', n)
+      begin(g)
+      for (let k = 0; k < 60 && active(g).step === 'play'; k++) {
+        if (active(g).phase === 'spin') tap(g, 'spin')
+        else if (active(g).phase === 'spun') tap(g, 'next')
+        else { win(g); tap(g, 'next') }
+      }
+      expect([active(g).step, active(g).winners.length], String(n)).toEqual(['result', 1])
+    }
+  })
+  it('the first pop-up of the real game still shows after a practice', () => {
+    const g = game('three')
+    tap(g, 'players'); tap(g, 'rules'); tap(g, 'practice')
+    win(g)
+    const last = active(g).ev.n
+    tap(g, 'real')
+    win(g)
+    expect(active(g).ev.n).toBeGreaterThan(last)
+  })
+  it('a practice round scores nothing and the real game starts clean', () => {
+    const g = game('three', 3)
+    tap(g, 'players'); tap(g, 'rules'); tap(g, 'practice')
+    expect([active(g).practice, active(g).phase]).toEqual([true, 'match'])
+    win(g)
+    expect([active(g).practiceDone, active(g).step, g.scores]).toEqual([true, 'play', {}])
+    tap(g, 'real')
+    expect([active(g).practice, active(g).practiceDone, active(g).phase, active(g).step]).toEqual([undefined, undefined, 'spin', 'play'])
+    expect(Object.keys(active(g).who)).toHaveLength(3)
   })
 })
 
@@ -279,26 +319,52 @@ describe('Higher or Lower', () => {
   })
 })
 
-describe('Odd One Out', () => {
-  const round = (g: G, k: number) => { tap(g, 'shape', active(g).odd); tap(g, 'first', k) }
-  it('a wrong number is crossed off; two round wins take it', () => {
-    const g = game('odd')
+describe('Odd One Out: one student at a time against the clock', () => {
+  /** One turn: Start at 0, tap after `ms` (the right shape unless `miss`), then on to the next. */
+  const turn = (g: G, ms: number, miss = false) => {
+    const at = (action: string, now: number, value?: number) => g.e.KruMini.act(g.req, action, value === undefined ? undefined : String(value), now, () => 0)
+    at('run', 1000)
+    at('shape', 1000 + ms, miss ? (active(g).odd + 1) % 24 : active(g).odd)
+    at('next', 0)
+  }
+  it('the fastest wins', () => {
+    const g = game('odd', 3)
     begin(g)
-    tap(g, 'shape', (active(g).odd + 1) % 24)
-    expect([active(g).wrong.length, active(g).found]).toEqual([1, false])
-    round(g, 1); round(g, 1)
-    expect(plain(active(g).winners)).toEqual([active(g).order[1]])
+    const [, y] = active(g).order
+    turn(g, 5000); turn(g, 3000); turn(g, 4000)
+    expect([plain(active(g).winners), g.scores]).toEqual([[y], { [y]: 30 }])
   })
-  it('both at the same time: both score, and level after 3 rounds both get the points', () => {
-    const g = game('odd')
+  it('one tap only: a wrong shape is no time', () => {
+    const g = game('odd', 2)
     begin(g)
-    for (let k = 0; k < 3; k++) {
-      tap(g, 'shape', active(g).odd)
-      tap(g, 'same'); tap(g, 'first', 0); tap(g, 'first', 1); tap(g, 'give')
-      if (active(g).step !== 'play') break
-    }
-    expect(active(g).winners).toHaveLength(2)
-    expect(g.scores).toEqual({ a: 30, b: 30 })
+    const [x, y] = active(g).order
+    turn(g, 100, true); turn(g, 9000)
+    expect(active(g).times[x]).toBeNull()
+    expect(plain(active(g).winners)).toEqual([y])
+  })
+  it('a tie plays again, only the tied students', () => {
+    const g = game('odd', 3)
+    begin(g)
+    const [x, y] = active(g).order
+    turn(g, 3000); turn(g, 3040); turn(g, 8000) // the same to a tenth
+    expect([plain(active(g).queue), active(g).tie, active(g).phase]).toEqual([[x, y], 1, 'ready'])
+    turn(g, 4000); turn(g, 2000)
+    expect(plain(active(g).winners)).toEqual([y])
+  })
+  it('nobody finds it: no winner', () => {
+    const g = game('odd', 2)
+    begin(g)
+    turn(g, 100, true); turn(g, 100, true)
+    expect([active(g).step, plain(active(g).winners), g.scores]).toEqual(['result', [], {}])
+  })
+  it('the practice round is for everyone and scores nothing', () => {
+    const g = game('odd', 3)
+    tap(g, 'players'); tap(g, 'rules'); tap(g, 'practice')
+    expect(active(g).phase).toBe('practice')
+    tap(g, 'shape', active(g).odd)
+    expect([active(g).practiceDone, g.scores]).toEqual([true, {}])
+    tap(g, 'real')
+    expect([active(g).phase, active(g).i]).toEqual(['ready', 0])
   })
 })
 

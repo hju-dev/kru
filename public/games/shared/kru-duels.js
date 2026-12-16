@@ -17,7 +17,7 @@
   /** def = { id, name, short, rules(a, req) -> [lines], start(a, ctx), act(a, action, value, ctx, req), play(a, req, ui) -> { main, side, anim? }, after?(a, ui) } */
   function register(def) {
     KruMini.register({
-      id: def.id, name: def.name, short: def.short, rules: def.rules, start: def.start, after: def.after,
+      id: def.id, name: def.name, short: def.short, rules: def.rules, start: def.start, after: def.after, practice: def.practice, resume: def.resume,
       setup: function (req, random) {
         if (req.order.length < 2) return null;
         return { order: KruMini.shuffle(req.order, random), who: {}, winners: null };
@@ -40,71 +40,98 @@
     }).join('');
   }
 
-  // ---------- Three-in-a-Row: 2 teams play best of 3 on 3 x 3; more teams share one bigger board ----------
-  var sizeFor = function (teams) { return teams <= 2 ? 3 : Math.min(7, teams + 1); };
-  var cache = {};
-  function lines(size) {
-    if (cache[size]) return cache[size];
-    var out = [], dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
-    for (var r = 0; r < size; r++) for (var c = 0; c < size; c++) dirs.forEach(function (d) {
-      var er = r + 2 * d[0], ec = c + 2 * d[1];
-      if (er >= 0 && er < size && ec >= 0 && ec < size) out.push([r * size + c, (r + d[0]) * size + c + d[1], er * size + ec]);
-    });
-    return (cache[size] = out);
-  }
+  // ---------- Three-in-a-Row: tic-tac-toe, a knockout. A spinner draws who plays; a team left over goes through ----------
+  var LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   var MARK = [
     '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#FF6B6B" stroke-width="3.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>',
     '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4CC9F0" stroke-width="3.6"><circle cx="12" cy="12" r="7.500"/></svg>',
   ];
   function line(board_) {
-    var size = Math.round(Math.sqrt(board_.length));
-    return lines(size).filter(function (l) { return board_[l[0]] !== null && board_[l[0]] === board_[l[1]] && board_[l[1]] === board_[l[2]]; })[0] || null;
+    return LINES.filter(function (l) { return board_[l[0]] !== null && board_[l[0]] === board_[l[1]] && board_[l[1]] === board_[l[2]]; })[0] || null;
   }
-  function newRound(a) {
-    var size = sizeFor(a.order.length);
-    a.board = [];
-    while (a.board.length < size * size) a.board.push(null);
-    a.turn = a.order.length === 2 ? a.round % 2 : 0;
-    a.ended = null;
+  function emptyBoard(a) { a.board = [null, null, null, null, null, null, null, null, null]; a.turn = a.opens; a.ended = null; }
+  function match(a, pair) {
+    a.pair = pair;
+    a.final = !a.pool.length && !a.won.length;
+    a.opens = 0;
+    a.phase = 'match';
+    emptyBoard(a);
+  }
+  /** The next match of the knockout: two left in a round play; otherwise the spinner draws them one at a time. */
+  function nextMatch(a) {
+    a.picks = []; a.lucky = null; a.wheel = null; a.bye = null;
+    if (!a.pool.length) { a.pool = a.won; a.won = []; }
+    if (a.pool.length === 2) match(a, a.pool.splice(0, 2));
+    else a.phase = 'spin';
+  }
+  function duelRow(a, ui) {
+    return '<div class="km-duel">' + a.pair.map(function (id, k) {
+      return '<div class="km-duelist' + (!a.ended && a.turn === k ? ' now' : '') + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span><span class="km-mark">' + MARK[k] + '</span></div>';
+    }).join('') + '</div>';
   }
   register({
-    id: 'three', name: 'Three-in-a-Row', short: '3-in-a-Row',
+    id: 'three', name: 'Three-in-a-Row', short: 'Tic-tac-toe', practice: true,
     rules: function (a) {
-      return a.order.length === 2
-        ? ['Take turns. Call a number to mark that square.', 'Get three in a row to win the round.', 'Best of 3 rounds. A draw: both teams win.']
-        : ['Take turns around the teams. Call a number.', 'Your mark is your team number. Get three in a row.', 'First line wins. Board full: a draw, everyone wins.'];
+      var n = a.order.length;
+      return ['Tic-tac-toe: call a number. Three in a row wins.', 'A draw: play it again.',
+        n === 2 ? 'One match. The winner takes it all.' : n % 2 ? 'Knockout. The spinner draws who plays; one team goes through.' : 'Knockout. The spinner draws who plays.'];
     },
-    start: function (a) { a.round = 0; a.wins = zeros(a.order.length); newRound(a); },
+    start: function (a) {
+      a.won = [];
+      if (a.practice) { a.pool = []; match(a, a.order.slice(0, 2)); return; }
+      a.pool = a.order.slice();
+      nextMatch(a);
+    },
     act: function (a, action, value, ctx) {
-      var many = a.order.length > 2;
-      if (action === 'cell' && !a.ended) {
+      if (action === 'spin' && a.phase === 'spin') {
+        a.wheel = a.pool.slice();
+        var id = a.pool.splice(int(ctx.random, a.pool.length), 1)[0];
+        a.picks.push(id);
+        a.lucky = id;
+        // two drawn and one team left over: it goes straight through
+        if (a.picks.length === 2 && a.pool.length === 1) { a.bye = a.pool.pop(); a.won.push(a.bye); }
+        a.phase = 'spun';
+      } else if (action === 'next' && a.phase === 'spun') {
+        a.lucky = null; a.wheel = null;
+        if (a.picks.length < 2) a.phase = 'spin';
+        else match(a, a.picks.slice());
+      } else if (action === 'cell' && a.phase === 'match' && !a.ended) {
         var i = Number(value);
         if (a.board[i] !== null) return;
         a.board[i] = a.turn;
-        var won = line(a.board), id = a.order[a.turn];
-        if (won) { a.wins[a.turn]++; a.ended = { winner: a.turn, line: won }; ctx.say('good', 'THREE IN A ROW!', nick(a, id) + (many ? ' wins it!' : ' takes the round!'), id); }
-        else if (a.board.indexOf(null) < 0) { a.ended = { winner: null, line: [] }; ctx.say('flat', 'Board full!', 'No line this time.'); }
-        else a.turn = (a.turn + 1) % a.order.length;
-        if (!a.ended) return;
-        a.round++;
-        if (many || a.wins[0] === 2 || a.wins[1] === 2 || a.round === 3) a.ended.last = true;
+        var won = line(a.board), who = a.pair[a.turn];
+        if (won) {
+          a.ended = { winner: who, line: won };
+          ctx.say('good', 'THREE IN A ROW!', nick(a, who) + ' wins the match!', who);
+          if (a.practice) ctx.win([]);
+        } else if (a.board.indexOf(null) < 0) { a.ended = { winner: null, line: [] }; ctx.say('flat', 'A draw!', 'Play it again.'); }
+        else a.turn = 1 - a.turn;
       } else if (action === 'next' && a.ended) {
-        if (!a.ended.last) { newRound(a); return; }
-        var best = Math.max.apply(null, a.wins);
-        ctx.win(a.order.filter(function (_, k) { return a.wins[k] === best; })); // nobody ahead: every team level on wins
+        if (!a.ended.winner) { a.opens = 1 - a.opens; emptyBoard(a); return; } // a draw: the other team opens
+        if (a.final) { ctx.win([a.ended.winner]); return; }
+        a.won.push(a.ended.winner);
+        nextMatch(a);
       }
     },
     play: function (a, req, ui) {
-      var many = a.order.length > 2, size = Math.round(Math.sqrt(a.board.length));
+      if (a.phase === 'spin' || a.phase === 'spun') {
+        var second = a.picks.length === (a.phase === 'spin' ? 1 : 2);
+        var said = a.bye ? nick(a, a.picks[0]) + ' v ' + nick(a, a.picks[1]) + '. ' + nick(a, a.bye) + ' goes through!'
+          : nick(a, a.lucky) + (second ? ' plays ' + nick(a, a.picks[0]) + '!' : ' plays first!');
+        return wheelView(a, ui, a.wheel || a.pool, a.phase === 'spun' ? said : second ? 'Who plays ' + nick(a, a.picks[0]) + '?' : 'Who plays first?',
+          a.phase === 'spin' ? '🎡 Spin!' : a.picks.length < 2 ? 'Draw the other team ▶' : 'Play ▶');
+      }
       var cells = a.board.map(function (m, i) {
         var lit = a.ended && a.ended.line.indexOf(i) >= 0 ? ' lit' : '';
-        var mark = m === null ? i + 1 : many ? ui.badge(a.order[m]) : MARK[m];
-        return '<button type="button" class="km-cell' + lit + '" data-a="cell" data-v="' + i + '" aria-label="Square ' + (i + 1) + (m === null ? '' : ', taken') + '"' + (m !== null || a.ended ? ' disabled' : '') + '>' + mark + '</button>';
+        return '<button type="button" class="km-cell' + lit + '" data-a="cell" data-v="' + i + '" aria-label="Square ' + (i + 1) + (m === null ? '' : ', taken') + '"' + (m !== null || a.ended ? ' disabled' : '') + '>' + (m === null ? i + 1 : MARK[m]) + '</button>';
       }).join('');
-      var side = many ? '' : '<div class="km-duel">' + a.order.map(function (id, k) { return '<div class="km-duelist' + (!a.ended && a.turn === k ? ' now' : '') + '">' + ui.badge(id) + '<span class="km-mark">' + MARK[k] + '</span><b>' + a.wins[k] + '</b></div>'; }).join('') + '</div>';
-      if (a.ended) side += '<button type="button" class="btn gold km-go km-pulse" data-a="next">' + (a.ended.last ? 'Result ▶' : 'Next round ▶') + '</button>';
-      else side += player(a, ui, a.turn) + '<p class="km-hint">Call a number.</p>';
-      return { main: '<div class="km-grid3" style="--n:' + size + '">' + cells + '</div>', side: side };
+      var label = a.practice ? '' : a.order.length === 2 ? '' : '<p class="km-hint">' + (a.final ? '🏆 THE FINAL' : 'Knockout match') + '</p>';
+      var side = label + duelRow(a, ui);
+      if (a.ended && !a.practice) {
+        side += '<button type="button" class="btn gold km-go km-pulse" data-a="next">' + (!a.ended.winner ? 'Play again ▶' : a.final ? 'Result ▶' : 'Next match ▶') + '</button>';
+      } else if (a.ended) side += '<button type="button" class="btn km-go" data-a="next">Play again</button>';
+      else side += '<p class="km-hint">Call a number.</p>';
+      return { main: '<div class="km-grid3" style="--n:3">' + cells + '</div>', side: side };
     },
   });
 
@@ -239,14 +266,8 @@
     play: function (a, req, ui) {
       bracket(a);
       if (a.phase === 'spin' || a.phase === 'spun') {
-        var ids = a.wheel || a.pool;
-        return {
-          main: '<div class="km-stage"><div class="km-banner">' + (a.phase === 'spun' ? nick(a, a.lucky) + ' goes through!' : a.spun ? 'Who skips this round?' : 'Who goes straight to the final?') + '</div><div class="km-wheel">' + ids.map(function (id) {
-            return '<div class="km-slice' + (id === a.lucky ? ' hit' : '') + '" data-spin="' + esc(id) + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span></div>';
-          }).join('') + '</div></div>',
-          side: a.phase === 'spin' ? '<button type="button" class="btn gold km-go km-pulse" data-a="spin">🎡 Spin!</button>' : '<button type="button" class="btn gold km-go km-pulse" data-a="next">Play ▶</button>',
-          anim: ui.acted === 'spin' ? function (box) { return spinWheel(box, a.lucky); } : null,
-        };
+        return wheelView(a, ui, a.wheel || a.pool, a.phase === 'spun' ? nick(a, a.lucky) + ' goes through!' : a.spun ? 'Who skips this round?' : 'Who goes straight to the final?',
+          a.phase === 'spin' ? '🎡 Spin!' : 'Play ▶');
       }
       var pair = a.pair, label = a.order.length === 2 ? 'Best of 3' : a.final ? '🏆 THE FINAL' : 'Knockout match';
       var cards = pair.map(function (id, k) {
@@ -261,6 +282,23 @@
       };
     },
   });
+  /** The spinner screen. The result is only written once the light has stopped, so nothing gives it away. */
+  function wheelView(a, ui, ids, banner, button) {
+    var spun = a.phase === 'spun';
+    return {
+      main: '<div class="km-stage"><div class="km-banner">' + esc(banner) + '</div><div class="km-wheel">' + ids.map(function (id) {
+        return '<div class="km-slice' + (spun && id === a.lucky ? ' hit' : '') + '" data-spin="' + esc(id) + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span></div>';
+      }).join('') + '</div></div>',
+      side: '<button type="button" class="btn gold km-go km-pulse" data-late data-a="' + (spun ? 'next' : 'spin') + '">' + button + '</button>',
+      anim: ui.acted === 'spin' ? function (box) {
+        var el = box.querySelector('.km-banner'), said = el.textContent;
+        el.textContent = 'Spinning…';
+        var ms = spinWheel(box, a.lucky);
+        setTimeout(function () { el.textContent = said; }, ms - 500);
+        return ms;
+      } : null,
+    };
+  }
   /** The light runs over the teams and stops on the lucky one. Returns how long it takes. */
   function spinWheel(box, lucky) {
     var slices = [].slice.call(box.querySelectorAll('.km-slice')), target = -1;
@@ -285,7 +323,7 @@
   /** The next card, never the same number as the one showing, so there is always a right answer. */
   function nextCard(card, random) { var n = 1 + int(random, 12); return n >= card ? n + 1 : n; }
   register({
-    id: 'highlow', name: 'Higher or Lower', short: 'Higher/Lower',
+    id: 'highlow', name: 'Higher or Lower', short: 'Higher/Lower', practice: true,
     rules: function (a) {
       return ['Look at the card. Will the next one be higher or lower?', 'A is the lowest. K is the highest.',
         a.order.length === 2 ? 'Take turns. The first wrong call loses!' : 'A wrong call knocks you out. Last team in wins!'];
@@ -332,58 +370,82 @@
     ['<path d="M7 4v16h11"/>', '<path d="M17 4v16H6"/>'],
   ];
   var ODD_COUNT = 24;
-  function grid(a, random) { a.odd = int(random, ODD_COUNT); a.shape = int(random, SHAPES.length); a.wrong = []; a.found = false; a.multi = false; a.sel = []; }
-  function oddState(a) { if (!a.wins) { a.wins = zeros(a.order.length); a.round = 0; a.sel = a.sel || []; } }
+  function grid(a, random) { a.odd = int(random, ODD_COUNT); a.shape = int(random, SHAPES.length); a.wrong = []; }
+  function seconds(t) { return t === null ? 'no time' : t.toFixed(1) + ' s'; }
+  /** Fastest first; a miss after every time; teams still to play last. */
+  function ranking(a) {
+    var rank = function (id) { var t = a.times[id]; return t === undefined ? 1e9 : t === null ? 1e8 : t; };
+    return a.order.slice().sort(function (x, y) { return rank(x) - rank(y); });
+  }
+  function scoreboard(a, ui) {
+    return '<div class="km-board">' + ranking(a).map(function (id) {
+      var t = a.times[id];
+      return '<div class="km-rank' + (id === a.queue[a.i] ? ' now' : '') + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span><b>' + (t === undefined ? '–' : t === null ? '✗' : t.toFixed(1)) + '</b></div>';
+    }).join('') + '</div>';
+  }
   register({
-    id: 'odd', name: 'Odd One Out', short: 'Odd One',
-    rules: function (a) {
-      return ['One shape is different. Find it!', a.order.length === 2 ? 'Call its number before the other team.' : 'Every team plays at once. Call its number first.',
-        'Best of 3. First at the same time? Both score.'];
+    id: 'odd', name: 'Odd One Out', short: 'Odd One', practice: true,
+    rules: function () {
+      return ['One shape is different. Find it and tap it!', 'One student at a time, one tap each.', 'The fastest wins. A tie: play again.'];
     },
-    start: function (a, ctx) { a.wins = null; oddState(a); grid(a, ctx.random); },
+    start: function (a, ctx) {
+      a.queue = a.order.slice(); a.i = 0; a.times = {}; a.tie = 0; a.t0 = 0;
+      a.phase = a.practice ? 'practice' : 'ready';
+      grid(a, ctx.random);
+    },
+    /** Closed in the middle of a turn: that student starts it again, on a new board. */
+    resume: function (a) { if (a.phase === 'run') { a.phase = 'ready'; grid(a, Math.random); } },
     act: function (a, action, value, ctx) {
-      oddState(a);
-      var i = Number(value);
-      var score = function (ids) {
-        ids.forEach(function (id) { a.wins[a.order.indexOf(id)]++; });
-        a.round++;
-        var best = Math.max.apply(null, a.wins), lead = a.order.filter(function (_, k) { return a.wins[k] === best; });
-        ctx.say('good', ids.length > 1 ? 'AT THE SAME TIME!' : nick(a, ids[0]) + ' was first!', ids.length > 1 ? 'They all score.' : 'That round is theirs.', ids.length > 1 ? null : ids[0]);
-        if ((best >= 2 && lead.length === 1) || a.round >= 3) ctx.win(lead);
-        else grid(a, ctx.random);
-      };
-      if (action === 'shape' && !a.found) {
-        if (i === a.odd) { a.found = true; ctx.say('good', 'FOUND IT!', 'Number ' + (i + 1) + '. Who called it first?'); }
-        else if (a.wrong.indexOf(i) < 0) { a.wrong.push(i); ctx.say('bad', 'Not that one!', 'Number ' + (i + 1) + ' is the same as the rest.'); }
-      } else if (a.found && action === 'first') {
-        var id = a.order[i];
-        if (!id) return;
-        if (!a.multi) { score([id]); return; }
-        var at = a.sel.indexOf(id);
-        if (at < 0) a.sel.push(id); else a.sel.splice(at, 1);
-      } else if (a.found && action === 'same') { a.multi = !a.multi; a.sel = []; }
-      else if (a.found && action === 'give' && a.sel.length) score(a.sel.slice());
+      var i = Number(value), id = a.queue[a.i];
+      if (action === 'shape' && a.phase === 'practice') {
+        if (i === a.odd) { ctx.say('good', 'FOUND IT!', 'Number ' + (i + 1) + '.'); ctx.win([]); }
+        else if (a.wrong.indexOf(i) < 0) { a.wrong.push(i); ctx.say('bad', 'Not that one!', 'In the real game you get one tap.'); }
+      } else if (action === 'run' && a.phase === 'ready') {
+        a.t0 = ctx.now;
+        a.phase = 'run';
+      } else if (action === 'shape' && a.phase === 'run') {
+        a.times[id] = i === a.odd ? Math.round((ctx.now - a.t0) / 100) / 10 : null;
+        a.phase = 'done';
+      } else if (action === 'next' && a.phase === 'done') {
+        if (++a.i < a.queue.length) { a.phase = 'ready'; grid(a, ctx.random); return; }
+        var found = a.queue.filter(function (t) { return a.times[t] !== null; });
+        if (!found.length) { ctx.win(a.tie ? a.queue : []); return; } // nobody in a tiebreaker found it: they all share
+        var best = Math.min.apply(null, found.map(function (t) { return a.times[t]; }));
+        var fastest = found.filter(function (t) { return a.times[t] === best; });
+        if (fastest.length === 1) { ctx.win(fastest); return; }
+        a.queue = fastest; a.i = 0; a.tie++;
+        fastest.forEach(function (t) { delete a.times[t]; });
+        a.phase = 'ready';
+        grid(a, ctx.random);
+        ctx.say('good', 'A TIE!', 'Tiebreaker round.');
+      }
     },
     play: function (a, req, ui) {
-      oddState(a);
-      var stars = function (id, k) { return '<i class="km-wins">' + '★'.repeat(a.wins[k] || 0) + '</i>'; };
-      if (a.found) {
+      var id = a.queue[a.i], pair = SHAPES[a.shape], cells = '';
+      if (a.phase === 'ready' || a.phase === 'done') {
+        var ready = a.phase === 'ready', t = a.times[id];
         return {
-          main: '<div class="km-stage"><div class="km-banner">' + (a.multi ? 'Tap every team that was first' : 'Who called it first?') + '</div><div class="km-firsts' + (a.order.length > 4 ? ' many' : '') + '">' + a.order.map(function (id, k) {
-            return '<button type="button" class="km-pickteam' + (a.sel.indexOf(id) >= 0 ? ' on' : '') + '" data-a="first" data-v="' + k + '" style="--c:' + ui.color(id) + '" aria-pressed="' + (a.sel.indexOf(id) >= 0) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span>' + stars(id, k) + '</button>';
-          }).join('') + '</div></div>',
-          side: '<button type="button" class="btn km-go" data-a="same" aria-pressed="' + !!a.multi + '">' + (a.multi ? 'Just one team' : 'Same time!') + '</button>' +
-            (a.multi ? '<button type="button" class="btn gold km-go" data-a="give"' + (a.sel.length ? '' : ' disabled') + '>Done ✓</button>' : ''),
+          main: '<div class="km-stage"><div class="km-banner">' + (a.tie ? 'Tiebreaker!' : 'Player ' + (a.i + 1) + ' of ' + a.queue.length) + '</div><div class="km-turncard" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span>' +
+            (ready ? '<span class="km-none">You’re up! Take the phone.</span><button type="button" class="btn gold km-go km-pulse" data-a="run">Start ▶</button>'
+              : '<span class="km-none">' + (t === null ? 'Not that one. No time this round.' : 'Done! Your time:') + '</span>' + (t === null ? '' : '<b class="km-time">' + seconds(t) + '</b>') +
+                '<button type="button" class="btn gold km-go km-pulse" data-a="next">' + (a.i + 1 < a.queue.length ? 'Next player ▶' : 'Results ▶') + '</button>') +
+            '</div></div>',
+          side: scoreboard(a, ui),
         };
       }
-      var pair = SHAPES[a.shape], cells = '';
       for (var i = 0; i < ODD_COUNT; i++) {
         var cls = a.wrong.indexOf(i) >= 0 ? ' miss' : '';
         cells += '<button type="button" class="km-odd' + cls + '" data-a="shape" data-v="' + i + '" aria-label="Shape ' + (i + 1) + '"' + (cls ? ' disabled' : '') + '>' + shape(pair[i === a.odd ? 1 : 0]) + '<i>' + (i + 1) + '</i></button>';
       }
-      return { main: '<div class="km-odds">' + cells + '</div>', side: '<div class="km-duel">' + board(a, ui, -1, stars) + '</div><p class="km-hint">Round ' + (a.round + 1) + ' of 3</p>' };
+      return {
+        main: '<div class="km-odds">' + cells + '</div>',
+        side: a.phase === 'run' ? '<div class="km-stopwatch"><span data-since="' + a.t0 + '">0.0</span> s</div>' + scoreboard(a, ui) : '<p class="km-hint">Find the different one.</p>',
+      };
+    },
+    after: function (a, ui) {
+      return '<div class="km-called">' + ranking(a).map(function (t) { return '<span>' + ui.badge(t) + (a.times[t] === undefined ? '–' : seconds(a.times[t])) + '</span>'; }).join('') + '</div>';
     },
   });
 
-  window.KruDuels = { register: register, closest: closest, guess: guess, nextCard: nextCard, line: line, lines: lines, sizeFor: sizeFor, player: player, SHAPES: SHAPES };
+  window.KruDuels = { register: register, closest: closest, guess: guess, nextCard: nextCard, line: line, player: player, SHAPES: SHAPES };
 })();
