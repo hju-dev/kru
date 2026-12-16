@@ -57,7 +57,7 @@
         if (graphs) {
           // the graph stays with every question; rounds keep their order (the lesson's order)
           var onGraph = function (chart) { return function (q) { return Object.assign({ chart: chart }, q); }; };
-          sets.unshift({ key: 'graphs', group: 'Graphs', name: graphs.name, secs: graphs.secs, keepOrder: true, final: graphs.final,
+          sets.unshift({ key: 'graphs', group: 'Graphs', name: graphs.name, secs: graphs.secs, keepOrder: true, planned: graphs.rounds.length, final: graphs.final,
             rounds: graphs.rounds.map(function (r) { return { questions: r.questions.map(onGraph(r.chart)) }; }) });
         }
         var intro = graphs && session.setKey === 'graphs' ? graphs.intro : KruIntro.forLevel(content, level);

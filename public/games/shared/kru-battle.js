@@ -515,7 +515,7 @@
       var b = e.target.closest('[data-set]');
       if (!b) return;
       S.setKey = b.dataset.set; S.setName = set().name;
-      S.order = orderFor(set()); if (set().secs) S.secs = set().secs; S.round = 0; S.phase = 'start'; S.running = false; S.roundPts = {};
+      S.order = orderFor(set()); if (set().secs) S.secs = set().secs; S.maxRounds = set().planned || DEFAULT_ROUNDS; S.round = 0; S.phase = 'start'; S.running = false; S.roundPts = {};
       if (host) S.mini.lastRound = 0;
       save(); $('setsBack').hidden = true; render();
     });
@@ -587,7 +587,7 @@
         else S = { v: 2, level: session.level, setKey: null, order: [], round: 0, phase: 'start', qi: 0, rev: 0, flipped: [], bonus: [], tally: {}, roundPts: {}, pts: {}, secs: 30, running: false, left: 0, total: 0, endAt: 0 };
         // the set picked before the team builder: start with it (no set menu)
         var pre = session.setKey ? SETS.filter(function (x) { return x.key === session.setKey; })[0] : null;
-        if (pre && S.setKey === null && S.order.length === 0) { S.setKey = pre.key; S.setName = pre.name; S.order = orderFor(pre); if (pre.secs) S.secs = pre.secs; }
+        if (pre && S.setKey === null && S.order.length === 0) { S.setKey = pre.key; S.setName = pre.name; S.order = orderFor(pre); if (pre.secs) S.secs = pre.secs; if (pre.planned) S.maxRounds = pre.planned; }
         S.maxRounds = S.maxRounds || DEFAULT_ROUNDS; S.finalSecs = KruMenu.snap(S.finalSecs || FINAL_SECS, 30, 300);
         S.secs = KruMenu.snap(S.secs); if (S.readSecs) S.readSecs = KruMenu.snap(S.readSecs); // whole 10-second steps
         if (cfg.mini && window.KruMini) {

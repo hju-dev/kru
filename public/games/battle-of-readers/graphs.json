@@ -157,7 +157,7 @@
    {
     "chart": {
      "type": "hbar",
-     "title": "Why do supporters support it? (top 4 reasons)",
+     "title": "Why do supporters support it? (4 reasons)",
      "source": "Source: Gallup, October 2014. Only people who support it.",
      "unit": "%",
      "max": 40,
