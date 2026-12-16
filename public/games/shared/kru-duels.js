@@ -348,7 +348,7 @@
         ids.forEach(function (id) { a.wins[a.order.indexOf(id)]++; });
         a.round++;
         var best = Math.max.apply(null, a.wins), lead = a.order.filter(function (_, k) { return a.wins[k] === best; });
-        ctx.say('good', ids.length > 1 ? 'AT THE SAME TIME!' : nick(a, ids[0]) + ' was first!', ids.length > 1 ? 'They all score.' : 'Point for them.', ids.length > 1 ? null : ids[0]);
+        ctx.say('good', ids.length > 1 ? 'AT THE SAME TIME!' : nick(a, ids[0]) + ' was first!', ids.length > 1 ? 'They all score.' : 'That round is theirs.', ids.length > 1 ? null : ids[0]);
         if ((best >= 2 && lead.length === 1) || a.round >= 3) ctx.win(lead);
         else grid(a, ctx.random);
       };

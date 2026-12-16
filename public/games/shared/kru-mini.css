@@ -286,3 +286,15 @@
   .km, .km-wild, .km-cell svg, .km-draw, .km-card-big.turn, .km-odd.lit, .km-die.roll { animation: none; }
   .km-hand:active { transform: none; }
 }
+
+/* a real iPhone in landscape leaves about 712 x 354 (notch and home bar), so the result and the busy screens stay short */
+.km-result { gap: 8px; max-width: 100%; }
+.km-result > .km-reveal, .km-result > .km-draw { zoom: 0.8; }
+.km-result .km-scores, .km-result .km-score { max-width: 100%; }
+.km-result .km-score .km-nick { white-space: normal; overflow-wrap: normal; overflow: hidden; }
+.km-result .km-scores:not(.many) .km-score .km-nick { line-height: 1.05; }
+.km-result .km-score b { white-space: nowrap; flex: none; }
+/* five or six teams with a die each: the name gets the whole width, the die and the score go under it */
+.km-duelseats.many .km-seat.big { flex-wrap: wrap; align-content: center; justify-content: space-evenly; }
+.km-duelseats.many .km-seat-top { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: center; }
+.km-duelseats.many .km-nick { overflow-wrap: normal; overflow: hidden; line-height: 1.05; }

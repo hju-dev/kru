@@ -41,6 +41,9 @@
     delete s.wild; delete s.used;
     s.set.off = Object.assign({}, s.set.off); // games switched off by name
     s.active = s.active || null;
+    // a game saved in the middle of the older screens cannot be shown by these ones: play a fresh one instead
+    // (one that was already at its result has been paid, so it is just closed)
+    if (s.active && s.active.v !== 2) { if (s.active.step !== 'result') s.due = true; s.active = null; }
     s.data = s.data || {};
     s.picked = s.picked || {};
     s.awards = s.awards || [];
@@ -122,6 +125,7 @@
       var state = GAMES[id].setup(req, random || Math.random);
       if (state) {
         state.game = id;
+        state.v = 2;
         req.store.active = state;
         state.step = seats(state).length ? 'pick' : 'rules';
         req.store.last = id;

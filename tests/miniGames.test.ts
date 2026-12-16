@@ -31,6 +31,16 @@ function engine() {
 
 describe('Mini Games: the shared rules', () => {
   const e = engine()
+  it('a game saved in the middle of an older screen is replaced, and never paid twice', () => {
+    const open = e.KruMini.fix({ active: { game: 'lucky', order: ['a', 'b'], step: 'play' } })
+    expect(open.active).toBeNull()
+    expect((open as Store & { due: boolean }).due).toBe(true)
+    const paid = e.KruMini.fix({ active: { game: 'lucky', order: ['a', 'b'], step: 'result' } })
+    expect(paid.active).toBeNull()
+    expect((paid as Store & { due: boolean }).due).toBe(false)
+    const current = e.KruMini.fix({ active: { game: 'lucky', order: ['a', 'b'], step: 'play', v: 2 } })
+    expect(current.active).not.toBeNull()
+  })
   it('one comes after every chosen number of rounds, only when switched on; on and every round by default', () => {
     const at = (every: number) => [1, 2, 3, 4, 5, 6].filter((r) => e.KruMini.due(r, { ...e.KruMini.fix({}).set, every }))
     expect([at(1), at(2), at(3)]).toEqual([[1, 2, 3, 4, 5, 6], [2, 4, 6], [3, 6]])
