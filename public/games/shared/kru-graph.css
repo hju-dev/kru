@@ -25,3 +25,5 @@
 .kbt.has-graph.ph-fask .kbt-controls .digits { font-size: 24px; }
 .kbt.has-graph.ph-freview .kbt-why { display: none; } /* the model answer already says it, and there is no room for both */
 .kbt.has-graph .kbt-controls .digits { font-size: 24px; }
+.kbt-story p { white-space: pre-line; }
+.kbt.has-graph .kbt-controls { gap: 6px; }
