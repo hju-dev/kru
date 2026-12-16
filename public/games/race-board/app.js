@@ -889,7 +889,7 @@
     var before = {};
     racers.forEach(function (t) { before[t.id] = points(t.id); });
     if (host) host.undone();
-    S.pos = L.pos; S.finished = L.finished; S.rounds = L.rounds || 0; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.xchal = L.xchal || []; S.xlast = L.xlast || null; S.extra = L.extra || {}; S.last = null;
+    S.pos = L.pos; S.finished = L.finished; S.rounds = L.rounds || 0; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.extra = L.extra || {}; S.last = null;
     racers.forEach(function (t) { var d = points(t.id) - before[t.id]; if (d) Kru.score(t.id, d, 'undo'); });
     save(); closeMenu(); renderTrack();
   });
@@ -899,7 +899,7 @@
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
     racers.forEach(function (t) { var p = points(t.id); if (p) Kru.score(t.id, -p, 'reset'); });
     if (host) host.stop();
-    S.mini = KruMini.fresh(S.mini, MINI); slide = {}; S.rounds = 0; S.xchal = []; S.xlast = null;
+    S.mini = KruMini.fresh(S.mini, MINI); slide = {}; S.rounds = 0;
     S.pos = {}; S.finished = []; S.turn = 0; S.last = null; S.skip = {}; S.shield = {}; S.dbl = {}; S.mathsci = {}; S.secret = newSecret(); S.powers = {}; S.extra = {}; S.rides = {}; S.rcol = {};
     save(); closeMenu(); renderTrack(); startReveal(function () { upFlash(); });
   });
