@@ -187,6 +187,8 @@ Demo mode: on the Sign-in screen, "Try demo" uses made-up students (S1…S30) wi
 
 - **Battle of Readers graphs** (Henry, Dec 16): `battle-of-readers/graphs.json` (per level; M.3 only) is the set "Graphs: Capital Punishment in Numbers": 6 graphs, 5 questions each (read, calculate, trend, meaning, limits), one at a time with the graph on screen; 60 s; all 6 rounds planned, in order (`planned`); its own final questions. Drawn by `graphs.js` (`KruGraph`); the engine hook is `cfg.chart` + `question.chart`. It replaces the Unit 7 L3 writing set `m3-u7-l3` (removed: "made no sense"). Figures: Henry's Slides deck and Gallup's October 2026 topline. Readers has its own title screen (`title.js`), sits in the first library section, now titled **Games** (id still `quizzes`); the Reading section is empty and hidden.
 
+- **Midterm Review** (Henry, Dec 16): a Battle of Wits set for M.3 (`quiz-battle/midterm.json`), first on the Sets screen: round 1 = one Battle of Readers graph (`graph` = its round, `swap` replaces a question), round 2 = a short editorial (claim, reason, counterargument, vocabulary), round 3 = four one-mistake sentences (preposition, past simple, passive, adverb) and an opinion task; final = a paragraph. Built from the Writing paper only, with new sentences: never put real exam items in the repo (the site is public). Graph drawing and layout are shared: `games/shared/kru-graph.js` / `.css`.
+
 ## graphify
 
 If `graphify-out/graph.json` exists, use `graphify query` / `path` / `explain` for codebase questions, and run `graphify update .` after code changes.

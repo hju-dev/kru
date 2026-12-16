@@ -1,0 +1,113 @@
+{
+ "about": "Battle of Wits \"Midterm Review\" set (Henry, Dec 16), M.3. Round 1 = one graph from battle-of-readers/graphs.json (\"graph\" = its round number; \"swap\" replaces that question). Rounds 2-3 review the concepts of the Writing midterm with new sentences: never put the exam's own items here (the site is public).",
+ "M.3": {
+  "name": "Midterm Review",
+  "secs": 60,
+  "graph": 0,
+  "swap": {
+   "0": {
+    "q": "Which side does this graph help more: supporting or opposing the death penalty? Why?",
+    "hint": "Write one sentence",
+    "answer": "Opposing: support fell and opposition rose.",
+    "why": "Name the side, then give the numbers as your reason."
+   }
+  },
+  "rounds": [
+   {
+    "read": {
+     "title": "A Question for Lakeside (an imaginary town)",
+     "sentences": [
+      "Lakeside should abolish the death penalty.",
+      "A court can make a mistake, and an execution is irreversible.",
+      "If new evidence appears later, a prisoner can be freed, but a dead person cannot.",
+      "Some people say that the death penalty deters murder.",
+      "However, I have not seen clear proof of this.",
+      "A long prison sentence can also keep society safe."
+     ]
+    },
+    "questions": [
+     {
+      "q": "What is the writer's main claim?",
+      "hint": "Write one sentence",
+      "answer": "Lakeside should abolish the death penalty.",
+      "why": "The main claim is the opinion the whole text supports."
+     },
+     {
+      "q": "Give ONE reason the writer uses to support the claim.",
+      "hint": "Write one sentence",
+      "answer": "A court can make a mistake, and an execution cannot be undone.",
+      "why": "A reason answers \"why?\". Start with \"Because…\"."
+     },
+     {
+      "q": "What is the counterargument in this text?",
+      "hint": "Write one sentence",
+      "answer": "Some people say that the death penalty deters murder.",
+      "why": "A counterargument is the idea from the other side."
+     },
+     {
+      "q": "How does the writer answer it? Is the answer strong enough? Why?",
+      "hint": "Write two sentences",
+      "answer": "The writer says there is no clear proof. It is weak, because the writer gives no evidence.",
+      "why": "Any clear judgment with \"because\" is good."
+     },
+     {
+      "q": "What does \"irreversible\" mean?",
+      "choices": [
+       "impossible to undo",
+       "very expensive",
+       "against the law",
+       "easy to change"
+      ],
+      "answer": 0,
+      "why": "Irreversible = you cannot reverse it."
+     }
+    ]
+   },
+   {
+    "questions": [
+     {
+      "q": "One mistake. Write the correct sentence.",
+      "quote": "The man was accused for stealing a car.",
+      "hint": "Write the whole sentence",
+      "answer": "The man was accused of stealing a car.",
+      "why": "We say \"accused of\" and \"guilty of\"."
+     },
+     {
+      "q": "One mistake. Write the correct sentence.",
+      "quote": "In 2019, the government has changed the law.",
+      "hint": "Write the whole sentence",
+      "answer": "In 2019, the government changed the law.",
+      "why": "A finished time (in 2019, last year) takes the past simple."
+     },
+     {
+      "q": "One mistake. Write the correct sentence.",
+      "quote": "The prisoner released after new evidence appeared.",
+      "hint": "Write the whole sentence",
+      "answer": "The prisoner was released after new evidence appeared.",
+      "why": "Passive voice: was / were + past participle."
+     },
+     {
+      "q": "One mistake. Write the correct sentence.",
+      "quote": "Public opinion changed quick after the case.",
+      "hint": "Write the whole sentence",
+      "answer": "Public opinion changed quickly after the case.",
+      "why": "An adverb (quickly, slowly) describes a verb."
+     },
+     {
+      "q": "Should a country abolish the death penalty? Opinion, ONE reason, ONE idea from the other side.",
+      "hint": "Words: justice, revenge, innocent, closure, deter, society",
+      "answer": "Although some want justice, it should be abolished because an innocent person could die.",
+      "why": "Check: opinion, \"because\", \"Although\", two words."
+     }
+    ]
+   }
+  ],
+  "final": [
+   {
+    "q": "Abolish the death penalty? Write 5 to 6 sentences: opinion, two reasons, one idea from the other side.",
+    "answer": "I think it should be abolished. Courts make mistakes. An execution is irreversible. Some say it deters crime. However, there is no proof. Prison can protect society.",
+    "why": "Check: opinion, two reasons, the other side."
+   }
+  ]
+ }
+}

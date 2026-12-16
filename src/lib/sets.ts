@@ -59,6 +59,7 @@ const prev = (sets: { name?: string; questions?: unknown[] }[]): SetPreview => (
 type WitsContent = Record<string, { sets?: { name?: string; questions?: unknown[] }[] }>
 type Unit = { title: string; sets?: { name: string; questions?: unknown[] }[]; scramble?: { text?: string }[]; cards?: { who: string; direct: string; model: string }[] }
 type GraphSet = { name: string; rounds: { questions: { q: string; choices?: string[]; answer: number | string; why?: string }[] }[] }
+type Midterm = { name: string; graph: number; swap?: Record<number, PreviewItem>; rounds: { questions: PreviewItem[] }[] }
 const UP: Record<string, string> = { 'M.1': 'M.2', 'M.2': 'M.3', 'M.3': 'M.4' }
 const WRITER_KINDS: [string, string][] = [
   ['scramble', '🔀 Put the words in order'],
@@ -119,6 +120,13 @@ export async function loadSets(slug: string, level: Level, className: string, sh
 
   if (slug === 'quiz-battle') {
     const out: SetOption[] = []
+    const mid = (await getJson<Record<string, Midterm | undefined>>('/games/quiz-battle/midterm.json'))[lv]
+    if (mid) {
+      const graphs = await getJson<Record<string, GraphSet | undefined>>('/games/battle-of-readers/graphs.json')
+      const onGraph = (graphs[lv]?.rounds[mid.graph]?.questions ?? []).map((q, i) => mid.swap?.[i] ?? q)
+      const all = [...onGraph, ...mid.rounds.flatMap((r) => r.questions)]
+      out.push({ key: 'midterm', group: 'Midterm Review', label: mid.name, sub: `${mid.rounds.length + 1} rounds, ${all.length} questions`, preview: { items: all.map((q: PreviewItem & { quote?: string }) => (q.quote ? { ...q, q: `${q.q} ${q.quote}` } : q)), note: 'Round 1 is a graph, round 2 a short editorial, round 3 grammar and an opinion.' } })
+    }
     for (const { id, unit } of units) {
       const all = (unit.sets ?? []).reduce((n, s) => n + (s.questions?.length ?? 0), 0)
       out.push({ key: 'uall', unit: id, group: unit.title, label: `${unit.title.replace(/^.*Unit \d+[^:]*: /, '')}: all, shuffled`, sub: `${all} questions`, preview: prev(unit.sets ?? []) })

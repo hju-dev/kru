@@ -424,6 +424,12 @@
         p[0].style.fontSize = size + 'px';
         while (size > p[2] && over()) p[0].style.fontSize = (size -= 2) + 'px';
       });
+      // still too long (a paragraph answer): drop the reminder line, then go smaller
+      var mark = st.querySelector('.kbt-mark');
+      if (mark && over()) mark.hidden = true;
+      [st.querySelector('.kbt-ans'), el].forEach(function (x) {
+        for (var n = x ? parseFloat(x.style.fontSize) : 0; n > 16 && over();) x.style.fontSize = (n -= 1) + 'px';
+      });
     }
 
     // ---------- taps ----------
@@ -500,7 +506,7 @@
       $('sets').innerHTML = Object.keys(groups).map(function (g) {
         return (g ? '<h3>' + esc(g) + '</h3>' : '') + groups[g].map(function (s) {
           var n = s.rounds ? s.rounds.length : Math.ceil(s.questions.length / ROUND);
-          return '<button class="btn" data-set="' + esc(s.key) + '"><b>' + esc(s.name) + '</b><br /><small>' + (s.rounds ? n + (s.group === 'Graphs' ? ' graphs · ' : ' stories · ') : s.questions.length + ' questions · ') + n + ' round' + (n > 1 ? 's' : '') + '</small></button>';
+          return '<button class="btn" data-set="' + esc(s.key) + '"><b>' + esc(s.name) + '</b><br /><small>' + (s.sub ? '' : s.rounds ? n + (s.group === 'Graphs' ? ' graphs · ' : ' stories · ') : s.questions.length + ' questions · ') + n + ' round' + (n > 1 ? 's' : '') + '</small></button>';
         }).join('');
       }).join('') + (cfg.noSheetNote ? '' : '');
       if (PROBLEMS.length) {
