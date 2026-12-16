@@ -16,7 +16,7 @@ describe('Midterm Review', () => {
 
   it('does not repeat the exam itself (the site is public)', () => {
     const text = JSON.stringify(mid)
-    for (const exam of ['Rivertown', 'guilty for murder', 'police have arrested', 'sentenced to death by a court in 1968', 'fell slow']) expect(text).not.toContain(exam)
+    for (const exam of ['Rivertown', 'guilty for murder', 'police have arrested', 'sentenced to death by a court in 1968', 'fell slow', 'Norland', 'last execution in 2018']) expect(text).not.toContain(exam)
   })
 
   it('is listed first for M.3 in Battle of Wits, and not for other levels', async () => {

@@ -125,7 +125,7 @@ export async function loadSets(slug: string, level: Level, className: string, sh
       const graphs = await getJson<Record<string, GraphSet | undefined>>('/games/battle-of-readers/graphs.json')
       const onGraph = (graphs[lv]?.rounds[mid.graph]?.questions ?? []).map((q, i) => mid.swap?.[i] ?? q)
       const all = [...onGraph, ...mid.rounds.flatMap((r) => r.questions)]
-      out.push({ key: 'midterm', group: 'Midterm Review', label: mid.name, sub: `${mid.rounds.length + 1} rounds, ${all.length} questions`, preview: { items: all.map((q: PreviewItem & { quote?: string }) => (q.quote ? { ...q, q: `${q.q} ${q.quote}` } : q)), note: 'Round 1 is a graph, round 2 a short editorial, round 3 grammar and an opinion.' } })
+      out.push({ key: 'midterm', group: 'Midterm Review', label: mid.name, sub: `${mid.rounds.length + 1} rounds, ${all.length} questions`, preview: { items: all.map((q: PreviewItem & { quote?: string }) => (q.quote ? { ...q, q: `${q.q} ${q.quote}` } : q)), note: 'Round 1 is a graph, round 2 two short editorials, round 3 grammar.' } })
     }
     for (const { id, unit } of units) {
       const all = (unit.sets ?? []).reduce((n, s) => n + (s.questions?.length ?? 0), 0)

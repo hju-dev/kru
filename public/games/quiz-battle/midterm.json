@@ -1,5 +1,5 @@
 {
- "about": "Battle of Wits \"Midterm Review\" set (Henry, Dec 16), M.3. Round 1 = one graph from battle-of-readers/graphs.json (\"graph\" = its round number; \"swap\" replaces that question). Rounds 2-3 review the concepts of the Writing midterm with new sentences: never put the exam's own items here (the site is public).",
+ "about": "Battle of Wits \"Midterm Review\" set (Henry, Dec 16), M.3. Round 1 = one graph from battle-of-readers/graphs.json (\"graph\" = its round number; \"swap\" replaces that question). Round 2 reviews the Reading paper (two editorials), round 3 its grammar and the Writing paper, the final the opinion paragraph. New sentences only: never put the exam's own items here (the site is public).",
  "M.3": {
   "name": "Midterm Review",
   "secs": 60,
@@ -15,89 +15,97 @@
   "rounds": [
    {
     "read": {
-     "title": "A Question for Lakeside (an imaginary town)",
+     "title": "Eastport: two editorials (imaginary city)",
      "sentences": [
-      "Lakeside should abolish the death penalty.",
-      "A court can make a mistake, and an execution is irreversible.",
-      "If new evidence appears later, a prisoner can be freed, but a dead person cannot.",
-      "Some people say that the death penalty deters murder.",
-      "However, I have not seen clear proof of this.",
-      "A long prison sentence can also keep society safe."
+      "A: Eastport should keep the death penalty for the worst murders.",
+      "It shows families that their loss matters.",
+      "Courts can make mistakes. That is a real worry.",
+      "However, three judges can check every case.",
+      "B: Eastport should abolish the death penalty.",
+      "Courts make mistakes, and an execution is irreversible.",
+      "Some say families deserve justice.",
+      "We agree, but life in prison can give justice too."
      ]
     },
     "questions": [
      {
-      "q": "What is the writer's main claim?",
-      "hint": "Write one sentence",
-      "answer": "Lakeside should abolish the death penalty.",
-      "why": "The main claim is the opinion the whole text supports."
-     },
-     {
-      "q": "Give ONE reason the writer uses to support the claim.",
-      "hint": "Write one sentence",
-      "answer": "A court can make a mistake, and an execution cannot be undone.",
-      "why": "A reason answers \"why?\". Start with \"Because…\"."
-     },
-     {
-      "q": "What is the counterargument in this text?",
-      "hint": "Write one sentence",
-      "answer": "Some people say that the death penalty deters murder.",
-      "why": "A counterargument is the idea from the other side."
-     },
-     {
-      "q": "How does the writer answer it? Is the answer strong enough? Why?",
+      "q": "A prisoner is found innocent years later. Which writer would use this case? What is that writer's main claim?",
       "hint": "Write two sentences",
-      "answer": "The writer says there is no clear proof. It is weak, because the writer gives no evidence.",
+      "answer": "Writer B. The claim: Eastport should abolish the death penalty.",
+      "why": "The case shows the danger of an execution that cannot be undone."
+     },
+     {
+      "q": "Which idea do BOTH writers accept?",
+      "hint": "Write one sentence",
+      "answer": "Courts can make mistakes. (Also good: families' loss matters.)",
+      "why": "Accepting the other side's point, then answering it, is a concession."
+     },
+     {
+      "q": "How does Writer A answer the worry about mistakes? Is the answer strong enough? Why?",
+      "hint": "Write two sentences",
+      "answer": "Three judges can check every case. It may be weak, because judges can also be wrong.",
       "why": "Any clear judgment with \"because\" is good."
      },
      {
-      "q": "What does \"irreversible\" mean?",
+      "q": "Which fact best supports A's answer?",
       "choices": [
-       "impossible to undo",
-       "very expensive",
-       "against the law",
-       "easy to change"
+       "Most people like the law",
+       "Three judges rarely make errors",
+       "Prisons are very full",
+       "A family wants revenge"
+      ],
+      "answer": 1,
+      "why": "The answer is about checking cases, so the fact must be about errors."
+     },
+     {
+      "q": "Which sentence is an OPINION?",
+      "choices": [
+       "We should end this law.",
+       "The court met on Monday.",
+       "He spent ten years in prison.",
+       "The poll asked 900 adults."
       ],
       "answer": 0,
-      "why": "Irreversible = you cannot reverse it."
+      "why": "\"Should\" shows an opinion. The others can be checked."
      }
     ]
    },
    {
     "questions": [
      {
-      "q": "One mistake. Write the correct sentence.",
-      "quote": "The man was accused for stealing a car.",
-      "hint": "Write the whole sentence",
-      "answer": "The man was accused of stealing a car.",
-      "why": "We say \"accused of\" and \"guilty of\"."
+      "q": "Write the two missing words.",
+      "quote": "He is guilty ___ theft. Many groups are opposed ___ the law.",
+      "hint": "Write two words",
+      "answer": "of, to",
+      "why": "We say \"guilty of\" and \"opposed to\"."
      },
      {
-      "q": "One mistake. Write the correct sentence.",
-      "quote": "In 2019, the government has changed the law.",
-      "hint": "Write the whole sentence",
-      "answer": "In 2019, the government changed the law.",
-      "why": "A finished time (in 2019, last year) takes the past simple."
+      "q": "Write the two verbs in the correct form.",
+      "quote": "In 2019, the law ___ (change). Since then, ten prisoners ___ (free).",
+      "hint": "Write the verbs",
+      "answer": "changed, have been freed",
+      "why": "\"In 2019\" = past simple. \"Since then\" = present perfect; the prisoners receive the action, so passive."
      },
      {
-      "q": "One mistake. Write the correct sentence.",
-      "quote": "The prisoner released after new evidence appeared.",
+      "q": "Write it again in the passive. Keep the same meaning.",
+      "quote": "The police arrested the woman.",
       "hint": "Write the whole sentence",
-      "answer": "The prisoner was released after new evidence appeared.",
+      "answer": "The woman was arrested by the police.",
       "why": "Passive voice: was / were + past participle."
      },
      {
-      "q": "One mistake. Write the correct sentence.",
-      "quote": "Public opinion changed quick after the case.",
+      "q": "TWO mistakes. Write the correct sentence.",
+      "quote": "Opposition rose quick from 20% at 35%.",
       "hint": "Write the whole sentence",
-      "answer": "Public opinion changed quickly after the case.",
-      "why": "An adverb (quickly, slowly) describes a verb."
+      "answer": "Opposition rose quickly from 20% to 35%.",
+      "why": "An adverb describes a verb, and we say \"from ... to\"."
      },
      {
-      "q": "Should a country abolish the death penalty? Opinion, ONE reason, ONE idea from the other side.",
-      "hint": "Words: justice, revenge, innocent, closure, deter, society",
-      "answer": "Although some want justice, it should be abolished because an innocent person could die.",
-      "why": "Check: opinion, \"because\", \"Although\", two words."
+      "q": "Change \"abolish\" into a noun.",
+      "quote": "Many groups work for the ___ (abolish) of the death penalty.",
+      "hint": "Write one word",
+      "answer": "abolition",
+      "why": "After \"the\" we need a noun: abolish (verb), abolition (noun)."
      }
     ]
    }
