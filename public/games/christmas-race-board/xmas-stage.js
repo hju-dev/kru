@@ -5,7 +5,8 @@
  *
  * 1. The card: title, what to do, "🎅 Santa picks a student" (a random student from the team, a jingle spin, no repeats
  *    until the whole team had a go: `picked` = the list of ids already picked, changed in place) and "OK ▶"
- *    (a forfeit says "✅ Take Forfeit" and also offers "Refuse: roll the back dice" = refuse()).
+ *    (a forfeit says "✅ Take Forfeit"). Both offer "Refuse: roll the back dice" = refuse(); a finished Challenge wins
+ *    a power-up (the game gives it in done()).
  * 2. A flash, then a themed screen that fits the card (orchestra stage, snowy night, ice rink, workshop, rooftop, gym...),
  *    with floating pictures, the picked student, a timer Henry starts himself when the card names a time ("10 seconds"),
  *    and "✅ Challenge complete" / "✅ Forfeit done" = done().
@@ -84,10 +85,11 @@
       box.classList.remove('live');
       box.innerHTML = '<div class="xs-card"><div class="xs-top"><span class="xs-kind">' + label + '</span>' + (o.badge || '') + '<span class="xs-team">' + esc(team.name || '') + '</span></div>' +
         '<div class="xs-title">' + esc(card.title) + '</div><div class="xs-text">' + esc(card.text) + '</div>' +
+        (kind === 'challenge' && o.refuse ? '<div class="xs-prize">🎁 Do it and win a power-up of your choice!</div>' : '') +
         '<div class="xs-who" aria-live="polite">' + (who ? '⭐ ' + esc(who) + ' ⭐' : '') + '</div>' +
         '<div class="xs-btns">' + ((team.members || []).length ? '<button class="xs-btn pick" data-x="pick">🎅 Santa picks a student</button>' : '') +
         (kind === 'forfeit' ? '<button class="xs-btn ghost" data-x="refuse">Refuse: roll the back dice</button><button class="xs-btn go" data-x="go">✅ Take Forfeit</button>'
-          : '<button class="xs-btn go" data-x="go">OK ▶</button>') + '</div></div>';
+          : (o.refuse ? '<button class="xs-btn ghost" data-x="refuse">Refuse: roll the back dice</button>' : '') + '<button class="xs-btn go" data-x="go">OK ▶</button>') + '</div></div>';
     }
     // a jingle spin through the team's names; no repeats until the whole team had a go
     function pick() {
@@ -119,7 +121,7 @@
         '<div class="xs-title big">' + esc(card.title) + '</div>' + (who ? '<div class="xs-who on">⭐ ' + esc(who) + ' ⭐</div>' : '') +
         '<div class="xs-text">' + esc(card.text) + '</div>' +
         '<div class="xs-btns">' + (secs ? '<span class="xs-clock" aria-live="off">' + fmt(left) + '</span><button class="xs-btn" data-x="time">▶ Start ' + secs + ' s</button>' : '') +
-        '<button class="xs-btn go" data-x="done">✅ ' + (kind === 'forfeit' ? 'Forfeit done: stay put' : 'Challenge complete') + '</button></div></div>';
+        '<button class="xs-btn go" data-x="done">✅ ' + (kind === 'forfeit' ? 'Forfeit done: stay put' : 'Challenge complete: win a power-up') + '</button></div></div>';
       box.classList.add('live');
       tone(kind === 'forfeit' ? [392, 523, 659] : [523, 659, 784, 1047], 0.08, 0.3, 0.3);
     }

@@ -84,3 +84,6 @@
   border-color: var(--gold, #ffb703);
   color: var(--bg, #17151f);
 }
+/* "Who answers?": the name sits midway between the team line and "still to go" */
+.kpk.member .kpk-members { display: none; }
+.kpk.member .kpk-name { padding: 20px 0; }

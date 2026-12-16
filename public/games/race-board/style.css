@@ -563,3 +563,12 @@ body.racing:not(.gp) .track .sq.flame::after { background: radial-gradient(ellip
 .rb-q #wrong { background: #e63946; color: #fff; border-color: #7a0f1a; box-shadow: 0 4px 0 #7a0f1a; font-size: 26px; }
 .rb-q #right { background: #ffd23f; color: #0a2a40; }
 .rb-q #reveal:active, .rb-q #wrong:active, .rb-q #right:active { transform: translateY(3px); box-shadow: 0 1px 0 #0a2a40; }
+
+/* picking a bonus power-up: four big buttons, two by two */
+.chance-teams:has([data-gain]) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chance-teams [data-gain] { min-height: 52px; font-size: 20px; }
+.chance-teams [data-gain] { border-radius: 14px; font-family: var(--display); font-weight: 800; color: #16161c; }
+.chance-teams [data-gain='fifty'] { background: #ffe566; }
+.chance-teams [data-gain='time'] { background: #9be564; }
+.chance-teams [data-gain='free'] { background: #ff9ec7; }
+.chance-teams [data-gain='risk'] { background: #16161c; color: #ffd23f; border-color: #ffd23f; }

@@ -394,3 +394,6 @@ body {
 .km.km-xmas .km-card-big { border-color: #d7263d; box-shadow: 0 0 0 5px #fff, 0 0 24px #ffc94a; }
 .km.km-xmas .km-rays { background: repeating-conic-gradient(#ffc94a 0 10deg, transparent 10deg 24deg); opacity: 0.22; }
 @media (prefers-reduced-motion: reduce) { .km.km-xmas .snow::before, .km.km-xmas .snow::after { animation: none; } }
+
+/* what a finished Challenge wins */
+.xs-prize { font: 800 18px/1.2 var(--display); color: #b0102a; }

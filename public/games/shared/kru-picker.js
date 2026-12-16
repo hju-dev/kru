@@ -121,7 +121,7 @@
     unlock();
     if (!mbox) {
       mbox = document.createElement('div');
-      mbox.className = 'kpk';
+      mbox.className = 'kpk member';
       mbox.hidden = true;
       mbox.setAttribute('role', 'dialog');
       mbox.setAttribute('aria-label', 'Who answers?');
