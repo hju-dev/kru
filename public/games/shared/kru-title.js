@@ -10,6 +10,7 @@
  *     slides: [...],              // How to play slides (no slides = no RULES button)
  *     introMs: 2500,              // when the buttons appear
  *     onTap: function () {}       // optional: inside every tap except START (title music, which needs a tap)
+ *     onClose: function () {}     // optional: the title screen has gone, however it was left
  *     onStart: function () {}     // optional: inside the START tap (a sound)
  *     startLabel: 'SET UP'        // optional: when a setup card follows the title screen (default 'START')
  *   }).then(begin)
@@ -80,6 +81,7 @@
     if (!current) return;
     current.flow.close();
     current.box.remove();
+    if (current.done) current.done(); // the title music stops however the screen is left
     current = null;
     shell(false);
   }
@@ -105,7 +107,7 @@
         clear: function (id) { window.clearTimeout(id); },
         ready: function () { box.classList.add('ready'); },
       });
-      current = { box: box, flow: f };
+      current = { box: box, flow: f, done: cfg.onClose };
       box.addEventListener('click', function (e) {
         if (cfg.onTap && !e.target.closest('.kt-start')) cfg.onTap(); // a sound that needs a tap first
         if (f.phase() === 'intro') {

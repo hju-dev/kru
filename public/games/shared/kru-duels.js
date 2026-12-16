@@ -321,6 +321,7 @@
   // ---------- Higher or Lower: take turns calling the next card; a miss knocks a team out ----------
   var RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   var GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="11" rx="2" fill="#e63946"/><rect x="2" y="7" width="20" height="5" rx="1.500" fill="#ff6b6b"/><path d="M12 7v14" stroke="#ffd23f" stroke-width="3"/><path d="M12 7C9 1 3 4 8 7zM12 7c3-6 9-3 4 0z" fill="#ffd23f"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l12-8v16z" fill="currentColor"/></svg>';
   /** The next card, never the same number as the one showing, so there is always a right answer. */
   function nextCard(card, random) { var n = 1 + int(random, 12); return n >= card ? n + 1 : n; }
   register({
@@ -350,7 +351,7 @@
       var past = a.cards.slice(-5, -1).map(function (c) { return '<span class="km-mini-card">' + RANKS[c - 1] + '</span>'; }).join('');
       var alive = a.order.length > 2 ? '<div class="km-alive">' + a.order.map(function (id) { return '<span class="' + ((a.out || []).indexOf(id) >= 0 ? 'gone' : id === a.order[a.turn] ? 'now' : '') + '">' + ui.badge(id) + '</span>'; }).join('') + '</div>' : '';
       var ladder = '<ol class="km-ladder" aria-label="Card order: A is the lowest, K is the highest">' + RANKS.map(function (r, k) {
-        return '<li' + (k === card - 1 ? ' class="here" aria-current="true"' : '') + '><b>' + r + '</b>' + (k === card - 1 ? GIFT : '') + '</li>';
+        return '<li' + (k === card - 1 ? ' class="here" aria-current="true"' : '') + '><b>' + r + '</b>' + (k === card - 1 ? (req.skin === 'xmas' ? GIFT : ARROW) : '') + '</li>';
       }).reverse().join('') + '</ol>';
       return {
         main: ladder + '<div class="km-cards">' + alive + '<div class="km-past">' + past + '</div><div class="km-card-big' + (ui.acted === 'call' ? ' turn' : '') + '" role="img" aria-label="Card ' + RANKS[card - 1] + '">' + RANKS[card - 1] + '</div><div class="km-calls">' +

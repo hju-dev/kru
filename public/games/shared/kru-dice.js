@@ -32,13 +32,13 @@
     if (!el) return 0;
     var last = Number(el.dataset.n), at = 0;
     var play = function (s) { if (window.KruMiniFx) window.KruMiniFx.play(s); };
-    var flat = el.innerHTML;
+    var flat = el.innerHTML, calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.classList.remove('roll', 'one');
     el.classList.add('tumbling');
     box.classList.add('km-rolling');
     TUMBLE.forEach(function (ms) { at += ms; setTimeout(function () { play('rattle'); }, at); });
     at += 220;
-    cube(el, [last, 1, 2, 3, 4, 5, 6].filter(function (n, i, all) { return all.indexOf(n) === i; }).map(face3d), at);
+    if (!calm) cube(el, [last, 1, 2, 3, 4, 5, 6].filter(function (n, i, all) { return all.indexOf(n) === i; }).map(face3d), at);
     setTimeout(function () {
       el.innerHTML = flat;
       el.classList.remove('tumbling');
@@ -85,7 +85,7 @@
     }
   }
   function view(req, ui) {
-    var a = req.store.active, head = '<div class="km-title">Dice Push Your Luck</div>', rolled = ui.acted === 'roll';
+    var a = req.store.active, head = '<div class="km-title">Class Dice</div>', rolled = ui.acted === 'roll';
     var id = a.order[a.i], who = typeof a.who === 'string' ? a.who : ui.nick(id);
     if (a.step === 'result') {
       var n = Object.keys(a.got).length;
@@ -136,7 +136,7 @@
     later(1300, done);
   }
   KruMini.register({
-    id: 'dice', name: 'Dice Push Your Luck', short: 'Dice (class die)', setup: setup, players: players, rules: rules, act: act, view: view,
+    id: 'dice', name: 'Class Dice', short: 'Class Dice', setup: setup, players: players, rules: rules, act: act, view: view,
     // the pick screen shows every team, then draws one in front of the class
     pickIds: function (a) { return a.order; }, pickLabel: '🎲 Who rolls?', pickStage: pickStage,
   });
@@ -164,7 +164,7 @@
     do { a.turn = (a.turn + 1) % a.order.length; } while (a.state[a.turn] !== 'in');
   }
   KruDuels.register({
-    id: 'dice-duel', name: 'Dice Push Your Luck', short: 'Dice (turns)',
+    id: 'dice-duel', name: 'Dice Push Your Luck', short: 'Push Your Luck',
     rules: function () {
       return ['One roll each, then the next player. Your rolls add up.', 'First roll: you must. After that, roll or stop.',
         'A 1 and you are out! Highest total wins. A tie: both win.'];

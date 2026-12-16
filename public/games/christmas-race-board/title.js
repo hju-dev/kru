@@ -53,6 +53,16 @@
     song = null;
   }
 
+  /** START was the first tap: no carol has played yet, so its first line is the start sound. */
+  function firstLine() {
+    var at = 0;
+    window.KruTitle.play(CAROL.slice(0, 8).map(function (n) {
+      var long = n[1] * BEAT, note = ['square', hz(n[0]), hz(n[0]), at, long * 0.9, 0.09];
+      at += long;
+      return note;
+    }));
+  }
+
   window.KruTitleNP = function () {
     var R = window.KruRacing, rides = [];
     for (var i = 0; i < R.count; i++) rides.push(i);
@@ -67,6 +77,6 @@
       '<span class="npt-santa" aria-hidden="true">' + window.XmasArt.santa() + '</span>' +
       '<div class="kt-head"><p class="npt-over">North Pole</p><h1 class="kt-title">Grand <b>Prix</b></h1><p class="kt-tag">Answer right. Roll the dice. Race through the snow!</p></div>' +
       '<div class="npt-road" aria-hidden="true">' + line + '<i class="npt-finish"></i></div>';
-    return { skin: 'np', label: 'North Pole Grand Prix', scene: scene, introMs: 2600, onTap: startCarol, onStart: stopCarol };
+    return { skin: 'np', label: 'North Pole Grand Prix', scene: scene, introMs: 2600, onTap: startCarol, onStart: function () { if (!song) firstLine(); }, onClose: stopCarol };
   };
 })();
