@@ -14,11 +14,11 @@ function engine() {
   return ctx
 }
 
-function setUp(set: Record<string, unknown> = {}) {
+function setUp(set: Record<string, unknown> = {}, teams = 3) {
   const e = engine()
   const store = e.KruMini.fix(undefined, { bonus: 5 })
   Object.assign(store.set, { on: true, every: 2 }, set)
-  return { e, store, host: e.KruMini.host({ store: () => store }) }
+  return { e, store, host: e.KruMini.host({ store: () => store, teams: () => Array.from({ length: teams }, (_, i) => ({ id: String(i) })) }) }
 }
 
 describe('the shared host', () => {
@@ -36,6 +36,11 @@ describe('the shared host', () => {
     const { store, host } = setUp({ on: false })
     host.round(2)
     expect(host.waiting()).toBe(false)
+    expect(store.due).toBe(false)
+  })
+  it('nothing is due once only one team is still racing', () => {
+    const { store, host } = setUp({}, 1)
+    host.round(2)
     expect(store.due).toBe(false)
   })
   it('Undo takes back a card that was not played', () => {

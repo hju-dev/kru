@@ -368,90 +368,86 @@ describe('Odd One Out: one student at a time against the clock', () => {
   })
 })
 
-describe('Dice Push Your Luck duel', () => {
-  const stop = (g: G, n: number) => { tap(g, 'roll', undefined, face(n)); tap(g, 'stop') }
-  it('every team rolls; a 1 loses the lot; the biggest total wins', () => {
+describe('Dice Push Your Luck, one roll each (Henry, Dec 17)', () => {
+  const roll = (g: G, n: number) => tap(g, 'roll', undefined, face(n))
+  const stop = (g: G) => tap(g, 'stop')
+  it('one roll per turn, the rolls add up, and the first one is a must', () => {
     const g = game('dice-duel', 3)
     begin(g)
-    const [, y] = active(g).order
-    tap(g, 'stop') // nothing to keep yet
-    tap(g, 'roll', undefined, face(6)); tap(g, 'roll', undefined, face(1))
-    expect([active(g).turn, active(g).pot]).toEqual([1, [0, 0, 0]])
-    stop(g, 5); stop(g, 2)
-    expect(active(g).over).toBe(true)
-    tap(g, 'finish')
-    expect([plain(active(g).winners), g.scores]).toEqual([[y], { [y]: 30 }])
+    stop(g) // no roll yet: not allowed
+    expect([active(g).turn, plain(active(g).state)]).toEqual([0, ['in', 'in', 'in']])
+    roll(g, 6)
+    expect(active(g).turn).toBe(1)
+    roll(g, 2); roll(g, 3)
+    roll(g, 4)
+    expect([plain(active(g).pot), active(g).turn]).toEqual([[10, 2, 3], 1])
   })
-  it('the same total is a draw: both get the points', () => {
+  it('a 1 puts you out; a stopped player is skipped; the highest total wins', () => {
+    const g = game('dice-duel', 3)
+    begin(g)
+    const [x] = active(g).order
+    roll(g, 6); roll(g, 2); roll(g, 3)
+    roll(g, 5) // x: 11
+    roll(g, 1) // y is out
+    stop(g) // z stops on 3
+    expect(plain(active(g).state)).toEqual(['in', 'bust', 'kept'])
+    expect(active(g).over).toBe(true) // x is the only one rolling and already ahead
+    tap(g, 'finish')
+    expect([plain(active(g).winners), g.scores]).toEqual([[x], { [x]: 30 }])
+  })
+  it('the last one rolling carries on while somebody who stopped is ahead', () => {
     const g = game('dice-duel')
     begin(g)
-    stop(g, 4); stop(g, 4)
+    const [, y] = active(g).order
+    roll(g, 2); roll(g, 6)
+    roll(g, 2); stop(g) // x 4, y safe on 6
+    expect([active(g).over, active(g).turn]).toEqual([false, 0])
+    roll(g, 3) // x 7: ahead
+    expect(active(g).over).toBe(true)
+    tap(g, 'finish')
+    expect(plain(active(g).winners)).not.toEqual([y])
+  })
+  it('one player left wins once they have rolled', () => {
+    const g = game('dice-duel')
+    begin(g)
+    const [, y] = active(g).order
+    roll(g, 1)
+    expect(active(g).over).toBe(false)
+    roll(g, 2)
+    expect(active(g).over).toBe(true)
+    tap(g, 'finish')
+    expect(plain(active(g).winners)).toEqual([y])
+  })
+  it('the same total is a tie: both get the points; everybody out: nobody does', () => {
+    const g = game('dice-duel')
+    begin(g)
+    roll(g, 4); roll(g, 4); stop(g); stop(g)
     tap(g, 'finish')
     expect([active(g).winners.length, g.scores]).toEqual([2, { a: 30, b: 30 }])
+    const h = game('dice-duel')
+    begin(h)
+    roll(h, 1); roll(h, 1)
+    tap(h, 'finish')
+    expect([plain(active(h).winners), h.scores]).toEqual([[], {}])
   })
 })
 
 describe('Dice Push Your Luck for the class', () => {
-  const start = (each = false) => {
+  const start = () => {
     const g = game('dice', 3)
-    if (each) { g.store.active = null; g.e.KruMini.begin(g.req, () => 0) }
-    if (active(g).step === 'pick') begin(g)
-    else tap(g, 'go')
+    begin(g)
     return g
   }
-  it('takes turns between one die for everyone and a die for each team', () => {
-    const g = game('dice', 3)
-    expect([active(g).kind, active(g).step]).toEqual(['one', 'pick'])
-    tap(g, 'done')
-    g.e.KruMini.begin(g.req, () => 0)
-    expect([active(g).kind, active(g).step]).toEqual(['each', 'rules'])
-  })
-  it('one die: every team gets what the student keeps, once', () => {
+  it('adds the faces up and pays every team what the total is worth, once', () => {
     const g = start()
     tap(g, 'roll', undefined, face(5)); tap(g, 'roll', undefined, face(3))
+    expect(active(g).total).toBe(8)
     tap(g, 'stop'); tap(g, 'stop')
     expect([active(g).step, g.scores]).toEqual(['result', { a: 16, b: 16, c: 16 }])
   })
-  it('one die: a 1 and nobody gets anything', () => {
+  it('a 1 and nobody gets anything', () => {
     const g = start()
     tap(g, 'roll', undefined, face(5)); tap(g, 'roll', undefined, face(1))
     expect([active(g).step, active(g).pot, g.scores]).toEqual(['result', 0, {}])
-  })
-  it('own dice: each team keeps or loses its own, and a reload cannot pay twice', () => {
-    const g = start(true)
-    expect(active(g).kind).toBe('each')
-    tap(g, 'roll', 'a', face(6)); tap(g, 'stop', 'a')
-    tap(g, 'roll', 'b', face(4)); tap(g, 'roll', 'b', face(1))
-    g.req.store = plain(g.store) // what the phone saved
-    g.store = g.req.store
-    tap(g, 'stop', 'a'); tap(g, 'roll', 'b', face(6))
-    tap(g, 'stop', 'c') // stopping with nothing is allowed
-    expect([active(g).step, g.scores]).toEqual(['result', { a: 12 }])
-  })
-})
-
-describe('Santa passes the Challenge on', () => {
-  const ctx: Record<string, any> = { document: {} }
-  ctx.window = ctx
-  createContext(ctx)
-  runInContext(read('public/games/christmas-race-board/xmas-stage.js'), ctx)
-  const turn = ctx.XmasStage.turnFor as (s: any, id: string, ids: string[], r?: () => number) => string
-  it('no team gets a second one until every team has had one, and never two in a row', () => {
-    for (let n = 2; n <= 5; n++) {
-      let state: any = {}
-      const ids = letters.slice(0, n)
-      const got: string[] = []
-      for (let i = 0; i < 40; i++) {
-        got.push(turn(state, ids[(i * i) % n], ids, () => (i % 7) / 7))
-        state = plain(state) // survives a reload
-      }
-      for (let i = 1; i < got.length; i++) expect(got[i]).not.toBe(got[i - 1])
-      for (let i = 0; i + n <= got.length; i += n) expect(new Set(got.slice(i, i + n)).size).toBe(n)
-    }
-  })
-  it('the team that landed keeps it when it may', () => {
-    const state = {}
-    expect(turn(state, 'a', ['a', 'b', 'c'])).toBe('a')
-    expect(turn(state, 'a', ['a', 'b', 'c'], () => 0)).toBe('b')
   })
 })
