@@ -298,3 +298,51 @@
 .km-duelseats.many .km-seat.big { flex-wrap: wrap; align-content: center; justify-content: space-evenly; }
 .km-duelseats.many .km-seat-top { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: center; }
 .km-duelseats.many .km-nick { overflow-wrap: normal; overflow: hidden; line-height: 1.05; }
+
+/* ---------- Dec 17: practice rounds, the Odd One Out race, tic-tac-toe, the dice team draw ---------- */
+.km-practice { font: 800 14px/1 var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.km-turncard { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: min(360px, 90%); padding: 12px 24px; border-radius: 20px; border: 5px solid var(--c, var(--sky)); background: var(--panel); }
+.km-turncard .km-nick { font: 800 40px/1.1 var(--display); max-width: 100%; white-space: nowrap; overflow: hidden; }
+.km-turncard .km-go { min-width: 200px; }
+.km-time { font: 500 54px/1 var(--mono); color: var(--gold); }
+.km-stopwatch { font: 500 40px/1 var(--mono); color: var(--gold); }
+.km-board { display: flex; flex-direction: column; gap: 3px; min-height: 0; }
+.km-rank { display: flex; align-items: center; gap: 4px; padding: 1px 4px; border-radius: 8px; border: 2px solid var(--line); background: var(--panel); text-align: left; }
+.km-rank.now { border-color: var(--c, var(--gold)); }
+.km-rank .kteam { transform: scale(0.75); margin: -3px; flex: none; }
+.km-rank .km-nick { flex: 1; min-width: 0; font-size: 16px; white-space: nowrap; overflow: hidden; }
+.km-rank b { font: 500 16px/1.2 var(--mono); color: var(--gold); }
+.km-elim { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
+.km-elim .km-slice { min-width: 130px; justify-content: center; }
+.km-slice.melt { animation: km-melt 0.8s ease-in forwards; }
+@keyframes km-melt { 0% { transform: none; opacity: 1; } 40% { transform: scale(1.1, 0.8) translateY(8px); } 100% { transform: scale(1.3, 0.05) translateY(700px); opacity: 0; filter: blur(3px); } }
+@media (prefers-reduced-motion: reduce) { .km-slice.melt { animation: none; opacity: 0.2; } }
+
+/* How to play with 5 or 6 teams fits a 325 px screen: no heading (the game's name is in the side column), tighter rows */
+.km[data-step="rules"] .km-banner { display: none; }
+.km[data-step="rules"] .km-stage { gap: 6px; }
+.km[data-step="rules"] .km-rules { gap: 4px; }
+.km[data-step="rules"] .km-rules li { padding: 4px 10px; font-size: 18px; }
+.km[data-step="rules"] .km-players { gap: 4px; }
+.km[data-step="rules"] .km-players.small .km-player { min-height: 40px; padding: 1px 4px; align-items: center; }
+/* the spinner: a long name gets the whole card */
+.km-wheel .km-slice { padding-left: 4px; padding-right: 4px; }
+/* the dice team draw: every team in one row */
+.km-elim { flex-wrap: nowrap; gap: 8px; }
+.km-elim .km-slice { flex: 1 1 0; min-width: 0; max-width: 130px; padding: 10px 2px; }
+.km-elim .km-mascot svg { width: 100%; max-width: 84px; height: auto; }
+.km-elim .km-mascot { width: 100%; display: flex; justify-content: center; }
+/* Odd One Out: the stopwatch and every team's time beside the board */
+.km-board { gap: 2px; }
+.km-rank { padding: 0 3px; border-width: 1.5px; }
+.km-rank .kteam { transform: scale(0.68); margin: -5px -4px; }
+.km-rank .km-nick { font-size: 14px; }
+.km-rank b { font-size: 15px; }
+.km-stopwatch { font-size: 34px; }
+/* the knockout cards: the student's name is never squeezed out on a short screen */
+.km-hand { gap: 3px; min-height: 0; padding: 4px 6px; }
+.km-hand > * { flex: 0 0 auto; }
+.km-hand .km-nick { font-size: 30px; line-height: 1.25; }
+.km-hand .km-mascot svg { width: 84px; height: 46px; }
+.km-hand b { font-size: 42px; }
+.km-hands + *, .km-stage > .km-banner { flex: none; }
