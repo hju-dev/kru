@@ -424,3 +424,7 @@ body {
 /* on the board and the scoreboard the rides are tiny: leave out the finest lines */
 .piece.ride .xr-fine, .lgv .xr-fine { display: none; }
 @media (prefers-reduced-motion: reduce) { [class*='xr-'] { animation: none; } }
+
+/* the back dice asks "Are you sure?" first */
+.xs-btn.ghost.sure { background: #c1121f; border-color: #fff; color: #fff; }
+.xs-live .xs-btns { flex-wrap: wrap; justify-content: center; }

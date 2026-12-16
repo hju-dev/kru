@@ -87,7 +87,7 @@ describe('Nov 26 round 3', () => {
     expect(rb).toContain("XmasStage.run({ kind: 'challenge'")
     expect(rb).toContain("XmasStage.run({ kind: 'forfeit'")
     expect(read('public/games/christmas-race-board/index.html')).toContain('<script src="xmas-stage.js"></script>')
-    for (const w of ['🎅 Santa picks a student', '✅ Take Forfeit', 'Challenge complete', 'Forfeit done: stay put', 'Refuse: roll the back dice']) expect(st).toContain(w)
+    for (const w of ['🎅 Santa picks a student', '✅ Take Forfeit', 'Done: win a power-up', 'Done: stay put', 'Refuse: roll the back dice', 'Are you sure? Tap again']) expect(st).toContain(w)
     // every card in the decks has its own scene
     const c = JSON.parse(read('public/games/christmas-race-board/content.json')).christmas as Record<string, { title: string }[]>
     const titles = [...c.challenge, ...c.forfeit].map((x) => x.title)

@@ -289,6 +289,7 @@
     box.querySelector('.km-info').innerHTML = v.side;
     box.querySelector('.km-skip').hidden = !!v.over;
     box.dataset.step = a.step;
+    box.dataset.game = a.game;
     if (v.fit) v.fit(box);
     fitNames();
     var wait = calm() ? 0 : v.anim ? v.anim(box) : acted === 'draw' ? drumroll(box) : 0;
@@ -514,7 +515,7 @@
     /** Round n has just ended. The same round is never counted twice (Undo, then playing it again). */
     h.round = function (n) {
       var s = st();
-      if (due(n, s.set) && n !== s.lastRound) { s.due = true; s.lastRound = n; }
+      if (cfg.teams().length >= 2 && due(n, s.set) && n !== s.lastRound) { s.due = true; s.lastRound = n; }
     };
     /** Undo: a card that has not been played is taken back with the move that caused it. */
     h.undone = function () {
@@ -548,6 +549,7 @@
       if (s.active) { begun(); return; }
       if (cfg.over && cfg.over()) { if (s.due) { s.due = false; cfg.save(); } return; }
       if (!s.due) return;
+      if (cfg.teams().length < 2) { pass(); return; } // nobody left to play against
       card = document.createElement('div');
       card.className = 'km km-offer' + (cfg.skin ? ' km-' + cfg.skin : '');
       card.setAttribute('role', 'dialog');

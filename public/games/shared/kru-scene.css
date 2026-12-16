@@ -12,9 +12,9 @@
 
 /* zoom: the picture races in from the left, then rumbles; speed lines keep streaking, a dust puff behind it */
 .ksc-zoom > svg { animation: ksc-zoom 0.75s cubic-bezier(0.25, 0.9, 0.3, 1.15) both, ksc-rumble 0.16s 0.8s linear infinite; }
-.ksc-zoom > i:not(.ksc-d) { left: -40%; height: 5px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--glow, #ffd25e)); }
+.ksc-zoom > i:not(.ksc-d) { left: -40%; height: 5px; border-radius: 3px; background: linear-gradient(270deg, transparent, var(--glow, #ffd25e)); }
 .ksc-zoom .ksc-a { top: 34%; width: 70%; animation: ksc-streak 0.6s 0.1s ease-out infinite; }
-.ksc-zoom .ksc-b { top: 52%; width: 55%; background: linear-gradient(90deg, transparent, #fff) !important; animation: ksc-streak 0.6s 0.3s ease-out infinite; }
+.ksc-zoom .ksc-b { top: 52%; width: 55%; background: linear-gradient(270deg, transparent, #fff) !important; animation: ksc-streak 0.6s 0.3s ease-out infinite; }
 .ksc-zoom .ksc-c { top: 70%; width: 62%; animation: ksc-streak 0.6s 0.45s ease-out infinite; }
 .ksc-zoom .ksc-d { left: -6%; bottom: 4%; width: 40px; height: 40px; border-radius: 50%; background: rgb(220 210 190 / 0.8); animation: ksc-dust 0.9s 0.55s ease-out infinite; }
 
@@ -85,7 +85,7 @@
 
 @keyframes ksc-zoom { 0% { transform: translateX(-170%) skewX(-14deg) scale(0.8); } 65% { transform: translateX(8%) skewX(8deg); } 100% { transform: none; } }
 @keyframes ksc-rumble { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-@keyframes ksc-streak { 0% { opacity: 0.95; transform: translateX(-20%) scaleX(0.6); } 100% { opacity: 0; transform: translateX(150%) scaleX(1.2); } }
+@keyframes ksc-streak { 0% { opacity: 0.95; transform: translateX(150%) scaleX(0.6); } 100% { opacity: 0; transform: translateX(-20%) scaleX(1.2); } }
 @keyframes ksc-dust { 0% { opacity: 0.8; transform: scale(0.4); } 100% { opacity: 0; transform: translateX(-40px) scale(1.6); } }
 @keyframes ksc-spinout { 0% { transform: translateX(-60%) rotate(0); } 100% { transform: translateX(0) rotate(720deg); } }
 @keyframes ksc-shake { 20%, 60% { transform: translateX(-8px) rotate(-3deg); } 40%, 80% { transform: translateX(8px) rotate(3deg); } }

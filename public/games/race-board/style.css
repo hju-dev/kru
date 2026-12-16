@@ -474,7 +474,7 @@
 @keyframes ovt-a { 0% { left: -6%; bottom: 8px; } 40% { left: 30%; bottom: 40px; } 100% { left: 64%; bottom: 8px; } }
 @keyframes ovt-b { 0% { left: 34%; } 100% { left: 6%; } }
 @keyframes ovt-road { to { background-position: -36px 0; } }
-@keyframes ovt-wind { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes ovt-wind { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) {
   .ovt-car.a { animation: none; left: 64%; }
   .ovt-car.b { animation: none; left: 6%; }
@@ -575,3 +575,14 @@ body.racing:not(.gp) .track .sq.flame::after { background: radial-gradient(ellip
 .chance-teams [data-gain='time'] { background: #9be564; }
 .chance-teams [data-gain='free'] { background: #ff9ec7; }
 .chance-teams [data-gain='risk'] { background: #16161c; color: #ffd23f; border-color: #ffd23f; }
+
+/* while it rolls the die is a real cube (kru-mini.css): the flat die steps aside and only hops */
+.die.rolling, .die.big.rolling { display: block; padding: 0; background: transparent; border-color: transparent; box-shadow: none; perspective: 600px; animation: km-hop 0.34s ease-in-out infinite; }
+.die.big.rolling::after { display: none; }
+.dice-box.back .die.rolling { box-shadow: none; }
+.die-face { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 100%; height: 100%; box-sizing: border-box; }
+.dice-box.back .die.rolling, .dice-box.back .die.big.rolling { background: transparent; box-shadow: none; }
+.die .kcf { border-radius: 24px; background: var(--fg); padding: 16px; box-sizing: border-box; box-shadow: inset 0 0 0 4px rgb(0 0 0 / 0.16); }
+.die.big .kcf { background: linear-gradient(145deg, #fff0a6 0%, #ffc94a 45%, #d99a00 100%); }
+.dice-box.back .die .kcf { background: var(--coral); }
+.dice-box.back .die.big .kcf { box-shadow: inset 0 0 0 6px var(--coral); background: linear-gradient(145deg, #fff0a6 0%, #ffc94a 45%, #d99a00 100%); }

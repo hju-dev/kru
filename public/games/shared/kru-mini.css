@@ -346,3 +346,33 @@
 .km-hand .km-mascot svg { width: 84px; height: 46px; }
 .km-hand b { font-size: 42px; }
 .km-hands + *, .km-stage > .km-banner { flex: none; }
+
+/* ---------- Dec 17 (evening) ---------- */
+/* a real cube, turning on both axes (the dice of the Mini Games and of both Grand Prix) */
+.kcube { display: block; position: relative; width: calc(var(--half) * 2); height: calc(var(--half) * 2); transform-style: preserve-3d; transform: translateZ(calc(var(--half) * -1)); animation: kcube-spin 1.3s cubic-bezier(0.2, 0.55, 0.3, 1) both; }
+.kcf { position: absolute; inset: 0; display: block; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.kcf > svg { width: 100%; height: 100%; display: block; }
+.kcf1 { transform: translateZ(var(--half)); }
+.kcf2 { transform: rotateY(180deg) translateZ(var(--half)); }
+.kcf3 { transform: rotateY(90deg) translateZ(var(--half)); }
+.kcf4 { transform: rotateY(-90deg) translateZ(var(--half)); }
+.kcf5 { transform: rotateX(90deg) translateZ(var(--half)); }
+.kcf6 { transform: rotateX(-90deg) translateZ(var(--half)); }
+@keyframes kcube-spin {
+  from { transform: translateZ(calc(var(--half) * -1)) rotateX(-900deg) rotateY(-1260deg); }
+  to { transform: translateZ(calc(var(--half) * -1)) rotateX(0deg) rotateY(0deg); }
+}
+.km-die.tumbling { perspective: 500px; animation: km-hop 0.34s ease-in-out infinite; }
+@keyframes km-hop { 0%, 100% { transform: translate(0, 0) scale(1); } 25% { transform: translate(-10px, -20px) scale(1.12); } 75% { transform: translate(10px, -14px) scale(1.08); } }
+/* Higher or Lower: the order of the cards, A at the bottom, K at the top */
+.km[data-game="highlow"] .km-main { display: flex; align-items: stretch; gap: 10px; }
+.km-ladder { display: flex; flex-direction: column; justify-content: center; gap: 1px; margin: 0; padding: 0 0 0 2px; list-style: none; flex: 0 0 66px; border-right: 3px solid var(--line); }
+.km-ladder li { display: flex; align-items: center; justify-content: space-between; height: 21px; padding-right: 4px; }
+.km-ladder b { font: 700 18px/1 var(--mono); width: 26px; text-align: center; border-radius: 6px; }
+.km-ladder .here b { background: var(--gold); color: #14161f; line-height: 1.15; }
+.km-ladder svg { width: 21px; height: 21px; }
+.km-ladder + .km-cards { flex: 1; min-width: 0; }
+/* Dice, one roll each */
+.km-tag { display: block; min-height: 14px; font: 800 13px/1 var(--display); color: var(--gold); }
+.km-seat.big.bust { opacity: 0.45; }
+.km-seat.big.kept { border-style: dashed; }

@@ -9,6 +9,7 @@
  *     scene: '<div>...</div>',    // the picture (CSS / SVG animation only)
  *     slides: [...],              // How to play slides (no slides = no RULES button)
  *     introMs: 2500,              // when the buttons appear
+ *     onTap: function () {}       // optional: inside every tap except START (title music, which needs a tap)
  *     onStart: function () {}     // optional: inside the START tap (a sound)
  *     startLabel: 'SET UP'        // optional: when a setup card follows the title screen (default 'START')
  *   }).then(begin)
@@ -106,6 +107,7 @@
       });
       current = { box: box, flow: f };
       box.addEventListener('click', function (e) {
+        if (cfg.onTap && !e.target.closest('.kt-start')) cfg.onTap(); // a sound that needs a tap first
         if (f.phase() === 'intro') {
           // jump every one-off animation to its end; the looping ones keep going
           (box.getAnimations ? box.getAnimations({ subtree: true }) : []).forEach(function (a) {

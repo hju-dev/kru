@@ -88,8 +88,8 @@
         (kind === 'challenge' && o.refuse ? '<div class="xs-prize">🎁 Do it and win a power-up of your choice!</div>' : '') +
         '<div class="xs-who" aria-live="polite">' + (who ? '⭐ ' + esc(who) + ' ⭐' : '') + '</div>' +
         '<div class="xs-btns">' + ((team.members || []).length ? '<button class="xs-btn pick" data-x="pick">🎅 Santa picks a student</button>' : '') +
-        (kind === 'forfeit' ? '<button class="xs-btn ghost" data-x="refuse">Refuse: roll the back dice</button><button class="xs-btn go" data-x="go">✅ Take Forfeit</button>'
-          : (o.refuse ? '<button class="xs-btn ghost" data-x="refuse">Refuse: roll the back dice</button>' : '') + '<button class="xs-btn go" data-x="go">OK ▶</button>') + '</div></div>';
+        (o.refuse ? '<button class="xs-btn ghost" data-x="refuse">Refuse: roll the back dice</button>' : '') +
+        '<button class="xs-btn go" data-x="go">' + (kind === 'forfeit' ? '✅ Take Forfeit' : 'OK ▶') + '</button></div></div>';
     }
     // a jingle spin through the team's names; no repeats until the whole team had a go
     function pick() {
@@ -121,7 +121,8 @@
         '<div class="xs-title big">' + esc(card.title) + '</div>' + (who ? '<div class="xs-who on">⭐ ' + esc(who) + ' ⭐</div>' : '') +
         '<div class="xs-text">' + esc(card.text) + '</div>' +
         '<div class="xs-btns">' + (secs ? '<span class="xs-clock" aria-live="off">' + fmt(left) + '</span><button class="xs-btn" data-x="time">▶ Start ' + secs + ' s</button>' : '') +
-        '<button class="xs-btn go" data-x="done">✅ ' + (kind === 'forfeit' ? 'Forfeit done: stay put' : 'Challenge complete: win a power-up') + '</button></div></div>';
+        (o.refuse ? '<button class="xs-btn ghost" data-x="refuse">Roll the back dice</button>' : '') +
+        '<button class="xs-btn go" data-x="done">✅ ' + (kind === 'forfeit' ? 'Done: stay put' : 'Done: win a power-up') + '</button></div></div>';
       box.classList.add('live');
       tone(kind === 'forfeit' ? [392, 523, 659] : [523, 659, 784, 1047], 0.08, 0.3, 0.3);
     }
@@ -141,6 +142,15 @@
       running = true; endAt = Date.now() + left * 1000; clearInterval(timer); timer = setInterval(tick, 100); paint();
     }
 
+    /** The first tap only asks; the second one rolls. It goes back to normal by itself. */
+    function askSure(b) {
+      var was = b.textContent;
+      b.classList.add('sure');
+      b.textContent = 'Are you sure? Tap again';
+      tone([392], 0, 0.12, 0.2);
+      setTimeout(function () { if (b.isConnected) { b.classList.remove('sure'); b.textContent = was; } }, 3500);
+    }
+
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-x]');
       if (!b || b.disabled) return;
@@ -149,25 +159,14 @@
       if (x === 'pick') pick();
       else if (x === 'go') sceneView();
       else if (x === 'time') toggleTime();
-      else if (x === 'refuse') { close(); if (o.refuse) o.refuse(); }
+      else if (x === 'refuse') {
+        if (!b.classList.contains('sure')) { askSure(b); return; }
+        close(); if (o.refuse) o.refuse();
+      }
       else if (x === 'done') { close(); if (o.done) o.done(who); }
     });
     cardView();
   }
 
-  /** Who takes the Challenge (Henry, Dec 2026): no team gets a second one until every team still racing has had one,
-   *  and never twice in a row. The team that landed keeps it when it may; otherwise Santa passes it to one that may.
-   *  `state` = the game's save (xchal = who has had one this time round, xlast = who had the last one). */
-  function turnFor(state, id, ids, random) {
-    var had = (state.xchal || []).filter(function (x) { return ids.indexOf(x) >= 0; });
-    if (ids.every(function (x) { return had.indexOf(x) >= 0; })) had = [];
-    var may = ids.filter(function (x) { return had.indexOf(x) < 0 && (ids.length < 2 || x !== state.xlast); });
-    if (!may.length) may = ids.filter(function (x) { return had.indexOf(x) < 0; });
-    var to = may.indexOf(id) >= 0 ? id : may[Math.floor((random || Math.random)() * may.length)] || id;
-    state.xchal = had.concat([to]);
-    state.xlast = to;
-    return to;
-  }
-
-  window.XmasStage = { run: run, close: close, secsOf: secsOf, turnFor: turnFor, CARDS: CARDS };
+  window.XmasStage = { run: run, close: close, secsOf: secsOf, CARDS: CARDS };
 })();

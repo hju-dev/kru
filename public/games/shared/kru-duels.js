@@ -104,11 +104,11 @@
           a.ended = { winner: who, line: won };
           ctx.say('good', 'THREE IN A ROW!', nick(a, who) + ' wins the match!', who);
           if (a.practice) ctx.win([]);
+          else if (a.final) ctx.win([who]); // the class has just watched it: straight to the winner screen
         } else if (a.board.indexOf(null) < 0) { a.ended = { winner: null, line: [] }; ctx.say('flat', 'A draw!', 'Play it again.'); }
         else a.turn = 1 - a.turn;
       } else if (action === 'next' && a.ended) {
         if (!a.ended.winner) { a.opens = 1 - a.opens; emptyBoard(a); return; } // a draw: the other team opens
-        if (a.final) { ctx.win([a.ended.winner]); return; }
         a.won.push(a.ended.winner);
         nextMatch(a);
       }
@@ -128,7 +128,7 @@
       var label = a.practice ? '' : a.order.length === 2 ? '' : '<p class="km-hint">' + (a.final ? '🏆 THE FINAL' : 'Knockout match') + '</p>';
       var side = label + duelRow(a, ui);
       if (a.ended && !a.practice) {
-        side += '<button type="button" class="btn gold km-go km-pulse" data-a="next">' + (!a.ended.winner ? 'Play again ▶' : a.final ? 'Result ▶' : 'Next match ▶') + '</button>';
+        side += '<button type="button" class="btn gold km-go km-pulse" data-a="next">' + (!a.ended.winner ? 'Play again ▶' : 'Next match ▶') + '</button>';
       } else if (a.ended) side += '<button type="button" class="btn km-go" data-a="next">Play again</button>';
       else side += '<p class="km-hint">Call a number.</p>';
       return { main: '<div class="km-grid3" style="--n:3">' + cells + '</div>', side: side };
@@ -269,7 +269,7 @@
         return wheelView(a, ui, a.wheel || a.pool, a.phase === 'spun' ? nick(a, a.lucky) + ' goes through!' : a.spun ? 'Who skips this round?' : 'Who goes straight to the final?',
           a.phase === 'spin' ? '🎡 Spin!' : 'Play ▶');
       }
-      var pair = a.pair, label = a.order.length === 2 ? 'Best of 3' : a.final ? '🏆 THE FINAL' : 'Knockout match';
+      var pair = a.pair, label = a.order.length === 2 ? 'Best of 3' : (a.final ? '🏆 THE FINAL' : 'Knockout match') + ' · Best of 3';
       var cards = pair.map(function (id, k) {
         var through = a.phase === 'between' && a.won[a.won.length - 1] === id;
         return '<button type="button" class="km-hand' + (through ? ' through' : '') + '" data-a="won" data-v="' + k + '" style="--c:' + ui.color(id) + '" aria-label="' + esc(ui.nick(id)) + ' won this throw"' + (a.phase !== 'match' ? ' disabled' : '') + '>' +
@@ -320,6 +320,7 @@
 
   // ---------- Higher or Lower: take turns calling the next card; a miss knocks a team out ----------
   var RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  var GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="11" rx="2" fill="#e63946"/><rect x="2" y="7" width="20" height="5" rx="1.500" fill="#ff6b6b"/><path d="M12 7v14" stroke="#ffd23f" stroke-width="3"/><path d="M12 7C9 1 3 4 8 7zM12 7c3-6 9-3 4 0z" fill="#ffd23f"/></svg>';
   /** The next card, never the same number as the one showing, so there is always a right answer. */
   function nextCard(card, random) { var n = 1 + int(random, 12); return n >= card ? n + 1 : n; }
   register({
@@ -348,8 +349,11 @@
       var card = a.cards[a.cards.length - 1];
       var past = a.cards.slice(-5, -1).map(function (c) { return '<span class="km-mini-card">' + RANKS[c - 1] + '</span>'; }).join('');
       var alive = a.order.length > 2 ? '<div class="km-alive">' + a.order.map(function (id) { return '<span class="' + ((a.out || []).indexOf(id) >= 0 ? 'gone' : id === a.order[a.turn] ? 'now' : '') + '">' + ui.badge(id) + '</span>'; }).join('') + '</div>' : '';
+      var ladder = '<ol class="km-ladder" aria-label="Card order: A is the lowest, K is the highest">' + RANKS.map(function (r, k) {
+        return '<li' + (k === card - 1 ? ' class="here" aria-current="true"' : '') + '><b>' + r + '</b>' + (k === card - 1 ? GIFT : '') + '</li>';
+      }).reverse().join('') + '</ol>';
       return {
-        main: '<div class="km-cards">' + alive + '<div class="km-past">' + past + '</div><div class="km-card-big' + (ui.acted === 'call' ? ' turn' : '') + '" role="img" aria-label="Card ' + RANKS[card - 1] + '">' + RANKS[card - 1] + '</div><div class="km-calls">' +
+        main: ladder + '<div class="km-cards">' + alive + '<div class="km-past">' + past + '</div><div class="km-card-big' + (ui.acted === 'call' ? ' turn' : '') + '" role="img" aria-label="Card ' + RANKS[card - 1] + '">' + RANKS[card - 1] + '</div><div class="km-calls">' +
           '<button type="button" class="btn km-high" data-a="call" data-v="high"' + (card === 13 ? ' disabled' : '') + '>Higher ▲</button><button type="button" class="btn km-low" data-a="call" data-v="low"' + (card === 1 ? ' disabled' : '') + '>Lower ▼</button></div></div>',
         side: player(a, ui, a.turn) + '<p class="km-hint">Higher or lower?</p>',
       };
@@ -391,6 +395,7 @@
     start: function (a, ctx) {
       a.queue = a.order.slice(); a.i = 0; a.times = {}; a.tie = 0; a.t0 = 0;
       a.phase = a.practice ? 'practice' : 'ready';
+      if (a.practice) a.t0 = ctx.now;
       grid(a, ctx.random);
     },
     /** Closed in the middle of a turn: that student starts it again, on a new board. */
@@ -398,7 +403,7 @@
     act: function (a, action, value, ctx) {
       var i = Number(value), id = a.queue[a.i];
       if (action === 'shape' && a.phase === 'practice') {
-        if (i === a.odd) { ctx.say('good', 'FOUND IT!', 'Number ' + (i + 1) + '.'); ctx.win([]); }
+        if (i === a.odd) { ctx.say('good', 'FOUND IT!', 'Your time: ' + seconds(Math.round((ctx.now - a.t0) / 100) / 10) + '.'); ctx.win([]); }
         else if (a.wrong.indexOf(i) < 0) { a.wrong.push(i); ctx.say('bad', 'Not that one!', 'In the real game you get one tap.'); }
       } else if (action === 'run' && a.phase === 'ready') {
         a.t0 = ctx.now;
@@ -422,6 +427,7 @@
     },
     play: function (a, req, ui) {
       var id = a.queue[a.i], pair = SHAPES[a.shape], cells = '';
+      var clock = '<div class="km-stopwatch"><span data-since="' + a.t0 + '">0.0</span> s</div>';
       if (a.phase === 'ready' || a.phase === 'done') {
         var ready = a.phase === 'ready', t = a.times[id];
         return {
@@ -439,7 +445,7 @@
       }
       return {
         main: '<div class="km-odds">' + cells + '</div>',
-        side: a.phase === 'run' ? '<div class="km-stopwatch"><span data-since="' + a.t0 + '">0.0</span> s</div>' + scoreboard(a, ui) : '<p class="km-hint">Find the different one.</p>',
+        side: a.phase === 'run' ? clock + scoreboard(a, ui) : clock + '<p class="km-hint">Find the different one.</p>',
       };
     },
     after: function (a, ui) {
