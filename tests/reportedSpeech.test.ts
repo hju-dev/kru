@@ -115,7 +115,8 @@ describe('KruPicker.member (Who answers?)', () => {
   it('is exported and Race Board offers it as an optional switch (off by default)', () => {
     expect(typeof win.KruPicker!.member).toBe('function')
     const js = read('public/games/race-board/app.js')
-    expect(js).toContain('if (S.who && window.KruPicker')
+    expect(js).toContain('on = !!(S.who && list.length)')
+    expect(js).toContain('KruPicker.next(S.mpicked[t.id]')
     for (const slug of ['race-board', 'christmas-race-board']) {
       const html = read(`public/games/${slug}/index.html`)
       expect(html).toContain('id="whoOn"')

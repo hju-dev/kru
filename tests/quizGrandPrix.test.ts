@@ -20,10 +20,9 @@ describe('Quiz Grand Prix: racing theme', () => {
     expect((racing.match(/^\s+\/\/ \d+ /gm) ?? []).length).toBe(9)
     expect(js).toContain('KruRacing.vehicle(rideIdx(t), color(t))')
   })
-  it('the vehicle shows in the pop-ups (right, wrong, moves, finish) and "is up" at the start of every turn', () => {
+  it('the vehicle shows in the pop-ups (right, wrong, moves, finish) and on the whose-turn pop-up', () => {
     expect(js).toContain("var VEHICLE_FX = ['right', 'wrong', 'riskWin', 'riskLose', 'shield', 'go', 'back', 'again', 'finish', 'free', 'skip', 'bounce'];")
-    expect(js).toContain("title: t.name + ' is up!'")
-    expect(js).toContain('upFlash();')
+    expect(js).toContain("$('upArt').innerHTML = RACING ? KruRacing.vehicle(rideIdx(t), color(t)) : Kru.badge(t, color(t));")
   })
   it('a mix of racing puns for moving, with 8+ for a right answer and racing lines for a wrong one', () => {
     const rt = (racing.match(/right: \[(.*?)\]\],/s) ?? [''])[0]
