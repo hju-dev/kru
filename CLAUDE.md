@@ -221,4 +221,5 @@ If `graphify-out/graph.json` exists, use `graphify query` / `path` / `explain` f
 
 - **Dec 18 (Henry), Grand Prix dice:** a right **Easy or Regular** answer (Free Play and the Double dice card included) rolls with `EASY_WEIGHTS = [1, 1, 2, 3, 4, 4]` (1-2 = 7% each, 3 = 13%, 4 = 20%, 5 and 6 = 27% each; average 4.3). Hard and bonus re-rolls keep `DIE_WEIGHTS` (average 4.0); Golden and backward dice stay fair.
 
-- **Changing a mascot (Dec 18, Henry):** in `KruReveal` (both Grand Prix games and Quiz Island) a 🔀 button appears once a ride is out. It picks only from rides no earlier team has, then deals the teams still to come again at random (`KruReveal.swap`, pure). Hidden when nothing is free (North Pole has 4 rides: none for the 4th team on).
+- **Changing a mascot (Dec 18, Henry):** in `KruReveal` (both Grand Prix games and Quiz Island) a 🔀 button appears once a ride is out. It picks only from rides no earlier team has, then deals the teams still to come again at random (`KruReveal.swap`, pure). Hidden when nothing is free.
+- **North Pole rides (Dec 18):** ten now (the four kept plus Yeti snowboard, Walrus snow tube, Elf snowplow, Kitten stocking rocket, Owl bauble balloon, Husky candy-cane scooter; the five Henry removed stay removed), so up to nine teams each have one to change to.
