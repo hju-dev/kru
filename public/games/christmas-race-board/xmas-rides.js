@@ -148,7 +148,8 @@
         '<ellipse cx="90" cy="28" rx="5" ry="3.500" fill="' + INK + '"/>' +
         dot(77, 33, 1, INK) + dot(82, 36, 1, INK) + dot(98, 36, 1, INK) + dot(103, 33, 1, INK) +
         '<path d="M70 14Q74 0 92 3Q104 6 104 15Z" fill="' + RED + '"/><path d="M68 13Q86 8 105 14L104 19Q86 13 69 18Z" fill="#fff"/><circle class="xr-flutter" cx="68" cy="7" r="4.500" fill="#fff"/>') +
-      '<g class="xr-wave">' + thick('M112 52Q130 46 132 34', '#b07a5a', 9) + '</g></g>' +
+      '<g class="xr-wave"><path d="M108 52Q114 42 124 36Q136 24 146 24Q153 25 149 31Q154 34 149 39Q152 44 145 46Q134 56 116 60Z" fill="#b07a5a"/>' +
+      fine('<path class="xr-fine" d="M134 36l13-7M137 41l13-3M137 46l9 0" fill="none"/>') + '</g></g>' +
       '<path d="M18 64Q20 49 46 52Q80 62 114 52Q142 49 144 64Q146 84 112 84L50 84Q16 84 18 64Z" fill="' + c + '"/>' +
       fine('<path d="M30 66Q80 76 132 66" fill="none" stroke="#fff" stroke-width="3"/><path class="xr-fine" d="M46 57l-4 25M80 62v21M116 57l4 25" fill="none"/>')); },
     // 6 An elf driving a snowplow
@@ -167,19 +168,22 @@
       wheel(38, 72, 12) + wheel(98, 72, 12) +
       '<path d="M128 44Q156 56 152 84L128 84Q138 66 128 44Z" fill="#aab4c3"/>' + thick('M122 66L132 68', '#6b7688', 4) +
       '<g class="xr-puff" stroke="none">' + dot(153, 66, 4, '#fff') + dot(150, 57, 3, '#fff') + dot(156, 76, 3, '#fff') + '</g>'); },
-    // 7 A kitten flying a rocket-powered stocking
+    // 7 A kitten flying a rocket-powered Christmas stocking: it sits in the cuff, the heel at the back, the toe out in front
     function (c) { return wrap(
-      '<g class="xr-flame" stroke="none"><path d="M26 44Q10 46 2 54Q11 54 5 62Q16 66 26 62Z" fill="#ff8a1f"/><path d="M26 49Q16 51 12 55Q18 60 26 58Z" fill="#ffe066"/></g>' +
-      '<g class="xr-bob"><path d="M80 30L76 6L92 18Z" fill="#ffa94d"/><path d="M112 30L116 6L100 18Z" fill="#ffa94d"/>' +
-      fine('<path d="M81 22L80 12L87 18ZM111 22L112 12L105 18Z" fill="#ff8fa3"/>') +
-      '<circle cx="96" cy="31" r="18" fill="#ffa94d"/>' +
-      fine('<path class="xr-fine" d="M91 15v6M96 14v7M101 15v6" fill="none" stroke="#d97b1f" stroke-width="2.500"/>' +
-        eye(89, 28, 3.800) + eye(104, 28, 3.800) +
-        '<ellipse cx="96.500" cy="39" rx="9" ry="6.500" fill="#fff"/><path d="M93.500 36h6l-3 3.500Z" fill="#ff8fa3"/><path d="M96.500 39.500q-2 4-5 2M96.500 39.500q2 4 5 2" fill="none"/>' +
-        '<path class="xr-fine" d="M82 37l-12-2M82 41l-11 3M111 37l12-2M111 41l11 3" fill="none"/>') + '</g>' +
-      '<path d="M26 40L112 46L114 58Q134 58 146 64Q154 82 130 83L106 82Q92 82 88 72L26 68Z" fill="' + c + '"/>' +
-      '<path d="M108 42L122 43L120 61L106 60Z" fill="#fff"/><path d="M130 60Q152 62 146 76Q136 74 130 60Z" fill="#fff"/><path d="M26 41L42 42L42 69L26 68Z" fill="#fff"/>' +
-      fine('<path d="M52 56l8 0M56 52v8M74 62l8 0M78 58v8" fill="none" stroke="#fff" stroke-width="2.500"/><ellipse cx="108" cy="45" rx="7" ry="4.500" fill="#ffa94d"/>')); },
+      '<g class="xr-flame" stroke="none"><path d="M42 62Q24 62 6 74Q18 73 12 83Q28 84 44 76Z" fill="#ff8a1f"/><path d="M42 66Q32 68 24 74Q34 78 43 74Z" fill="#ffe066"/></g>' +
+      '<g class="xr-bob">' +
+      '<path d="M56 22L53 4L69 11ZM92 22L95 4L79 11Z" fill="#ffa94d"/>' +
+      fine('<path d="M57 16L56 9L63 12ZM91 16L92 9L85 12Z" fill="#ff8fa3"/>') +
+      '<circle cx="74" cy="25" r="19" fill="#ffa94d"/>' +
+      fine('<path class="xr-fine" d="M69 9v6M74 8v7M79 9v6" fill="none" stroke="#d97b1f" stroke-width="2.500"/>' +
+        eye(66.500, 22, 4) + eye(82, 22, 4) +
+        '<ellipse cx="74.500" cy="33" rx="9" ry="6.500" fill="#fff"/><path d="M71.500 30h6l-3 3.500Z" fill="#ff8fa3"/><path d="M74.500 33.500q-2 4-5 2M74.500 33.500q2 4 5 2" fill="none"/>' +
+        '<path class="xr-fine" d="M60 31l-12-3M60 35l-11 2M89 31l12-3M89 35l11 2" fill="none"/>') + '</g>' +
+      '<path d="M50 42L98 42L97 58Q104 62 122 62Q146 62 146 73Q146 85 124 85L66 85Q42 85 44 70Q45 62 51 58Z" fill="' + c + '"/>' +
+      '<path d="M128 63Q146 63 146 73Q146 83 130 85Q120 74 128 63Z" fill="#fff"/><path d="M45 68Q60 66 63 85Q44 86 45 68Z" fill="#fff"/>' +
+      '<rect x="45" y="39" width="58" height="13" rx="6" fill="#fff"/>' +
+      fine('<ellipse cx="60" cy="40" rx="6.500" ry="4.500" fill="#ffa94d"/><ellipse cx="89" cy="40" rx="6.500" ry="4.500" fill="#ffa94d"/>' +
+        '<path d="M74 63v14M68 66.500l12 7M80 66.500l-12 7M96 66v10M92 68.500l8 5M100 68.500l-8 5" fill="none" stroke="#fff" stroke-width="2.200"/>')); },
     // 8 A snowy owl under a giant bauble balloon
     function (c) { return wrap(
       spray(20, 62) +
