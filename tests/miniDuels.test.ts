@@ -130,30 +130,49 @@ describe('Three-in-a-Row: a tic-tac-toe knockout', () => {
     const [x, y, z] = active(g).order
     spin(g)
     tap(g, 'spin')
-    expect([plain(active(g).picks), active(g).bye]).toEqual([[x, y], z])
+    expect([plain(active(g).picks), active(g).phase]).toEqual([[x, y], 'spun'])
+    tap(g, 'next') // the one left over is shown on its own: it goes to the final
+    expect([active(g).phase, active(g).bye, active(g).finalist]).toEqual(['bye', z, z])
+    expect(read('public/games/shared/kru-duels.js')).toContain("var spun = a.phase === 'spun' || a.phase === 'bye';") // its button must go on
     tap(g, 'next')
     expect([plain(active(g).pair), active(g).final]).toEqual([[x, y], false])
     win(g); tap(g, 'next')
-    expect([plain(active(g).pair), active(g).final]).toEqual([[z, x], true])
+    expect([plain(active(g).pair), active(g).final]).toEqual([[x, z], true])
     win(g); tap(g, 'next')
-    expect(g.scores).toEqual({ [z]: 30 })
+    expect(g.scores).toEqual({ [x]: 30 })
   })
-  it('five teams: two semifinals, then the spinner again among the three left', () => {
+  it('five teams: two play, then the other three are drawn and the third goes to the final', () => {
     const g = game('three', 5)
     begin(g)
     spin(g); spin(g)
+    expect([active(g).phase, active(g).pool.length]).toEqual(['match', 3])
     win(g); tap(g, 'next')
-    spin(g)
-    tap(g, 'spin')
-    expect(active(g).bye).toBeTruthy()
+    spin(g); spin(g)
+    expect([active(g).phase, active(g).toFinal, active(g).finalist]).toEqual(['bye', true, active(g).bye])
+    const through = active(g).bye
     tap(g, 'next')
     win(g); tap(g, 'next')
-    expect([active(g).phase, active(g).pool.length]).toEqual(['spin', 3])
-    spin(g); spin(g)
+    expect([active(g).phase, active(g).final]).toEqual(['match', false]) // the two match winners
+    expect(active(g).pair).not.toContain(through)
     win(g); tap(g, 'next')
-    expect(active(g).final).toBe(true)
-    win(g); tap(g, 'next')
+    expect([active(g).final, active(g).pair.includes(through)]).toEqual([true, true])
+    win(g) // tic-tac-toe goes straight to the winner screen
     expect([active(g).step, active(g).winners.length]).toEqual(['result', 1])
+  })
+  it('three draws in a row in the final: both teams win the points; two are not enough', () => {
+    const g = game('three')
+    begin(g)
+    const both = active(g).order
+    for (let i = 0; i < 2; i++) { full(g); expect(active(g).step).toBe('play'); tap(g, 'next') }
+    full(g)
+    expect([active(g).step, plain(active(g).winners), g.scores]).toEqual(['result', plain(both), { [both[0]]: 30, [both[1]]: 30 }])
+  })
+  it('draws in a knockout match before the final are just played again', () => {
+    const g = game('three', 3)
+    begin(g)
+    spin(g); spin(g); tap(g, 'next')
+    for (let i = 0; i < 4; i++) { full(g); tap(g, 'next') }
+    expect([active(g).step, active(g).final, g.scores]).toEqual(['play', false, {}])
   })
   it('from 2 to 6 teams it always ends with one winner', () => {
     for (let n = 2; n <= 6; n++) {
@@ -161,7 +180,7 @@ describe('Three-in-a-Row: a tic-tac-toe knockout', () => {
       begin(g)
       for (let k = 0; k < 60 && active(g).step === 'play'; k++) {
         if (active(g).phase === 'spin') tap(g, 'spin')
-        else if (active(g).phase === 'spun') tap(g, 'next')
+        else if (active(g).phase === 'spun' || active(g).phase === 'bye') tap(g, 'next')
         else { win(g); tap(g, 'next') }
       }
       expect([active(g).step, active(g).winners.length], String(n)).toEqual(['result', 1])
@@ -245,7 +264,9 @@ describe('Rock-Paper-Scissors is a knockout', () => {
     const skipped: string[] = []
     for (let i = 0; i < 60 && active(g).step === 'play'; i++) {
       const a = active(g)
-      if (a.phase === 'spin') { tap(g, 'spin', undefined, random); skipped.push(a.lucky); tap(g, 'next') }
+      if (a.phase === 'spin') { tap(g, 'spin', undefined, random); tap(g, 'next') }
+      else if (a.phase === 'spun') tap(g, 'next')
+      else if (a.phase === 'bye') { if (a.toFinal) skipped.push(a.bye); tap(g, 'next') }
       else if (a.phase === 'between') tap(g, 'next')
       else { matches.push(plain(a.pair)); tap(g, 'won', 0); tap(g, 'won', 0) }
       g.req.store = plain(g.req.store) // a reload between any two taps changes nothing
@@ -272,7 +293,7 @@ describe('Rock-Paper-Scissors is a knockout', () => {
       expect(matches[matches.length - 1]).toContain(skipped[0])
     }
   })
-  it('an even number needs no spinner for 2 or 4 teams', () => {
+  it('2 and 4 teams send nobody straight to the final', () => {
     for (const n of [2, 4]) expect(play(n).skipped).toEqual([])
   })
   it('two won throws take a match; the same throw twice changes nothing', () => {
