@@ -36,12 +36,25 @@ describe('question screen', () => {
     expect(js).toContain("$('reveal').hidden = shown;")
     expect(js).toContain("$('wrong').hidden = $('right').hidden = !shown;")
   })
-  it('the timer button is a || / |> icon that changes color with the state', () => {
-    for (const [g, html] of pages) expect(html, g).toContain('<button class="btn pausebtn is-paused" id="go"')
-    expect(js).toContain("$('go').className = 'btn pausebtn ' + (running ? 'is-running' : 'is-paused');")
-    expect(js).toContain('running ? PAUSE_ICON : PLAY_ICON')
-    expect(css).toContain('.pausebtn.is-running { background: #ff8a3d;')
-    expect(css).toContain('.pausebtn.is-paused { background: #a7d129;')
+  it('the time at the top of the card is the timer button and changes color when stopped', () => {
+    for (const [g, html] of pages) {
+      expect(html, g).toMatch(/class="qtop">[\s\S]*<button class="rbclock is-paused" id="go"[^>]*><span class="digits" id="digits">/)
+      expect(html, g).not.toContain('pausebtn')
+    }
+    expect(js).toContain("$('go').className = 'rbclock ' + (left <= 0 ? 'is-done' : running ? 'is-running' : 'is-paused');")
+    expect(css).toContain('.rbclock.is-paused { background: #ff8a3d; }')
+  })
+  it('the power-ups share the bottom row with Reveal, with no label', () => {
+    for (const [g, html] of pages) expect(html, g).toMatch(/class="controls">\s*<div class="powers" id="powers"[^>]*><\/div>\s*<div class="answers">\s*<button class="btn teal" id="reveal">/)
+    expect(js).not.toContain('pw-lab')
+  })
+  it('one pop-up for the turn and who answers, with no Question button and no hidden power-up squares', () => {
+    for (const [g, html] of pages) {
+      expect(html, g).not.toContain('id="ask"')
+      for (const id of ['upTeam', 'upArt', 'upName', 'upAgain', 'upGo']) expect(html, g).toContain(`id="${id}"`)
+    }
+    expect(js).not.toContain("$('ask')")
+    expect(js).not.toMatch(/GIFTS|giftAt|newGifts|upFlash/)
   })
 })
 

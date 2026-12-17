@@ -27,7 +27,6 @@
         <span class="logo">🎄 North Pole <b>Grand Prix</b></span>
         <span class="turn" id="turn" aria-live="polite"></span>
         <span class="grow"></span>
-        <button class="btn gold" id="ask">Question ▶</button>
         <button class="small" id="more" aria-haspopup="dialog" aria-label="Settings"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.6 4.16 L10.16 1.56 L13.84 1.56 L14.4 4.16 L15.14 4.42 L15.85 4.76 L18.08 3.32 L20.68 5.92 L19.24 8.15 L19.58 8.86 L19.84 9.6 L22.44 10.16 L22.44 13.84 L19.84 14.4 L19.58 15.14 L19.24 15.85 L20.68 18.08 L18.08 20.68 L15.85 19.24 L15.14 19.58 L14.4 19.84 L13.84 22.44 L10.16 22.44 L9.6 19.84 L8.86 19.58 L8.15 19.24 L5.92 20.68 L3.32 18.08 L4.76 15.85 L4.42 15.14 L4.16 14.4 L1.56 13.84 L1.56 10.16 L4.16 9.6 L4.42 8.86 L4.76 8.15 L3.32 5.92 L5.92 3.32 L8.15 4.76 L8.86 4.42 Z M15.6 12a3.6 3.6 0 1 0-7.2 0 3.6 3.6 0 1 0 7.2 0z"/></svg></button>
       </header>
       <div class="lights" aria-hidden="true"></div>
@@ -36,20 +35,38 @@
       <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button class="small" id="toastUndo" hidden>Undo</button></div>
     </main>
 
+    <!-- Whose turn: team, ride and who answers -->
+    <div class="backdrop rb-up" id="upBack" hidden>
+      <div class="up-card" id="upBox" role="dialog" aria-labelledby="upTeam">
+        <div class="up-left"><b id="upTeam"></b><div class="up-art" id="upArt" aria-hidden="true"></div></div>
+        <div class="up-right">
+          <div class="up-lab" id="upLab"></div>
+          <div class="up-name" id="upName" aria-live="polite"></div>
+          <div class="up-btns">
+            <button class="btn ghost" id="upAgain" aria-label="Pick again"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c5 0 6-10 11-10H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+            <button class="btn gold" id="upGo">Go</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- The question -->
-    <div class="backdrop rb-q" id="qBack" hidden>
+    <div class="backdrop rb-q gpq" id="qBack" hidden>
       <div class="panel qpanel" role="dialog" aria-labelledby="qWho">
         <section class="stage" id="stage" aria-live="polite">
-          <div class="qhead"><b id="qWho"></b> <span class="tier" id="qTier"></span> <span id="qTopic"></span></div>
+          <div class="qtop">
+            <div class="qhead"><b id="qWho"></b> <span class="tier" id="qTier"></span> <span id="qTopic"></span></div>
+            <button class="rbclock is-paused" id="go" aria-label="Start the timer"><span class="digits" id="digits">0:30</span></button>
+          </div>
           <div id="qBody"></div>
         </section>
-        <div class="powers" id="powers" role="group" aria-label="Power-ups: one of each per team per game"></div>
         <div class="controls">
-          <span class="digits" id="digits">0:30</span>
-          <button class="btn pausebtn is-paused" id="go" aria-label="Start the timer"></button>
-          <button class="btn teal" id="reveal">Reveal</button>
-          <button class="btn ghost iconbtn" id="wrong" aria-label="Wrong" hidden>✗</button>
-          <button class="btn gold iconbtn" id="right" aria-label="Right: roll the dice" hidden>✓</button>
+          <div class="powers" id="powers" role="group" aria-label="Power-ups: one of each per team per game"></div>
+          <div class="answers">
+            <button class="btn teal" id="reveal">Reveal</button>
+            <button class="btn ghost iconbtn" id="wrong" aria-label="Wrong" hidden>✗</button>
+            <button class="btn gold iconbtn" id="right" aria-label="Right: roll the dice" hidden>✓</button>
+          </div>
         </div>
       </div>
     </div>
