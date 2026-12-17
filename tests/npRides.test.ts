@@ -18,9 +18,9 @@ function rides() {
 
 describe('North Pole rides', () => {
   const r = rides()
-  it('four rides in one pool, with spare colours for a fifth and sixth team', () => {
-    expect([r.count, r.pool.length, r.CHOICES.length]).toEqual([4, 4, 1])
-    expect(new Set(r.palette).size).toBeGreaterThanOrEqual(6)
+  it('ten rides in one pool, one colour each, so up to nine teams all have one to change to', () => {
+    expect([r.count, r.pool.length, r.CHOICES.length]).toEqual([10, 10, 1])
+    expect(new Set(r.palette).size).toBe(10)
   })
   it('every drawing wears the team colour and has moving parts', () => {
     for (let i = 0; i < r.count; i++) {
