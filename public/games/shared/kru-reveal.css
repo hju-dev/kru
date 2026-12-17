@@ -34,7 +34,10 @@
 .krv-who { min-height: 34px; display: flex; align-items: center; gap: 14px; font: 800 22px var(--display, sans-serif); }
 .krv-team { display: inline-flex; align-items: center; gap: 6px; }
 .krv-name { color: #f6f3ec; }
-.krv-btns { min-height: 56px; display: flex; }
+.krv-btns { min-height: 56px; display: flex; gap: 14px; }
+.krv-swap { width: 68px; min-height: 52px; display: inline-grid; place-items: center; border-radius: 14px; border: 3px solid #ffb703; background: rgb(0 0 0 / 0.35); color: #ffe066; }
+.krv-swap[hidden] { display: none; }
+.krv-swap svg { width: 28px; height: 28px; }
 .krv-go { min-width: 240px; min-height: 52px; padding: 0 22px; border-radius: 14px; border: 3px solid #ffb703; background: #ffb703; color: #231b00; font: 800 21px var(--display, sans-serif); }
 .krv-go:disabled { opacity: 0.45; }
 .krv-confetti { position: absolute; inset: 0; pointer-events: none; z-index: 5; }

@@ -6,6 +6,24 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'u
 const reveal = read('public/games/shared/kru-reveal.js')
 const race = read('public/games/race-board/app.js')
 
+describe('Changing a mascot (Dec 18)', () => {
+  const win: { KruReveal?: { swap: (p: number[], at: number, allowed: number[], r?: () => number) => number[] | null } } = {}
+  new Function('window', 'document', read('public/games/shared/kru-reveal.js'))(win, { addEventListener: () => {} })
+  const swap = win.KruReveal!.swap
+  it('gives only a ride no earlier team has, and never the same one', () => {
+    for (let k = 0; k < 40; k++) {
+      const out = swap([0, 1, 2, 3], 1, [0, 1, 2, 3, 4, 5])!
+      expect([2, 3, 4, 5]).toContain(out[1])
+      expect(out[0]).toBe(0)
+      expect(new Set(out).size).toBe(4) // the later teams are dealt again, all different
+    }
+  })
+  it('nothing free, no change: the last ride, or more teams than rides', () => {
+    expect(swap([0, 1, 2, 3], 3, [0, 1, 2, 3])).toBeNull()
+    expect(swap([0, 1, 2, 3, 0, 1], 4, [0, 1, 2, 3])).toBeNull()
+  })
+})
+
 describe('KruReveal: the door cut scene', () => {
   it('draws different picks for every team, wrapping round only when there are more teams than rides', () => {
     const src = reveal.slice(reveal.indexOf('function shuffle'), reveal.indexOf('// ---------- sound'))
