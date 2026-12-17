@@ -548,7 +548,7 @@
     // a timer Henry starts himself, then "Challenge complete"
     if (window.XmasStage) {
       busy = true;
-      XmasStage.run({ kind: 'challenge', card: c, team: t, badge: Kru.badge(t, color(t)), picked: xpick(id),
+      XmasStage.run({ kind: 'challenge', card: c, team: t, badge: Kru.badge(t, color(t)), pick: function (avoid) { return nextStudent(t, avoid); }, went: studentWent,
         refuse: function () {
           if (pos(id) === 0) { toast(t.name + ' is on START: no move back.'); busy = false; save(); nextTurn(); return; }
           roll(id, { n: 1, big: false, back: true }); // one ordinary back die, fair
@@ -558,8 +558,6 @@
     }
     card('🎄 Challenge: ' + c.title, c.text, function () { busy = false; nextTurn(); }, 'good');
   }
-  /** The students Santa already picked in this team (no repeats until everyone had a go). */
-  function xpick(id) { S.xpick = S.xpick || {}; return (S.xpick[id] = S.xpick[id] || []); }
   /** A wrong answer: the team can take a Forfeit (done = stay put, refused = the back dice) instead of rolling back. */
   function forfeitOffer(id, spec) {
     var t = racer(id);
@@ -576,7 +574,7 @@
         var f = draw('forfeit');
         if (window.XmasStage) { // Nov 26: the forfeit card, then "✅ Take Forfeit" flashes to a screen that fits it
           $('cardTeams').onclick = null; $('cardBack').hidden = true;
-          XmasStage.run({ kind: 'forfeit', card: f, team: t, badge: Kru.badge(t, color(t)), picked: xpick(id),
+          XmasStage.run({ kind: 'forfeit', card: f, team: t, badge: Kru.badge(t, color(t)), pick: function (avoid) { return nextStudent(t, avoid); }, went: studentWent,
             refuse: function () { roll(id, spec); },
             done: function () {
               S.last = snapshot();
@@ -652,7 +650,7 @@
 
   // ---------- undo: the whole board as it was before the last roll ----------
   function snapshot() {
-    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, rounds: S.rounds, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret, extra: S.extra || {}, up: S.up || null, mpicked: S.mpicked || {} }));
+    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, rounds: S.rounds, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret, extra: S.extra || {}, up: S.up || null }));
   }
 
   // ---------- the question ----------
@@ -681,7 +679,8 @@
   function fresh(list) { return list.filter(function (q) { return !USED[q.id]; }); }
   function useQ(q) {
     USED[q.id] = 1;
-    Kru.saveKeep({ used: Object.keys(USED) });
+    KEEP.used = Object.keys(USED);
+    Kru.saveKeep(KEEP);
     return q;
   }
   /** Christmas: an unasked question (from any group's game); a tier with none left gives way to the others. */
@@ -785,9 +784,21 @@
       if (risk) fx('riskOn', { t: current().name }, null, 1900);
     }
   });
+  // ---------- who goes next: one rotation per team for everything that picks a student ----------
+  // The turn pop-up, Santa (challenges and forfeits) and the Mini Games all draw from the same list. KEEP stays on the
+  // phone for this class across games and lessons, so New Game does not start the same students again.
+  var KEEP = {};
+  function nextStudent(t, avoid) {
+    var list = (t && t.members) || [];
+    if (!list.length) return null;
+    var id = KruPicker.rotate(KEEP.went, list.map(uid), avoid);
+    return list.filter(function (m) { return uid(m) === id; })[0];
+  }
+  function studentWent(m) { if (m) { KruPicker.took(KEEP.went, uid(m)); Kru.saveKeep(KEEP); } }
+
   // ---------- whose turn: the team, its ride and (optional) who answers, all in one pop-up ----------
   var who = '', upSpin = 0;
-  function uid(m) { return String(m.id != null ? m.id : m.no); }
+  function uid(m) { return String(m.key || (m.id != null ? m.id : m.no)); }
   function hideTurn() { clearTimeout(upSpin); upSpin = 0; $('upBack').hidden = true; }
   /** Shown whenever the board is waiting for a team. A Mini Game that is due comes first; banners finish first. */
   function showTurn() {
@@ -802,11 +813,8 @@
     var m = on && !again && S.up && S.up.t === t.id ? list.filter(function (x) { return uid(x) === S.up.m; })[0] : null;
     var fresh = on && !m; // only a new turn (or the shuffle button) picks: a reload or Undo keeps the same student
     if (fresh) {
-      S.mpicked = S.mpicked || {};
-      var r = KruPicker.next(S.mpicked[t.id] || [], list.map(uid));
-      S.mpicked[t.id] = r.picked;
-      m = list.filter(function (x) { return uid(x) === r.id; })[0];
-      S.up = { t: t.id, m: r.id };
+      m = nextStudent(t, again && S.up ? S.up.m : null);
+      S.up = { t: t.id, m: uid(m) };
       save();
     }
     clearTimeout(upSpin); upSpin = 0;
@@ -816,7 +824,8 @@
     $('upArt').innerHTML = RACING ? KruRacing.vehicle(rideIdx(t), color(t)) : Kru.badge(t, color(t));
     $('upLab').textContent = on ? 'Who answers?' : 'Your turn!';
     $('upName').hidden = !on;
-    $('upAgain').hidden = !on || list.length < 2;
+    // the shuffle only shows when someone else in the team is still waiting for a turn
+    $('upAgain').hidden = !on || !list.some(function (x) { return x !== m && !KEEP.went[uid(x)]; });
     $('upBack').hidden = false;
     if (fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches) spinName(list, 0);
     else landName(false);
@@ -838,6 +847,8 @@
   }
   function ask() {
     if ($('upBack').hidden || upSpin || busy || !current()) return;
+    var t = current();
+    if (who && S.up && S.up.t === t.id) studentWent((t.members || []).filter(function (x) { return uid(x) === S.up.m; })[0]);
     hideTurn();
     openQuestion();
   }
@@ -915,7 +926,7 @@
     if (host) host.undone();
     S.pos = L.pos; S.finished = L.finished; S.rounds = L.rounds || 0; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.extra = L.extra || {}; S.last = null;
     racers.forEach(function (t) { var d = points(t.id) - before[t.id]; if (d) Kru.score(t.id, d, 'undo'); });
-    S.up = L.up || null; S.mpicked = L.mpicked || S.mpicked;
+    S.up = L.up || null;
     save(); closeMenu(); renderTrack(); showTurn();
   });
   $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.show(INTRO, { title: GAME_TITLE }); });
@@ -986,6 +997,8 @@
         var kept = session.keep && Array.isArray(session.keep.used) ? session.keep.used : [];
         kept.forEach(function (k) { USED[k] = 1; });
       }
+      KEEP = Object.assign({}, session.keep);
+      KEEP.went = Object.assign({}, KEEP.went);
       teams = Kru.allTeams();
       racers = teams.filter(function (t) { return !t.teacher; });
       KruEnd.setup({ standings: function () { return racers.map(function (t) { return { name: t.name, points: points(t.id), art: RACING ? KruRacing.vehicle(rideIdx(t), color(t)) : '' }; }); } });
@@ -1005,7 +1018,6 @@
       if (RACING && KruRacing.SET && S.rideSet !== KruRacing.SET) { KruRacing.upgrade(S.rides, S.rcol); S.rideSet = KruRacing.SET; } // the set of rides changed under a saved game
       S.skipWhy = S.skipWhy || {};
       S.tiersOff = S.tiersOff || {};
-      S.mpicked = S.mpicked || {};
       if (S.who === undefined) S.who = true; // the student picker is on unless switched off (Henry, Dec 2026)
       S.xdeck = S.xdeck || {};
       S.mini = KruMini.fix(S.mini, MINI);
@@ -1018,6 +1030,7 @@
         words: { one: 'space', many: 'spaces' }, skin: c.christmas ? 'xmas' : '',
         mascot: c.christmas && RACING ? function (id) { var t = racer(id); return KruRacing.vehicle(rideIdx(t), color(t)); } : null,
         award: miniAward,
+        picker: { pick: nextStudent, went: studentWent },
         after: function () { S.last = null; renderTrack(); walk(showTurn); }, // Undo never reaches back past a Mini Game
         skipped: function () { showTurn(); },
       });

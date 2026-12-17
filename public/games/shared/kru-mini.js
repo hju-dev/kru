@@ -109,12 +109,25 @@
     var t = (req.teams || []).filter(function (x) { return x.id === teamId; })[0], list = (t && t.members) || [];
     if (!list.length) return '';
     var ids = list.map(function (m) { return String(m.id != null ? m.id : m.no); });
+    if (req.picker) { // the game keeps one rotation for everything that picks a student (and marks it on 'go')
+      var a = req.store.active, m = req.picker.pick(t, a.whoKey && a.whoKey[teamId]);
+      (a.whoKey = a.whoKey || {})[teamId] = String(m.key || (m.id != null ? m.id : m.no));
+      return m.nick;
+    }
     var done = (req.store.picked[teamId] || []).map(String).filter(function (x) { return ids.indexOf(x) >= 0; });
     var left = ids.filter(function (x) { return done.indexOf(x) < 0; });
     if (!left.length) { done = []; left = ids.slice(); }
     var id = left[Math.floor(random() * left.length)];
     req.store.picked[teamId] = done.concat([id]);
     return list[ids.indexOf(id)].nick;
+  }
+
+  /** The students on the cards are about to play: that was their turn. */
+  function played(req, a) {
+    if (!req.picker || !a.whoKey) return;
+    (req.teams || []).forEach(function (t) {
+      (t.members || []).forEach(function (m) { if (String(m.key || (m.id != null ? m.id : m.no)) === a.whoKey[t.id]) req.picker.went(m); });
+    });
   }
 
   /** Sets up a new Mini Game in the store. false = none is switched on or can play, so the host just goes on. */
@@ -167,16 +180,18 @@
       // the student who was swapped out has not played: they stay in line
       var t = (req.teams || []).filter(function (x) { return x.id === value; })[0];
       var old = ((t && t.members) || []).filter(function (m) { return m.nick === before && before !== a.who[value]; })[0];
-      if (old) req.store.picked[value] = req.store.picked[value].filter(function (x) { return x !== String(old.id != null ? old.id : old.no); });
+      if (old && !req.picker) req.store.picked[value] = req.store.picked[value].filter(function (x) { return x !== String(old.id != null ? old.id : old.no); });
     } else if (action === 'rules' && a.step === 'who') {
       a.step = 'rules';
     } else if (action === 'go' && a.step === 'rules') {
       a.step = 'play';
+      played(req, a);
       if (g.start) g.start(a, ctx, req);
     } else if (action === 'practice' && a.step === 'rules' && g.practice) {
       a.pre = JSON.stringify(a); // the real game starts again from here
       a.practice = true;
       a.step = 'play';
+      played(req, a);
       g.start(a, ctx, req);
     } else if (action === 'real' && a.practice) {
       var real = JSON.parse(a.pre);
@@ -539,7 +554,7 @@
         level: cfg.level, classId: cfg.session && cfg.session.class, sessionId: cfg.session && cfg.session.sessionId,
         store: s, content: content, color: cfg.color, save: cfg.save,
         unit: cfg.words, skin: cfg.skin, mascot: cfg.mascot,
-        onAward: cfg.award,
+        onAward: cfg.award, picker: cfg.picker,
         onDone: function () { cfg.after(); cfg.save(); open(); },
       });
     }

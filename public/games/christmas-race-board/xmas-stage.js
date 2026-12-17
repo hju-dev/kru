@@ -1,7 +1,7 @@
 /**
  * North Pole Grand Prix: Challenge and Forfeit screens (Henry, Nov 26).
  *
- *   XmasStage.run({ kind: 'challenge' | 'forfeit', card: { title, text }, team, color, badge, picked, refuse, done })
+ *   XmasStage.run({ kind: 'challenge' | 'forfeit', card: { title, text }, team, color, badge, pick, went, refuse, done })
  *
  * 1. The card: title, what to do, "🎅 Santa picks a student" (a random student from the team, a jingle spin, no repeats
  *    until the whole team had a go: `picked` = the list of ids already picked, changed in place) and "OK ▶"
@@ -73,7 +73,7 @@
   function run(o) {
     unlock(); close();
     var kind = o.kind || 'challenge', card = o.card, team = o.team || { members: [] }, sc = sceneOf(card, kind);
-    var secs = secsOf(card.text), who = '', label = kind === 'forfeit' ? '🎭 FORFEIT' : '🎄 CHALLENGE';
+    var secs = secsOf(card.text), who = '', chosen = null, label = kind === 'forfeit' ? '🎭 FORFEIT' : '🎄 CHALLENGE';
     box = document.createElement('div');
     box.className = 'xstage xs-' + sc.scene + ' xs-' + kind;
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', label + ': ' + card.title);
@@ -93,11 +93,10 @@
     }
     // a jingle spin through the team's names; no repeats until the whole team had a go
     function pick() {
-      var ms = team.members || [], ids = ms.map(function (m) { return String(m.key || m.no); });
-      var used = o.picked || [], left = ids.filter(function (x) { return used.indexOf(x) < 0; });
-      if (!left.length) { used.length = 0; left = ids.slice(); }
-      var win = left[Math.floor(Math.random() * left.length)], m = ms[ids.indexOf(win)];
-      used.push(win);
+      var ms = team.members || [];
+      // the game's own rotation (shared with the turn pop-up and Mini Games); a second tap swaps to someone else
+      var m = o.pick ? o.pick(chosen && String(chosen.key || chosen.no)) : ms[Math.floor(Math.random() * ms.length)];
+      chosen = m;
       var el = q('.xs-who'), n = 0, steps = reduced() ? 0 : 14, b = q('[data-x="pick"]');
       if (b) b.disabled = true;
       var step = function () {
@@ -157,7 +156,7 @@
       unlock();
       var x = b.dataset.x;
       if (x === 'pick') pick();
-      else if (x === 'go') sceneView();
+      else if (x === 'go') { if (chosen && o.went) o.went(chosen); sceneView(); } // they are up now: that was their turn
       else if (x === 'time') toggleTime();
       else if (x === 'refuse') {
         if (!b.classList.contains('sure')) { askSure(b); return; }

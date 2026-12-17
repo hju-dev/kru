@@ -99,7 +99,7 @@ describe('Christmas bank (Nov 18: 189 Christmas questions after the rebus audit)
   })
   it('remembers asked questions across games (new ones first, repeats only when all are used)', () => {
     expect(js).toContain('MEMORY = !!XMAS && !QZ.unit')
-    expect(js).toContain("Kru.saveKeep({ used: Object.keys(USED) })")
+    expect(js).toContain("KEEP.used = Object.keys(USED);")
     expect(js).toContain('if (!BANK.some(function (q) { return !USED[q.id]; })) USED = {};')
   })
 })

@@ -116,7 +116,7 @@ describe('KruPicker.member (Who answers?)', () => {
     expect(typeof win.KruPicker!.member).toBe('function')
     const js = read('public/games/race-board/app.js')
     expect(js).toContain('on = !!(S.who && list.length)')
-    expect(js).toContain('KruPicker.next(S.mpicked[t.id]')
+    expect(js).toContain('KruPicker.rotate(KEEP.went, list.map(uid), avoid)')
     for (const slug of ['race-board', 'christmas-race-board']) {
       const html = read(`public/games/${slug}/index.html`)
       expect(html).toContain('id="whoOn"')
