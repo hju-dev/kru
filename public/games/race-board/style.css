@@ -430,10 +430,11 @@
 .rbclock.is-paused::before { content: '▶'; font-size: 16px; }
 .rbclock.is-done { background: #e63946; color: #fff; }
 .rbclock.is-running .digits.warn { color: #c1121f; }
-.gpq .controls { display: flex; flex-wrap: nowrap; align-items: center; gap: 32px; }
+.gpq .controls { display: flex; flex-wrap: nowrap; align-items: center; gap: 24px; }
 .gpq .powers { flex: 1; min-width: 0; gap: 6px; }
-.gpq .powers .pw { min-width: 0; padding: 0 2px; font-size: 15px; overflow: hidden; }
-.gpq .answers { display: flex; gap: 20px; flex-shrink: 0; width: 196px; }
+.gpq .powers .pw { min-width: 0; min-height: 52px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; line-height: 1; overflow: hidden; }
+.gpq .powers .pw i { font-style: normal; font-size: 17px; }
+.gpq .answers { display: flex; gap: 28px; flex-shrink: 0; width: 308px; } /* Dec 3 (Henry): ✗ and ✓ 140 wide, 28 apart */
 .gpq .answers > .btn { flex: 1; min-width: 0; min-height: 52px; margin: 0; }
 .rb-q.gpq .controls .iconbtn, .rb-q.gpq .controls #wrong, .rb-q.gpq .controls #right, .rb-q.gpq .controls #wrong[hidden] + #right { min-width: 0; margin: 0; }
 .gpq .answers > [hidden] { display: none; }
@@ -458,7 +459,7 @@
 .up-btns #upAgain svg { width: 28px; height: 28px; }
 .up-btns #upAgain[hidden] { display: none; }
 .up-btns #upGo { min-width: 150px; font-size: 24px; }
-#turn { cursor: pointer; }
+#turn, #track { cursor: pointer; }
 
 /* =====================================================================================================
    Quiz Grand Prix: the racing theme (body.gp is set by app.js; Christmas Dash never gets it)

@@ -652,7 +652,7 @@
 
   // ---------- undo: the whole board as it was before the last roll ----------
   function snapshot() {
-    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, rounds: S.rounds, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret, extra: S.extra || {}, up: S.up || null }));
+    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, rounds: S.rounds, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret, extra: S.extra || {}, up: S.up || null, mpicked: S.mpicked || {} }));
   }
 
   // ---------- the question ----------
@@ -757,7 +757,7 @@
         (shown && p.id !== 'time');
       var on = p.id === 'risk' && risk;
       return '<button class="btn pw' + (on ? ' on' : '') + (used(id, p.id) ? ' used' : '') + '" data-pw="' + p.id + '"' + (off && !on ? ' disabled' : '') +
-        ' aria-pressed="' + on + '">' + (on ? '🎲 ON' : (PW_ICON[p.id] || '') + p.label + (charges(id, p.id) > 1 ? ' ×' + charges(id, p.id) : '')) + '</button>';
+        ' aria-pressed="' + on + '">' + '<i>' + (PW_ICON[p.id] || '').trim() + (charges(id, p.id) > 1 ? ' ×' + charges(id, p.id) : '') + '</i><span>' + (on ? 'ON' : p.label) + '</span>' + '</button>';
     }).join('');
   }
   $('powers').addEventListener('click', function (e) {
@@ -915,7 +915,7 @@
     if (host) host.undone();
     S.pos = L.pos; S.finished = L.finished; S.rounds = L.rounds || 0; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.extra = L.extra || {}; S.last = null;
     racers.forEach(function (t) { var d = points(t.id) - before[t.id]; if (d) Kru.score(t.id, d, 'undo'); });
-    S.up = L.up || null;
+    S.up = L.up || null; S.mpicked = L.mpicked || S.mpicked;
     save(); closeMenu(); renderTrack(); showTurn();
   });
   $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.show(INTRO, { title: GAME_TITLE }); });
