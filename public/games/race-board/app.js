@@ -38,7 +38,7 @@
   function diceFor(tier, right, risk) {
     var t = TIERS[tier] || TIERS.regular;
     if (risk) return { n: right && tier === 'impossible' ? 3 : 2, big: true, back: !right };
-    return { n: t.dice, big: t.big, back: !right };
+    return { n: t.dice, big: t.big, back: !right, lean: right && (t === TIERS.easy || t === TIERS.regular) };
   }
   var ORDER = ['easy', 'regular', 'hard', 'impossible'];
   var GAME_TITLE = 'Quiz Grand Prix'; // was Quiz Dash (Nov 25: racing theme)
@@ -608,15 +608,16 @@
   /** spec: { n: 1-3 dice, big: Golden Dice (4-9), back: move backwards }. */
   /** One die face. Ordinary forward dice lean high (Henry, Nov 25: games were not finishing): 4, 5 and 6 are twice as likely as 1, 2 and 3 (average 4.0 instead of 3.5). Golden Dice and backward dice stay fair; `show` = the fair faces used while the die tumbles. */
   var DIE_WEIGHTS = [1, 1, 1, 2, 2, 2];
-  function face(big, fair) { return big ? BIG_MIN + Math.floor(Math.random() * 6) : fair ? 1 + Math.floor(Math.random() * 6) : 1 + weighted(DIE_WEIGHTS); }
+  var EASY_WEIGHTS = [1, 1, 2, 3, 4, 4]; // Dec 18 (Henry): a right Easy or Regular answer rolls high more often still (5 or 6: 53%)
+  function face(big, fair, lean) { return big ? BIG_MIN + Math.floor(Math.random() * 6) : fair ? 1 + Math.floor(Math.random() * 6) : 1 + weighted(lean ? EASY_WEIGHTS : DIE_WEIGHTS); }
   function roll(id, spec) {
     unlockAudio();
     busy = true; renderTrack();
-    spec = { n: spec.n || 1, big: !!spec.big, back: !!spec.back, quiet: !!spec.quiet };
+    spec = { n: spec.n || 1, big: !!spec.big, back: !!spec.back, quiet: !!spec.quiet, lean: !!spec.lean };
     // the "double dice next time" chance card: the next ordinary forward roll uses 2 dice
     if (S.dbl[id] && !spec.back && !spec.big && spec.n === 1) { spec.n = 2; S.dbl[id] = false; }
     var values = [];
-    for (var d = 0; d < spec.n; d++) values.push(face(spec.big, spec.back));
+    for (var d = 0; d < spec.n; d++) values.push(face(spec.big, spec.back, spec.lean));
     var sum = values.reduce(function (a, b) { return a + b; }, 0), k = 0;
     var t = racer(id), dice = [$('die'), $('die2'), $('die3')];
     dice.forEach(function (el, i) { el.hidden = i >= spec.n; el.classList.toggle('big', spec.big); el.classList.remove('slam'); el.classList.add('rolling'); });

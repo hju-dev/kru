@@ -80,8 +80,11 @@ describe('Grand Prix dice lean high (Nov 25)', () => {
   const js = read('public/games/race-board/app.js')
   it('ordinary forward dice: 4, 5, 6 are twice as likely as 1, 2, 3; Golden Dice and backward dice stay fair', () => {
     expect(js).toContain('var DIE_WEIGHTS = [1, 1, 1, 2, 2, 2];')
-    expect(js).toContain('1 + weighted(DIE_WEIGHTS)')
-    expect(js).toContain('values.push(face(spec.big, spec.back))')
+    expect(js).toContain('1 + weighted(lean ? EASY_WEIGHTS : DIE_WEIGHTS)')
+    expect(js).toContain('values.push(face(spec.big, spec.back, spec.lean))')
+    // Dec 18: a right Easy or Regular answer leans higher still (backwards rolls and Hard stay as they were)
+    expect(js).toContain('var EASY_WEIGHTS = [1, 1, 2, 3, 4, 4];')
+    expect(js).toContain('lean: right && (t === TIERS.easy || t === TIERS.regular)')
     const w = [1, 1, 1, 2, 2, 2]
     const mean = w.reduce((a, v, i) => a + v * (i + 1), 0) / w.reduce((a, v) => a + v, 0)
     expect(mean).toBeCloseTo(4, 5)
