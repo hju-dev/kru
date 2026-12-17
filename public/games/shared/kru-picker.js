@@ -31,6 +31,23 @@
     return { id: id, picked: done.concat([id]) };
   }
 
+  /** One rotation per student, however they were picked. `went` = { id: when } of those who have had their turn (the
+   *  game keeps it across lessons); `ids` = one team. Picks someone who has not gone; when the whole team has, its marks
+   *  are cleared and it starts again, never with the one who went last. `avoid` = a student to swap away from. Picking
+   *  does not mark: the game calls took(went, id) when the student really goes. */
+  function rotate(went, ids, avoid, random) {
+    random = random || Math.random;
+    var left = ids.filter(function (id) { return !went[id]; });
+    if (!left.length) {
+      var last = ids.slice().sort(function (a, b) { return went[b] - went[a]; })[0];
+      ids.forEach(function (id) { delete went[id]; });
+      left = ids.filter(function (id) { return ids.length < 2 || id !== last; });
+    }
+    if (left.length > 1) left = left.filter(function (id) { return id !== avoid; });
+    return left[Math.floor(random() * left.length)];
+  }
+  function took(went, id, at) { went[id] = at || Date.now(); }
+
   var cfg = null, audio = null, box = null, spinning = false;
   function unlock() {
     try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
@@ -187,5 +204,5 @@
     b.addEventListener('click', pick);
   }
 
-  window.KruPicker = { setup: setup, pick: pick, member: member, next: next, esc: esc };
+  window.KruPicker = { setup: setup, pick: pick, member: member, next: next, rotate: rotate, took: took, esc: esc };
 })();
