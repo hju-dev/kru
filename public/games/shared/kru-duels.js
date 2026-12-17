@@ -40,6 +40,53 @@
     }).join('');
   }
 
+  // ---------- the knockout both board games share ----------
+  // The spinner draws one team ("playing now"), then the next ("playing now"); when one team is left over it is shown
+  // next and goes to the final (Henry, Dec 18). With 5: two play, then the other three are drawn the same way.
+  /** The next match: pairs come off `pool`, winners go to `won`, and when a round is used up they play again. Two left
+   *  play at once; otherwise the spinner draws them. `begin(a)` sets up the game's own match. */
+  function advance(a, begin) {
+    a.pair = null; a.picks = []; a.lucky = null; a.wheel = null; a.bye = null;
+    if (!a.pool.length) { a.pool = a.won; a.won = []; }
+    if (a.pool.length === 1 && a.finalist) { a.pool.push(a.finalist); a.finalist = null; }
+    if (a.pool.length === 2) pairUp(a, a.pool.splice(0, 2), begin);
+    else a.phase = 'spin';
+  }
+  function pairUp(a, pair, begin) {
+    a.pair = pair;
+    a.final = !a.pool.length && !a.won.length && !a.finalist;
+    a.phase = 'match';
+    begin(a);
+  }
+  /** The taps of the draw: spin, then on to the next step. */
+  function drawAct(a, action, ctx, begin) {
+    if (action === 'spin' && a.phase === 'spin') {
+      a.wheel = a.pool.slice();
+      a.lucky = a.pool.splice(int(ctx.random, a.pool.length), 1)[0];
+      a.picks.push(a.lucky);
+      a.phase = 'spun';
+    } else if (action === 'next' && a.phase === 'spun') {
+      a.lucky = null; a.wheel = null;
+      if (a.picks.length < 2) a.phase = 'spin';
+      else if (a.pool.length === 1) { // the one left over: to the final (or, later on, straight to the next round)
+        a.bye = a.pool.pop();
+        a.toFinal = !a.finalist;
+        if (a.toFinal) a.finalist = a.bye; else a.won.push(a.bye);
+        a.phase = 'bye';
+      } else pairUp(a, a.picks.slice(), begin);
+    } else if (action === 'next' && a.phase === 'bye') pairUp(a, a.picks.slice(), begin);
+  }
+  function drawing(a) { return a.phase === 'spin' || a.phase === 'spun' || a.phase === 'bye'; }
+  function drawView(a, ui) {
+    if (a.phase === 'bye') {
+      return wheelView(a, ui, a.picks.concat(a.bye), nick(a, a.bye) + (a.toFinal ? ' goes to the final!' : ' goes straight through!'), 'Play ▶');
+    }
+    var banner = a.phase === 'spun' ? nick(a, a.lucky) + (a.picks.length === 1 ? ' is playing now!' : ' is playing now too!')
+      : a.picks.length ? 'Who plays ' + nick(a, a.picks[0]) + '?' : 'Who is playing now?';
+    var button = a.phase === 'spin' ? '🎡 Spin!' : a.picks.length < 2 ? 'Draw the other team ▶' : a.pool.length === 1 ? 'Who is left? ▶' : 'Play ▶';
+    return wheelView(a, ui, a.wheel || a.pool, banner, button);
+  }
+
   // ---------- Three-in-a-Row: tic-tac-toe, a knockout. A spinner draws who plays; a team left over goes through ----------
   var LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   var MARK = [
@@ -50,20 +97,7 @@
     return LINES.filter(function (l) { return board_[l[0]] !== null && board_[l[0]] === board_[l[1]] && board_[l[1]] === board_[l[2]]; })[0] || null;
   }
   function emptyBoard(a) { a.board = [null, null, null, null, null, null, null, null, null]; a.turn = a.opens; a.ended = null; }
-  function match(a, pair) {
-    a.pair = pair;
-    a.final = !a.pool.length && !a.won.length;
-    a.opens = 0;
-    a.phase = 'match';
-    emptyBoard(a);
-  }
-  /** The next match of the knockout: two left in a round play; otherwise the spinner draws them one at a time. */
-  function nextMatch(a) {
-    a.picks = []; a.lucky = null; a.wheel = null; a.bye = null;
-    if (!a.pool.length) { a.pool = a.won; a.won = []; }
-    if (a.pool.length === 2) match(a, a.pool.splice(0, 2));
-    else a.phase = 'spin';
-  }
+  function board3(a) { a.opens = 0; a.draws = 0; emptyBoard(a); }
   function duelRow(a, ui) {
     return '<div class="km-duel">' + a.pair.map(function (id, k) {
       return '<div class="km-duelist' + (!a.ended && a.turn === k ? ' now' : '') + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span><span class="km-mark">' + MARK[k] + '</span></div>';
@@ -73,29 +107,18 @@
     id: 'three', name: 'Three-in-a-Row', short: 'Tic-tac-toe', practice: true,
     rules: function (a) {
       var n = a.order.length;
-      return ['Tic-tac-toe: call a number. Three in a row wins.', 'A draw: play it again.',
-        n === 2 ? 'One match. The winner takes it all.' : n % 2 ? 'Knockout. The spinner draws who plays; one team goes through.' : 'Knockout. The spinner draws who plays.'];
+      return ['Tic-tac-toe: call a number. Three in a row wins.', 'A draw: play again. 3 draws in the final: both win!',
+        n === 2 ? 'One match. The winner takes it all.' : n % 2 ? 'Knockout. The spinner draws; one team goes to the final.' : 'Knockout. The spinner draws who plays.'];
     },
     start: function (a) {
-      a.won = [];
-      if (a.practice) { a.pool = []; match(a, a.order.slice(0, 2)); return; }
+      a.won = []; a.finalist = null;
+      if (a.practice) { a.pool = []; pairUp(a, a.order.slice(0, 2), board3); return; }
       a.pool = a.order.slice();
-      nextMatch(a);
+      advance(a, board3);
     },
     act: function (a, action, value, ctx) {
-      if (action === 'spin' && a.phase === 'spin') {
-        a.wheel = a.pool.slice();
-        var id = a.pool.splice(int(ctx.random, a.pool.length), 1)[0];
-        a.picks.push(id);
-        a.lucky = id;
-        // two drawn and one team left over: it goes straight through
-        if (a.picks.length === 2 && a.pool.length === 1) { a.bye = a.pool.pop(); a.won.push(a.bye); }
-        a.phase = 'spun';
-      } else if (action === 'next' && a.phase === 'spun') {
-        a.lucky = null; a.wheel = null;
-        if (a.picks.length < 2) a.phase = 'spin';
-        else match(a, a.picks.slice());
-      } else if (action === 'cell' && a.phase === 'match' && !a.ended) {
+      if (drawing(a)) drawAct(a, action, ctx, board3);
+      else if (action === 'cell' && a.phase === 'match' && !a.ended) {
         var i = Number(value);
         if (a.board[i] !== null) return;
         a.board[i] = a.turn;
@@ -105,22 +128,21 @@
           ctx.say('good', 'THREE IN A ROW!', nick(a, who) + ' wins the match!', who);
           if (a.practice) ctx.win([]);
           else if (a.final) ctx.win([who]); // the class has just watched it: straight to the winner screen
-        } else if (a.board.indexOf(null) < 0) { a.ended = { winner: null, line: [] }; ctx.say('flat', 'A draw!', 'Play it again.'); }
+        } else if (a.board.indexOf(null) < 0) {
+          a.ended = { winner: null, line: [] };
+          a.draws = (a.draws || 0) + 1;
+          if (a.final && !a.practice && a.draws >= 3) { ctx.say('good', '3 DRAWS IN A ROW!', 'You both win!'); ctx.win(a.pair.slice()); }
+          else ctx.say('flat', 'A draw!', 'Play it again.');
+        }
         else a.turn = 1 - a.turn;
       } else if (action === 'next' && a.ended) {
         if (!a.ended.winner) { a.opens = 1 - a.opens; emptyBoard(a); return; } // a draw: the other team opens
         a.won.push(a.ended.winner);
-        nextMatch(a);
+        advance(a, board3);
       }
     },
     play: function (a, req, ui) {
-      if (a.phase === 'spin' || a.phase === 'spun') {
-        var second = a.picks.length === (a.phase === 'spin' ? 1 : 2);
-        var said = a.bye ? nick(a, a.picks[0]) + ' v ' + nick(a, a.picks[1]) + '. ' + nick(a, a.bye) + ' goes through!'
-          : nick(a, a.lucky) + (second ? ' plays ' + nick(a, a.picks[0]) + '!' : ' plays first!');
-        return wheelView(a, ui, a.wheel || a.pool, a.phase === 'spun' ? said : second ? 'Who plays ' + nick(a, a.picks[0]) + '?' : 'Who plays first?',
-          a.phase === 'spin' ? '🎡 Spin!' : a.picks.length < 2 ? 'Draw the other team ▶' : 'Play ▶');
-      }
+      if (drawing(a)) return drawView(a, ui);
       var cells = a.board.map(function (m, i) {
         var lit = a.ended && a.ended.line.indexOf(i) >= 0 ? ' lit' : '';
         return '<button type="button" class="km-cell' + lit + '" data-a="cell" data-v="' + i + '" aria-label="Square ' + (i + 1) + (m === null ? '' : ', taken') + '"' + (m !== null || a.ended ? ' disabled' : '') + '>' + (m === null ? i + 1 : MARK[m]) + '</button>';
@@ -210,24 +232,13 @@
   });
 
   // ---------- Rock-Paper-Scissors: a knockout for every team; an odd one out spins straight to the final ----------
-  /** The next match: pairs come off `pool`, winners go to `won`, and when a round is used up they play again. A round
-   *  that starts with an odd number of teams spins one through first (the very first one goes straight to the final). */
-  function advance(a) {
-    a.wins = [0, 0];
-    a.pair = null;
-    if (!a.pool.length) { a.pool = a.won; a.won = []; }
-    if (a.pool.length === 1 && a.finalist) { a.pool.push(a.finalist); a.finalist = null; }
-    if (!a.won.length && a.pool.length % 2) { a.phase = 'spin'; return; }
-    a.pair = [a.pool.shift(), a.pool.shift()];
-    a.final = !a.pool.length && !a.won.length && !a.finalist;
-    a.phase = 'match';
-  }
+  function hands(a) { a.wins = [0, 0]; }
   /** Sets the knockout up (also for a game saved when it was two teams: its throws are kept). */
   function bracket(a) {
-    if (a.phase) return;
+    if (a.phase) { a.picks = a.picks || []; return; } // a game saved before the draw changed goes on
     var kept = a.wins;
-    a.pool = a.order.slice(); a.won = []; a.finalist = null; a.spun = false;
-    advance(a);
+    a.pool = a.order.slice(); a.won = []; a.finalist = null;
+    advance(a, hands);
     if (kept) a.wins = kept;
   }
   register({
@@ -235,24 +246,13 @@
     rules: function (a) {
       var n = a.order.length;
       return ['Play it by hand: rock, paper, scissors… GO!', 'First to 2 wins takes the match. Same hand: again.',
-        n === 2 ? 'One match. The winner takes it all.' : n % 2 ? 'Knockout. One team spins straight to the final!' : 'Knockout: winners play each other in the final.'];
+        n === 2 ? 'One match. The winner takes it all.' : n % 2 ? 'Knockout. One team goes straight to the final!' : 'Knockout: winners play each other in the final.'];
     },
     start: function (a) { a.ties = 0; a.phase = ''; a.wins = null; bracket(a); },
     act: function (a, action, value, ctx) {
       bracket(a);
-      if (action === 'spin' && a.phase === 'spin') {
-        a.wheel = a.pool.slice();
-        var k = int(ctx.random, a.pool.length), id = a.pool.splice(k, 1)[0];
-        var first = !a.spun;
-        a.spun = true;
-        if (first) a.finalist = id; else a.won.push(id);
-        a.lucky = id;
-        a.phase = 'spun';
-        ctx.say('good', nick(a, id) + ' goes through!', first ? 'Straight to the final!' : 'Straight to the next round!', id);
-      } else if (action === 'next' && a.phase === 'spun') {
-        a.lucky = null; a.wheel = null;
-        advance(a);
-      } else if (action === 'tie' && a.phase === 'match') a.ties++;
+      if (drawing(a)) drawAct(a, action, ctx, hands);
+      else if (action === 'tie' && a.phase === 'match') a.ties++;
       else if (action === 'won' && a.phase === 'match' && (value === '0' || value === '1')) {
         var w = Number(value), winner = a.pair[w];
         a.wins[w]++;
@@ -261,14 +261,11 @@
         a.won.push(winner);
         a.phase = 'between';
         ctx.say('good', nick(a, winner) + ' wins the match!', 'On to the next round.', winner);
-      } else if (action === 'next' && a.phase === 'between') advance(a);
+      } else if (action === 'next' && a.phase === 'between') advance(a, hands);
     },
     play: function (a, req, ui) {
       bracket(a);
-      if (a.phase === 'spin' || a.phase === 'spun') {
-        return wheelView(a, ui, a.wheel || a.pool, a.phase === 'spun' ? nick(a, a.lucky) + ' goes through!' : a.spun ? 'Who skips this round?' : 'Who goes straight to the final?',
-          a.phase === 'spin' ? '🎡 Spin!' : 'Play ▶');
-      }
+      if (drawing(a)) return drawView(a, ui);
       var pair = a.pair, label = a.order.length === 2 ? 'Best of 3' : (a.final ? '🏆 THE FINAL' : 'Knockout match') + ' · Best of 3';
       var cards = pair.map(function (id, k) {
         var through = a.phase === 'between' && a.won[a.won.length - 1] === id;
@@ -284,10 +281,10 @@
   });
   /** The spinner screen. The result is only written once the light has stopped, so nothing gives it away. */
   function wheelView(a, ui, ids, banner, button) {
-    var spun = a.phase === 'spun';
+    var spun = a.phase === 'spun' || a.phase === 'bye'; // a team is lit and the button goes on
     return {
       main: '<div class="km-stage"><div class="km-banner">' + esc(banner) + '</div><div class="km-wheel">' + ids.map(function (id) {
-        return '<div class="km-slice' + (spun && id === a.lucky ? ' hit' : '') + '" data-spin="' + esc(id) + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span></div>';
+        return '<div class="km-slice' + (spun && id === (a.phase === 'bye' ? a.bye : a.lucky) ? ' hit' : '') + '" data-spin="' + esc(id) + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span></div>';
       }).join('') + '</div></div>',
       side: '<button type="button" class="btn gold km-go km-pulse" data-late data-a="' + (spun ? 'next' : 'spin') + '">' + button + '</button>',
       anim: ui.acted === 'spin' ? function (box) {
