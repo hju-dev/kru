@@ -16,11 +16,11 @@ describe('Race Board dice (Henry, Nov 11)', () => {
   })
   it('a big die shows 4 to 9, so two big dice are never less than 8', () => {
     expect(js).toContain('var BIG_MIN = 4;')
-    expect(js).toContain('return big ? BIG_MIN + Math.floor(Math.random() * 6) : fair ? 1 + Math.floor(Math.random() * 6) : 1 + weighted(DIE_WEIGHTS)')
+    expect(js).toContain('return big ? BIG_MIN + Math.floor(Math.random() * 6) : fair ? 1 + Math.floor(Math.random() * 6) : 1 + weighted(lean ? EASY_WEIGHTS : DIE_WEIGHTS)')
   })
   it('a wrong answer rolls the same dice backwards; Risk It = 2 big (3 on impossible) or 2 big back dice', () => {
     expect(js).toContain("if (risk) return { n: right && tier === 'impossible' ? 3 : 2, big: true, back: !right };")
-    expect(js).toContain('return { n: t.dice, big: t.big, back: !right };')
+    expect(js).toContain('return { n: t.dice, big: t.big, back: !right, lean: right && (t === TIERS.easy || t === TIERS.regular) };')
     expect(js).toContain('if (spec.back) move(id, -sum,')
   })
   it('hard and impossible questions are rarer', () => {
