@@ -16,6 +16,9 @@
  *     done: function (assign, colors)              // assign = { teamId: poolIndex }, colors = { teamId: colour } (choices only)
  *   })
  *   KruReveal.draw(count, poolSize) -> [poolIndex...]   (pure: different random picks, for tests)
+ * 🔀 (after a ride is out): that team gets another one, only from those no earlier team has; the teams still to come are
+ *   dealt again at random. No button once nothing is free.
+ *   KruReveal.swap(picks, at, allowed, random) -> new picks, or null   (pure)
  * Skip ▶ gives every remaining team a random ride at once. Reduce Motion: no door movement, same result.
  */
 (function () {
@@ -27,6 +30,18 @@
   function draw(count, poolSize) {
     var out = [], bag = [];
     for (var i = 0; i < count; i++) { if (!bag.length) bag = shuffle(range(poolSize)); out.push(bag.shift()); }
+    return out;
+  }
+
+  /** Team `at` changes its ride: `picks` = every team's ride in reveal order. Earlier teams' rides are taken. */
+  function swap(picks, at, allowed, random) {
+    var taken = picks.slice(0, at + 1);
+    var free = allowed.filter(function (k) { return taken.indexOf(k) < 0; });
+    if (!free.length) return null;
+    var next = free[Math.floor((random || Math.random)() * free.length)], out = picks.slice(0, at).concat(next);
+    // later teams are dealt again, so the one just given back is not simply handed to the next team
+    var bag = shuffle(allowed.filter(function (k) { return out.indexOf(k) < 0; }));
+    while (out.length < picks.length) { if (!bag.length) bag = shuffle(allowed); out.push(bag.shift()); }
     return out;
   }
 
@@ -91,7 +106,7 @@
       '<div class="krv-inside"><div class="krv-spot"></div><div class="krv-item"></div></div><div class="krv-door"><i></i></div></div></div>' +
       '<div class="krv-who"><span class="krv-team"></span><span class="krv-name" aria-live="polite"></span></div>' +
       '<div class="krv-pick" hidden></div>' +
-      '<div class="krv-btns"><button class="krv-go" type="button"></button></div>';
+      '<div class="krv-btns"><button class="krv-swap" type="button" aria-label="Pick a different one" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c5 0 6-10 11-10H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button class="krv-go" type="button"></button></div>';
     document.body.appendChild(box);
     var q = function (s) { return box.querySelector(s); };
 
@@ -113,6 +128,7 @@
       q('.krv-name').textContent = choosing ? (L.choose || 'Pick a style!') : '?';
       q('.krv-item').innerHTML = '';
       q('.krv-go').textContent = L.open;
+      q('.krv-swap').hidden = true;
       q('.krv-go').focus();
     }
     function open() {
@@ -134,6 +150,7 @@
       var last = at >= teams.length - 1;
       q('.krv-go').textContent = last ? L.start : L.next;
       q('.krv-go').disabled = false;
+      q('.krv-swap').hidden = !swapped(); // only when there is a free one to change to
       fanfare();
       if (!calm) {
         var layer = document.createElement('div');
@@ -144,6 +161,31 @@
         box.appendChild(layer);
         later(3600, function () { layer.remove(); });
       }
+    }
+    /** This team's ride swapped for a free one: every team's ride after the change, or null when none is free. */
+    function swapped() {
+      var allowed = choices ? [].concat.apply([], choices.map(function (c) { return c.pool; })) : range(pool.length);
+      return swap(teams.map(function (t) { return assign[t.id]; }), at, allowed);
+    }
+    function reroll() {
+      var next = swapped();
+      if (!next) return;
+      teams.forEach(function (t, i) { assign[t.id] = next[i]; });
+      if (choices) { // a ride's colour is its team's colour; a repeated ride still takes a spare one
+        usedColors = {};
+        teams.forEach(function (t) {
+          if (assign[t.id] == null) return;
+          var col = pool[assign[t.id]].color;
+          if (usedColors[col]) { var spare = (cfg.palette || []).filter(function (x) { return !usedColors[x]; }); if (spare.length) col = spare[0]; }
+          usedColors[col] = 1; colors[t.id] = col;
+        });
+      }
+      var idx = assign[teams[at].id], col = colors[teams[at].id] || pool[idx].color, item = q('.krv-item');
+      box.style.setProperty('--ride', col);
+      item.innerHTML = cfg.art(idx, col);
+      if (!calm && item.firstChild && item.firstChild.animate) item.firstChild.animate([{ transform: 'translateX(-45%) scale(0.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(0.2, 0.85, 0.3, 1)' });
+      q('.krv-name').innerHTML = esc(L.who) + ' <b style="color:' + esc(col) + '">' + esc(pool[idx].name) + '!</b>';
+      fanfare();
     }
     function finish() {
       clear();
@@ -159,6 +201,7 @@
         showTeam(at);
         return;
       }
+      if (e.target.closest('.krv-swap')) { reroll(); return; }
       if (!e.target.closest('.krv-go')) return;
       if (!opened) open();
       else if (at < teams.length - 1) { at++; showTeam(at); }
@@ -167,5 +210,5 @@
     showTeam(0);
   }
 
-  window.KruReveal = { run: run, draw: draw };
+  window.KruReveal = { run: run, draw: draw, swap: swap };
 })();
