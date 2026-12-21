@@ -11,7 +11,8 @@
   var PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
   var TUMBLE = [70, 70, 75, 80, 90, 100, 115, 135, 160, 190];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function throwDie(random) { return 1 + Math.floor(random() * 6); }
+  /** A roll, 1 to 6. The first roll of a turn is 2 to 6 (Henry, Dec 21): a 1 on the first roll would end the game at once. */
+  function throwDie(random, first) { return first ? 2 + Math.floor(random() * 5) : 1 + Math.floor(random() * 6); }
   function dots(n) { return (PIPS[n] || []).map(function (i) { return '<circle cx="' + (22 + (i % 3) * 28) + '" cy="' + (22 + Math.floor(i / 3) * 28) + '" r="9"/>'; }).join(''); }
   /** A drawn die; an empty one before the first roll. `rolled` = it tumbles in. */
   function die(n, rolled) {
@@ -76,7 +77,7 @@
     var words = req.unit || { one: 'point', many: 'points' };
     var say = function (n) { return window.KruMini.amount(words, n); };
     if (action === 'roll') {
-      a.face = throwDie(ctx.random);
+      a.face = throwDie(ctx.random, a.total === 0);
       if (a.face === 1) { a.total = 0; a.pot = 0; a.bust = true; a.step = 'result'; ctx.say('bad', 'ROLLED A 1!', 'Everybody loses it.'); } else { a.total += a.face; a.pot = worth(a.total); }
     } else if (action === 'stop' && a.pot) {
       a.order.forEach(function (id) { a.got[id] = ctx.award(id, a.pot, 'one die'); });
@@ -181,7 +182,7 @@
         return;
       }
       if (action === 'roll') {
-        a.face[t] = throwDie(ctx.random);
+        a.face[t] = throwDie(ctx.random, a.rolls[t] === 0);
         a.rolls[t]++;
         a.last = t;
         if (a.face[t] === 1) { a.pot[t] = 0; a.state[t] = 'bust'; ctx.say('bad', 'ROLLED A 1!', name + ' is out.', id); } else a.pot[t] += a.face[t];
