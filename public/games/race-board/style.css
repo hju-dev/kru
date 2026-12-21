@@ -627,3 +627,28 @@ body.racing:not(.gp) .track .sq.flame::after { background: radial-gradient(ellip
 .die.big .kcf { background: linear-gradient(145deg, #fff0a6 0%, #ffc94a 45%, #d99a00 100%); }
 .dice-box.back .die .kcf { background: var(--coral); }
 .dice-box.back .die.big .kcf { box-shadow: inset 0 0 0 6px var(--coral); background: linear-gradient(145deg, #fff0a6 0%, #ffc94a 45%, #d99a00 100%); }
+
+/* Quiz Grand Prix vehicles that move (Dec 22): spinning wheels, bobbing bodies, flapping wings, puffs of smoke */
+[class*='gr-'] { transform-box: fill-box; transform-origin: center; }
+.gr-spin { animation: gr-spin 0.5s linear infinite; }
+.gr-bob { animation: gr-bob 0.5s ease-in-out infinite alternate; }
+.gr-flap { transform-origin: 50% 100%; animation: gr-flap 0.35s ease-in-out infinite alternate; }
+.gr-tail { transform-origin: 100% 50%; animation: gr-wag 0.3s ease-in-out infinite alternate; }
+.gr-flutter { transform-origin: 100% 50%; animation: gr-flutter 0.25s ease-in-out infinite alternate; }
+.gr-blink { animation: gr-blink 0.8s steps(1) infinite; }
+.gr-recoil { animation: gr-recoil 1.2s ease-out infinite; }
+.gr-tread { animation: gr-tread 0.4s linear infinite; }
+.gr-feel { transform-origin: 20% 100%; animation: gr-wag 0.9s ease-in-out infinite alternate; }
+.gr-wave { transform-origin: 0 100%; animation: gr-wag 0.5s ease-in-out infinite alternate; }
+.gr-trail { animation: gr-tread 1s linear infinite; }
+.gr-puff { animation: gr-puff 0.7s ease-out infinite; }
+@keyframes gr-spin { to { transform: rotate(360deg); } }
+@keyframes gr-bob { to { transform: translateY(-2px); } }
+@keyframes gr-flap { from { transform: rotate(-10deg) scaleY(1); } to { transform: rotate(8deg) scaleY(0.75); } }
+@keyframes gr-wag { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+@keyframes gr-flutter { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@keyframes gr-blink { 50% { opacity: 0.35; } }
+@keyframes gr-recoil { 0%, 70%, 100% { transform: translateX(0); } 76% { transform: translateX(-4px); } }
+@keyframes gr-tread { to { stroke-dashoffset: -14; } }
+@keyframes gr-puff { from { transform: translateX(2px); opacity: 1; } to { transform: translateX(-8px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [class*='gr-'] { animation: none; } }

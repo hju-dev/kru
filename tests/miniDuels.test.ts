@@ -181,18 +181,15 @@ describe('Lucky Draw', () => {
     expect(plain(active(g).winners)).toEqual([x, y])
     expect(g.scores).toEqual({ [x]: 30, [y]: 30 })
   })
-  it('two teams: best of 3 draws', () => {
+  it('two teams: one draw, the closest number wins', () => {
     const g = game('lucky', 2)
     begin(g)
     const [x] = active(g).order
-    for (let k = 0; k < 2; k++) {
-      type(g, 50); type(g, 90)
-      tap(g, 'draw', undefined, 0.49)
-      expect(active(g).step).toBe('play')
-      tap(g, 'next')
-    }
+    type(g, 50); type(g, 90)
+    tap(g, 'draw', undefined, 0.49)
     expect([active(g).step, plain(active(g).winners), g.scores]).toEqual(['result', [x], { [x]: 30 }])
   })
+
   it('only 1 to 100, never a number already taken, and no draw before everyone', () => {
     const g = game('lucky', 3)
     begin(g)
