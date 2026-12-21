@@ -98,18 +98,22 @@
     if (!typed || n < 1 || n > 100 || Object.keys(nums).some(function (id) { return nums[id] === n; })) return '';
     return n;
   }
-  function lucky(a) { if (!a.wins) { a.wins = zeros(a.order.length); a.round = 0; a.i = a.i || 0; } }
+  /** The card scale, K at the top and A at the bottom; `card` (1-13) marks where the game is, 0 marks nothing. */
+  function ladderHtml(card, req) {
+    return '<ol class="km-ladder" aria-label="Card order: A is the lowest, K is the highest">' + RANKS.map(function (r, k) {
+      return '<li' + (k === card - 1 ? ' class="here" aria-current="true"' : '') + '><b>' + r + '</b>' + (k === card - 1 ? (req.skin === 'xmas' ? GIFT : ARROW) : '') + '</li>';
+    }).reverse().join('') + '</ol>';
+  }
+  function lucky(a) { a.i = a.i || 0; }
   register({
     id: 'lucky', name: 'Lucky Draw',
     rules: function (a) {
-      return a.order.length === 2
-        ? ['Each team calls a number from 1 to 100.', 'The closer number to the Lucky Number wins the draw.', 'Best of 3 draws. The same distance: both score.']
-        : ['Each team calls a number from 1 to 100.', 'One big draw: the closest number wins.', 'Two teams just as close: they both win!'];
+      return ['Each team calls a number from 1 to 100.', 'One draw: the closest number wins.', 'Two teams just as close: they both win!'];
     },
     start: function (a) { a.nums = {}; a.typed = ''; a.target = 0; a.i = 0; lucky(a); },
     act: function (a, action, value, ctx) {
       lucky(a);
-      var id = a.order[a.i], duel = a.order.length === 2;
+      var id = a.order[a.i];
       if (action === 'key' && id && !a.shown) {
         if (value === 'del') a.typed = a.typed.slice(0, -1);
         else if (Number(a.typed + value) >= 1 && Number(a.typed + value) <= 100) a.typed += value;
@@ -120,33 +124,15 @@
       } else if (action === 'draw' && !id && !a.shown) {
         a.target = 1 + int(ctx.random, 100);
         var near = closest(a.nums, a.target);
-        if (!duel) {
-          if (near.length > 1) ctx.say('good', 'SAME DISTANCE!', 'The number is ' + a.target + '. They all win!');
-          ctx.win(near);
-          return;
-        }
-        near.forEach(function (t) { a.wins[a.order.indexOf(t)]++; });
-        a.round++;
-        a.shown = true;
-        a.last = a.wins[0] !== a.wins[1] && (a.wins[0] >= 2 || a.wins[1] >= 2) || a.round >= 3;
-        if (near.length > 1) ctx.say('good', 'SAME DISTANCE!', 'Both teams score!');
-        else ctx.say('good', nick(a, near[0]) + ' is closer!', 'The number is ' + a.target + '.', near[0]);
-      } else if (action === 'next' && a.shown) {
-        if (a.last) {
-          var best = Math.max.apply(null, a.wins);
-          ctx.win(a.order.filter(function (_, k) { return a.wins[k] === best; }));
-          return;
-        }
-        a.nums = {}; a.typed = ''; a.i = 0; a.target = 0; a.shown = false;
+        if (near.length > 1) ctx.say('good', 'SAME DISTANCE!', 'The number is ' + a.target + '. They all win!');
+        ctx.win(near);
       }
     },
     play: function (a, req, ui) {
-      var duel = a.order.length === 2, id = a.order[a.i];
+      var id = a.order[a.i];
       var list = '<div class="km-nums' + (a.order.length > 5 ? ' many' : '') + '">' + a.order.map(function (t, k) {
-        return '<div class="km-num' + (k === a.i ? ' now' : '') + '" style="--c:' + ui.color(t) + '">' + ui.badge(t) + ui.mascot(t) + '<span class="km-nick">' + esc(ui.nick(t)) + '</span>' +
-          (duel ? '<i class="km-wins">' + '★'.repeat((a.wins || [])[k] || 0) + '</i>' : '') + '<b>' + (a.nums[t] || (k === a.i ? esc(a.typed || '_') : '')) + '</b></div>';
+        return '<div class="km-num' + (k === a.i ? ' now' : '') + '" style="--c:' + ui.color(t) + '">' + ui.badge(t) + ui.mascot(t) + '<span class="km-nick">' + esc(ui.nick(t)) + '</span><b>' + (a.nums[t] || (k === a.i ? esc(a.typed || '_') : '')) + '</b></div>';
       }).join('') + '</div>';
-      if (a.shown) return { main: '<div class="km-lucky">' + list + '<div class="km-drawn"><span>Lucky Number</span><div class="km-draw">' + a.target + '</div></div></div>', side: '<button type="button" class="btn gold km-go km-pulse" data-a="next">' + (a.last ? 'Result ▶' : 'Next draw ▶') + '</button>' };
       if (!id) return { main: list, side: '<p class="km-hint">All numbers are in.</p><button type="button" class="btn gold km-go km-pulse" data-a="draw">Draw! 1 to 100</button>' };
       var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map(function (k) {
         if (k === 'ok') return '<button type="button" class="btn gold" data-a="ok"' + (guess(a.typed, a.nums) ? '' : ' disabled') + '>OK</button>';
@@ -253,6 +239,8 @@
   function nextCard(card, random) { var n = 1 + int(random, 12); return n >= card ? n + 1 : n; }
   register({
     id: 'highlow', name: 'Higher or Lower', short: 'Higher/Lower', practice: true,
+    /** The A to K scale on the left of the How to play screen. */
+    rulesAside: function (a, req) { return ladderHtml(0, req); },
     rules: function (a) {
       return ['Look at the card. Will the next one be higher or lower?', 'A is the lowest. K is the highest.',
         a.order.length === 2 ? 'Take turns. The first wrong call loses!' : 'A wrong call knocks you out. Last team in wins!'];
@@ -277,9 +265,7 @@
       var card = a.cards[a.cards.length - 1];
       var past = a.cards.slice(-5, -1).map(function (c) { return '<span class="km-mini-card">' + RANKS[c - 1] + '</span>'; }).join('');
       var alive = a.order.length > 2 ? '<div class="km-alive">' + a.order.map(function (id) { return '<span class="' + ((a.out || []).indexOf(id) >= 0 ? 'gone' : id === a.order[a.turn] ? 'now' : '') + '">' + ui.badge(id) + '</span>'; }).join('') + '</div>' : '';
-      var ladder = '<ol class="km-ladder" aria-label="Card order: A is the lowest, K is the highest">' + RANKS.map(function (r, k) {
-        return '<li' + (k === card - 1 ? ' class="here" aria-current="true"' : '') + '><b>' + r + '</b>' + (k === card - 1 ? (req.skin === 'xmas' ? GIFT : ARROW) : '') + '</li>';
-      }).reverse().join('') + '</ol>';
+      var ladder = ladderHtml(card, req);
       return {
         main: ladder + '<div class="km-cards">' + alive + '<div class="km-past">' + past + '</div><div class="km-card-big' + (ui.acted === 'call' ? ' turn' : '') + '" role="img" aria-label="Card ' + RANKS[card - 1] + '">' + RANKS[card - 1] + '</div><div class="km-calls">' +
           '<button type="button" class="btn km-high" data-a="call" data-v="high"' + (card === 13 ? ' disabled' : '') + '>Higher ▲</button><button type="button" class="btn km-low" data-a="call" data-v="low"' + (card === 1 ? ' disabled' : '') + '>Lower ▼</button></div></div>',

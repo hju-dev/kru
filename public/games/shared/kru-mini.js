@@ -261,9 +261,10 @@
     }
     if (a.step === 'who') return { main: '<div class="km-stage"><div class="km-banner">' + (ids.length > 1 ? 'Your players!' : 'Your player!') + '</div>' + cards(a, ids, true) + '</div>', side: head + go('rules', 'How to play ▶') + '<p class="km-hint">Tap a name to pick again.</p>' };
     var lines = g.rules ? g.rules(a, req) : [];
+    var aside = g.rulesAside ? g.rulesAside(a, req) : '';
     return {
-      main: '<div class="km-stage"><div class="km-banner">How to play</div><ol class="km-rules">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>' +
-        (ids.length ? cards(a, ids, true, 'small') : '') + '</div>',
+      main: (aside ? '<div class="km-rules-row">' + aside : '') + '<div class="km-stage"><div class="km-banner">How to play</div><ol class="km-rules">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>' +
+        (ids.length ? cards(a, ids, true, 'small') : '') + '</div>' + (aside ? '</div>' : ''),
       side: head + (g.practice ? go('practice', 'Practice round ▶') + '<button type="button" class="btn km-go" data-a="go">Start the game</button>' : go('go', 'Start ▶')),
     };
   }
