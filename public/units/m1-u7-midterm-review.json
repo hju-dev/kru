@@ -1,0 +1,1293 @@
+{
+ "id": "m1-u7-midterm-review",
+ "level": "M.1",
+ "course": "M.1 English",
+ "title": "English Unit 7 Review: Midterm Review",
+ "games": [
+  "fortress",
+  "quiz-battle",
+  "quiz-island",
+  "race-board",
+  "typhoon"
+ ],
+ "source": "Written for Henry (Dec 21): 60 original review questions for the M.1 Unit 7 midterm (pronouns 24, vocabulary 14, comparatives 16, connectors 6). Multiple choice, true/false, who-does-it-mean, and say-it-correctly or fill-the-gap answers. American English. Every question has a tier and a reason.",
+ "sets": [
+  {
+   "name": "Midterm review: all 60, mixed",
+   "questions": [
+    {
+     "tier": "regular",
+     "why": "An uncle is a man, so he.",
+     "double": false,
+     "q": "Say it correctly: \"My uncle is a doctor. She works at the city hospital.\"",
+     "answer": "He"
+    },
+    {
+     "tier": "hard",
+     "why": "Difficult is long: more difficult.",
+     "double": false,
+     "q": "Say it correctly: \"This exam is difficulter than the last one.\"",
+     "answer": "more difficult"
+    },
+    {
+     "tier": "hard",
+     "why": "Subject pair: my brother and I, with are.",
+     "double": false,
+     "q": "Which sentence is correct?",
+     "choices": [
+      "Me and my brother are tall.",
+      "My brother and me are tall.",
+      "My brother and I are tall.",
+      "I and my brother is tall."
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "easy",
+     "why": "A strict person makes you follow the rules.",
+     "double": false,
+     "q": "My father is very ____, so I cannot stay out late.",
+     "answer": "strict"
+    },
+    {
+     "tier": "easy",
+     "why": "Ploy and I is the subject, so we use we.",
+     "double": false,
+     "q": "Ploy and I are cousins. ____ often play together.",
+     "choices": [
+      "Us",
+      "Our",
+      "Them",
+      "We"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "easy",
+     "why": "Siblings are brothers and sisters.",
+     "double": false,
+     "q": "I have two ____: one brother and one sister.",
+     "choices": [
+      "siblings",
+      "neighbors",
+      "adults",
+      "parents"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "easy",
+     "why": "Tarn is a boy, and the lunch is his.",
+     "double": false,
+     "q": "Tarn forgot ____ lunch, so I gave him some of mine.",
+     "answer": "his"
+    },
+    {
+     "tier": "regular",
+     "why": "Big: double the g, then add er.",
+     "double": false,
+     "q": "My new backpack is ____ than my old one.",
+     "choices": [
+      "more big",
+      "bigger",
+      "biger",
+      "more bigger"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "After a verb we use the object word: me.",
+     "double": false,
+     "q": "Please help ____ with this bag. I cannot carry it.",
+     "choices": [
+      "I",
+      "me",
+      "my",
+      "mine"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "Rules tell you what you can and cannot do.",
+     "double": false,
+     "q": "In our class, we must follow the ____.",
+     "answer": "rules"
+    },
+    {
+     "tier": "easy",
+     "why": "Grandparents is more than one: they.",
+     "double": false,
+     "q": "We love our grandparents, and ____ love us too.",
+     "answer": "they"
+    },
+    {
+     "tier": "hard",
+     "why": "Happy: happier than. Do not add more.",
+     "double": false,
+     "q": "Which sentence is correct?",
+     "choices": [
+      "Dao is more happier than Kai.",
+      "Dao is happier then Kai.",
+      "Dao is more happy than Kai.",
+      "Dao is happier than Kai."
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "easy",
+     "why": "They replaces two people: Ari and Dao.",
+     "double": false,
+     "q": "In \"Ari and Dao study hard. They want to pass\", \"They\" means Ari and Dao.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "easy",
+     "why": "Short adjective: add -er.",
+     "double": false,
+     "q": "A snail is ____ than a rabbit. (slow)",
+     "answer": "slower"
+    },
+    {
+     "tier": "regular",
+     "why": "After a verb we use the object word: her.",
+     "double": false,
+     "q": "My grandmother lives alone, so we visit ____ on Sundays.",
+     "choices": [
+      "she",
+      "hers",
+      "her",
+      "our"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "regular",
+     "why": "Bad is irregular: worse.",
+     "double": false,
+     "q": "My English is bad, but his English is ____.",
+     "choices": [
+      "badder",
+      "worse",
+      "more bad",
+      "worst"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "regular",
+     "why": "She is a girl. Joe is a boy, so she is the cousin.",
+     "double": false,
+     "q": "Joe asked his cousin to come, but SHE was busy. Who or what does the word in capitals mean?",
+     "choices": [
+      "his cousin",
+      "the teacher",
+      "Joe"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "hard",
+     "why": "Hot: hotter. And we say than, not then.",
+     "double": false,
+     "q": "Say it correctly: \"Summer is more hot then winter.\"",
+     "answer": "hotter than"
+    },
+    {
+     "tier": "easy",
+     "why": "It is one thing you can eat: the cake.",
+     "double": false,
+     "q": "My aunt baked a cake for the party. IT was delicious. Who or what does the word in capitals mean?",
+     "choices": [
+      "a cake",
+      "my aunt",
+      "the party"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "easy",
+     "why": "Likely means it will probably happen.",
+     "double": false,
+     "q": "The sky is dark and grey, so rain is very ____.",
+     "choices": [
+      "strict",
+      "middle",
+      "born",
+      "likely"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "regular",
+     "why": "The bike is a thing, so the object word is it.",
+     "double": false,
+     "q": "Kai has a new bike. He rides ____ to school.",
+     "choices": [
+      "him",
+      "it",
+      "they",
+      "its"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "regular",
+     "why": "Long adjective: use more.",
+     "double": false,
+     "q": "Crossing a river is ____ than crossing a street. (dangerous)",
+     "answer": "more dangerous"
+    },
+    {
+     "tier": "regular",
+     "why": "They is more than one: her little brothers.",
+     "double": false,
+     "q": "Dao helps her little brothers with homework. THEY listen to her. Who or what does the word in capitals mean?",
+     "choices": [
+      "the homework",
+      "her little brothers",
+      "Dao"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "Short adjective: add -er.",
+     "double": false,
+     "q": "Tarn is 160 cm. Fern is 150 cm. Tarn is ____ than Fern.",
+     "choices": [
+      "taller",
+      "tall",
+      "more tall",
+      "tallest"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "easy",
+     "why": "After a verb we use the object word: them.",
+     "double": false,
+     "q": "My parents work hard, so I thank ____ every day.",
+     "choices": [
+      "they",
+      "their",
+      "theirs",
+      "them"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "regular",
+     "why": "Good is irregular: better.",
+     "double": false,
+     "q": "Say it correctly: \"Her bag is gooder than my bag.\"",
+     "answer": "better"
+    },
+    {
+     "tier": "regular",
+     "why": "Expect means you think someone will do something.",
+     "double": false,
+     "q": "Parents often ____ the oldest child to be responsible.",
+     "choices": [
+      "spoil",
+      "misbehave",
+      "expect",
+      "borrow"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "easy",
+     "why": "They is more than one person: Tarn and Fern.",
+     "double": false,
+     "q": "Tarn and Fern live next door. THEY walk to school together. Who or what does the word in capitals mean?",
+     "choices": [
+      "the school",
+      "Tarn and Fern",
+      "Fern’s mother"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "The child between the oldest and youngest is the middle child.",
+     "double": false,
+     "q": "Tarn is not the oldest or the youngest. He is the ____ child.",
+     "choices": [
+      "only",
+      "first",
+      "middle",
+      "last"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "hard",
+     "why": "One test is one thing: it, not them.",
+     "double": false,
+     "q": "Say it correctly: \"The test was hard, so I did not like them.\"",
+     "answer": "it"
+    },
+    {
+     "tier": "easy",
+     "why": "And adds one more thing.",
+     "double": false,
+     "q": "We cleaned the room ____ we washed the dishes.",
+     "choices": [
+      "and",
+      "because",
+      "but",
+      "so"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "easy",
+     "why": "Born is how we say when a baby comes into the world.",
+     "double": false,
+     "q": "My little brother was ____ in 2015.",
+     "choices": [
+      "born",
+      "bore",
+      "bear",
+      "grown"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "regular",
+     "why": "Her is an object or owner word. The subject word is she.",
+     "double": false,
+     "q": "\"Her\" is a subject pronoun, like \"she\".",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "Short adjective: add -er.",
+     "double": false,
+     "q": "My grandfather is ____ than my father. (old)",
+     "answer": "older"
+    },
+    {
+     "tier": "regular",
+     "why": "Spoiled means someone gets too much and always wants more.",
+     "double": false,
+     "q": "Some people say the youngest child gets everything and is ____.",
+     "choices": [
+      "strict",
+      "likely",
+      "spoiled",
+      "middle"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "regular",
+     "why": "After a verb we use the object word: them.",
+     "double": false,
+     "q": "Say it correctly: \"I miss my cousins. I want to visit they.\"",
+     "answer": "them"
+    },
+    {
+     "tier": "regular",
+     "why": "But shows a difference.",
+     "double": false,
+     "q": "Ari likes football, ____ his brother likes chess.",
+     "choices": [
+      "so",
+      "but",
+      "because",
+      "or"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "Her shows that the cats belong to Fern.",
+     "double": false,
+     "q": "Fern has two cats. ____ names are Tom and Dot.",
+     "choices": [
+      "She",
+      "Him",
+      "Her",
+      "They"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "easy",
+     "why": "Grow up means to become an adult.",
+     "double": false,
+     "q": "Little Arm wants to ____ up and become a nurse.",
+     "answer": "grow"
+    },
+    {
+     "tier": "regular",
+     "why": "Short adjective: add -er.",
+     "double": false,
+     "q": "Winter nights are ____ than winter days. (cold)",
+     "answer": "colder"
+    },
+    {
+     "tier": "hard",
+     "why": "A stereotype is a fixed idea about a group of people.",
+     "double": false,
+     "q": "\"All oldest children are bossy\" is a ____. It is not true for everyone.",
+     "choices": [
+      "sibling",
+      "neighbor",
+      "rule",
+      "stereotype"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "easy",
+     "why": "So gives the result.",
+     "double": false,
+     "q": "I was tired, ____ I went to bed early.",
+     "choices": [
+      "because",
+      "so",
+      "but",
+      "and"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "hard",
+     "why": "It can mean a whole action: the walking.",
+     "double": false,
+     "q": "Sam walks to school every morning. IT keeps him fit. Who or what does the word in capitals mean?",
+     "choices": [
+      "Sam",
+      "walking to school every morning",
+      "school"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "Adults are grown-up people.",
+     "double": false,
+     "q": "Children go to school, and ____ go to work.",
+     "choices": [
+      "adults",
+      "babies",
+      "pets",
+      "rules"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "regular",
+     "why": "Because gives the reason.",
+     "double": false,
+     "q": "My little sister cried ____ she was hungry.",
+     "answer": "because"
+    },
+    {
+     "tier": "regular",
+     "why": "Short adjective: -er, no more.",
+     "double": false,
+     "q": "Say it correctly: \"Her brother is more taller than her.\"",
+     "answer": "taller"
+    },
+    {
+     "tier": "easy",
+     "why": "Subject of the sentence: they, not them.",
+     "double": false,
+     "q": "Say it correctly: \"Mina and Anna are twins. Them look the same.\"",
+     "answer": "They"
+    },
+    {
+     "tier": "easy",
+     "why": "So gives the result.",
+     "double": false,
+     "q": "The shop was closed, ____ we went home.",
+     "answer": "so"
+    },
+    {
+     "tier": "regular",
+     "why": "Neighbors live near you.",
+     "double": false,
+     "q": "Our ____ say hello to us every morning. They live next door.",
+     "choices": [
+      "siblings",
+      "adults",
+      "stereotypes",
+      "neighbors"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "regular",
+     "why": "Good is irregular: better.",
+     "double": false,
+     "q": "Max is ____ than Joe at math. (good)",
+     "answer": "better"
+    },
+    {
+     "tier": "regular",
+     "why": "Take after means to be like a parent.",
+     "double": false,
+     "q": "I ____ after my mother. We both love to sing.",
+     "answer": "take"
+    },
+    {
+     "tier": "regular",
+     "why": "Their goes before a noun to show who owns it.",
+     "double": false,
+     "q": "My sister and her friends sing well. I love ____ songs.",
+     "choices": [
+      "they",
+      "them",
+      "theirs",
+      "their"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "regular",
+     "why": "Misbehave means to act badly.",
+     "double": false,
+     "q": "If students ____, the teacher gives them extra work.",
+     "answer": "misbehave"
+    },
+    {
+     "tier": "regular",
+     "why": "Easy ends in y: change y to ier.",
+     "double": false,
+     "q": "This homework is ____ than yesterday’s.",
+     "choices": [
+      "easier",
+      "more easy",
+      "easyer",
+      "most easy"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "easy",
+     "why": "Subject of the sentence: he, not him.",
+     "double": false,
+     "q": "Say it correctly: \"Sam has a sister. Him loves her very much.\"",
+     "answer": "He"
+    },
+    {
+     "tier": "regular",
+     "why": "Long adjective: use more.",
+     "double": false,
+     "q": "Ploy always does her chores. She is ____ than her brother.",
+     "choices": [
+      "responsibler",
+      "more responsible",
+      "more responsibler",
+      "most responsible"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "Because gives the reason.",
+     "double": false,
+     "q": "I went to bed early ____ I was tired.",
+     "choices": [
+      "because",
+      "so",
+      "but",
+      "and"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "regular",
+     "why": "He is a boy who read the book: Ari.",
+     "double": false,
+     "q": "Our teacher gave Ari a book. HE read it in one night. Who or what does the word in capitals mean?",
+     "choices": [
+      "Ari",
+      "the book",
+      "the teacher"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "easy",
+     "why": "After a comparative we say than.",
+     "double": false,
+     "q": "Say it correctly: \"My phone is older that yours.\"",
+     "answer": "than"
+    },
+    {
+     "tier": "regular",
+     "why": "A dog as a thing: object word it.",
+     "double": false,
+     "q": "The dog is hungry. Give ____ some food.",
+     "choices": [
+      "he",
+      "its",
+      "it",
+      "they"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "name": "Pronouns",
+   "questions": [
+    {
+     "tier": "regular",
+     "why": "An uncle is a man, so he.",
+     "double": false,
+     "q": "Say it correctly: \"My uncle is a doctor. She works at the city hospital.\"",
+     "answer": "He"
+    },
+    {
+     "tier": "hard",
+     "why": "Subject pair: my brother and I, with are.",
+     "double": false,
+     "q": "Which sentence is correct?",
+     "choices": [
+      "Me and my brother are tall.",
+      "My brother and me are tall.",
+      "My brother and I are tall.",
+      "I and my brother is tall."
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "easy",
+     "why": "Ploy and I is the subject, so we use we.",
+     "double": false,
+     "q": "Ploy and I are cousins. ____ often play together.",
+     "choices": [
+      "Us",
+      "Our",
+      "Them",
+      "We"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "easy",
+     "why": "Tarn is a boy, and the lunch is his.",
+     "double": false,
+     "q": "Tarn forgot ____ lunch, so I gave him some of mine.",
+     "answer": "his"
+    },
+    {
+     "tier": "easy",
+     "why": "After a verb we use the object word: me.",
+     "double": false,
+     "q": "Please help ____ with this bag. I cannot carry it.",
+     "choices": [
+      "I",
+      "me",
+      "my",
+      "mine"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "Grandparents is more than one: they.",
+     "double": false,
+     "q": "We love our grandparents, and ____ love us too.",
+     "answer": "they"
+    },
+    {
+     "tier": "easy",
+     "why": "They replaces two people: Ari and Dao.",
+     "double": false,
+     "q": "In \"Ari and Dao study hard. They want to pass\", \"They\" means Ari and Dao.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "regular",
+     "why": "After a verb we use the object word: her.",
+     "double": false,
+     "q": "My grandmother lives alone, so we visit ____ on Sundays.",
+     "choices": [
+      "she",
+      "hers",
+      "her",
+      "our"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "regular",
+     "why": "She is a girl. Joe is a boy, so she is the cousin.",
+     "double": false,
+     "q": "Joe asked his cousin to come, but SHE was busy. Who or what does the word in capitals mean?",
+     "choices": [
+      "Joe",
+      "the teacher",
+      "his cousin"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "easy",
+     "why": "It is one thing you can eat: the cake.",
+     "double": false,
+     "q": "My aunt baked a cake for the party. IT was delicious. Who or what does the word in capitals mean?",
+     "choices": [
+      "my aunt",
+      "a cake",
+      "the party"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "regular",
+     "why": "The bike is a thing, so the object word is it.",
+     "double": false,
+     "q": "Kai has a new bike. He rides ____ to school.",
+     "choices": [
+      "him",
+      "it",
+      "they",
+      "its"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "regular",
+     "why": "They is more than one: her little brothers.",
+     "double": false,
+     "q": "Dao helps her little brothers with homework. THEY listen to her. Who or what does the word in capitals mean?",
+     "choices": [
+      "her little brothers",
+      "the homework",
+      "Dao"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "easy",
+     "why": "After a verb we use the object word: them.",
+     "double": false,
+     "q": "My parents work hard, so I thank ____ every day.",
+     "choices": [
+      "they",
+      "their",
+      "theirs",
+      "them"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "easy",
+     "why": "They is more than one person: Tarn and Fern.",
+     "double": false,
+     "q": "Tarn and Fern live next door. THEY walk to school together. Who or what does the word in capitals mean?",
+     "choices": [
+      "Tarn and Fern",
+      "Fern’s mother",
+      "the school"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "hard",
+     "why": "One test is one thing: it, not them.",
+     "double": false,
+     "q": "Say it correctly: \"The test was hard, so I did not like them.\"",
+     "answer": "it"
+    },
+    {
+     "tier": "regular",
+     "why": "Her is an object or owner word. The subject word is she.",
+     "double": false,
+     "q": "\"Her\" is a subject pronoun, like \"she\".",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "regular",
+     "why": "After a verb we use the object word: them.",
+     "double": false,
+     "q": "Say it correctly: \"I miss my cousins. I want to visit they.\"",
+     "answer": "them"
+    },
+    {
+     "tier": "easy",
+     "why": "Her shows that the cats belong to Fern.",
+     "double": false,
+     "q": "Fern has two cats. ____ names are Tom and Dot.",
+     "choices": [
+      "She",
+      "Him",
+      "Her",
+      "They"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "hard",
+     "why": "It can mean a whole action: the walking.",
+     "double": false,
+     "q": "Sam walks to school every morning. IT keeps him fit. Who or what does the word in capitals mean?",
+     "choices": [
+      "Sam",
+      "walking to school every morning",
+      "school"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "Subject of the sentence: they, not them.",
+     "double": false,
+     "q": "Say it correctly: \"Mina and Anna are twins. Them look the same.\"",
+     "answer": "They"
+    },
+    {
+     "tier": "regular",
+     "why": "Their goes before a noun to show who owns it.",
+     "double": false,
+     "q": "My sister and her friends sing well. I love ____ songs.",
+     "choices": [
+      "they",
+      "them",
+      "theirs",
+      "their"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "easy",
+     "why": "Subject of the sentence: he, not him.",
+     "double": false,
+     "q": "Say it correctly: \"Sam has a sister. Him loves her very much.\"",
+     "answer": "He"
+    },
+    {
+     "tier": "regular",
+     "why": "He is a boy who read the book: Ari.",
+     "double": false,
+     "q": "Our teacher gave Ari a book. HE read it in one night. Who or what does the word in capitals mean?",
+     "choices": [
+      "the book",
+      "the teacher",
+      "Ari"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "regular",
+     "why": "A dog as a thing: object word it.",
+     "double": false,
+     "q": "The dog is hungry. Give ____ some food.",
+     "choices": [
+      "he",
+      "its",
+      "it",
+      "they"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "name": "Vocabulary",
+   "questions": [
+    {
+     "tier": "easy",
+     "why": "A strict person makes you follow the rules.",
+     "double": false,
+     "q": "My father is very ____, so I cannot stay out late.",
+     "answer": "strict"
+    },
+    {
+     "tier": "easy",
+     "why": "Siblings are brothers and sisters.",
+     "double": false,
+     "q": "I have two ____: one brother and one sister.",
+     "choices": [
+      "siblings",
+      "neighbors",
+      "adults",
+      "parents"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "easy",
+     "why": "Rules tell you what you can and cannot do.",
+     "double": false,
+     "q": "In our class, we must follow the ____.",
+     "answer": "rules"
+    },
+    {
+     "tier": "easy",
+     "why": "Likely means it will probably happen.",
+     "double": false,
+     "q": "The sky is dark and grey, so rain is very ____.",
+     "choices": [
+      "strict",
+      "middle",
+      "born",
+      "likely"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "regular",
+     "why": "Expect means you think someone will do something.",
+     "double": false,
+     "q": "Parents often ____ the oldest child to be responsible.",
+     "choices": [
+      "spoil",
+      "misbehave",
+      "expect",
+      "borrow"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "easy",
+     "why": "The child between the oldest and youngest is the middle child.",
+     "double": false,
+     "q": "Tarn is not the oldest or the youngest. He is the ____ child.",
+     "choices": [
+      "only",
+      "first",
+      "middle",
+      "last"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "easy",
+     "why": "Born is how we say when a baby comes into the world.",
+     "double": false,
+     "q": "My little brother was ____ in 2015.",
+     "choices": [
+      "born",
+      "bore",
+      "bear",
+      "grown"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "regular",
+     "why": "Spoiled means someone gets too much and always wants more.",
+     "double": false,
+     "q": "Some people say the youngest child gets everything and is ____.",
+     "choices": [
+      "strict",
+      "likely",
+      "spoiled",
+      "middle"
+     ],
+     "answer": 2
+    },
+    {
+     "tier": "easy",
+     "why": "Grow up means to become an adult.",
+     "double": false,
+     "q": "Little Arm wants to ____ up and become a nurse.",
+     "answer": "grow"
+    },
+    {
+     "tier": "hard",
+     "why": "A stereotype is a fixed idea about a group of people.",
+     "double": false,
+     "q": "\"All oldest children are bossy\" is a ____. It is not true for everyone.",
+     "choices": [
+      "sibling",
+      "neighbor",
+      "rule",
+      "stereotype"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "easy",
+     "why": "Adults are grown-up people.",
+     "double": false,
+     "q": "Children go to school, and ____ go to work.",
+     "choices": [
+      "adults",
+      "babies",
+      "pets",
+      "rules"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "regular",
+     "why": "Neighbors live near you.",
+     "double": false,
+     "q": "Our ____ say hello to us every morning. They live next door.",
+     "choices": [
+      "siblings",
+      "adults",
+      "stereotypes",
+      "neighbors"
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "regular",
+     "why": "Take after means to be like a parent.",
+     "double": false,
+     "q": "I ____ after my mother. We both love to sing.",
+     "answer": "take"
+    },
+    {
+     "tier": "regular",
+     "why": "Misbehave means to act badly.",
+     "double": false,
+     "q": "If students ____, the teacher gives them extra work.",
+     "answer": "misbehave"
+    }
+   ]
+  },
+  {
+   "name": "Comparatives",
+   "questions": [
+    {
+     "tier": "hard",
+     "why": "Difficult is long: more difficult.",
+     "double": false,
+     "q": "Say it correctly: \"This exam is difficulter than the last one.\"",
+     "answer": "more difficult"
+    },
+    {
+     "tier": "regular",
+     "why": "Big: double the g, then add er.",
+     "double": false,
+     "q": "My new backpack is ____ than my old one.",
+     "choices": [
+      "more big",
+      "bigger",
+      "biger",
+      "more bigger"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "hard",
+     "why": "Happy: happier than. Do not add more.",
+     "double": false,
+     "q": "Which sentence is correct?",
+     "choices": [
+      "Dao is more happier than Kai.",
+      "Dao is happier then Kai.",
+      "Dao is more happy than Kai.",
+      "Dao is happier than Kai."
+     ],
+     "answer": 3
+    },
+    {
+     "tier": "easy",
+     "why": "Short adjective: add -er.",
+     "double": false,
+     "q": "A snail is ____ than a rabbit. (slow)",
+     "answer": "slower"
+    },
+    {
+     "tier": "regular",
+     "why": "Bad is irregular: worse.",
+     "double": false,
+     "q": "My English is bad, but his English is ____.",
+     "choices": [
+      "badder",
+      "worse",
+      "more bad",
+      "worst"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "hard",
+     "why": "Hot: hotter. And we say than, not then.",
+     "double": false,
+     "q": "Say it correctly: \"Summer is more hot then winter.\"",
+     "answer": "hotter than"
+    },
+    {
+     "tier": "regular",
+     "why": "Long adjective: use more.",
+     "double": false,
+     "q": "Crossing a river is ____ than crossing a street. (dangerous)",
+     "answer": "more dangerous"
+    },
+    {
+     "tier": "easy",
+     "why": "Short adjective: add -er.",
+     "double": false,
+     "q": "Tarn is 160 cm. Fern is 150 cm. Tarn is ____ than Fern.",
+     "choices": [
+      "taller",
+      "tall",
+      "more tall",
+      "tallest"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "regular",
+     "why": "Good is irregular: better.",
+     "double": false,
+     "q": "Say it correctly: \"Her bag is gooder than my bag.\"",
+     "answer": "better"
+    },
+    {
+     "tier": "easy",
+     "why": "Short adjective: add -er.",
+     "double": false,
+     "q": "My grandfather is ____ than my father. (old)",
+     "answer": "older"
+    },
+    {
+     "tier": "regular",
+     "why": "Short adjective: add -er.",
+     "double": false,
+     "q": "Winter nights are ____ than winter days. (cold)",
+     "answer": "colder"
+    },
+    {
+     "tier": "regular",
+     "why": "Short adjective: -er, no more.",
+     "double": false,
+     "q": "Say it correctly: \"Her brother is more taller than her.\"",
+     "answer": "taller"
+    },
+    {
+     "tier": "regular",
+     "why": "Good is irregular: better.",
+     "double": false,
+     "q": "Max is ____ than Joe at math. (good)",
+     "answer": "better"
+    },
+    {
+     "tier": "regular",
+     "why": "Easy ends in y: change y to ier.",
+     "double": false,
+     "q": "This homework is ____ than yesterday’s.",
+     "choices": [
+      "easier",
+      "more easy",
+      "easyer",
+      "most easy"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "regular",
+     "why": "Long adjective: use more.",
+     "double": false,
+     "q": "Ploy always does her chores. She is ____ than her brother.",
+     "choices": [
+      "responsibler",
+      "more responsible",
+      "more responsibler",
+      "most responsible"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "After a comparative we say than.",
+     "double": false,
+     "q": "Say it correctly: \"My phone is older that yours.\"",
+     "answer": "than"
+    }
+   ]
+  },
+  {
+   "name": "Connectors",
+   "questions": [
+    {
+     "tier": "easy",
+     "why": "And adds one more thing.",
+     "double": false,
+     "q": "We cleaned the room ____ we washed the dishes.",
+     "choices": [
+      "and",
+      "because",
+      "but",
+      "so"
+     ],
+     "answer": 0
+    },
+    {
+     "tier": "regular",
+     "why": "But shows a difference.",
+     "double": false,
+     "q": "Ari likes football, ____ his brother likes chess.",
+     "choices": [
+      "so",
+      "but",
+      "because",
+      "or"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "easy",
+     "why": "So gives the result.",
+     "double": false,
+     "q": "I was tired, ____ I went to bed early.",
+     "choices": [
+      "because",
+      "so",
+      "but",
+      "and"
+     ],
+     "answer": 1
+    },
+    {
+     "tier": "regular",
+     "why": "Because gives the reason.",
+     "double": false,
+     "q": "My little sister cried ____ she was hungry.",
+     "answer": "because"
+    },
+    {
+     "tier": "easy",
+     "why": "So gives the result.",
+     "double": false,
+     "q": "The shop was closed, ____ we went home.",
+     "answer": "so"
+    },
+    {
+     "tier": "easy",
+     "why": "Because gives the reason.",
+     "double": false,
+     "q": "I went to bed early ____ I was tired.",
+     "choices": [
+      "because",
+      "so",
+      "but",
+      "and"
+     ],
+     "answer": 0
+    }
+   ]
+  }
+ ]
+}

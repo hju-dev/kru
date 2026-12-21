@@ -21,6 +21,19 @@
       ]
     },
     {
+      "id": "m1-u7-midterm-review",
+      "level": "M.1",
+      "course": "M.1 English",
+      "title": "English Unit 7 Review: Midterm Review",
+      "games": [
+        "fortress",
+        "quiz-battle",
+        "quiz-island",
+        "race-board",
+        "typhoon"
+      ]
+    },
+    {
       "id": "m2-rw-u5",
       "level": "M.2",
       "course": "M.2 R&W",
