@@ -78,6 +78,78 @@
 .cw-icon .cw-bob { animation: cw-breathe 3.6s ease-in-out infinite; }
 .cw-icon.is-cheer .cw-bob { animation: cw-hop 0.5s ease-in-out infinite; }
 
+
+
+/* ---- personalities (Dec 21): every crew member idles in their own way; reactions (is-cheer / is-groan / is-gasp) still win ---- */
+
+/* Skeleton Sam: sneaky and shifty. Low crouch, head snaps left and right with long freezes, twitchy fingers. */
+.cw.cw-sam:not([class*="is-"]) .cw-bob { animation: sam-creep 5s ease-in-out infinite; }
+.cw.cw-sam:not([class*="is-"]) .cw-head { animation: sam-look 4.2s steps(1, end) infinite; }
+.cw.cw-sam:not([class*="is-"]) .cw-armR { animation: sam-twitch 2.4s ease-in-out infinite; }
+.cw.cw-sam:not([class*="is-"]) .cw-armL { animation: sam-hide 5s ease-in-out infinite; }
+.cw.cw-sam:not([class*="is-"]) .cw-tail { animation: cw-flutter 0.9s ease-in-out infinite; }
+@keyframes sam-creep { 0%, 100% { transform: translate(0, 3px) scale(1, 0.97); } 30% { transform: translate(-3px, 2px) scale(1, 0.96) skewX(-2deg); } 65% { transform: translate(3px, 3px) scale(1, 0.97) skewX(2deg); } }
+@keyframes sam-look { 0% { transform: rotate(0); } 18% { transform: rotate(-9deg) translateX(-3px); } 44% { transform: rotate(8deg) translateX(3px); } 76% { transform: rotate(0) translateY(1px); } }
+@keyframes sam-twitch { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(-9deg); } 78% { transform: rotate(5deg); } 82% { transform: rotate(-6deg); } 90% { transform: rotate(0); } }
+@keyframes sam-hide { 0%, 100% { transform: rotate(0) translateX(0); } 40%, 60% { transform: rotate(-6deg) translateX(3px); } }
+
+/* Polly Plumes: refined and fancy. Slow chin-up tilt, the mirror lifts and glints, tail fans open gracefully. */
+.cw.cw-polly:not([class*="is-"]) .cw-bob { animation: poll-float 4.4s ease-in-out infinite; }
+.cw.cw-polly:not([class*="is-"]) .cw-head { animation: poll-tilt 5.2s ease-in-out infinite; }
+.cw.cw-polly:not([class*="is-"]) .cw-armR { animation: poll-mirror 5.2s ease-in-out infinite; }
+.cw.cw-polly:not([class*="is-"]) .cw-armL { animation: poll-sleeve 5.2s ease-in-out infinite; }
+.cw.cw-polly:not([class*="is-"]) .cw-crest { animation: cw-flutter 4s ease-in-out infinite; }
+.cw.cw-polly:not([class*="is-"]) .cw-hat { animation: poll-hat 5.2s ease-in-out infinite; }
+.cw.cw-polly:not([class*="is-"]) .cw-tails { animation: cw-fan 4.4s ease-in-out infinite; }
+@keyframes poll-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.4px); } }
+@keyframes poll-tilt { 0%, 100% { transform: rotate(-3deg); } 25%, 60% { transform: rotate(4deg) translateY(-1.5px); } }
+@keyframes poll-mirror { 0%, 35%, 100% { transform: rotate(0); } 50%, 70% { transform: rotate(-16deg) translateY(-3px); } }
+@keyframes poll-sleeve { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg) translateY(-1px); } }
+@keyframes poll-hat { 0%, 100% { transform: rotate(-1deg); } 25%, 60% { transform: rotate(3deg) translateY(-1px); } }
+
+/* Lady Cutlass: adventurous and loud. Big bounces, the sword slashes, the braid whips, head tosses, mouth open in a shout. */
+.cw.cw-cutlass:not([class*="is-"]) .cw-bob { animation: cut-bounce 1.2s ease-in-out infinite; }
+.cw.cw-cutlass:not([class*="is-"]) .cw-head { animation: cut-toss 2.4s ease-in-out infinite; }
+.cw.cw-cutlass:not([class*="is-"]) .cw-armR { animation: cut-slash 2.4s ease-in-out infinite; }
+.cw.cw-cutlass:not([class*="is-"]) .cw-armL { animation: cut-fist 1.2s ease-in-out infinite; }
+.cw.cw-cutlass:not([class*="is-"]) .cw-braid { animation: cut-whip 1.2s ease-in-out infinite; }
+.cw.cw-cutlass:not([class*="is-"]) .cw-tail, .cw.cw-cutlass:not([class*="is-"]) .cw-plume { animation: cw-flutter 0.7s ease-in-out infinite; }
+@keyframes cut-bounce { 0%, 100% { transform: translateY(0) scale(1.02, 0.97); } 50% { transform: translateY(-5px) scale(0.99, 1.02); } }
+@keyframes cut-toss { 0%, 100% { transform: rotate(-4deg); } 30% { transform: rotate(7deg) translateY(-2px); } 60% { transform: rotate(-6deg); } }
+@keyframes cut-slash { 0%, 100% { transform: rotate(-6deg); } 25% { transform: rotate(18deg) translateY(2px); } 40% { transform: rotate(-24deg) translateY(-3px); } 60% { transform: rotate(10deg); } }
+@keyframes cut-fist { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg) translateY(-2px); } }
+@keyframes cut-whip { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(14deg); } }
+
+/* Admiral Ironclad: a stern stalwart. Chest out, nearly motionless, one slow deliberate look around, a firm salute now and then. */
+.cw.cw-ironclad:not([class*="is-"]) .cw-bob { animation: ado-stand 6s ease-in-out infinite; }
+.cw.cw-ironclad:not([class*="is-"]) .cw-head { animation: ado-survey 8s ease-in-out infinite; }
+.cw.cw-ironclad:not([class*="is-"]) .cw-armR { animation: ado-salute 8s ease-in-out infinite; }
+.cw.cw-ironclad:not([class*="is-"]) .cw-glass { animation: ado-tap 4s ease-in-out infinite; }
+.cw.cw-ironclad:not([class*="is-"]) .cw-armL { animation: none; }
+.cw.cw-ironclad:not([class*="is-"]) .cw-plume, .cw.cw-ironclad:not([class*="is-"]) .cw-whisk { animation: none; }
+.cw.cw-ironclad:not([class*="is-"]) .cw-medals { animation: cw-jingle 6s ease-in-out infinite; }
+@keyframes ado-stand { 0%, 100% { transform: translateY(0) scale(1, 1.01); } 50% { transform: translateY(1px) scale(1, 1.02); } }
+@keyframes ado-survey { 0%, 20%, 100% { transform: rotate(0); } 35%, 55% { transform: rotate(-4deg) translateX(-1px); } 70%, 85% { transform: rotate(4deg) translateX(1px); } }
+@keyframes ado-salute { 0%, 55%, 100% { transform: rotate(0); } 62%, 80% { transform: rotate(-8deg) translateY(-2px); } }
+@keyframes ado-tap { 0%, 80%, 100% { transform: translateY(0); } 88% { transform: translateY(-3px); } 94% { transform: translateY(0); } }
+
+/* Captain Redbeard: a laughing scallywag. Belly-laugh shoulders, head thrown back, beard jiggles, coin flipped with a flourish. */
+.cw.cw-redbeard:not([class*="is-"]) .cw-bob { animation: red-laugh 1.5s ease-in-out infinite; }
+.cw.cw-redbeard:not([class*="is-"]) .cw-head { animation: red-ha 3s ease-in-out infinite; }
+.cw.cw-redbeard:not([class*="is-"]) .cw-beard { animation: red-jiggle 0.35s ease-in-out infinite alternate; }
+.cw.cw-redbeard:not([class*="is-"]) .cw-armR { animation: red-flip 3s ease-in-out infinite; }
+.cw.cw-redbeard:not([class*="is-"]) .cw-armL { animation: red-slap 3s ease-in-out infinite; }
+.cw.cw-redbeard:not([class*="is-"]) .cw-coin { animation: red-coin 3s ease-in-out infinite; }
+@keyframes red-laugh { 0%, 100% { transform: translateY(0) rotate(-1deg); } 15% { transform: translateY(-2px) rotate(1deg); } 30% { transform: translateY(0) rotate(-1deg); } 45% { transform: translateY(-2px) rotate(1deg); } 60% { transform: translateY(0); } }
+@keyframes red-ha { 0%, 100% { transform: rotate(0); } 20%, 50% { transform: rotate(-7deg) translateY(1px); } 75% { transform: rotate(5deg); } }
+@keyframes red-jiggle { from { transform: rotate(-2.5deg) scaleY(1); } to { transform: rotate(2.5deg) scaleY(1.04); } }
+@keyframes red-flip { 0%, 40%, 100% { transform: rotate(0); } 50% { transform: rotate(-14deg) translateY(-4px); } 60% { transform: rotate(6deg); } }
+@keyframes red-slap { 0%, 100% { transform: rotate(0); } 25%, 45% { transform: rotate(-6deg) translateY(-2px); } }
+@keyframes red-coin { 0%, 40%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-14px) rotate(180deg); } 62% { transform: translateY(-2px) rotate(360deg); } }
+
+/* small icons stay calm so a row of five does not fidget */
+.cw-icon .cw-head, .cw-icon .cw-armR, .cw-icon .cw-armL, .cw-icon .cw-coin, .cw-icon .cw-beard { animation-duration: 7s !important; }
+
 @media (prefers-reduced-motion: reduce) {
   .cw *, .cw { animation: none !important; }
 }
