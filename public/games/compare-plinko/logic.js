@@ -133,6 +133,15 @@
     return { cat: cat, adj: adj.id, subj: [a.id, b.id], used: { adj: usedAdj.concat([adj.id]), subj: usedSubj.concat([a.id, b.id]) } };
   }
 
+  // ---------- more or less ----------
+  /** Only the long adjectives take "more", so only they get a MORE / LESS cue (random, half and half). */
+  function directionFor(adj, random) {
+    return adj.type === 'long' ? (random() < 0.5 ? 'more' : 'less') : null;
+  }
+  /** The answer key and the retry hint for a card: "more interesting" or, with a LESS cue, "less interesting". */
+  function answerFor(adj, dir) { return dir === 'less' ? adj.comparative.replace(/^more /, 'less ') : adj.comparative; }
+  function hintFor(adj, dir) { return dir === 'less' ? adj.retryHint.replace(/use more/, 'use less') : adj.retryHint; }
+
   // ---------- speakers ----------
   /** graded = { studentKey: true } from the gradebook. */
   function eligible(members, S, graded) {
@@ -165,12 +174,13 @@
     var who = any(pool, random);
     var card = dealCard(content, S.opts, S.used, random);
     if (!card) return false;
+    var dealt = content.adjectives.filter(function (a) { return a.id === card.adj; })[0];
     S.used = card.used;
     S.side = side;
     S.phase = 'speak';
     S.turn = {
       id: null, key: who.key, side: side, pool: pool.map(function (m) { return m.key; }),
-      card: { cat: card.cat, adj: card.adj, subj: card.subj },
+      card: { cat: card.cat, adj: card.adj, subj: card.subj, dir: directionFor(dealt, random) },
       first: null, final: null, retried: false, reveal: false, drop: null, ends: null,
     };
     return true;
@@ -228,6 +238,7 @@
     row.first_score = t.first;
     row.retried = t.retried;
     row.final_score = t.final;
+    row.direction = t.card.dir || '';
     return row;
   }
 
@@ -450,13 +461,14 @@
     var adj = content.adjectives.filter(function (a) { return a.id === t.card.adj; })[0];
     var text = function (id) { return content.subjects.filter(function (s) { return s.id === id; })[0].text; };
     view.student = names(t.key);
-    view.card = { subjects: t.card.subj.map(text), word: adj.word };
+    view.card = { subjects: t.card.subj.map(text), word: adj.word, dir: t.card.dir || null };
+    view.turnKey = [S.side, t.card.adj, t.card.subj.join()].join('|'); // no student key in the class view
     view.ends = t.ends;
     view.final = t.final;
     view.retried = t.retried;
     view.wheel = { names: t.pool.map(names), index: t.pool.indexOf(t.key) };
-    if (S.phase === 'retry' && !t.reveal) view.hint = adj.retryHint;
-    if (t.reveal) view.answer = adj.comparative;
+    if (S.phase === 'retry' && !t.reveal) view.hint = hintFor(adj, t.card.dir);
+    if (t.reveal) view.answer = answerFor(adj, t.card.dir);
     if (t.drop) {
       view.drop = t.drop;
       // the board shows what each slot is worth for THIS drop (level, halved, doubled)
@@ -466,7 +478,7 @@
   }
 
   var api = {
-    CATEGORIES: CATEGORIES, ROWS: ROWS, validate: validate, checkContent: checkContent, rulesFrom: rulesFrom, presetOpts: presetOpts, seeded: seeded,
+    CATEGORIES: CATEGORIES, ROWS: ROWS, validate: validate, checkContent: checkContent, rulesFrom: rulesFrom, presetOpts: presetOpts, seeded: seeded, directionFor: directionFor, answerFor: answerFor, hintFor: hintFor,
     subjectsIn: subjectsIn, adjectivesFor: adjectivesFor, categoriesFor: categoriesFor, dealCard: dealCard, eligible: eligible, nextSide: nextSide,
     fresh: fresh, spin: spin, notHere: notHere, grade: grade, skipRetry: skipRetry, reveal: reveal, levelFor: levelFor, board: board, reward: reward, pickSlot: pickSlot, pathTo: pathTo,
     halve: halve, slotValue: slotValue, effect: effect, drop: drop, next: next, undo: undo, winners: winners, placePoints: placePoints,

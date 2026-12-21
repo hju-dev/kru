@@ -19,7 +19,7 @@
 button.small { min-height: var(--tap); min-width: var(--tap); padding: 0 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); font-weight: 800; font-size: 16px; white-space: nowrap; }
 button.small:disabled { opacity: 0.35; }
 
-.stage { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25em; text-align: center; background: var(--stage); border: 3px solid var(--line); border-radius: 20px; padding: 0.25em 0.6em; }
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25em; text-align: center; background: var(--stage); border: 3px solid var(--line); border-radius: 20px; padding: 0.25em 0.6em; }
 
 .pk-big h1 { margin: 0; font: 800 2.8em/1.1 var(--display); }
 .pk-big h1 b { color: var(--gold); }
@@ -42,6 +42,19 @@ button.small:disabled { opacity: 0.35; }
 .pk-card span { font: 800 1.9em/1.1 var(--display); overflow-wrap: break-word; max-width: 100%; }
 .pk-card.adj { background: var(--gold); }
 .pk-card.adj small { color: #4a3600; }
+/* MORE / LESS: a small tag on the adjective card, and a big cue over the stage when a turn starts */
+.pk-card { position: relative; }
+.pk-dir { position: absolute; top: 0.2em; right: 0.3em; font: 800 0.8em/1.2 var(--display); padding: 0 0.5em; border-radius: 999px; color: #fff; font-style: normal; }
+.pk-dir.more { background: #1f7a4d; }
+.pk-dir.less { background: #b5520f; }
+.pk-cue { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 0.5em; border-radius: 17px; color: #fff; cursor: pointer; animation: pk-cue-in 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+.pk-cue.more { background: #1f7a4d; }
+.pk-cue.less { background: #b5520f; }
+.pk-cue i { font: 800 4.6em/1 var(--display); font-style: normal; }
+.pk-cue b { font: 800 4.6em/1 var(--display); letter-spacing: 0.04em; }
+.pk-cue small { position: absolute; bottom: 0.7em; font: 700 1.2em var(--body); opacity: 0.9; }
+@keyframes pk-cue-in { from { transform: scale(0.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pk-cue { animation: none; } }
 .pk-card.adj span { font-size: 2.2em; }
 .pk-card span.long, .pk-card.adj span.long { font-size: 1.6em; } /* "a football player" stays readable on two words a line */
 .pk-say { color: var(--muted); font-weight: 700; font-size: 1.1em; }
