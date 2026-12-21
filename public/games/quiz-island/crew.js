@@ -11,6 +11,7 @@
   var NAMES = ['Captain Redbeard', 'Skeleton Sam', 'Polly Plumes', 'Admiral Ironclad', 'Lady Cutlass'];
   var TAGS = ['Loud, proud and never wrong.', 'Rattles when he laughs.', 'Sassy, shiny and always right.', 'Stern, but secretly soft.', 'Fast blade, faster wit.'];
 
+  function swc(col, w) { return ' stroke="' + col + '" stroke-width="' + (w || 2.6) + '" stroke-linejoin="round" stroke-linecap="round"'; }
   function sw(w) { return ' stroke="' + INK + '" stroke-width="' + (w || 2.6) + '" stroke-linejoin="round" stroke-linecap="round"'; }
   /** A thick outlined line, like an arm or a sleeve. */
   function limb(x1, y1, x2, y2, w, color) {
@@ -48,7 +49,7 @@
       '<g class="cw-armR" style="transform-origin:90px 92px">' + limb(90, 92, 104, 82, 13, coat) + limb(104, 82, 99, 66, 12, coat) +
       '<path d="M101 77l-5-3" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round"/>' +
       '<circle cx="99" cy="63" r="6.4" fill="' + skin + '"' + sw(2.2) + '/>' +
-      '<g class="cw-coin"><circle cx="99" cy="49" r="8.6" fill="' + GOLD + '"' + sw(2.2) + '/><circle cx="99" cy="49" r="5.3" fill="none" stroke="#c98a00" stroke-width="1.6"/><path d="M95 45l3-2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g></g>' +
+      '<g class="cw-coin"><circle cx="99" cy="44" r="11.5" fill="' + GOLD + '"' + sw(2.6) + '/><circle cx="99" cy="44" r="7.4" fill="none" stroke="#b06f00" stroke-width="2"/><path d="M99 39v10M95.6 41.6q3.4-3 6.8 0M95.6 46.4q3.4 3 6.8 0" stroke="#b06f00" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M92 40l4-3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g></g>' +
       // head
       '<g class="cw-head" style="transform-origin:60px 82px">' +
       '<circle cx="35" cy="52" r="6" fill="' + skin + '"' + sw(2.2) + '/><circle cx="85" cy="52" r="6" fill="' + skin + '"' + sw(2.2) + '/>' +
@@ -65,14 +66,14 @@
       '<ellipse cx="60" cy="57" rx="6.4" ry="5.6" fill="#e4a075"' + sw(2.2) + '/><ellipse cx="58" cy="55" rx="2" ry="1.4" fill="#fff" opacity="0.6"/>' +
       // beard, moustache, grin
       '<g class="cw-beard" style="transform-origin:60px 64px">' +
-      '<path d="M32 54C27 80 42 100 60 105C78 100 93 80 88 54C82 64 74 68 60 68C46 68 38 64 32 54Z" fill="' + beard + '"' + sw() + '/>' +
+      '<path d="M32 54C27 80 42 100 60 105C78 100 93 80 88 54C82 64 74 68 60 68C46 68 38 64 32 54Z" fill="' + beard + '"' + swc('#7a2414', 2.6) + '/>' +
       '<path d="M40 74C42 86 48 94 54 98M80 74C78 86 72 94 66 98M60 80V100" stroke="' + hair + '" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.9"/>' +
       '<g class="fine"><circle cx="48" cy="100" r="3.4" fill="' + c + '"' + sw(1.6) + '/><circle cx="72" cy="100" r="3.4" fill="' + c + '"' + sw(1.6) + '/></g>' +
       '<g class="mo-a"><path d="M50 72Q60 82 70 72Z" fill="#5a1620"' + sw(2.2) + '/><path d="M52 73.4h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="57" y="73" width="4.4" height="4" rx="1" fill="' + GOLD + '"/></g>' +
       '<g class="mo-o"><ellipse cx="60" cy="77" rx="9" ry="8.4" fill="#5a1620"' + sw(2.2) + '/><path d="M53 72h14" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="60" cy="82" rx="5" ry="2.8" fill="#e86a7a"/></g>' +
       '<g class="mo-f"><path d="M50 78Q60 70 70 78" fill="none"' + sw(2.6) + '/></g>' +
-      '<path d="M60 67C53 59 41 61 38 69C45 67 51 70 60 69C69 70 75 67 82 69C79 61 67 59 60 67Z" fill="' + beard + '"' + sw(2.2) + '/>' +
-      '<path d="M40 69C36 66 36 62 40 61M80 69C84 66 84 62 80 61" fill="none"' + sw(2) + '/></g>' +
+      '<path d="M60 67C53 59 41 61 38 69C45 67 51 70 60 69C69 70 75 67 82 69C79 61 67 59 60 67Z" fill="' + beard + '"' + swc('#7a2414', 2.2) + '/>' +
+      '<path d="M40 69C36 66 36 62 40 61M80 69C84 66 84 62 80 61" fill="none"' + swc('#7a2414', 2) + '/></g>' +
       // tricorn hat with a skull, gold trim and a plume
       '<g class="cw-hat"><path d="M18 38C32 26 88 26 102 38C94 48 26 48 18 38Z" fill="#2f2c44"' + sw() + '/>' +
       '<path d="M30 36C32 10 88 10 90 36C78 28 42 28 30 36Z" fill="#3b3756"' + sw() + '/>' +
@@ -83,24 +84,30 @@
   }
 
   // ---------- 1 Skeleton Sam: cheeky, gold-toothed, an eyeball that pops ----------
+  /** A row of teeth for Skeleton Sam, with one gold tooth in the same row (not sticking out). */
+  function TEETH(y, h) {
+    var o2 = '<rect x="47" y="' + y + '" width="26" height="' + h + '" rx="3" fill="#fff"' + sw(1.8) + '/><rect x="57.6" y="' + (y + 1) + '" width="5.2" height="' + (h - 2) + '" rx="1.4" fill="' + GOLD + '"/>';
+    return o2 + '<path d="M52.2 ' + y + 'v' + h + 'M67.8 ' + y + 'v' + h + '" stroke="' + INK + '" stroke-width="1.3"/>';
+  }
   function sam(c) {
     var bone = '#f7f1df', boneD = '#d8cfb4', vest = '#2c2a3c';
     return wrap('cw-sam',
-      '<g class="cw-armL" style="transform-origin:30px 92px">' + limb(30, 94, 16, 104, 7, bone) + limb(16, 104, 30, 112, 6.5, bone) +
-      '<circle cx="31" cy="113" r="5" fill="' + bone + '"' + sw(2) + '/><path d="M33 110l6-3M34 114l7 0M33 117l6 3" stroke="' + INK + '" stroke-width="1.8" stroke-linecap="round"/></g>' +
       // ribs and a ragged striped vest
       '<path d="M26 122C26 98 40 86 60 86C80 86 94 98 94 122Z" fill="' + vest + '"' + sw() + '/>' +
       '<path d="M44 88L60 122M76 88L60 122" stroke="' + boneD + '" stroke-width="2" fill="none"/>' +
       '<g class="fine"><path d="M46 96h28M44 103h32M44 110h32" stroke="' + bone + '" stroke-width="4.4" stroke-linecap="round"/><path d="M46 96h28M44 103h32M44 110h32" stroke="' + INK + '" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/><path d="M60 90v30" stroke="' + bone + '" stroke-width="4" stroke-linecap="round"/></g>' +
       '<path d="M28 96L22 122M92 96L98 122" stroke="' + c + '" stroke-width="3" stroke-dasharray="4 3" fill="none"/>' +
-      // right arm waves a bone
-      '<g class="cw-armR" style="transform-origin:90px 92px">' + limb(90, 94, 104, 80, 7, bone) + limb(104, 80, 100, 64, 6.5, bone) +
-      '<g class="cw-bone" style="transform-origin:100px 60px"><path d="M96 70L104 40" stroke="' + INK + '" stroke-width="9.4" stroke-linecap="round"/><path d="M96 70L104 40" stroke="' + bone + '" stroke-width="5" stroke-linecap="round"/>' +
-      '<circle cx="102" cy="38" r="4.6" fill="' + bone + '"' + sw(2) + '/><circle cx="107" cy="41" r="4.6" fill="' + bone + '"' + sw(2) + '/><circle cx="94" cy="72" r="4.6" fill="' + bone + '"' + sw(2) + '/><circle cx="99" cy="75" r="4.6" fill="' + bone + '"' + sw(2) + '/></g>' +
-      '<circle cx="99" cy="66" r="5" fill="' + bone + '"' + sw(2) + '/></g>' +
+      // left arm: bony hand resting on the hip (drawn over the vest so you can see it)
+      '<g class="cw-armL" style="transform-origin:30px 92px">' + limb(30, 94, 14, 104, 9, bone) + limb(14, 104, 27, 113, 8.4, bone) +
+      '<circle cx="14" cy="104" r="5.4" fill="' + bone + '"' + sw(2) + '/>' +
+      '<circle cx="28" cy="114" r="6" fill="' + bone + '"' + sw(2) + '/><path d="M32 111l6 1M33 115l6 3M31 118l4 4" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/><path d="M32 111l6 1M33 115l6 3M31 118l4 4" stroke="' + bone + '" stroke-width="2.6" stroke-linecap="round"/></g>' +
+      // right arm: a big friendly wave with a bony hand
+      '<g class="cw-armR" style="transform-origin:90px 92px">' + limb(90, 94, 106, 82, 9, bone) + limb(106, 82, 102, 66, 8.4, bone) + '<circle cx="106" cy="82" r="5.4" fill="' + bone + '"' + sw(2) + '/>' +
+      '<g class="cw-bone" style="transform-origin:102px 64px"><path d="M96 56L93 44M101 54L101 40M106 55L109 43M110 60L117 52" stroke="' + INK + '" stroke-width="6.4" stroke-linecap="round"/><path d="M96 56L93 44M101 54L101 40M106 55L109 43M110 60L117 52" stroke="' + bone + '" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<circle cx="102" cy="62" r="8" fill="' + bone + '"' + sw(2.2) + '/><path d="M98 61q4 4 8 0" stroke="' + boneD + '" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></g>' +
       '<g class="cw-head" style="transform-origin:60px 84px">' +
       // skull and cracks
-      '<path d="M32 50C32 28 46 20 60 20C74 20 88 28 88 50C88 62 84 68 78 72L78 78H42L42 72C36 68 32 62 32 50Z" fill="' + bone + '"' + sw() + '/>' +
+      '<path d="M32 50C32 28 46 20 60 20C74 20 88 28 88 50C88 62 84 68 78 72Q60 80 42 72C36 68 32 62 32 50Z" fill="' + bone + '"' + sw() + '/>' +
       shine('M40 36C42 30 48 25 54 24') +
       '<g class="fine"><path d="M70 24L66 33L72 38L68 46" fill="none" stroke="' + boneD + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>' +
       // eye sockets: one with a glowing pupil, one with a big bulging eyeball
@@ -115,9 +122,9 @@
       '<g class="cw-tail" style="transform-origin:90px 36px"><circle cx="90" cy="36" r="4.6" fill="' + c + '"' + sw(2) + '/><path d="M91 38C100 40 106 46 108 56L100 52L98 60C96 52 94 44 91 38Z" fill="' + c + '"' + sw(2) + '/></g>' +
       // jaw: it rattles
       '<g class="cw-jaw" style="transform-origin:60px 72px">' +
-      '<g class="mo-a"><path d="M42 74C46 86 74 86 78 74Z" fill="' + bone + '"' + sw() + '/><path d="M48 76v6M54 77v6M60 77v6M66 77v6M72 76v6" stroke="' + INK + '" stroke-width="1.6" stroke-linecap="round"/><rect x="55" y="76" width="5.6" height="6.4" rx="1.2" fill="' + GOLD + '"/></g>' +
-      '<g class="mo-o"><path d="M44 74C46 96 74 96 76 74Z" fill="' + bone + '"' + sw() + '/><path d="M47 76C50 92 70 92 73 76Z" fill="#5a1620"/><path d="M48 77h24" stroke="' + bone + '" stroke-width="3" stroke-linecap="round"/><rect x="56" y="75" width="5.6" height="5" rx="1.2" fill="' + GOLD + '"/></g>' +
-      '<g class="mo-f"><path d="M44 80Q60 70 76 80" fill="none"' + sw() + '/></g></g>' +
+      '<g class="mo-a"><path d="M43 71C45 87 75 87 77 71Z" fill="' + bone + '"' + sw(2.4) + '/>' + TEETH(70, 11) + '</g>' +
+      '<g class="mo-o"><path d="M44 72C45 98 75 98 76 72Z" fill="' + bone + '"' + sw(2.4) + '/><path d="M47 73C49 92 71 92 73 73Z" fill="#5a1620"/>' + TEETH(70, 7) + '<ellipse cx="60" cy="86" rx="5" ry="2.6" fill="#e86a7a"/></g>' +
+      '<g class="mo-f"><path d="M43 74C45 88 75 88 77 74Z" fill="' + bone + '"' + sw(2.4) + '/>' + TEETH(71, 8) + '<path d="M50 80Q60 74 70 80" fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/></g></g>' +
       '</g>');
   }
 
@@ -149,10 +156,12 @@
       '<path d="M41 46l-5-3M42 42l-4-5M79 46l5-3M78 42l4-5" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round"/>' +
       '<path d="M40 38Q47 33 55 37M65 37Q74 31 81 35" fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round"/>' +
       cheek(40, 60, 4.4) + cheek(80, 60, 4.4) +
-      // beak
-      '<g class="mo-a"><path d="M50 58C50 72 58 80 60 80C62 80 70 72 70 58C66 56 54 56 50 58Z" fill="' + beak + '"' + sw() + '/><path d="M53 64C58 66 62 66 67 64" fill="none" stroke="#c46d12" stroke-width="1.8" stroke-linecap="round"/>' + shine('M54 60C56 59 58 59 59 60') + '<path d="M56 67q4 4 8 0" fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"/></g>' +
-      '<g class="mo-o"><path d="M50 56C50 64 54 68 60 68C66 68 70 64 70 56C66 54 54 54 50 56Z" fill="' + beak + '"' + sw() + '/><path d="M52 70C54 84 66 84 68 70Z" fill="#ffb957"' + sw() + '/><path d="M54 70C56 76 64 76 66 70Z" fill="#e86a7a"/></g>' +
-      '<g class="mo-f"><path d="M50 58C50 70 58 76 60 76C62 76 70 70 70 58C66 56 54 56 50 58Z" fill="' + beak + '"' + sw() + '/><path d="M54 72q6-4 12 0" fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/></g>' +
+      // beak: a curved parrot beak in side profile (hooked upper beak, a separate lower beak that opens)
+      '<path d="M54 60C68 55 84 62 81 75C80 81 74 83 71 79C72 72 66 67 54 67Z" fill="' + beak + '"' + sw() + '/>' +
+      '<path d="M58 59C66 57 74 59 78 64" fill="none" stroke="#ffd28a" stroke-width="2.2" stroke-linecap="round"/><circle cx="67" cy="62" r="1.6" fill="' + INK + '"/>' +
+      '<g class="mo-a"><path d="M55 68C64 69 70 72 69 77C65 78 59 75 55 68Z" fill="#e8801a"' + sw(1.9) + '/></g>' +
+      '<g class="mo-o"><path d="M55 70C62 76 66 82 64 88C59 89 54 80 55 70Z" fill="#e8801a"' + sw(1.9) + '/><path d="M57 71C60 77 62 82 62 85" fill="none" stroke="#e86a7a" stroke-width="3" stroke-linecap="round"/></g>' +
+      '<g class="mo-f"><path d="M55 69C63 71 69 74 68 79C64 80 58 77 55 69Z" fill="#e8801a"' + sw(1.9) + '/></g>' +
       // a tiny tricorn with a flower
       '<g class="cw-hat" style="transform-origin:60px 30px"><path d="M34 28C42 20 78 20 86 28C80 34 40 34 34 28Z" fill="#6b3b86"' + sw() + '/><path d="M42 26C44 10 76 10 78 26C70 21 50 21 42 26Z" fill="#7d4a9c"' + sw() + '/><path d="M35 29C44 24 76 24 85 29" fill="none" stroke="' + GOLD + '" stroke-width="2.6" stroke-linecap="round"/>' +
       '<g class="fine"><circle cx="72" cy="18" r="3.6" fill="#ff8fc7"' + sw(1.6) + '/><circle cx="76" cy="21" r="3.6" fill="#ff8fc7"' + sw(1.6) + '/><circle cx="72" cy="24" r="3.6" fill="#ff8fc7"' + sw(1.6) + '/><circle cx="68" cy="21" r="3.6" fill="#ff8fc7"' + sw(1.6) + '/><circle cx="72" cy="21" r="2.6" fill="#ffe27a"' + sw(1.4) + '/></g></g>' +
@@ -171,10 +180,12 @@
       // medals
       '<g class="cw-medals" style="transform-origin:38px 94px"><path d="M34 90L32 98M42 90L44 98" stroke="#d2323c" stroke-width="3" fill="none"/><circle cx="32" cy="102" r="5" fill="' + GOLD + '"' + sw(1.8) + '/><circle cx="44" cy="102" r="5" fill="#cfd8e4"' + sw(1.8) + '/><path d="M32 99l1.4 2.6 2.8.4-2 2 .5 2.8-2.7-1.4-2.5 1.4.5-2.8-2-2 2.8-.4z" fill="#fff" opacity="0.8"/>' +
       '<path d="M82 90V100" stroke="#2fa05a" stroke-width="3"/><circle cx="82" cy="105" r="5.4" fill="' + GOLD + '"' + sw(1.8) + '/><path d="M80 104l2 2 3-3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g>' +
-      // left arm: the spyglass under the arm
-      '<g class="cw-armL" style="transform-origin:30px 94px">' + limb(30, 94, 16, 104, 13, coat) + limb(16, 104, 30, 114, 12, coat) +
-      '<g class="cw-glass"><path d="M16 114L42 98" stroke="' + INK + '" stroke-width="10.4" stroke-linecap="round"/><path d="M16 114L42 98" stroke="#b8793a" stroke-width="6" stroke-linecap="round"/><path d="M30 106L40 100" stroke="' + GOLD + '" stroke-width="7" stroke-linecap="round"/><path d="M30 106L40 100" stroke="' + INK + '" stroke-width="1.2" stroke-dasharray="1 3"/><circle cx="43" cy="97.5" r="4.4" fill="#cfeeff"' + sw(1.8) + '/></g>' +
-      '<circle cx="28" cy="113" r="5.6" fill="' + skin + '"' + sw(2) + '/></g>' +
+      // left arm: holds a brass spyglass upright at his side like a cane
+      '<g class="cw-glass"><path d="M13 120V96" stroke="' + INK + '" stroke-width="11" stroke-linecap="round"/><path d="M13 120V96" stroke="#b8793a" stroke-width="6.6" stroke-linecap="round"/>' +
+      '<path d="M13 98V84" stroke="' + INK + '" stroke-width="9" stroke-linecap="round"/><path d="M13 98V84" stroke="' + GOLD + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M13 86V77" stroke="' + INK + '" stroke-width="7.6" stroke-linecap="round"/><path d="M13 86V77" stroke="#e7b94a" stroke-width="3.8" stroke-linecap="round"/><ellipse cx="13" cy="76" rx="4.4" ry="2.6" fill="#cfeeff"' + sw(1.6) + '/></g>' +
+      '<g class="cw-armL" style="transform-origin:30px 94px">' + limb(30, 94, 20, 105, 13, coat) + limb(20, 105, 14, 108, 12, coat) + '<path d="M26 98l-6 6" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<circle cx="13" cy="107" r="6" fill="' + skin + '"' + sw(2) + '/><path d="M8 105h10M8 109h10" stroke="' + INK + '" stroke-width="1.2" opacity="0.5"/></g>' +
       // right arm: a salute
       '<g class="cw-armR" style="transform-origin:90px 94px">' + limb(90, 94, 102, 82, 13, coat) + limb(102, 82, 88, 66, 12, coat) +
       '<path d="M100 85l-6-6" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round"/><path d="M88 64h0" /><rect x="80" y="58" width="12" height="9" rx="4" fill="' + skin + '"' + sw(2) + '/></g>' +
@@ -218,11 +229,11 @@
       '<g class="fine"><circle cx="44" cy="98" r="2" fill="' + c + '"' + sw(1.2) + '/><circle cx="76" cy="98" r="2" fill="' + c + '"' + sw(1.2) + '/></g>' +
       // left hand on hip
       '<g class="cw-armL" style="transform-origin:28px 92px">' + limb(28, 92, 14, 102, 13, coat) + limb(14, 102, 28, 112, 12, coat) + '<circle cx="28" cy="112" r="5.8" fill="' + skin + '"' + sw(2) + '/><path d="M16 99l8 8" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round"/></g>' +
-      // right arm: rapier up
-      '<g class="cw-armR" style="transform-origin:92px 92px">' + limb(92, 92, 106, 82, 13, coat) + limb(106, 82, 100, 68, 12, coat) + '<path d="M103 78l-6-2" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round"/>' +
-      '<g class="cw-blade" style="transform-origin:100px 64px"><path d="M100 64L100 6" stroke="' + INK + '" stroke-width="7.4" stroke-linecap="round"/><path d="M100 64L100 6" stroke="#e7eef6" stroke-width="3.6" stroke-linecap="round"/><path d="M99 56L99 12" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>' +
-      '<path d="M90 62Q100 70 110 62" fill="none" stroke="' + INK + '" stroke-width="7" stroke-linecap="round"/><path d="M90 62Q100 70 110 62" fill="none" stroke="' + GOLD + '" stroke-width="3.2" stroke-linecap="round"/><path d="M99 3.4l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fff" class="cw-glint"/></g>' +
-      '<circle cx="100" cy="66" r="5.8" fill="' + skin + '"' + sw(2) + '/></g>' +
+      // right arm: rapier raised, held well out to the side (clear of her head)
+      '<g class="cw-armR" style="transform-origin:92px 92px">' + limb(92, 92, 108, 88, 13, coat) + limb(108, 88, 108, 74, 12, coat) + '<path d="M104 91l6-1" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<g transform="rotate(16 108 72)"><g class="cw-blade" style="transform-origin:108px 70px"><path d="M108 68L108 14" stroke="' + INK + '" stroke-width="7.4" stroke-linecap="round"/><path d="M108 68L108 14" stroke="#e7eef6" stroke-width="3.6" stroke-linecap="round"/><path d="M107 60L107 20" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<path d="M98 66Q108 74 118 66" fill="none" stroke="' + INK + '" stroke-width="7" stroke-linecap="round"/><path d="M98 66Q108 74 118 66" fill="none" stroke="' + GOLD + '" stroke-width="3.2" stroke-linecap="round"/><path d="M107 11l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fff" class="cw-glint"/></g></g>' +
+      '<circle cx="108" cy="72" r="5.8" fill="' + skin + '"' + sw(2) + '/></g>' +
       '<g class="cw-head" style="transform-origin:60px 84px">' +
       // hair and bandana
       '<path d="M32 50C28 28 44 18 60 18C76 18 92 28 88 50C86 40 76 34 60 34C44 34 34 40 32 50Z" fill="' + hairc + '"' + sw() + '/>' +
@@ -238,10 +249,9 @@
       '<path d="M40 43Q48 38 56 42" fill="none" stroke="' + INK + '" stroke-width="2.8" stroke-linecap="round"/><path d="M64 41Q72 33 82 38" fill="none" stroke="' + INK + '" stroke-width="2.8" stroke-linecap="round"/>' +
       '<g class="fine"><path d="M77 32l-5 12M74 36l-4-1M72 41l-4-1" fill="none" stroke="#a85a3a" stroke-width="1.8" stroke-linecap="round"/></g>' +
       '<path d="M59 58Q62 62 58 64" fill="none" stroke="#9a6038" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<g class="mo-a"><path d="M50 70Q60 76 72 68" fill="none"' + sw(2.6) + '/><path d="M72 68l3-3" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/></g>' +
-      '<g class="mo-o"><ellipse cx="60" cy="71" rx="8.4" ry="7.4" fill="#5a1620"' + sw(2.2) + '/><path d="M53 67h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="60" cy="75" rx="4.6" ry="2.4" fill="#e86a7a"/></g>' +
+      '<g class="mo-a"><path d="M50 70Q60 77 71 69" fill="none"' + sw(2.6) + '/></g>' +
+      '<g class="mo-o"><path d="M51 68Q60 66 69 68Q70 81 60 81Q50 81 51 68Z" fill="#5a1620"' + sw(2.2) + '/><path d="M52.4 68.6Q60 66.8 67.6 68.6L66.8 72.4Q60 70.8 53.2 72.4Z" fill="#fff"/><ellipse cx="60" cy="78" rx="4.6" ry="2.4" fill="#e86a7a"/></g>' +
       '<g class="mo-f"><path d="M50 74Q60 66 70 74" fill="none"' + sw(2.6) + '/></g>' +
-      '<path d="M54 71Q60 73 66 71" fill="none" stroke="#e0556a" stroke-width="2.4" stroke-linecap="round" opacity="0"/>' +
       // bandana in the team colour, with a knot, tails and a feather
       '<path d="M30 40C32 14 88 14 90 40C76 30 44 30 30 40Z" fill="' + c + '"' + sw() + '/>' +
       '<path d="M32 38C46 30 74 30 88 38" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" opacity="0.8"/>' +

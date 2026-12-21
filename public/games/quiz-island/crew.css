@@ -51,7 +51,7 @@
 @keyframes cw-sway { 50% { transform: rotate(3deg); } }
 @keyframes cw-flutter { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
 @keyframes cw-beard { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.6deg) scaleY(1.02); } }
-@keyframes cw-toss { 0%, 100% { transform: translateY(0) rotateY(0); } 40% { transform: translateY(-5px) rotateY(180deg); } 70% { transform: translateY(0) rotateY(360deg); } }
+@keyframes cw-toss { 0%, 100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-4px) rotate(-8deg); } 75% { transform: translateY(0) rotate(6deg); } }
 @keyframes cw-wave { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(14deg); } }
 @keyframes cw-rattle { 0%, 82%, 100% { transform: rotate(0); } 85% { transform: rotate(5deg); } 88% { transform: rotate(-4deg); } 91% { transform: rotate(5deg); } 94% { transform: rotate(-3deg); } }
 @keyframes cw-pop { 0%, 70%, 100% { transform: scale(1); } 74% { transform: scale(1.45) translateX(2px); } 82% { transform: scale(1.1); } 86% { transform: scale(1.35) translateX(2px); } 92% { transform: scale(1); } }
