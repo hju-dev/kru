@@ -120,6 +120,7 @@ describe('each title screen has its own scene', () => {
 
       const win: Record<string, unknown> = {}
       const context = { window: win, document: { documentElement: { style: { setProperty() {} } } }, navigator: {}, Math, encodeURIComponent }
+      if (g.slug === 'quiz-island') vm.runInNewContext(read(`${dir}/world.js`), context)
       if (g.art) vm.runInNewContext(read(`${dir}/${g.art}`), context)
       if (g.slug === 'christmas-race-board') vm.runInNewContext(read(`${dir}/xmas-art.js`), context)
       if (g.slug === 'quiz-island') vm.runInNewContext(read(`${dir}/crew.js`), context)
