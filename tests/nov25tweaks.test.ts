@@ -72,7 +72,9 @@ describe('Quiz Island (Nov 25 tweaks)', () => {
   it('"Land ho!" is one of 8 sayings, each with its own island picture', () => {
     expect(js.match(/\{ t: '[A-Z !]+', s: '/g)?.length).toBe(8)
     expect(js).toContain('ART.isleV(is.v, col)')
-    expect((art.match(/^ {4}function \(c\) \{ return svg\(waves/gm) ?? []).length).toBeGreaterThanOrEqual(8)
+    // Dec 21: the eight pictures are drawn in world.js (one prop each) and art.js asks for them
+    expect((read('public/games/quiz-island/world.js').match(/^ {4}function \(n\) \{ return /gm) ?? []).length).toBeGreaterThanOrEqual(8)
+    expect(art).toContain("window.QIWorld.pop('isle'")
   })
 })
 

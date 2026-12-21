@@ -24,16 +24,7 @@
   function base() { return '<g transform="translate(60 92) scale(1.3)"><ellipse cx="0" cy="0" rx="36" ry="12" fill="#f0d58c"/><ellipse cx="0" cy="-3" rx="30" ry="8" fill="#ffe7a3"/></g>'; }
   function flagAt(x, y, c) { return '<path d="M' + x + ' ' + y + 'v-34" stroke="#3a2a1a" stroke-width="3"/><path d="M' + (x + 1) + ' ' + (y - 34) + 'l20 7-20 7z" fill="' + c + '" stroke="#111" stroke-width="1.5"/>'; }
   /** Eight different island pictures for the "claim an island" pop-up (Henry, Nov 25: not just the palm tree). */
-  var ISLES = [
-    function (c) { return svg(waves + isle(60, 92, 1.3, c) + sun); },
-    function (c) { return svg(waves + base() + '<rect x="40" y="62" width="30" height="24" fill="#b9814a" stroke="#6b4421" stroke-width="2.5"/><path d="M34 64l21-24 21 24z" fill="#d9a441" stroke="#7a5518" stroke-width="2.5"/><rect x="50" y="72" width="9" height="14" fill="#4d2a0d"/>' + flagAt(88, 88, c) + sun); },
-    function (c) { return svg(waves + base() + '<path d="M50 90l6-52h12l6 52z" fill="#fff" stroke="#333" stroke-width="2.5"/><path d="M53 72h20l-1.5 10H54.5zM56 54h14l-1.4 10H57.4z" fill="#d7263d"/><rect x="52" y="30" width="22" height="9" fill="#333"/><path d="M54 30l9-14 9 14z" fill="#d7263d"/><path d="M76 34l30-8v18z" fill="#ffe27a" fill-opacity=".75"/>' + flagAt(90, 90, c)); },
-    function (c) { return svg(waves + base() + '<path d="M26 90l20-34 20 34z" fill="' + c + '" stroke="#111" stroke-width="2.5"/><path d="M46 56v34" stroke="#111" stroke-width="2"/><path d="M42 90l4-14 4 14z" fill="#222"/><g transform="translate(86 86)"><path d="M-9 4l18-4M-9 0l18 4" stroke="#6b4421" stroke-width="4" stroke-linecap="round"/><path d="M0-2c-8-6-4-14 0-22 2 7 10 9 6 22z" fill="#ff8a1f"/><path d="M0-2c-4-3-2-8 0-13 2 3 5 5 3 13z" fill="#ffd34d"/></g>' + sun); },
-    function (c) { return svg(waves + base() + '<path d="M40 66l30 22M70 66L40 88" stroke="#d7263d" stroke-width="8" stroke-linecap="round"/><g transform="rotate(30 92 60)"><rect x="90" y="28" width="5" height="40" rx="2" fill="#8a5a2b"/><path d="M84 64h17l-3 14c-1 4-10 4-11 0z" fill="#b8c4cc" stroke="#55626b" stroke-width="2"/></g>' + flagAt(30, 86, c)); },
-    function (c) { return svg(waves + '<path d="M26 98c2-24 20-32 34-32s32 8 34 32z" fill="#8f97a6" stroke="#3b4150" stroke-width="3"/><ellipse cx="60" cy="50" rx="12" ry="17" fill="#d7263d"/><circle cx="60" cy="32" r="10" fill="#d7263d"/><path d="M66 32l12 4-10 5z" fill="#ffc94a"/><circle cx="62" cy="30" r="2.5" fill="#fff"/><path d="M52 46c-12 8-10 22-6 26 4-8 8-18 6-26z" fill="#2c7be5"/><path d="M60 66c-2 12 0 20 6 26 2-10 0-20-6-26z" fill="#2fbf71"/>' + flagAt(88, 92, c)); },
-    function (c) { return svg(waves + base() + '<path d="M28 54a32 28 0 0 1 64 0z" fill="' + c + '" stroke="#111" stroke-width="2.5"/><path d="M60 26v62" stroke="#5a3a1a" stroke-width="4"/><path d="M42 54a18 14 0 0 1 18-14" fill="#fff" fill-opacity=".5"/><path d="M68 88l8-18h16l-4 18z" fill="#4cc9f0" stroke="#0a5f80" stroke-width="2"/>' + sun); },
-    function (c) { return svg(waves + base() + '<rect x="36" y="62" width="48" height="26" fill="#e6c27a" stroke="#a87c33" stroke-width="2.5"/><path d="M36 62v-8h9v8M51 62v-8h9v8M66 62v-8h9v8M75 62v-8h9v8" fill="#e6c27a" stroke="#a87c33" stroke-width="2.5"/><path d="M52 88V76a8 8 0 0 1 16 0v12z" fill="#a87c33"/><path d="M60 54v-20" stroke="#3a2a1a" stroke-width="3"/><path d="M61 34l16 5-16 5z" fill="' + c + '" stroke="#111" stroke-width="1.5"/>'); },
-  ];
+  var ISLES = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return function (c) { return window.QIWorld.pop('isle', { c: i, color: c }); }; });
   var A = {
     island: function (c) { return svg(waves + isle(60, 92, 1.3, c) + '<circle cx="96" cy="22" r="10" fill="#ffd34d"/>'); },
     correct: function () {
@@ -60,12 +51,7 @@
         '<g transform="rotate(-30 80 50)"><rect x="77" y="14" width="6" height="56" rx="3" fill="#8a5a2b"/><path d="M70 66h20l-4 22c-1 6-11 6-12 0z" fill="#b8c4cc" stroke="#55626b" stroke-width="2"/><rect x="70" y="10" width="20" height="6" rx="3" fill="#8a5a2b"/></g>' +
         '<path d="M28 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff4b0"/><path d="M96 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff4b0"/>');
     },
-    chest: function () {
-      return svg('<path d="M22 58h76v40H22z" fill="#8a4f1f" stroke="#4d2a0d" stroke-width="3"/><path d="M22 58c0-22 76-22 76 0" fill="#a8622a" stroke="#4d2a0d" stroke-width="3" transform="rotate(-18 22 58)"/>' +
-        '<ellipse cx="60" cy="58" rx="36" ry="9" fill="#ffc94a"/>' + coins(40, 50) + coins(62, 46) +
-        '<path d="M22 72h76" stroke="#ffc94a" stroke-width="5"/><rect x="54" y="66" width="12" height="14" rx="2" fill="#ffd970" stroke="#4d2a0d" stroke-width="2"/>' +
-        '<path d="M30 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff4b0"/><path d="M92 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff4b0"/>');
-    },
+    chest: function () { return window.QIWorld.pop('chest'); },
     coin: function () {
       return svg('<circle cx="60" cy="64" r="46" fill="#b07a00"/><circle cx="60" cy="58" r="46" fill="#ffc94a" stroke="#b07a00" stroke-width="4"/>' +
         '<circle cx="60" cy="58" r="33" fill="none" stroke="#e0a800" stroke-width="5"/><path d="M48 44h24l-6 28H54z" fill="#e0a800"/>' +
@@ -80,9 +66,7 @@
         '<path d="M22 44c14-6 24-22 38-22s24 16 38 22c-12 6-26 6-38 6s-26 0-38-6z" fill="#1c1c22" stroke="#ffc94a" stroke-width="2.5"/>' +
         '<circle cx="60" cy="34" r="5" fill="#f4efe2"/><path d="M54 30l12 8M66 30l-12 8" stroke="#f4efe2" stroke-width="2"/>');
     },
-    beard: function () {
-      return svg(coins(22, 98) + coins(78, 100) + A.pirate().replace(W, '<g transform="translate(10 0) scale(0.84)">').replace('</svg>', '</g>'));
-    },
+    beard: function () { return window.QIWorld.pop('chest'); },
     gem: function () {
       return svg('<path d="M30 46l14-18h32l14 18-30 50z" fill="#4cc9f0" stroke="#0a5f80" stroke-width="3"/><path d="M30 46h60M44 28l16 18 16-18M60 46v50M44 46l16 50 16-50" stroke="#0a5f80" stroke-width="2" fill="none"/>' +
         '<path d="M48 32l-6 12" stroke="#d9f6ff" stroke-width="4" stroke-linecap="round"/><path d="M98 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path d="M20 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>');
@@ -92,12 +76,7 @@
         '<path d="M50 96V74a10 10 0 0 1 20 0v22z" fill="#3b2a1a"/><rect x="36" y="58" width="8" height="10" fill="#3b4150"/><rect x="76" y="58" width="8" height="10" fill="#3b4150"/>' +
         '<path d="M60 44V18" stroke="#3b4150" stroke-width="3"/><path d="M61 18l22 7-22 7z" fill="' + (c || '#ffc94a') + '" stroke="#111" stroke-width="1.5"/>');
     },
-    volcano: function () {
-      return svg('<path d="M10 104l34-56h32l34 56z" fill="#6b4a3a" stroke="#3a241a" stroke-width="3"/><path d="M44 48h32l-6 10-8-4-6 8-6-6-6 4z" fill="#ff5a1f"/>' +
-        '<path d="M52 56c-2 14-10 22-12 34M66 56c4 12 10 20 14 30" stroke="#ff8a1f" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-        '<circle cx="50" cy="30" r="10" fill="#9a8f8a"/><circle cx="66" cy="22" r="13" fill="#b5aba6"/><circle cx="82" cy="30" r="9" fill="#9a8f8a"/>' +
-        '<circle cx="36" cy="40" r="4" fill="#ffb03a"/><circle cx="88" cy="44" r="3" fill="#ffb03a"/>');
-    },
+    volcano: function () { return window.QIWorld.pop('volcano'); },
     pirates: function () {
       return svg(waves + '<path d="M18 80h84l-12 18H30z" fill="#6b3d1a" stroke="#2c1608" stroke-width="3"/><path d="M60 80V16" stroke="#2c1608" stroke-width="4"/>' +
         '<path d="M60 20c-18 4-28 16-30 52h30z" fill="#1c1c22"/><path d="M62 24c14 6 22 18 22 48H62z" fill="#26262e"/>' +
@@ -105,30 +84,11 @@
         '<path d="M38 56l16-6M38 50l16 6" stroke="#f4efe2" stroke-width="3"/><path d="M60 16l16 5-16 5z" fill="#d7263d"/>');
     },
     /** The Kraken: a red sea monster (Henry, Nov 23) */
-    kraken: function () {
-      return svg('<g stroke="#b3122a" stroke-width="10" fill="none" stroke-linecap="round"><path d="M30 70C14 78 10 94 22 104"/><path d="M44 78C36 92 38 104 50 108"/><path d="M76 78C84 92 82 104 70 108"/><path d="M90 70C106 78 110 94 98 104"/></g>' +
-        '<g fill="#ff9aa8"><circle cx="19" cy="90" r="2.4"/><circle cx="24" cy="100" r="2.4"/><circle cx="42" cy="94" r="2.4"/><circle cx="48" cy="104" r="2.4"/><circle cx="78" cy="94" r="2.4"/><circle cx="72" cy="104" r="2.4"/><circle cx="101" cy="90" r="2.4"/><circle cx="96" cy="100" r="2.4"/></g>' +
-        '<path d="M60 8C34 8 24 34 28 56c3 14 14 22 32 22s29-8 32-22C96 34 86 8 60 8z" fill="#e63946" stroke="#8f1525" stroke-width="3"/>' +
-        '<path d="M60 12c-6 12-6 26 0 38M46 16c-6 10-6 22-2 32M74 16c6 10 6 22 2 32" stroke="#b3122a" stroke-width="3" fill="none" opacity="0.6"/>' +
-        '<circle cx="46" cy="58" r="10" fill="#fff"/><circle cx="74" cy="58" r="10" fill="#fff"/><circle cx="48" cy="60" r="5" fill="#111"/><circle cx="72" cy="60" r="5" fill="#111"/>' +
-        '<path d="M34 46l22 8M86 46l-22 8" stroke="#5a0a15" stroke-width="5" stroke-linecap="round"/>' +
-        '<path d="M48 72c8 6 16 6 24 0" stroke="#5a0a15" stroke-width="3" fill="#7a0f20"/><path d="M52 73l3 6 3-6M62 73l3 6 3-6" fill="#fff"/>');
-    },
+    kraken: function () { return window.QIWorld.pop('kraken'); },
     /** Hurricane: a big spinning storm with a lightning bolt */
-    hurricane: function () {
-      return svg('<circle cx="60" cy="60" r="50" fill="#5f7ea8"/><path d="M60 14a46 46 0 0 1 46 46" stroke="#e8f1fb" stroke-width="9" fill="none" stroke-linecap="round"/>' +
-        '<path d="M106 60a46 46 0 0 1-46 46" stroke="#cfe0f2" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.85"/><path d="M60 106A46 46 0 0 1 14 60" stroke="#e8f1fb" stroke-width="9" fill="none" stroke-linecap="round"/>' +
-        '<path d="M14 60A46 46 0 0 1 60 14" stroke="#cfe0f2" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.85"/>' +
-        '<path d="M60 26a34 34 0 0 1 34 34M60 94a34 34 0 0 1-34-34" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>' +
-        '<circle cx="60" cy="60" r="12" fill="#2b3d5c"/><path d="M66 34L48 64h12l-6 24 22-34H62z" fill="#ffd34d" stroke="#c98a00" stroke-width="2.5" stroke-linejoin="round"/>');
-    },
+    hurricane: function () { return window.QIWorld.pop('hurricane'); },
     /** Tsunami: a huge curling wave over a little island */
-    tsunami: function () {
-      return svg('<path d="M4 110V70C4 40 30 14 62 14c22 0 40 14 44 34-8-8-18-10-26-6 14 6 20 18 20 30v38z" fill="#2d8fd5" stroke="#145a94" stroke-width="3"/>' +
-        '<path d="M62 14c22 0 40 14 44 34-8-8-18-10-26-6-4-14-10-22-18-28z" fill="#8fd6ff"/><path d="M14 84c12-6 24-6 36 0s24 6 36 0 20-4 28 0" stroke="#bfe9ff" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-        '<circle cx="84" cy="42" r="3" fill="#fff"/><circle cx="94" cy="54" r="2.4" fill="#fff"/><circle cx="74" cy="34" r="2" fill="#fff"/>' +
-        '<ellipse cx="34" cy="104" rx="26" ry="8" fill="#f0d58c"/><path d="M34 100v-16" stroke="#8a5a2b" stroke-width="3"/><path d="M34 84c-8-2-14 0-18 5 8-2 12-2 18-5zM34 84c6-4 12-4 18-2-6 0-12 1-18 2z" fill="#2fbf71"/>');
-    },
+    tsunami: function () { return window.QIWorld.pop('tsunami'); },
     incorrect: function () {
       return svg('<circle cx="60" cy="56" r="44" fill="#e63946" stroke="#8f1525" stroke-width="5"/><path d="M40 36l40 40M80 36L40 76" stroke="#fff" stroke-width="12" stroke-linecap="round"/>' +
         '<path d="M10 106c10-6 18-6 28 0s18 6 28 0 18-6 28 0 18 6 28 0" stroke="#7fd3ff" stroke-width="4" fill="none"/>');

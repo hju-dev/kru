@@ -285,21 +285,23 @@
   }
 
   // ---------- drawing ----------
-  var HIDDEN_ICON = { volcano: '🌋', pirate: '☠', chest: '<span class="pic">' + ART.chest() + '</span>', seaMonster: '<span class="pic">' + ART.kraken() + '</span>', hurricane: '🌀', tsunami: '🌊', beard: '<span class="pic">' + ART.pirate() + '</span>', kidd: '<span class="pic">' + ART.pirate() + '</span>', raid: '🏴‍☠️' };
-  var NATURE = { volcano: '🌋', hurricane: '🌀', tsunami: '🌊' };
+  /** Dec 21: the drawn map tiles (world.js). The secret islands are drawn pictures too, not emoji. */
+  var HIDDEN_ICON = { volcano: 'volcano', pirate: 'pirate', chest: 'chest', seaMonster: 'kraken', hurricane: 'hurricane', tsunami: 'tsunami', beard: 'beard', kidd: 'kidd', raid: 'raid' };
+  var NATURE = { volcano: 'volcano', hurricane: 'hurricane', tsunami: 'tsunami' };
   function renderMap() {
     var cl = S.claim, step = cl && cl.steps[0], can = step ? stepCells(cl.id, step) : [], leaders = empireLeaders();
     $('map').className = 'map' + (step ? ' aim ' + step.m : '') + (S.reveal ? ' reveal' : '');
-    $('map').innerHTML = range(CELLS).map(function (c) {
+    $('sea').innerHTML = $('sea').innerHTML || window.QIWorld.sea();
+    $('grid').innerHTML = range(CELLS).map(function (c) {
       var o = S.map.own[c], pir = has(S.map.pirated, c), ash = has(S.map.ash, c), mon = has(S.map.monster, c);
       var tr = has(S.map.treasure, c);
       var hid = null;
       if (S.reveal && !o && !blocked(c)) Object.keys(HIDDEN_ICON).forEach(function (k) { if (has(S.map[k], c)) hid = k; });
       var cls = 'isle' + (o ? ' owned' : '') + (pir || ash || mon ? ' ash' : '') + (tr && !o ? ' treasure' : '') +
         (can.indexOf(c) >= 0 ? ' can' : '') + (o && leaders.indexOf(o) >= 0 ? ' empire' : '') + (hid ? ' hidden-reveal' : '');
-      var label = pir ? '☠' : ash ? NATURE[(S.map.nature || {})[c]] || '🌋' : mon ? '<span class="pic">' + ART.kraken() + '</span>' :
-        o ? '<span class="n">' + (players.indexOf(team(o)) + 1) + '</span><span class="w">' + S.map.worth[c] + '</span>' + (locked(c) ? '<span class="tag">🔒</span>' : '') :
-        tr ? '💎' : hid ? HIDDEN_ICON[hid] : '';
+      var kind = mon ? 'kraken' : pir ? 'pirate' : ash ? NATURE[(S.map.nature || {})[c]] || 'volcano' : o ? 'owned' : tr ? 'treasure' : hid ? HIDDEN_ICON[hid] : 'plain';
+      var label = window.QIWorld.tile(kind, { c: c }) +
+        (o ? '<span class="n">' + (players.indexOf(team(o)) + 1) + '</span><span class="w">' + S.map.worth[c] + '</span>' + (locked(c) ? '<span class="tag">🔒</span>' : '') : '');
       var name = o ? ', ' + esc(tname(o)) + ', ' + S.map.worth[c] + ' gold' : pir ? ', pirates' : ash ? ', ' + ((S.map.nature || {})[c] || 'volcano') : mon ? ', kraken' : tr ? ', treasure' : ', empty';
       return '<button class="' + cls + '" data-c="' + c + '"' + (o ? ' style="--c:' + color(o) + '"' : '') + ' aria-label="Island ' + (c + 1) + name + '">' + label + '</button>';
     }).join('');

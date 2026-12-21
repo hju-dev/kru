@@ -1,0 +1,105 @@
+/* Quiz Island world (Dec 21): drawn islands on an animated sea. The art is in world.js. Transforms and opacity only. */
+.map { position: relative; display: block; }
+.map > .grid {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+}
+.sea { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; z-index: 0; pointer-events: none; }
+.sea-w {
+  position: absolute; left: 0; right: 0; height: 26px; opacity: 0.32;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='26'%3E%3Cpath d='M0 13q10-10 20 0t20 0 20 0 20 0' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x;
+  animation: sea-drift 9s linear infinite;
+}
+.sea-w.a { top: 18%; }
+.sea-w.b { top: 58%; animation-direction: reverse; animation-duration: 12s; opacity: 0.22; }
+@keyframes sea-drift { to { background-position-x: 80px; } }
+.boat { position: absolute; width: 46px; height: 44px; left: -60px; }
+.boat svg, .gull svg, .dolph svg { display: block; width: 100%; height: auto; overflow: visible; }
+.boat.b1 { top: 8%; animation: boat-ltr 44s linear infinite; }
+.boat.b2 { top: 44%; width: 38px; animation: boat-rtl 58s linear -22s infinite; }
+.boat.b3 { top: 76%; width: 42px; animation: boat-ltr 70s linear -34s infinite; }
+@keyframes boat-ltr { from { left: -60px; } to { left: 100%; } }
+@keyframes boat-rtl { from { left: 100%; transform: scaleX(-1); } to { left: -60px; transform: scaleX(-1); } }
+.bt-rock { transform-box: fill-box; transform-origin: 50% 100%; animation: bt-rock 3.2s ease-in-out infinite alternate; }
+@keyframes bt-rock { from { transform: rotate(-4deg) translateY(0); } to { transform: rotate(4deg) translateY(-1.5px); } }
+.gull { position: absolute; width: 26px; left: -40px; }
+.gull.g1 { top: 4%; animation: gull-fly 26s linear infinite; }
+.gull.g2 { top: 34%; width: 20px; animation: gull-fly 34s linear -14s infinite; }
+@keyframes gull-fly { from { left: -40px; transform: translateY(0); } 50% { transform: translateY(8px); } to { left: 100%; transform: translateY(0); } }
+.gl-wing { transform-box: fill-box; transform-origin: 50% 100%; animation: gl-flap 0.55s ease-in-out infinite alternate; }
+@keyframes gl-flap { to { transform: scaleY(0.45); } }
+.dolph { position: absolute; width: 40px; left: 38%; bottom: 14%; opacity: 0; animation: dolph-jump 17s ease-in-out infinite; }
+@keyframes dolph-jump {
+  0%, 88% { opacity: 0; transform: translate(0, 18px) rotate(-50deg); }
+  90% { opacity: 1; transform: translate(10px, 4px) rotate(-35deg); }
+  94% { opacity: 1; transform: translate(34px, -16px) rotate(5deg); }
+  98% { opacity: 1; transform: translate(60px, 6px) rotate(45deg); }
+  100% { opacity: 0; transform: translate(66px, 20px) rotate(60deg); }
+}
+
+/* the tiles: the drawing is the island, the button is only its hit area */
+.isle { background: none !important; box-shadow: none !important; border-radius: 0; outline: none !important; overflow: visible; z-index: 0; }
+.isle .il { position: absolute; left: 0; bottom: -6px; width: 100%; height: calc(100% + 22px); overflow: visible; pointer-events: none; filter: drop-shadow(0 3px 0 rgb(8 60 100 / 0.35)); }
+.isle.owned { z-index: 1; }
+.isle .n {
+  position: absolute; left: 22%; bottom: 20%; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--c); border: 2.5px solid #1b2a3a; color: #111; font: 900 16px/1 var(--display);
+}
+.isle .w {
+  right: 15%; bottom: 10%; padding: 1px 6px; border-radius: 9px; background: rgb(20 30 45 / 0.78); color: #ffe27a; opacity: 1; font: 800 14px/1.15 var(--mono);
+}
+.isle .tag { left: 8%; top: 18%; }
+.isle.empire .il { filter: drop-shadow(0 0 6px #ffe27a) drop-shadow(0 3px 0 rgb(8 60 100 / 0.35)); }
+.isle.empire .il-ring { stroke: #fff; stroke-width: 4.4; }
+.map.aim.sink .isle.can::after, .map.aim.steal .isle.can::after { content: ''; position: absolute; left: 2%; right: 2%; bottom: 2%; height: 64%; border: 3px dashed #fff; border-radius: 50%; pointer-events: none; }
+.isle.can .il { filter: drop-shadow(0 0 7px #fff) drop-shadow(0 3px 0 rgb(8 60 100 / 0.35)); }
+.map.aim.sink .isle.can::after, .map.aim.steal .isle.can::after { border-color: #000; }
+.isle.can { animation: qi-pulse 1.1s ease-in-out infinite alternate; }
+.isle.hidden-reveal { background: none !important; }
+.isle.hidden-reveal .il { filter: drop-shadow(0 0 6px #fff7c2); }
+
+/* idle animation */
+.il-foam { transform-box: fill-box; transform-origin: center; animation: il-foam 4.2s ease-in-out infinite; }
+@keyframes il-foam { 50% { transform: scale(1.04, 1.1); opacity: 0.75; } }
+.il-palm { transform-box: fill-box; transform-origin: 50% 60%; animation: il-sway 3.4s ease-in-out infinite alternate; }
+@keyframes il-sway { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+.il-flag { transform-box: fill-box; transform-origin: 0 50%; animation: il-wave 1s ease-in-out infinite alternate; }
+@keyframes il-wave { from { transform: skewY(-7deg) scaleX(0.94); } to { transform: skewY(7deg) scaleX(1.05); } }
+.il-smoke { transform-box: fill-box; transform-origin: 50% 100%; animation: il-smoke 3.2s ease-out infinite; }
+.il-smoke.b { animation-delay: -1.6s; }
+@keyframes il-smoke { from { transform: translateY(6px) scale(0.6); opacity: 0.95; } to { transform: translateY(-12px) scale(1.25); opacity: 0; } }
+.il-lava { animation: il-glow 1.4s ease-in-out infinite alternate; }
+@keyframes il-glow { from { opacity: 0.55; } to { opacity: 1; } }
+.il-gem { transform-box: fill-box; transform-origin: 50% 100%; animation: il-float 2.2s ease-in-out infinite alternate; }
+@keyframes il-float { from { transform: translateY(1px) rotate(-3deg); } to { transform: translateY(-4px) rotate(3deg); } }
+.il-spark { transform-box: fill-box; transform-origin: center; animation: il-twinkle 2.4s ease-in-out infinite; }
+@keyframes il-twinkle { 0%, 60%, 100% { transform: scale(0); opacity: 0; } 75% { transform: scale(1.3); opacity: 1; } }
+.il-crab { animation: il-scuttle 5s ease-in-out infinite alternate; }
+@keyframes il-scuttle { from { transform: translate(52px, 50px); } to { transform: translate(70px, 50px); } }
+.il-tent { transform-box: fill-box; transform-origin: 50% 100%; animation: il-tent 1.6s ease-in-out infinite alternate; }
+.il-tent.b { animation-direction: alternate-reverse; }
+@keyframes il-tent { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+.il-head { transform-box: fill-box; transform-origin: 50% 100%; animation: il-bob 1.3s ease-in-out infinite alternate; }
+@keyframes il-bob { from { transform: translateY(1px) scale(1, 0.98); } to { transform: translateY(-3px) scale(1, 1.03); } }
+.il-spin { transform-box: fill-box; transform-origin: center; animation: il-spin 2.4s linear infinite; }
+@keyframes il-spin { to { transform: rotate(360deg); } }
+.il-surge { transform-box: fill-box; transform-origin: 50% 100%; animation: il-surge 2.6s ease-in-out infinite alternate; }
+@keyframes il-surge { from { transform: scale(0.94, 0.9); } to { transform: scale(1.04, 1.06); } }
+.il-chest { transform-box: fill-box; transform-origin: 50% 100%; animation: il-hop 2.6s ease-in-out infinite; }
+@keyframes il-hop { 0%, 70%, 100% { transform: none; } 78% { transform: translateY(-4px) rotate(-3deg); } 86% { transform: translateY(0) rotate(2deg); } }
+
+/* the same life in the big pop-up pictures (kraken tentacles, volcano smoke) */
+.fx-art .qk-t { transform-box: fill-box; transform-origin: 50% 0%; animation: il-tent 1.1s ease-in-out infinite alternate; }
+.fx-art .qk-t.b { animation-direction: alternate-reverse; animation-duration: 1.4s; }
+.fx-art .qv-smoke { transform-box: fill-box; transform-origin: 50% 100%; animation: il-smoke 2.4s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .il *, .il, .sea *, .qk-t, .qv-smoke, .isle.can { animation: none !important; }
+  .boat.b1 { left: 12%; } .boat.b2 { left: 55%; } .boat.b3 { left: 80%; } .gull.g1 { left: 30%; } .dolph { display: none; }
+}
