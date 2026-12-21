@@ -346,6 +346,32 @@ describe('Odd One Out: one student at a time against the clock', () => {
   })
 })
 
+describe('the first roll is never a 1 (Henry, Dec 21)', () => {
+  it('Dice duel: the lowest random number still gives a 2 on a first roll, and a 1 is still possible later', () => {
+    const g = game('dice-duel')
+    begin(g)
+    tap(g, 'roll', undefined, 0)
+    expect(active(g).face[0]).toBe(2)
+    expect(active(g).state[0]).toBe('in')
+    tap(g, 'roll', undefined, 0.999); tap(g, 'roll', undefined, 0)
+    expect(active(g).face[0]).toBe(1)
+  })
+  it('Dice duel: the top random number gives a 6 on a first roll', () => {
+    const g = game('dice-duel')
+    begin(g)
+    tap(g, 'roll', undefined, 0.999)
+    expect(active(g).face[0]).toBe(6)
+  })
+  it('Class Dice: the first roll is 2 to 6 and later rolls can be a 1', () => {
+    const g = game('dice')
+    begin(g)
+    tap(g, 'roll', undefined, 0)
+    expect([active(g).face, active(g).bust]).toEqual([2, false])
+    tap(g, 'roll', undefined, 0)
+    expect([active(g).face, active(g).bust]).toEqual([1, true])
+  })
+})
+
 describe('Dice Push Your Luck, one roll each (Henry, Dec 17)', () => {
   const roll = (g: G, n: number) => tap(g, 'roll', undefined, face(n))
   const stop = (g: G) => tap(g, 'stop')
@@ -389,24 +415,19 @@ describe('Dice Push Your Luck, one roll each (Henry, Dec 17)', () => {
     const g = game('dice-duel')
     begin(g)
     const [, y] = active(g).order
-    roll(g, 1)
+    roll(g, 3); roll(g, 4)
     expect(active(g).over).toBe(false)
-    roll(g, 2)
+    roll(g, 1) // the first player rolls a 1 on the second roll and is out
     expect(active(g).over).toBe(true)
     tap(g, 'finish')
     expect(plain(active(g).winners)).toEqual([y])
   })
-  it('the same total is a tie: both get the points; everybody out: nobody does', () => {
+  it('the same total is a tie: both get the points (nobody can be out together now: the first roll is never a 1)', () => {
     const g = game('dice-duel')
     begin(g)
     roll(g, 4); roll(g, 4); stop(g); stop(g)
     tap(g, 'finish')
     expect([active(g).winners.length, g.scores]).toEqual([2, { a: 30, b: 30 }])
-    const h = game('dice-duel')
-    begin(h)
-    roll(h, 1); roll(h, 1)
-    tap(h, 'finish')
-    expect([plain(active(h).winners), h.scores]).toEqual([[], {}])
   })
 })
 
