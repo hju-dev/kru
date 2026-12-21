@@ -217,6 +217,12 @@
     ],
     "status": "ready",
     "section": "quizzes",
+    "teamChoices": [
+      2,
+      3,
+      4,
+      5
+    ],
     "units": true
   },
   {

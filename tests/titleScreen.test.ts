@@ -122,6 +122,7 @@ describe('each title screen has its own scene', () => {
       const context = { window: win, document: { documentElement: { style: { setProperty() {} } } }, navigator: {}, Math, encodeURIComponent }
       if (g.art) vm.runInNewContext(read(`${dir}/${g.art}`), context)
       if (g.slug === 'christmas-race-board') vm.runInNewContext(read(`${dir}/xmas-art.js`), context)
+      if (g.slug === 'quiz-island') vm.runInNewContext(read(`${dir}/crew.js`), context)
       vm.runInNewContext(read(`${dir}/title.js`), context)
       const icons = Object.fromEntries(['treasure', 'typhoon', 'lightning', 'shield'].map((k) => [k, '<svg></svg>']))
       const o = (win[g.fn] as (i: unknown) => { skin: string; scene: string; introMs: number })(icons)
