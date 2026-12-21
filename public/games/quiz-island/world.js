@@ -104,10 +104,13 @@
     var n = c || 0;
     return svg('il-kraken', '<ellipse cx="60" cy="54" rx="40" ry="10" fill="#0a5f8f" opacity="0.5"/>' +
       '<g class="il-tent"' + d(n) + '><path d="M30 56C14 52 12 36 22 30" fill="none" stroke="' + INK + '" stroke-width="9.6" stroke-linecap="round"/><path d="M30 56C14 52 12 36 22 30" fill="none" stroke="#e63946" stroke-width="6" stroke-linecap="round"/></g>' +
+      '<g class="il-tent c"' + d(n) + '><path d="M44 56C40 66 30 66 30 74" fill="none" stroke="' + INK + '" stroke-width="8.4" stroke-linecap="round"/><path d="M44 56C40 66 30 66 30 74" fill="none" stroke="#c92e3d" stroke-width="5" stroke-linecap="round"/></g>' +
+      '<g class="il-tent d"' + d(n) + '><path d="M76 56C80 66 90 66 90 74" fill="none" stroke="' + INK + '" stroke-width="8.4" stroke-linecap="round"/><path d="M76 56C80 66 90 66 90 74" fill="none" stroke="#c92e3d" stroke-width="5" stroke-linecap="round"/></g>' +
       '<g class="il-tent b"' + d(n) + '><path d="M90 56C106 52 108 36 98 30" fill="none" stroke="' + INK + '" stroke-width="9.6" stroke-linecap="round"/><path d="M90 56C106 52 108 36 98 30" fill="none" stroke="#e63946" stroke-width="6" stroke-linecap="round"/></g>' +
       '<g class="il-head"><path d="M34 52C30 20 46 8 60 8C74 8 90 20 86 52C76 58 44 58 34 52Z" fill="#e63946"' + o(2.4) + '/><path d="M46 16c-4 8-4 18 0 26M74 16c4 8 4 18 0 26" fill="none" stroke="#b3122a" stroke-width="2.4" opacity="0.7"/>' +
-      '<circle cx="48" cy="34" r="8" fill="#fff"' + o(1.8) + '/><circle cx="72" cy="34" r="8" fill="#fff"' + o(1.8) + '/><circle cx="50" cy="36" r="4" fill="' + INK + '"/><circle cx="70" cy="36" r="4" fill="' + INK + '"/><circle cx="51.4" cy="34.4" r="1.4" fill="#fff"/><circle cx="71.4" cy="34.4" r="1.4" fill="#fff"/>' +
-      '<path d="M38 22l16 6M82 22l-16 6" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/><path d="M48 46q12 8 24 0" fill="#7a0f20"' + o(1.8) + '/></g>');
+      '<circle cx="48" cy="34" r="8" fill="#fff"' + o(1.8) + '/><circle cx="72" cy="34" r="8" fill="#fff"' + o(1.8) + '/><g class="il-look"><circle cx="50" cy="36" r="4" fill="' + INK + '"/><circle cx="70" cy="36" r="4" fill="' + INK + '"/><circle cx="51.4" cy="34.4" r="1.4" fill="#fff"/><circle cx="71.4" cy="34.4" r="1.4" fill="#fff"/></g>' +
+      '<path d="M38 22l16 6M82 22l-16 6" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/><path class="il-maw" d="M48 46q12 8 24 0" fill="#7a0f20"' + o(1.8) + '/><circle cx="40" cy="44" r="2.2" fill="#b3122a"/><circle cx="80" cy="44" r="2.2" fill="#b3122a"/></g>' +
+      '<circle class="il-bub" cx="24" cy="48" r="3" fill="#cfeeff" opacity="0.8"/><circle class="il-bub b" cx="98" cy="46" r="2.4" fill="#cfeeff" opacity="0.8"/><circle class="il-bub c" cx="60" cy="62" r="2.2" fill="#cfeeff" opacity="0.8"/>');
   }
   function hurricane(c) {
     var n = c || 0;
@@ -147,8 +150,10 @@
   // ---------- the sea behind the islands: boats, gulls and a jumping dolphin ----------
   function sailboat(sail, hull, flagc) {
     return '<svg viewBox="0 0 60 56" aria-hidden="true"><g class="bt-rock"><path d="M6 40h48l-8 12H14z" fill="' + hull + '"' + o(2.2) + '/><path d="M8 44h44" stroke="#fff" stroke-width="2" opacity="0.6"/>' +
-      '<path d="M30 40V6" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/><path d="M32 8C46 14 50 28 50 38H32z" fill="' + sail + '"' + o(2) + '/><path d="M28 14C18 20 14 30 14 38h14z" fill="#fff"' + o(2) + '/>' +
-      '<path d="M30 6l9 3-9 3z" fill="' + flagc + '"' + o(1.4) + '/></g></svg>';
+      '<path d="M30 40V6" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/><g class="bt-sail"><path d="M32 8C46 14 50 28 50 38H32z" fill="' + sail + '"' + o(2) + '/></g><g class="bt-sail b"><path d="M28 14C18 20 14 30 14 38h14z" fill="#fff"' + o(2) + '/></g>' +
+      '<g class="bt-flag"><path d="M30 6l9 3-9 3z" fill="' + flagc + '"' + o(1.4) + '/></g>' +
+      '<g class="bt-crew"><circle cx="42" cy="36" r="3.2" fill="#f0c39a"' + o(1.4) + '/><path d="M39 40q3-4 6 0z" fill="' + flagc + '"' + o(1.2) + '/></g></g>' +
+      '<g class="bt-wake"><path d="M2 50q8 4 16 0M44 50q8 4 14 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g></svg>';
   }
   function dolphin() {
     return '<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M4 30C14 4 40 0 54 14C48 12 44 16 44 22C40 30 20 38 4 30z" fill="#7fa6c6"' + o(2) + '/><path d="M18 32C28 28 38 24 44 22C40 30 28 36 18 32z" fill="#e8f4fb"/><path d="M26 8l6-8 3 10z" fill="#6a93b3"' + o(1.6) + '/><circle cx="46" cy="14" r="1.8" fill="' + INK + '"/></svg>';

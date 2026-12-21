@@ -156,12 +156,12 @@
       '<path d="M41 46l-5-3M42 42l-4-5M79 46l5-3M78 42l4-5" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round"/>' +
       '<path d="M40 38Q47 33 55 37M65 37Q74 31 81 35" fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round"/>' +
       cheek(40, 60, 4.4) + cheek(80, 60, 4.4) +
-      // beak: a curved parrot beak in side profile (hooked upper beak, a separate lower beak that opens)
-      '<path d="M54 60C68 55 84 62 81 75C80 81 74 83 71 79C72 72 66 67 54 67Z" fill="' + beak + '"' + sw() + '/>' +
-      '<path d="M58 59C66 57 74 59 78 64" fill="none" stroke="#ffd28a" stroke-width="2.2" stroke-linecap="round"/><circle cx="67" cy="62" r="1.6" fill="' + INK + '"/>' +
-      '<g class="mo-a"><path d="M55 68C64 69 70 72 69 77C65 78 59 75 55 68Z" fill="#e8801a"' + sw(1.9) + '/></g>' +
-      '<g class="mo-o"><path d="M55 70C62 76 66 82 64 88C59 89 54 80 55 70Z" fill="#e8801a"' + sw(1.9) + '/><path d="M57 71C60 77 62 82 62 85" fill="none" stroke="#e86a7a" stroke-width="3" stroke-linecap="round"/></g>' +
-      '<g class="mo-f"><path d="M55 69C63 71 69 74 68 79C64 80 58 77 55 69Z" fill="#e8801a"' + sw(1.9) + '/></g>' +
+      // beak: a hooked parrot beak seen from the side. The upper beak is one smooth hook; the lower beak is a small wedge that swings open from the hinge.
+      '<g class="mo-o"><path d="M54 66L75 70L65 84Z" fill="#7a1f2b"/><path d="M57 70L68 72L63 80Z" fill="#ff8aa0"/><g transform="rotate(34 54 66)"><path d="M54 66C62 67 70 69 72 73C66 75 58 73 54 66Z" fill="#e8801a"' + sw(2) + '/></g></g>' +
+      '<g class="mo-a"><path d="M54 66C62 67 70 69 72 73C66 75 58 73 54 66Z" fill="#e8801a"' + sw(2) + '/><path d="M53 66q-5 4-10 0" fill="none"' + sw(2) + '/></g>' +
+      '<g class="mo-f"><path d="M54 67C62 68 70 70 72 74C66 76 58 74 54 67Z" fill="#e8801a"' + sw(2) + '/><path d="M53 70q-5-4-10 0" fill="none"' + sw(2) + '/></g>' +
+      '<path d="M52 58C63 53 77 58 80 68C81 74 78 77 75 75C72 70 64 66 52 66Z" fill="' + beak + '"' + sw() + '/>' +
+      '<path d="M58 58C65 56 72 58 76 63" fill="none" stroke="#ffd28a" stroke-width="2.2" stroke-linecap="round"/><circle cx="66" cy="62" r="1.6" fill="' + INK + '"/>' +
       // a tiny tricorn with a flower
       '<g class="cw-hat" style="transform-origin:60px 30px"><path d="M34 28C42 20 78 20 86 28C80 34 40 34 34 28Z" fill="#6b3b86"' + sw() + '/><path d="M42 26C44 10 76 10 78 26C70 21 50 21 42 26Z" fill="#7d4a9c"' + sw() + '/><path d="M35 29C44 24 76 24 85 29" fill="none" stroke="' + GOLD + '" stroke-width="2.6" stroke-linecap="round"/>' +
       '<g class="fine"><circle cx="72" cy="18" r="3.6" fill="#ff8fc7"' + sw(1.6) + '/><circle cx="76" cy="21" r="3.6" fill="#ff8fc7"' + sw(1.6) + '/><circle cx="72" cy="24" r="3.6" fill="#ff8fc7"' + sw(1.6) + '/><circle cx="68" cy="21" r="3.6" fill="#ff8fc7"' + sw(1.6) + '/><circle cx="72" cy="21" r="2.6" fill="#ffe27a"' + sw(1.4) + '/></g></g>' +
