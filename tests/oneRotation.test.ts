@@ -51,9 +51,9 @@ describe('one rotation per team', () => {
     expect(Object.keys(went)).toEqual(['a', 'b', 'c'])
     expect(P.rotate({ a: 1, b: 2, c: 3, d: 4 }, team, 'e')).toBe('e') // the last one waiting stays
   })
-  it('the game sends every pick through it and keeps it on the phone for the class', () => {
+  it('questions and Santa challenges go through it, and it stays on the phone for the class', () => {
     const js = read('public/games/race-board/app.js')
-    expect(js).toContain('picker: { pick: nextStudent, went: studentWent },')
+    expect(js).not.toContain('picker: { pick: nextStudent') // Dec 22 (Henry): Mini Games rotate on their own, apart from who answers
     expect(js.match(/pick: function \(avoid\) \{ return nextStudent\(t, avoid\); \}, went: studentWent,/g)).toHaveLength(2)
     expect(js).toContain('KEEP = Object.assign({}, session.keep);')
     expect(js).not.toMatch(/mpicked|xpick|saveKeep\(\{/)

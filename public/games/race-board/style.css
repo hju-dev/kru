@@ -651,4 +651,16 @@ body.racing:not(.gp) .track .sq.flame::after { background: radial-gradient(ellip
 @keyframes gr-recoil { 0%, 70%, 100% { transform: translateX(0); } 76% { transform: translateX(-4px); } }
 @keyframes gr-tread { to { stroke-dashoffset: -14; } }
 @keyframes gr-puff { from { transform: translateX(2px); opacity: 1; } to { transform: translateX(-8px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { [class*='gr-'] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { [class*='gr-'] { animation: none; } .gr-flash { opacity: 0; } }
+
+.track .swap { border-color: #2ec4b6; background: color-mix(in srgb, #2ec4b6 22%, var(--stage)); }
+.track .swap .num { color: #2ec4b6; font-size: 16px; }
+
+/* Dec 22: faces and extra moving parts on the Grand Prix vehicles */
+.gr-eyes { transform-origin: center; animation: gr-eyes 3.4s infinite; }
+.gr-sway { transform-origin: 50% 0; animation: gr-sway 0.6s ease-in-out infinite alternate; }
+.gr-flash { animation: gr-flash 1.2s steps(1) infinite; opacity: 0; }
+@keyframes gr-eyes { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes gr-sway { from { transform: skewX(-4deg); } to { transform: skewX(4deg); } }
+@keyframes gr-flash { 0%, 70% { opacity: 0; } 76%, 90% { opacity: 1; } }
+.piece.ride .gr-fine, .lgv .gr-fine { display: none; }

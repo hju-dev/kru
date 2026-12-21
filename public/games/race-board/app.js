@@ -21,7 +21,8 @@
   var COLS = 12, FINISH = 59; // squares 0 (START) to 59 (FINISH), a snake of 12 x 5
   var SPECIAL = {
     4: { t: 'chance' }, 8: { t: 'go', n: 2 }, 11: { t: 'chance' }, 15: { t: 'back', n: 2 }, 18: { t: 'chance' }, 22: { t: 'again' },
-    26: { t: 'chance' }, 30: { t: 'go', n: 3 }, 33: { t: 'chance' }, 37: { t: 'back', n: 3 }, 41: { t: 'chance' }, 44: { t: 'go', n: 2 },
+    26: { t: 'chance' }, 30: { t: 'go', n: 3 }, 33: { t: 'swap' }, // Dec 22 (Henry): Switch places is its own square in the middle, no longer a chance card
+     37: { t: 'back', n: 3 }, 41: { t: 'chance' }, 44: { t: 'go', n: 2 },
     47: { t: 'again' }, 48: { t: 'chance' }, 52: { t: 'back', n: 3 }, 55: { t: 'chance' },
   };
   var SLIDE = 8; // the secret slide: forward 8
@@ -268,7 +269,7 @@
     if (sec.slideUsed && n === sec.slide) return RACING ? KruRacing.SECRET.slideSq : '🛝';
     if (!sp) return String(n);
     if (sp.t === 'xmas') return '🎄';
-    return sp.t === 'go' ? '★+' + sp.n : sp.t === 'back' ? '⚠−' + sp.n : sp.t === 'again' ? '🎲' : '?';
+    return sp.t === 'go' ? '★+' + sp.n : sp.t === 'back' ? '⚠−' + sp.n : sp.t === 'again' ? '🎲' : sp.t === 'swap' ? '⇄' : '?';
   }
   /** Extra classes for the piece that is moving: fire for a boost, a spin going backwards, a wobble after the crash. */
   function mv(t) { return fxMove && fxMove.id === t.id ? (fxMove.boost ? ' boost' : '') + (fxMove.back ? ' spin' : '') + (fxMove.crash ? ' crash' : '') : ''; }
@@ -426,6 +427,7 @@
     if (sp && sp.t === 'back') { fx('back', { t: t.name, n: sp.n }, function () { move(id, -sp.n, function () { arrived(id); }); }); return; }
     if (sp && sp.t === 'again') { fx('again', { t: t.name }, function () { roll(id, { n: 1, quiet: true }); }); return; }
     if (sp && sp.t === 'chance') return chance(id);
+    if (sp && sp.t === 'swap') return swapCard(id);
     if (sp && sp.t === 'xmas') return challenge(id);
     busy = false; nextTurn();
   }
@@ -475,7 +477,7 @@
   $('cardOk').addEventListener('click', function () { $('cardBack').hidden = true; var f = cardThen; cardThen = null; if (f) f(); });
 
   function chance(id) {
-    var t = racer(id), cd = CHANCE[weighted(CHANCE.map(function (c) { return c.w || 1; }))];
+    var t = racer(id), cd = CHANCE[weighted(CHANCE.map(function (c) { return c.id === 'swap' ? 0 : c.w || 1; }))];
     var done = function () { busy = false; nextTurn(); };
     var after = {
       back2: function () { move(id, -2, function () { arrived(id); }); },
@@ -1031,7 +1033,7 @@
         words: { one: 'space', many: 'spaces' }, skin: c.christmas ? 'xmas' : '',
         mascot: c.christmas && RACING ? function (id) { var t = racer(id); return KruRacing.vehicle(rideIdx(t), color(t)); } : null,
         award: miniAward,
-        picker: { pick: nextStudent, went: studentWent },
+        // no `picker`: Mini Games keep their own rotation (every student plays one before anyone plays a second, any type of Mini Game), separate from who answers questions
         after: function () { S.last = null; renderTrack(); walk(showTurn); }, // Undo never reaches back past a Mini Game
         skipped: function () { showTurn(); },
       });
