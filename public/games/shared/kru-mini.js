@@ -1,7 +1,7 @@
 /**
  * Kru Mini Games (Henry, Dec 2026): short games a board game stops for after a round. One shared system, any host.
  *
- *   KruMini.register({ id, name, short, setup, players, rules, start, act, view })   // one Mini Game (kru-duels.js, kru-dice.js)
+ *   KruMini.register({ id, name, short, setup, players, rules, start, act, view })   // one Mini Game (kru-duels.js)
  *   KruMini.load(level, unitId) -> promise of the content                            // once, at the host's start
  *   KruMini.start({ teams, order, level, classId, sessionId, store, content, color, save,
  *                   unit?: { one, many }, skin?, mascot?(teamId), onAward(teamId, points, reason), onDone() })
@@ -78,7 +78,7 @@
     });
     if (!teams.length) return '';
     function line(named) {
-      var games = !named ? 'total' : names.length > 1 ? names.map(function (n) { return n === 'Dice Push Your Luck' ? 'Dice' : n; }).join(', ') : names[0];
+      var games = !named ? 'total' : names.length > 1 ? names.join(', ') : names[0];
       return 'Mini Games: ' + games + ' (' + teams.map(function (id) { return label(id) + ' +' + pts[id]; }).join(', ') + ')';
     }
     var full = line(true);
@@ -449,8 +449,8 @@
   /** Stepper limits for a points setting, from the host's own scale (ones, tens or hundreds). */
   function range(key, defaults) {
     var d = Object.assign({}, DEFAULTS, defaults);
-    var base = key === 'pip' ? d.pip : d.bonus;
-    var step = base >= 500 ? 250 : base >= 100 ? 25 : key === 'pip' ? 1 : base >= 20 ? 5 : 1;
+    var base = d.bonus;
+    var step = base >= 500 ? 250 : base >= 100 ? 25 : base >= 20 ? 5 : 1;
     return { min: step, max: Math.max(step * 40, d[key] * 4), step: step };
   }
   function openSettings(store, onChange, defaults, unit) {
@@ -471,12 +471,11 @@
       }).join('') + '</div></div>';
     }
     var words = unit || UNIT;
-    var STEPS = { bonus: words.many + ' for winning', pip: words.many + ' for each dot on a die' };
+    var STEPS = { bonus: words.many + ' for winning' };
     function render() {
       var rows = row('Mini Games', seg('on', [[false, 'Off'], [true, 'On']])) +
         row('Winner gets (' + words.many + ')', '<div data-step="bonus"></div>') +
-        row('One after every … rounds', seg('every', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]), true) +
-        (store.set.pip >= 1 ? row('Dice: each dot (' + words.many + ')', '<div data-step="pip"></div>') : '');
+        row('One after every … rounds', seg('every', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]), true);
       panel.innerHTML = '<div class="km-rows">' + rows + '</div>' + pool() + '<button type="button" class="btn gold" data-close>Done</button>';
       Object.keys(STEPS).forEach(function (key) {
         var el = panel.querySelector('[data-step="' + key + '"]');

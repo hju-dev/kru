@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createContext, runInContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 
-// Dec 2026: the Mini Game duels (kru-duels.js) and Dice Push Your Luck (kru-dice.js): every team plays every one.
+// Dec 2026: the Mini Game duels (kru-duels.js) every team plays every one.
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -10,11 +10,11 @@ function engine() {
   const ctx: Record<string, any> = {}
   ctx.window = ctx
   createContext(ctx)
-  for (const f of ['kru-mini.js', 'kru-duels.js', 'kru-dice.js']) runInContext(read(`public/games/shared/${f}`), ctx)
+  for (const f of ['kru-mini.js', 'kru-duels.js']) runInContext(read(`public/games/shared/${f}`), ctx)
   return ctx
 }
 const plain = <T>(x: T) => JSON.parse(JSON.stringify(x)) as T
-const DUELS = ['lucky', 'rps', 'highlow', 'odd', 'quick', 'clock', 'dice-duel']
+const DUELS = ['lucky', 'rps', 'highlow', 'odd', 'quick', 'clock']
 const letters = 'abcdefghij'.split('')
 
 /** A game about to be played: only `id` switched on, `n` teams of three students. */
@@ -35,13 +35,11 @@ const tap = (g: G, action: string, value?: unknown, random = 0) => g.e.KruMini.a
 const active = (g: G) => g.store.active
 /** Draw the students, read the rules, start. */
 const begin = (g: G, random = 0) => { for (const a of ['players', 'rules', 'go']) tap(g, a, undefined, random) }
-/** A die face as the random number that rolls it. */
-const face = (n: number) => (n - 1) / 6 + 0.01
 
 describe('one pool of Mini Games', () => {
   const e = engine()
   it('holds every game, each with its own name on the settings button', () => {
-    expect(plain(e.KruMini.games()).sort()).toEqual([...DUELS, 'dice'].sort())
+    expect(plain(e.KruMini.games()).sort()).toEqual([...DUELS].sort())
   })
   it('a game switched off is never chosen; with nothing on, the host goes on', () => {
     const g = game('rps')
@@ -61,8 +59,8 @@ describe('one pool of Mini Games', () => {
       return active(g).game as string
     }
     for (const r of [0, 0.5, 0.99]) {
-      const round = Array.from({ length: 7 }, () => next(r))
-      expect(new Set(round).size).toBe(7)
+      const round = Array.from({ length: 5 }, () => next(r))
+      expect(new Set(round).size).toBe(5)
       expect(round).not.toContain('odd')
       expect(next(r)).not.toBe(round[6])
       g.store.played = []
@@ -102,7 +100,6 @@ describe('one pool of Mini Games', () => {
   })
   it('each duel has its own how-to-play lines', () => {
     expect((read('public/games/shared/kru-duels.js').match(/rules: function/g) ?? []).length).toBe(6)
-    expect((read('public/games/shared/kru-dice.js').match(/rules: function|function rules/g) ?? []).length).toBe(2)
   })
 })
 
@@ -343,110 +340,5 @@ describe('Odd One Out: one student at a time against the clock', () => {
     expect([active(g).practiceDone, g.scores]).toEqual([true, {}])
     tap(g, 'real')
     expect([active(g).phase, active(g).i]).toEqual(['ready', 0])
-  })
-})
-
-describe('the first roll is never a 1 (Henry, Dec 21)', () => {
-  it('Dice duel: the lowest random number still gives a 2 on a first roll, and a 1 is still possible later', () => {
-    const g = game('dice-duel')
-    begin(g)
-    tap(g, 'roll', undefined, 0)
-    expect(active(g).face[0]).toBe(2)
-    expect(active(g).state[0]).toBe('in')
-    tap(g, 'roll', undefined, 0.999); tap(g, 'roll', undefined, 0)
-    expect(active(g).face[0]).toBe(1)
-  })
-  it('Dice duel: the top random number gives a 6 on a first roll', () => {
-    const g = game('dice-duel')
-    begin(g)
-    tap(g, 'roll', undefined, 0.999)
-    expect(active(g).face[0]).toBe(6)
-  })
-  it('Class Dice: the first roll is 2 to 6 and later rolls can be a 1', () => {
-    const g = game('dice')
-    begin(g)
-    tap(g, 'roll', undefined, 0)
-    expect([active(g).face, active(g).bust]).toEqual([2, false])
-    tap(g, 'roll', undefined, 0)
-    expect([active(g).face, active(g).bust]).toEqual([1, true])
-  })
-})
-
-describe('Dice Push Your Luck, one roll each (Henry, Dec 17)', () => {
-  const roll = (g: G, n: number) => tap(g, 'roll', undefined, face(n))
-  const stop = (g: G) => tap(g, 'stop')
-  it('one roll per turn, the rolls add up, and the first one is a must', () => {
-    const g = game('dice-duel', 3)
-    begin(g)
-    stop(g) // no roll yet: not allowed
-    expect([active(g).turn, plain(active(g).state)]).toEqual([0, ['in', 'in', 'in']])
-    roll(g, 6)
-    expect(active(g).turn).toBe(1)
-    roll(g, 2); roll(g, 3)
-    roll(g, 4)
-    expect([plain(active(g).pot), active(g).turn]).toEqual([[10, 2, 3], 1])
-  })
-  it('a 1 puts you out; a stopped player is skipped; the highest total wins', () => {
-    const g = game('dice-duel', 3)
-    begin(g)
-    const [x] = active(g).order
-    roll(g, 6); roll(g, 2); roll(g, 3)
-    roll(g, 5) // x: 11
-    roll(g, 1) // y is out
-    stop(g) // z stops on 3
-    expect(plain(active(g).state)).toEqual(['in', 'bust', 'kept'])
-    expect(active(g).over).toBe(true) // x is the only one rolling and already ahead
-    tap(g, 'finish')
-    expect([plain(active(g).winners), g.scores]).toEqual([[x], { [x]: 30 }])
-  })
-  it('the last one rolling carries on while somebody who stopped is ahead', () => {
-    const g = game('dice-duel')
-    begin(g)
-    const [, y] = active(g).order
-    roll(g, 2); roll(g, 6)
-    roll(g, 2); stop(g) // x 4, y safe on 6
-    expect([active(g).over, active(g).turn]).toEqual([false, 0])
-    roll(g, 3) // x 7: ahead
-    expect(active(g).over).toBe(true)
-    tap(g, 'finish')
-    expect(plain(active(g).winners)).not.toEqual([y])
-  })
-  it('one player left wins once they have rolled', () => {
-    const g = game('dice-duel')
-    begin(g)
-    const [, y] = active(g).order
-    roll(g, 3); roll(g, 4)
-    expect(active(g).over).toBe(false)
-    roll(g, 1) // the first player rolls a 1 on the second roll and is out
-    expect(active(g).over).toBe(true)
-    tap(g, 'finish')
-    expect(plain(active(g).winners)).toEqual([y])
-  })
-  it('the same total is a tie: both get the points (nobody can be out together now: the first roll is never a 1)', () => {
-    const g = game('dice-duel')
-    begin(g)
-    roll(g, 4); roll(g, 4); stop(g); stop(g)
-    tap(g, 'finish')
-    expect([active(g).winners.length, g.scores]).toEqual([2, { a: 30, b: 30 }])
-  })
-})
-
-describe('Dice Push Your Luck for the class', () => {
-  const start = () => {
-    const g = game('dice', 3)
-    begin(g)
-    return g
-  }
-  it('adds the faces up and pays every team what the total is worth, once', () => {
-    const g = start()
-    tap(g, 'roll', undefined, face(5)); tap(g, 'roll', undefined, face(3))
-    expect(active(g).total).toBe(8)
-    tap(g, 'stop'); tap(g, 'stop')
-    expect([active(g).step, g.scores]).toEqual(['result', { a: 16, b: 16, c: 16 }])
-  })
-  it('a 1 and nobody gets anything', () => {
-    const g = start()
-    tap(g, 'roll', undefined, face(5)); tap(g, 'roll', undefined, face(1))
-    expect([active(g).step, active(g).pot, g.scores]).toEqual(['result', 0, {}])
   })
 })
