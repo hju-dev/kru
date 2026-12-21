@@ -429,3 +429,10 @@ body {
 .rb-q .kq-choice.right { background: #fff; color: #0a2a40; border-color: #9be564; box-shadow: 0 0 0 3px #9be564; }
 .rb-q .kq-choice.right .kq-letter { background: #2fbf71; color: #fff; }
 .rb-q .kq-ans, .rb-q .kq-say { background: #fff; color: #0a2a40; border-radius: 12px; padding: 4px 12px; }
+
+/* Dec 21: the acting team's crew member peeks over the pop-up card and reacts (shared crew.css poses) */
+.fx-crew { position: absolute; right: 18px; bottom: calc(100% - 20px); width: 118px; height: 118px; pointer-events: none; filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.35)); }
+.fx-crew[hidden] { display: none; }
+.fx.go .fx-crew { animation: fx-crew-up 0.55s 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes fx-crew-up { from { transform: translateY(70px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fx.go .fx-crew { animation: none; } }

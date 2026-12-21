@@ -74,11 +74,15 @@ describe('the two Grand Prix games: a random ride per team, colours follow the r
 describe('Quiz Island: pirate crew mascots', () => {
   const qi = read('public/games/quiz-island/app.js')
   const art = read('public/games/quiz-island/art.js')
-  it('ten crew members, drawn at random in the opening reveal, in a captain\'s cabin', () => {
-    expect(art).toContain("var CREW_NAMES = ['Captain Redbeard', 'Skeleton Sam', 'Mermaid Marina', 'Parrot Pete', 'Cook Biscuit', 'Admiral Ironclad', 'Cabin Boy Finn', 'Lady Cutlass', 'Gunner Gus', 'Lookout Lulu'];")
-    expect((art.match(/^\s+\/\/ \d+ /gm) ?? []).length).toBe(10)
+  it('five crew members (Dec 21), drawn at random in the opening reveal, in a captain\'s cabin', () => {
+    const crew = read('public/games/quiz-island/crew.js')
+    expect(crew).toContain("var NAMES = ['Captain Redbeard', 'Skeleton Sam', 'Polly Plumes', 'Admiral Ironclad', 'Lady Cutlass'];")
+    expect(crew).toContain('var DRAW = [redbeard, sam, polly, ironclad, cutlass];')
+    expect(art).not.toContain('CREW_NAMES')
+    expect(read('public/games/quiz-island/index.html')).toMatch(/crew\.css[\s\S]*crew\.js/)
+    expect((JSON.parse(read('games.json')) as { slug: string; teamChoices?: number[] }[]).find((g) => g.slug === 'quiz-island')?.teamChoices).toEqual([2, 3, 4, 5])
     expect(qi).toContain("skin: 'cabin'")
-    expect(qi).toContain('S.crew = assign; save()')
+    expect(qi).toContain('S.crew = assign; S.crewV = 2; save()')
   })
   it('the team colour is its mascot colour, shown on the scoreboard, the turn label and the podium', () => {
     expect(qi).toContain('return ART.crewColor(S.crew[id])')

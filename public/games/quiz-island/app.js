@@ -70,7 +70,22 @@
     if (S && S.crew && S.crew[id] != null) return ART.crewColor(S.crew[id]);
     var i = players.map(function (t) { return t.id; }).indexOf(id); return COLORS[(i < 0 ? 0 : i) % COLORS.length];
   }
-  function mascot(id, cls) { return '<span class="' + (cls || 'crew') + '">' + ART.crew(crewIdx(id), color(id)) + '</span>'; }
+  /** A crew member as a small icon (scoreboard, turn label). It cheers or groans for a moment when its team answers (reacts). */
+  var reacts = {}, reactTimer = {};
+  function mascot(id, cls) { return '<span class="' + (cls || 'crew') + '">' + ART.crew(crewIdx(id), color(id), 'icon', reacts[id] ? 'is-' + reacts[id] : '') + '</span>'; }
+  function react(id, state, ms) {
+    reacts[id] = state; clearTimeout(reactTimer[id]);
+    reactTimer[id] = setTimeout(function () { delete reacts[id]; render(); }, ms || 1800);
+  }
+  /** Dec 21: five crew members. Saves from the old pool of ten (no crewV) are mapped onto them; if that is not possible the reveal runs again. */
+  var OLD_CREW = { 0: 0, 1: 1, 3: 2, 5: 3, 7: 4 };
+  function fixCrew() {
+    if (!S.crew || S.crewV === 2) return;
+    var ids = Object.keys(S.crew), out = {}, ok = true, seen = {};
+    ids.forEach(function (id) { var n = OLD_CREW[S.crew[id]]; if (n === undefined || seen[n]) ok = false; else { out[id] = n; seen[n] = 1; } });
+    S.crew = ok ? out : {};
+    S.crewV = 2;
+  }
   function current() { return players[S.turn % Math.max(1, players.length)]; }
   function tierOf(q) { return TIERS[q.tier] ? q.tier : 'regular'; }
   function round() { return Math.floor(S.turn / Math.max(1, players.length)); }
@@ -134,6 +149,13 @@
     $('fxArt').innerHTML = window.KruScene && o.art ? KruScene.wrap(o.motion || motionFor(o), o.art) : o.art || '';
     $('fxTitle').textContent = o.title;
     $('fxSub').textContent = o.sub || '';
+    // Dec 21: the team's crew member peeks over the card and reacts (cheers, groans or gasps)
+    var fc = $('fxCrew');
+    if (fc) {
+      var pose = o.pose || ({ bad: 'groan', sea: 'gasp', boom: 'gasp' }[o.mood] || 'cheer');
+      fc.innerHTML = o.crew != null && S && S.crew && S.crew[o.crew] != null ? ART.crew(crewIdx(o.crew), color(o.crew), '', 'is-' + pose) : '';
+      fc.hidden = !fc.innerHTML;
+    }
     var g = $('fxGold');
     g.hidden = !o.gold;
     if (o.gold) countUp(g, o.gold);
@@ -331,7 +353,7 @@
   /** Start the steps; a step with nothing to tap is skipped (a claim on a full map becomes a steal). */
   /** Claim an island with a big CLAIM AN ISLAND! pop-up, and open the reward menu after the claim (S.claim.rewardAfter). */
   function claimFirst(id, v) {
-    banner({ art: ART.isleV(0, color(id)), title: 'CLAIM AN ISLAND!', sub: tname(id) + ': tap an empty island on the map. Your reward comes next!', mood: 'good', wait: 2200 });
+    banner({ crew: id, art: ART.isleV(0, color(id)), title: 'CLAIM AN ISLAND!', sub: tname(id) + ': tap an empty island on the map. Your reward comes next!', mood: 'good', wait: 2200 });
     afterBanners(function () { startSteps(id, [{ m: 'claim', v: v }]); if (S.claim) S.claim.rewardAfter = v; save(); render(); });
   }
   function startSteps(id, steps) {
@@ -361,14 +383,14 @@
       if (free && targets(free).length) { S.choice = { id: free, kind: 'raid', free: true, v: 0 }; save(); render(); afterBanners(openChoice); return; }
       if (free) { // Nov 26: nobody to attack yet: the team keeps (banks) the free raid and is asked again at the end of its next turns
         S.bank = S.bank || {}; S.bank[free] = (S.bank[free] || 0) + 1;
-        banner({ art: ART.raid(), title: 'RAID BANKED!', sub: tname(free) + ' keeps the free Pirate Raid. Use it at the end of your next turn!', mood: 'magic', wait: 2400 });
+        banner({ crew: free, art: ART.raid(), title: 'RAID BANKED!', sub: tname(free) + ' keeps the free Pirate Raid. Use it at the end of your next turn!', mood: 'magic', wait: 2400 });
       }
       nextTurn(); return;
     }
     var step = cl.steps[0];
     if (step.m === 'sink' && step.announce) {
       step.announce = false;
-      banner({ art: ART.cannon(), title: 'CANNON FIRE!', sub: tname(cl.id) + ': aim at an enemy island!', mood: 'boom', sound: 'boom', wait: 1800 });
+      banner({ crew: cl.id, pose: 'cheer', art: ART.cannon(), title: 'CANNON FIRE!', sub: tname(cl.id) + ': aim at an enemy island!', mood: 'boom', sound: 'boom', wait: 1800 });
     }
     save(); render();
   }
@@ -409,20 +431,20 @@
         hurricane: { title: 'HURRICANE!', art: ART.hurricane(), lost: "'s newest island is blown away by the storm!", sound: 'sea' },
         tsunami: { title: 'TSUNAMI!', art: ART.tsunami(), lost: "'s newest island is swallowed by a giant wave!", sound: 'sea' },
       }[nat];
-      banner({ art: EV.art, title: EV.title, sub: lost != null ? t + EV.lost : t + ' had no island to lose. Phew!', gold: g, mood: 'bad', sound: EV.sound });
+      banner({ crew: id, art: EV.art, title: EV.title, sub: lost != null ? t + EV.lost : t + ' had no island to lose. Phew!', gold: g, mood: 'bad', sound: EV.sound });
       return;
     }
     if (has(m.pirate, c)) {
       drop(m.pirate, c); m.pirated.push(c);
       S.skip[id] = 1;
-      banner({ art: ART.pirates(), title: 'PIRATE AMBUSH!', sub: t + ' is captured and misses the next turn!', mood: 'bad' });
+      banner({ crew: id, pose: 'gasp', art: ART.pirates(), title: 'PIRATE AMBUSH!', sub: t + ' is captured and misses the next turn!', mood: 'bad' });
       return;
     }
     if (has(m.seaMonster, c)) {
       drop(m.seaMonster, c); m.monster.push(c);
       var n = Math.min(KRAKEN_LINES.length, (m.krakenFound = (m.krakenFound || 0) + 1)) - 1, K = KRAKEN_LINES[n];
       var half = Math.floor(gold(id) / 2), eaten = half ? addPts(id, -half, 'kraken') : 0;
-      banner({ art: ART.kraken(), title: K.title, sub: K.say + ' ' + (eaten ? 'It grabs half of ' + t + "'s gold!" : t + ' had no gold to take. Lucky!'), gold: eaten, mood: 'bad', sound: 'sea', wait: 2800 });
+      banner({ crew: id, pose: 'gasp', art: ART.kraken(), title: K.title, sub: K.say + ' ' + (eaten ? 'It grabs half of ' + t + "'s gold!" : t + ' had no gold to take. Lucky!'), gold: eaten, mood: 'bad', sound: 'sea', wait: 2800 });
       return;
     }
     var beard = has(m.beard, c), kidd = has(m.kidd, c), raidIsle = has(m.raid, c), chest = has(m.chest, c), gem = has(m.treasure, c);
@@ -435,24 +457,24 @@
     m.own[c] = id; m.worth[c] = worth; (m.order[id] = m.order[id] || []).push(c);
     addPts(id, worth, beard ? "Blackbeard's treasure" : kidd ? "Captain Kidd's treasure" : raidIsle ? 'raid island' : chest ? 'treasure chest' : gem ? 'treasure island' : 'island');
     var col = color(id);
-    if (beard) banner({ art: ART.beard(), title: "BLACKBEARD'S TREASURE!", sub: t + ' found the legendary pirate gold!', gold: worth, mood: 'magic', sound: 'fanfare', wait: 3000 });
-    else if (kidd) banner({ art: ART.beard(), title: "CAPTAIN KIDD'S TREASURE!", sub: t + ' found the hidden pirate gold!', gold: worth, mood: 'magic', sound: 'fanfare', wait: 3000 });
-    else if (raidIsle) banner({ art: ART.raid(), title: 'FREE PIRATE RAID!', sub: t + ' found a pirate crew! Attack another team!', gold: worth, mood: 'magic', sound: 'fanfare', wait: 2600 });
-    else if (chest) banner({ art: ART.chest(), title: 'TREASURE CHEST!', sub: t + ' digs up a chest full of gold!', gold: worth, mood: 'good', sound: 'gold' });
-    else if (gem) banner({ art: ART.gem(), title: 'SPARKLING TREASURE!', sub: t + ' grabs the treasure island!', gold: worth, mood: 'good', sound: 'gold' });
-    else if (step.second) banner({ art: ART.double(col), title: 'EXTRA CLAIM!', sub: t + ' plants an extra flag!', gold: worth, mood: 'good', wait: 1800 });
-    else { var is = nextIsle(); banner({ art: ART.isleV(is.v, col), title: is.t, sub: is.s.replace('{t}', t), gold: worth, mood: 'good', wait: 1800 }); }
+    if (beard) banner({ crew: id, art: ART.beard(), title: "BLACKBEARD'S TREASURE!", sub: t + ' found the legendary pirate gold!', gold: worth, mood: 'magic', sound: 'fanfare', wait: 3000 });
+    else if (kidd) banner({ crew: id, art: ART.beard(), title: "CAPTAIN KIDD'S TREASURE!", sub: t + ' found the hidden pirate gold!', gold: worth, mood: 'magic', sound: 'fanfare', wait: 3000 });
+    else if (raidIsle) banner({ crew: id, art: ART.raid(), title: 'FREE PIRATE RAID!', sub: t + ' found a pirate crew! Attack another team!', gold: worth, mood: 'magic', sound: 'fanfare', wait: 2600 });
+    else if (chest) banner({ crew: id, art: ART.chest(), title: 'TREASURE CHEST!', sub: t + ' digs up a chest full of gold!', gold: worth, mood: 'good', sound: 'gold' });
+    else if (gem) banner({ crew: id, art: ART.gem(), title: 'SPARKLING TREASURE!', sub: t + ' grabs the treasure island!', gold: worth, mood: 'good', sound: 'gold' });
+    else if (step.second) banner({ crew: id, art: ART.double(col), title: 'EXTRA CLAIM!', sub: t + ' plants an extra flag!', gold: worth, mood: 'good', wait: 1800 });
+    else { var is = nextIsle(); banner({ crew: id, art: ART.isleV(is.v, col), title: is.t, sub: is.s.replace('{t}', t), gold: worth, mood: 'good', wait: 1800 }); }
   }
   function sink(id, c) {
     var o = S.map.own[c], g = loseIsland(o, c, 'island sunk');
-    banner({ art: ART.boom(), title: 'KABOOM!', sub: tname(id) + ' sinks ' + tname(o) + "'s island!", gold: g, mood: 'boom', sound: 'boom' });
+    banner({ crew: id, pose: 'cheer', art: ART.boom(), title: 'KABOOM!', sub: tname(id) + ' sinks ' + tname(o) + "'s island!", gold: g, mood: 'boom', sound: 'boom' });
   }
   function steal(id, c) {
     var o = S.map.own[c], w = S.map.worth[c];
     S.map.own[c] = id; (S.map.order[id] = S.map.order[id] || []).push(c);
     S.map.lock[c] = S.turn + players.length; // safe for one round, so it can't be stolen straight back
     addPts(id, w, 'stole an island'); addPts(o, -w, 'island stolen');
-    banner({ art: ART.steal(), title: 'STOLEN!', sub: tname(id) + ' takes an island from ' + tname(o) + '! 🔒 Safe for one round.', gold: w, mood: 'good', sound: 'gold' });
+    banner({ crew: id, art: ART.steal(), title: 'STOLEN!', sub: tname(id) + ' takes an island from ' + tname(o) + '! 🔒 Safe for one round.', gold: w, mood: 'good', sound: 'gold' });
   }
   // Nov 26: tap a team in the score strip -> its students (move, add or remove them)
   $('legend').addEventListener('click', function (e) {
@@ -506,7 +528,7 @@
       S.choice = null; $('choiceBack').hidden = true; S.bankAsk = S.turn;
       if (!ch.banked) {
         S.bank = S.bank || {}; S.bank[ch.id] = (S.bank[ch.id] || 0) + 1; S.bankV = S.bankV || {}; S.bankV[ch.id] = Math.max(S.bankV[ch.id] || 0, v || 0);
-        banner({ art: ART.raid(), title: 'RAID BANKED!', sub: tname(ch.id) + ' keeps the Pirate Raid. Use it at the end of your next turn!', mood: 'magic', wait: 2400 });
+        banner({ crew: ch.id, art: ART.raid(), title: 'RAID BANKED!', sub: tname(ch.id) + ' keeps the Pirate Raid. Use it at the end of your next turn!', mood: 'magic', wait: 2400 });
       }
       // a Pirate Raid power-up that was kept: the right answer still earns its normal island (or the big-answer reward)
       if (!ch.banked && !ch.free) {
@@ -548,7 +570,7 @@
       var cur = current();
       if (!S.skip[cur.id]) break;
       S.skip[cur.id] = 0;
-      banner({ art: ART.pirates(), title: 'STILL CAPTURED!', sub: cur.name + ' is still a prisoner of the pirates. Next team!', mood: 'bad', wait: 2000 });
+      banner({ crew: cur.id, art: ART.pirates(), title: 'STILL CAPTURED!', sub: cur.name + ' is still a prisoner of the pirates. Next team!', mood: 'bad', wait: 2000 });
       if (advance()) return;
     }
     save(); render();
@@ -714,20 +736,20 @@
       var wrong = Q.choices.map(function (_, i) { return i; }).filter(function (i) { return i !== Q.answer; });
       Q._gone = shuffle(wrong).slice(0, 2);
       use(id, 'fifty'); tone([523, 392], 0.1); renderQuestion();
-      banner({ art: ART.fifty(), title: '50 / 50!', sub: 'Two wrong answers sink to the bottom of the sea!', mood: 'magic', sound: 'gold', quick: true, wait: 1700 });
+      banner({ crew: current().id, art: ART.fifty(), title: '50 / 50!', sub: 'Two wrong answers sink to the bottom of the sea!', mood: 'magic', sound: 'gold', quick: true, wait: 1700 });
     } else if (p === 'time') {
       left = Math.max(0, left) + 20; total = Math.max(total, left);
       use(id, 'time'); tone([660, 880, 1047], 0.08);
       if (!running) startTimer(); else { endAt = Date.now() + left * 1000; renderClock(); }
       renderPowers();
-      banner({ art: ART.time(), title: '+20 SECONDS!', sub: current().name + ' turns the hourglass!', mood: 'magic', sound: 'gold', quick: true, wait: 1700 });
+      banner({ crew: current().id, art: ART.time(), title: '+20 SECONDS!', sub: current().name + ' turns the hourglass!', mood: 'magic', sound: 'gold', quick: true, wait: 1700 });
     } else if (p === 'free') {
       use(id, 'free');
-      banner({ art: ART.free(), title: 'FREE PLAY!', sub: current().name + ' sails straight past the question!', mood: 'magic', sound: 'fanfare', quick: true, wait: 1800 });
+      banner({ crew: current().id, art: ART.free(), title: 'FREE PLAY!', sub: current().name + ' sails straight past the question!', mood: 'magic', sound: 'fanfare', quick: true, wait: 1800 });
       rightAnswer(true);
     } else if (p === 'raid') {
       raid = !raid; tone(raid ? [392, 523, 659] : [440], 0.08); renderPowers();
-      if (raid) banner({ art: ART.raid(), title: 'PIRATE RAID ARMED!', sub: 'Answer right and your pirates storm the islands!', mood: 'magic', sound: 'fanfare', quick: true, wait: 1800 });
+      if (raid) banner({ crew: current().id, art: ART.raid(), title: 'PIRATE RAID ARMED!', sub: 'Answer right and your pirates storm the islands!', mood: 'magic', sound: 'fanfare', quick: true, wait: 1800 });
     }
   });
   function ask() {
@@ -772,16 +794,17 @@
     raid = false;
     if (rd) use(t.id, 'raid');
     closeQuestion();
-    if (!free) { var ch = cheer(t.name); banner({ art: ART.correct(), title: ch.title, sub: ch.sub, mood: 'good', sound: 'good', quick: true, wait: 1500 }); }
+    if (!free) react(t.id, 'cheer', 2200);
+    if (!free) { var ch = cheer(t.name); banner({ crew: t.id, art: ART.correct(), title: ch.title, sub: ch.sub, mood: 'good', sound: 'good', quick: true, wait: 1500 }); }
     if (!rd && tier.reward) { // Nov 30: tell them a reward is coming, claim the island first, then the reward menu
-      banner({ art: ART.chest(), title: 'REWARD UNLOCKED!', sub: t.name + ': claim your island first, then choose your reward!', mood: 'magic', sound: 'fanfare', wait: 2400 });
+      banner({ crew: t.id, art: ART.chest(), title: 'REWARD UNLOCKED!', sub: t.name + ': claim your island first, then choose your reward!', mood: 'magic', sound: 'fanfare', wait: 2400 });
       claimFirst(t.id, v);
       return;
     }
     if (rd || tier.reward) {
       S.choice = { id: t.id, kind: rd ? 'raid' : 'reward', v: v, rew: !!tier.reward };
       save(); render();
-      if (rd) banner({ art: ART.raid(), title: 'RAID SUCCESS!', sub: t.name + "'s pirates storm the islands!", mood: 'magic', sound: 'fanfare', wait: 1800 });
+      if (rd) banner({ crew: t.id, art: ART.raid(), title: 'RAID SUCCESS!', sub: t.name + "'s pirates storm the islands!", mood: 'magic', sound: 'fanfare', wait: 1800 });
       afterBanners(openChoice);
       return;
     }
@@ -799,15 +822,16 @@
     raid = false;
     if (rd) use(t.id, 'raid');
     closeQuestion();
-    if (!silent) banner({ art: ART.incorrect(), title: 'INCORRECT', sub: encourage(), mood: 'bad', sound: 'bad' });
+    react(t.id, 'groan', 2200);
+    if (!silent) banner({ crew: t.id, art: ART.incorrect(), title: 'INCORRECT', sub: encourage(), mood: 'bad', sound: 'bad' });
     if (silent) {
       var g = addPts(t.id, -NO_ANSWER, 'no answer');
-      banner({ art: ART.silence(), title: 'SILENCE ON DECK!', sub: 'No answer from ' + t.name + '. Always have a guess!', gold: g, mood: 'bad' });
+      banner({ crew: t.id, art: ART.silence(), title: 'SILENCE ON DECK!', sub: 'No answer from ' + t.name + '. Always have a guess!', gold: g, mood: 'bad' });
     }
     if (rd) {
       var lost = newest(t.id).slice(0, 2), g2 = 0;
       lost.forEach(function (c) { g2 += loseIsland(t.id, c, 'raid failed'); });
-      banner({ art: ART.sinking(), title: 'RAID FAILED!', sub: lost.length ? t.name + ' loses ' + (lost.length === 2 ? 'its 2 newest islands' : 'its newest island') + '!' : t.name + ' had no islands to lose. Phew!', gold: g2, mood: 'bad', sound: 'sea' });
+      banner({ crew: t.id, art: ART.sinking(), title: 'RAID FAILED!', sub: lost.length ? t.name + ' loses ' + (lost.length === 2 ? 'its 2 newest islands' : 'its newest island') + '!' : t.name + ' had no islands to lose. Phew!', gold: g2, mood: 'bad', sound: 'sea' });
     }
     afterBanners(nextTurn);
   }
@@ -892,9 +916,9 @@
       labels: { open: 'Open the cabin ▶', who: 'is joined by', next: 'Next team ▶', start: 'Set sail! ▶' },
       teams: players.map(function (t) { return { id: t.id, name: t.name }; }),
       pool: ART.crewPool,
-      art: function (i, c) { return ART.crew(i, c); },
+      art: function (i, c) { return ART.crew(i, c, '', 'is-cheer'); },
       badge: function (t, c) { return Kru.badge(t, c); },
-      done: function (assign) { S.crew = assign; save(); render(); then(); },
+      done: function (assign) { S.crew = assign; S.crewV = 2; save(); render(); then(); },
     });
   }
   var contentReady = fetch('/games/race-board/content.json').then(function (r) { return r.json(); });
@@ -905,7 +929,7 @@
       DECKS = buildDecks(c, QZ, lv);
       teams = Kru.allTeams();
       players = teams.filter(function (t) { return !t.teacher; });
-      KruEnd.setup({ standings: function () { return players.map(function (t) { return { name: t.name, points: finalPts(t.id), art: S && S.crew && S.crew[t.id] != null ? ART.crew(S.crew[t.id], color(t.id)) : '' }; }); } });
+      KruEnd.setup({ standings: function () { return players.map(function (t) { return { name: t.name, points: finalPts(t.id), art: S && S.crew && S.crew[t.id] != null ? ART.crew(S.crew[t.id], color(t.id), '', 'is-dance') : '' }; }); } });
       hookEnd();
       var saved = session.resume;
       if (saved && saved.v === 3 && saved.level === QZ.level && saved.map && saved.map.own && saved.map.own.length === CELLS && (!saved.deck || deckByKey(saved.deck))) {
@@ -914,7 +938,7 @@
         S = null; fresh(session.setKey && deckByKey(session.setKey) ? session.setKey : QZ.unit ? 'unit' : ''); // the deck picked before the team builder
         S.level = QZ.level;
       }
-      S.crew = S.crew || {};
+      S.crew = S.crew || {}; fixCrew();
       S.mini = KruMini.fix(S.mini, MINI);
       host = KruMini.host({
         store: function () { return S.mini; }, save: save, defaults: MINI, session: session, level: session.level || QZ.level, unit: session.unit,
