@@ -148,7 +148,24 @@
 @keyframes red-coin { 0%, 40%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-14px) rotate(180deg); } 62% { transform: translateY(-2px) rotate(360deg); } }
 
 /* small icons stay calm so a row of five does not fidget */
-.cw-icon .cw-head, .cw-icon .cw-armR, .cw-icon .cw-armL, .cw-icon .cw-coin, .cw-icon .cw-beard { animation-duration: 7s !important; }
+
+/* in a reaction pop-up the personality keeps going: a cheer is each character's own style, faster */
+.cw.cw-sam.is-cheer .cw-head, .cw.cw-sam.is-dance .cw-head { animation: sam-look 1.6s steps(1, end) infinite; }
+.cw.cw-sam.is-cheer .cw-armR, .cw.cw-sam.is-dance .cw-armR { animation: sam-twitch 0.9s ease-in-out infinite; }
+.cw.cw-polly.is-cheer .cw-head, .cw.cw-polly.is-dance .cw-head { animation: poll-tilt 1.8s ease-in-out infinite; }
+.cw.cw-polly.is-cheer .cw-armR, .cw.cw-polly.is-dance .cw-armR { animation: poll-mirror 1.8s ease-in-out infinite; }
+.cw.cw-cutlass.is-cheer .cw-head, .cw.cw-cutlass.is-dance .cw-head { animation: cut-toss 0.9s ease-in-out infinite; }
+.cw.cw-cutlass.is-cheer .cw-armR, .cw.cw-cutlass.is-dance .cw-armR { animation: cut-slash 0.9s ease-in-out infinite; }
+.cw.cw-cutlass.is-cheer .cw-braid, .cw.cw-cutlass.is-dance .cw-braid { animation: cut-whip 0.5s ease-in-out infinite; }
+.cw.cw-ironclad.is-cheer .cw-head, .cw.cw-ironclad.is-dance .cw-head { animation: ado-survey 3s ease-in-out infinite; }
+.cw.cw-ironclad.is-cheer .cw-armR, .cw.cw-ironclad.is-dance .cw-armR { animation: ado-salute 3s ease-in-out infinite; }
+.cw.cw-redbeard.is-cheer .cw-head, .cw.cw-redbeard.is-dance .cw-head { animation: red-ha 1.2s ease-in-out infinite; }
+.cw.cw-redbeard.is-cheer .cw-beard, .cw.cw-redbeard.is-dance .cw-beard { animation: red-jiggle 0.2s ease-in-out infinite alternate; }
+.cw.cw-redbeard.is-cheer .cw-armR, .cw.cw-redbeard.is-dance .cw-armR { animation: red-flip 1.2s ease-in-out infinite; }
+.cw.cw-redbeard.is-cheer .cw-coin, .cw.cw-redbeard.is-dance .cw-coin { animation: red-coin 1.2s ease-in-out infinite; }
+.cw.cw-sam.is-groan .cw-head { animation: sam-look 1.2s steps(1, end) infinite; }
+.cw.cw-redbeard.is-groan .cw-beard { animation: red-jiggle 0.5s ease-in-out infinite alternate; }
+.cw.cw-cutlass.is-groan .cw-braid { animation: cut-whip 1.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .cw *, .cw { animation: none !important; }
