@@ -381,5 +381,117 @@
     },
   });
 
+  // ---------- Quick Draw and Stop the Clock: one student at a time on the phone, the best time wins (Henry, Dec 21) ----------
+  // Both use Odd One Out's flow: "You're up" -> the student plays -> "Done" -> next student -> results. A tie replays among the tied teams.
+  function ms(t) { return t === null ? 'no time' : (t / 1000).toFixed(2) + ' s'; }
+  /** Best (lowest) first; a miss after every time; teams still to play last. */
+  function rankTimes(a) {
+    var rank = function (id) { var t = a.times[id]; return t === undefined ? 1e9 : t === null ? 1e8 : t; };
+    return a.order.slice().sort(function (x, y) { return rank(x) - rank(y); });
+  }
+  function timeBoard(a, ui, show) {
+    return '<div class="km-board">' + rankTimes(a).map(function (id) {
+      var t = a.times[id];
+      return '<div class="km-rank' + (id === a.queue[a.i] ? ' now' : '') + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span><b>' + (t === undefined ? '–' : show(id, t)) + '</b></div>';
+    }).join('') + '</div>';
+  }
+  function timeStart(a) {
+    a.queue = a.practice ? [a.order[0]] : a.order.slice(); a.i = 0; a.times = {}; a.stops = {}; a.tie = 0; a.t0 = 0; a.delay = 0; a.phase = 'ready';
+  }
+  /** After the last student: the lowest time wins; a tie replays among the tied teams; nobody with a time = no winner. */
+  function timeResults(a, ctx) {
+    if (a.practice) { ctx.win([]); return; }
+    var found = a.queue.filter(function (t) { return a.times[t] !== null; });
+    if (!found.length) { ctx.win(a.tie ? a.queue : []); return; }
+    var best = Math.min.apply(null, found.map(function (t) { return a.times[t]; }));
+    var top = found.filter(function (t) { return a.times[t] === best; });
+    if (top.length === 1) { ctx.win(top); return; }
+    a.queue = top; a.i = 0; a.tie++;
+    top.forEach(function (t) { delete a.times[t]; delete a.stops[t]; });
+    a.phase = 'ready';
+    ctx.say('good', 'A TIE!', 'Tiebreaker round.');
+  }
+  /** The "You're up" and "Done" cards, the same for both games. doneText(id, t) says what the student just did. */
+  function turnCard(a, ui, doneText, board) {
+    var id = a.queue[a.i], ready = a.phase === 'ready', t = a.times[id], last = a.i + 1 >= a.queue.length;
+    return {
+      main: '<div class="km-stage"><div class="km-banner">' + (a.practice ? 'Practice' : a.tie ? 'Tiebreaker!' : 'Player ' + (a.i + 1) + ' of ' + a.queue.length) + '</div><div class="km-turncard" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span>' +
+        (ready ? '<span class="km-none">You’re up! Take the phone.</span><button type="button" class="btn gold km-go km-pulse" data-a="run">Start ▶</button>'
+          : '<span class="km-none">' + doneText(id, t) + '</span><button type="button" class="btn gold km-go km-pulse" data-a="next">' + (last ? 'Results ▶' : 'Next player ▶') + '</button>') +
+        '</div></div>',
+      side: board,
+    };
+  }
+  /** The student's moment of tapping: before it begins nothing is on screen but the phase. */
+  function timeAfter(show) {
+    return function (a, ui) {
+      return '<div class="km-called">' + rankTimes(a).map(function (t) { return '<span>' + ui.badge(t) + (a.times[t] === undefined ? '–' : show(t, a.times[t])) + '</span>'; }).join('') + '</div>';
+    };
+  }
+
+  var QD_MIN = 2000, QD_SPREAD = 4001; // the wait before GO: 2 to 6 seconds
+  var showQuick = function (id, t) { return t === null ? 'too early' : ms(t); };
+  register({
+    id: 'quick', name: 'Quick Draw', short: 'Quick Draw', practice: true,
+    rules: function () { return ['One student at a time. Wait for it to turn green.', 'Then tap as fast as you can!', 'Too early? No time. The fastest wins.']; },
+    start: function (a) { timeStart(a); },
+    /** Closed while a student was waiting: that student starts again. */
+    resume: function (a) { if (a.phase === 'wait') a.phase = 'ready'; },
+    act: function (a, action, value, ctx) {
+      var id = a.queue[a.i];
+      if (action === 'run' && a.phase === 'ready') { a.delay = QD_MIN + int(ctx.random, QD_SPREAD); a.t0 = ctx.now; a.phase = 'wait'; }
+      else if (action === 'tap' && a.phase === 'wait') {
+        var since = ctx.now - a.t0;
+        a.times[id] = since < a.delay ? null : Math.max(1, Math.round(since - a.delay));
+        a.phase = 'done';
+      } else if (action === 'next' && a.phase === 'done') {
+        if (++a.i < a.queue.length) { a.phase = 'ready'; return; }
+        timeResults(a, ctx);
+      }
+    },
+    play: function (a, req, ui) {
+      var id = a.queue[a.i];
+      if (a.phase !== 'wait') return turnCard(a, ui, function (who, t) { return t === null ? 'Too early! No time.' : 'Your time: <b class="km-time">' + ms(t) + '</b>'; }, timeBoard(a, ui, showQuick));
+      var left = Math.max(0, a.delay - (Date.now() - a.t0)); // the colour flips by CSS at the right moment, so no timer is needed
+      return {
+        main: '<button type="button" class="km-react" data-a="tap" style="--d:' + left + 'ms" aria-label="Tap when it turns green"><span class="w">Wait…</span><span class="g">TAP!</span></button>',
+        side: '<div class="km-turn">' + ui.badge(id) + '</div><div class="km-who" style="--c:' + ui.color(id) + '">' + esc(ui.nick(id)) + '</div><p class="km-hint">Tap when it turns green.</p>',
+      };
+    },
+    after: timeAfter(showQuick),
+  });
+
+  var CLOCK_TARGET = 5000;
+  var showClock = function (id, t) { return '±' + (t / 1000).toFixed(2) + ' s'; };
+  register({
+    id: 'clock', name: 'Stop the Clock', short: 'Stop Clock', practice: true,
+    rules: function () { return ['One student at a time. There are no numbers!', 'Tap once when you think 5 seconds have passed.', 'The closest to 5 seconds wins.']; },
+    start: function (a) { timeStart(a); },
+    resume: function (a) { if (a.phase === 'run') a.phase = 'ready'; },
+    act: function (a, action, value, ctx) {
+      var id = a.queue[a.i];
+      if (action === 'run' && a.phase === 'ready') { a.t0 = ctx.now; a.phase = 'run'; }
+      else if (action === 'stop' && a.phase === 'run') {
+        var took = ctx.now - a.t0;
+        a.stops[id] = Math.round(took / 10) * 10;
+        a.times[id] = Math.round(Math.abs(took - CLOCK_TARGET) / 10) * 10;
+        a.phase = 'done';
+      } else if (action === 'next' && a.phase === 'done') {
+        if (++a.i < a.queue.length) { a.phase = 'ready'; return; }
+        timeResults(a, ctx);
+      }
+    },
+    play: function (a, req, ui) {
+      var id = a.queue[a.i];
+      if (a.phase !== 'run') return turnCard(a, ui, function (who, t) { return 'You stopped at <b class="km-time">' + ms(a.stops[who]) + '</b>' + (t === 0 ? ' Perfect!' : ''); }, timeBoard(a, ui, showClock));
+      return {
+        main: '<button type="button" class="km-react km-ringbtn" data-a="stop" aria-label="Stop"><span class="km-ring" aria-hidden="true"></span><span class="km-stop">STOP</span></button>',
+        side: '<div class="km-turn">' + ui.badge(id) + '</div><div class="km-who" style="--c:' + ui.color(id) + '">' + esc(ui.nick(id)) + '</div><p class="km-hint">Tap at 5 seconds. Count in your head!</p>',
+      };
+    },
+    after: timeAfter(function (id, t) { return '±' + (t / 1000).toFixed(2) + ' s'; }),
+  });
+
+
   window.KruDuels = { register: register, closest: closest, guess: guess, nextCard: nextCard, player: player, SHAPES: SHAPES };
 })();
