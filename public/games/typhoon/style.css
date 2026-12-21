@@ -96,9 +96,9 @@
 .btn.target b { font: 500 24px var(--mono); }
 
 /* menu rows */
-#answerRow, #gameRow { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 1; }
-#answerRow > .btn, #gameRow > .btn { min-height: 44px; min-width: 64px; }
-#answerCtl, #gameCtl { flex: 0 1 auto; }
+#answerRow, #pickRow, #gameRow { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 1; }
+#answerRow > .btn, #pickRow > .btn, #gameRow > .btn { min-height: 44px; min-width: 64px; }
+#answerCtl, #pickCtl, #gameCtl { flex: 0 1 auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .sq.flip { animation: none; }
@@ -150,7 +150,7 @@
 .ty-sec { border: 2px solid var(--line); border-radius: 14px; padding: 3px 8px 6px; flex-shrink: 0; }
 .ty-sec h3 { margin: 0 0 3px; font: 800 17px/1.3 var(--display); color: #8fd3e8; }
 .ty-sec h3 small { font: 600 14px var(--body); color: var(--muted); margin-left: 6px; }
-.ty-timers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ty-timers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 6px; }
 .ty-timer { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ty-timer .menu-label { font: 800 16px/1.25 var(--display); color: #8fd3e8; }
 #ruleRow { flex-wrap: nowrap; gap: 5px; }
@@ -168,13 +168,13 @@
 .info-head .ic { width: 34px; height: 34px; display: block; }
 #infoText { margin: 0; font-size: 18px; line-height: 1.35; text-align: center; }
 #infoChoices .btn { min-height: 52px; font-size: 18px; }
-#answerRow > .btn, #gameRow > .btn { flex: 0 0 56px; width: 56px; padding: 0; }
-#answerRow, #gameRow { flex: 0 0 auto; justify-content: flex-start; min-width: 0; gap: 6px; }
-#answerCtl, #gameCtl { min-width: 0; }
-.ty ~ .backdrop .menu .ktimer { gap: 6px; }
+#answerRow > .btn, #pickRow > .btn, #gameRow > .btn { flex: 0 0 46px; width: 46px; padding: 0; min-width: 46px; }
+#answerRow, #pickRow, #gameRow { flex: 0 0 auto; justify-content: flex-start; min-width: 0; gap: 6px; }
+#answerCtl, #pickCtl, #gameCtl { min-width: 0; }
+.ty ~ .backdrop .menu .ktimer { gap: 4px; }
 .ty ~ .backdrop .menu .ktimer .ktimer-ic { display: none; }
-.ty ~ .backdrop .menu .ktimer .btn { flex: 0 0 48px; width: 48px; min-width: 48px; }
-.ty ~ .backdrop .menu .ktimer output { min-width: 76px; padding: 6px; font-size: 20px; white-space: nowrap; }
+.ty ~ .backdrop .menu .ktimer .btn { flex: 0 0 40px; width: 40px; min-width: 40px; }
+.ty ~ .backdrop .menu .ktimer output { min-width: 46px; padding: 6px 3px; font-size: 20px; white-space: nowrap; }
 .pw-menu { overflow-x: hidden; }
 .btn.pw small { white-space: normal; }
 

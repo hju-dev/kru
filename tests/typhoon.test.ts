@@ -11,11 +11,12 @@ interface Q { id: string; type: string; skill: string; difficulty: string; promp
 interface Grid { size: number; points: Record<string, number>; specials: Record<string, number> }
 interface Game { scores: Scores; shields: Shields; order: string[]; opened?: Record<string, string>; used?: string[]; q?: string; rot?: number; turn?: number; passed?: boolean; history?: unknown[] }
 type Off = Record<string, boolean>
-interface Config { grids: Record<string, Grid>; effects: Record<string, Record<string, number>>; rotateTypes: string[]; defaults: Record<string, unknown> }
+interface Config { grids: Record<string, Grid>; effects: Record<string, Record<string, number>>; rotateTypes: string[]; defaults: Record<string, unknown>; pickTimer: Record<string, number> }
 interface Api {
   deckFor(key: string, src: { unit?: unknown; builtIn?: unknown[]; fromSheet?: unknown[]; bank?: unknown[] }): { id: string; difficulty: string; type: string; answer: string; prompt: string; answer_letter?: string; explanation?: string; options?: string[] }[]
   rng(seed: number): () => number
   coords(size: number): string[]
+  randomSquare(size: number, opened: Record<string, string>, r: () => number): string | null
   parseCoord(t: string, size: number): { col: number; row: number; index: number } | null
   bag(g: Grid): string[]
   layout(g: Grid, opened: Record<string, string>, r: () => number): Record<string, string>
@@ -65,6 +66,17 @@ describe('Typhoon: the board', () => {
       expect(bag.filter((t) => !/^p\d/.test(t))).toHaveLength(specials)
     }
     expect(config.defaults.grid).toBe('5x5')
+  })
+  it('the square timer picks a random closed square, or none when the board is full', () => {
+    const opened: Record<string, string> = {}
+    T.coords(5).slice(0, 24).forEach((c) => { opened[c] = 'p10' })
+    expect(T.randomSquare(5, opened, () => 0.99)).toBe('E5')
+    expect(T.randomSquare(5, {}, () => 0)).toBe('A1')
+    expect(T.randomSquare(5, {}, () => 0.9999)).toBe('E5')
+    T.coords(5).forEach((c) => { opened[c] = 'p10' })
+    expect(T.randomSquare(5, opened, Math.random)).toBeNull()
+    expect(config.defaults.pickSecs).toBe(0)
+    expect(config.pickTimer).toMatchObject({ default: 20, min: 10, max: 60 })
   })
   it('coordinates are column letter + row number', () => {
     expect(T.coords(5).slice(0, 6)).toEqual(['A1', 'B1', 'C1', 'D1', 'E1', 'A2'])

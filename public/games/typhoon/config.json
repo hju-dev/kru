@@ -26,8 +26,9 @@
  "placePoints": [5, 3, 2, 1],
  "rotateTypes": ["mc", "fill", "fix", "referent", "tf"],
  "mini": { "bonus": 30, "pip": 2 },
- "defaults": { "grid": "5x5", "typhoon": "half", "passOnMiss": false, "who": true, "answerSecs": 0, "minutes": 0 },
+ "defaults": { "grid": "5x5", "typhoon": "half", "passOnMiss": false, "who": true, "answerSecs": 0, "pickSecs": 0, "minutes": 0 },
  "answerTimer": { "default": 30, "min": 10, "max": 120 },
+ "pickTimer": { "default": 20, "min": 10, "max": 60 },
  "gameTimer": { "default": 15, "min": 5, "max": 60, "step": 5 },
  "powers": { "time": 20, "riskLoss": 30 }
 }

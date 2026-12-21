@@ -14,7 +14,7 @@ function engine() {
   return ctx
 }
 const plain = <T>(x: T) => JSON.parse(JSON.stringify(x)) as T
-const DUELS = ['three', 'lucky', 'rps', 'highlow', 'odd', 'dice-duel']
+const DUELS = ['lucky', 'rps', 'highlow', 'odd', 'dice-duel']
 const letters = 'abcdefghij'.split('')
 
 /** A game about to be played: only `id` switched on, `n` teams of three students. */
@@ -61,10 +61,10 @@ describe('one pool of Mini Games', () => {
       return active(g).game as string
     }
     for (const r of [0, 0.5, 0.99]) {
-      const round = Array.from({ length: 6 }, () => next(r))
-      expect(new Set(round).size).toBe(6)
+      const round = Array.from({ length: 5 }, () => next(r))
+      expect(new Set(round).size).toBe(5)
       expect(round).not.toContain('odd')
-      expect(next(r)).not.toBe(round[5])
+      expect(next(r)).not.toBe(round[4])
       g.store.played = []
     }
   })
@@ -101,109 +101,8 @@ describe('one pool of Mini Games', () => {
     expect([tap(g, 'skip'), g.scores]).toEqual([true, {}])
   })
   it('each duel has its own how-to-play lines', () => {
-    expect((read('public/games/shared/kru-duels.js').match(/rules: function/g) ?? []).length).toBe(5)
+    expect((read('public/games/shared/kru-duels.js').match(/rules: function/g) ?? []).length).toBe(4)
     expect((read('public/games/shared/kru-dice.js').match(/rules: function|function rules/g) ?? []).length).toBe(2)
-  })
-})
-
-describe('Three-in-a-Row: a tic-tac-toe knockout', () => {
-  /** The team that opens takes the top row. */
-  const win = (g: G) => { for (const c of [0, 3, 1, 4, 2]) tap(g, 'cell', c) }
-  const full = (g: G) => { for (const c of [0, 1, 2, 4, 3, 5, 7, 6, 8]) tap(g, 'cell', c) }
-  const spin = (g: G) => { tap(g, 'spin'); tap(g, 'next') }
-  it('two teams: straight to one match on 3 x 3; a draw is replayed and the other team opens', () => {
-    const g = game('three')
-    begin(g)
-    const [, b] = active(g).order
-    expect([active(g).phase, active(g).board.length, active(g).final]).toEqual(['match', 9, true])
-    full(g)
-    expect(active(g).ended.winner).toBeNull()
-    tap(g, 'next')
-    expect([active(g).step, active(g).turn]).toEqual(['play', 1])
-    win(g)
-    tap(g, 'next')
-    expect([active(g).step, plain(active(g).winners), g.scores]).toEqual(['result', [b], { [b]: 30 }])
-  })
-  it('three teams: two are drawn to play, the third goes to the final', () => {
-    const g = game('three', 3)
-    begin(g)
-    const [x, y, z] = active(g).order
-    spin(g)
-    tap(g, 'spin')
-    expect([plain(active(g).picks), active(g).phase]).toEqual([[x, y], 'spun'])
-    tap(g, 'next') // the one left over is shown on its own: it goes to the final
-    expect([active(g).phase, active(g).bye, active(g).finalist]).toEqual(['bye', z, z])
-    expect(read('public/games/shared/kru-duels.js')).toContain("var spun = a.phase === 'spun' || a.phase === 'bye';") // its button must go on
-    tap(g, 'next')
-    expect([plain(active(g).pair), active(g).final]).toEqual([[x, y], false])
-    win(g); tap(g, 'next')
-    expect([plain(active(g).pair), active(g).final]).toEqual([[x, z], true])
-    win(g); tap(g, 'next')
-    expect(g.scores).toEqual({ [x]: 30 })
-  })
-  it('five teams: two play, then the other three are drawn and the third goes to the final', () => {
-    const g = game('three', 5)
-    begin(g)
-    spin(g); spin(g)
-    expect([active(g).phase, active(g).pool.length]).toEqual(['match', 3])
-    win(g); tap(g, 'next')
-    spin(g); spin(g)
-    expect([active(g).phase, active(g).toFinal, active(g).finalist]).toEqual(['bye', true, active(g).bye])
-    const through = active(g).bye
-    tap(g, 'next')
-    win(g); tap(g, 'next')
-    expect([active(g).phase, active(g).final]).toEqual(['match', false]) // the two match winners
-    expect(active(g).pair).not.toContain(through)
-    win(g); tap(g, 'next')
-    expect([active(g).final, active(g).pair.includes(through)]).toEqual([true, true])
-    win(g) // tic-tac-toe goes straight to the winner screen
-    expect([active(g).step, active(g).winners.length]).toEqual(['result', 1])
-  })
-  it('three draws in a row in the final: both teams win the points; two are not enough', () => {
-    const g = game('three')
-    begin(g)
-    const both = active(g).order
-    for (let i = 0; i < 2; i++) { full(g); expect(active(g).step).toBe('play'); tap(g, 'next') }
-    full(g)
-    expect([active(g).step, plain(active(g).winners), g.scores]).toEqual(['result', plain(both), { [both[0]]: 30, [both[1]]: 30 }])
-  })
-  it('draws in a knockout match before the final are just played again', () => {
-    const g = game('three', 3)
-    begin(g)
-    spin(g); spin(g); tap(g, 'next')
-    for (let i = 0; i < 4; i++) { full(g); tap(g, 'next') }
-    expect([active(g).step, active(g).final, g.scores]).toEqual(['play', false, {}])
-  })
-  it('from 2 to 6 teams it always ends with one winner', () => {
-    for (let n = 2; n <= 6; n++) {
-      const g = game('three', n)
-      begin(g)
-      for (let k = 0; k < 60 && active(g).step === 'play'; k++) {
-        if (active(g).phase === 'spin') tap(g, 'spin')
-        else if (active(g).phase === 'spun' || active(g).phase === 'bye') tap(g, 'next')
-        else { win(g); tap(g, 'next') }
-      }
-      expect([active(g).step, active(g).winners.length], String(n)).toEqual(['result', 1])
-    }
-  })
-  it('the first pop-up of the real game still shows after a practice', () => {
-    const g = game('three')
-    tap(g, 'players'); tap(g, 'rules'); tap(g, 'practice')
-    win(g)
-    const last = active(g).ev.n
-    tap(g, 'real')
-    win(g)
-    expect(active(g).ev.n).toBeGreaterThan(last)
-  })
-  it('a practice round scores nothing and the real game starts clean', () => {
-    const g = game('three', 3)
-    tap(g, 'players'); tap(g, 'rules'); tap(g, 'practice')
-    expect([active(g).practice, active(g).phase]).toEqual([true, 'match'])
-    win(g)
-    expect([active(g).practiceDone, active(g).step, g.scores]).toEqual([true, 'play', {}])
-    tap(g, 'real')
-    expect([active(g).practice, active(g).practiceDone, active(g).phase, active(g).step]).toEqual([undefined, undefined, 'spin', 'play'])
-    expect(Object.keys(active(g).who)).toHaveLength(3)
   })
 })
 

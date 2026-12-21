@@ -87,76 +87,6 @@
     return wheelView(a, ui, a.wheel || a.pool, banner, button);
   }
 
-  // ---------- Three-in-a-Row: tic-tac-toe, a knockout. A spinner draws who plays; a team left over goes through ----------
-  var LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
-  var MARK = [
-    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#FF6B6B" stroke-width="3.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>',
-    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4CC9F0" stroke-width="3.6"><circle cx="12" cy="12" r="7.500"/></svg>',
-  ];
-  function line(board_) {
-    return LINES.filter(function (l) { return board_[l[0]] !== null && board_[l[0]] === board_[l[1]] && board_[l[1]] === board_[l[2]]; })[0] || null;
-  }
-  function emptyBoard(a) { a.board = [null, null, null, null, null, null, null, null, null]; a.turn = a.opens; a.ended = null; }
-  function board3(a) { a.opens = 0; a.draws = 0; emptyBoard(a); }
-  function duelRow(a, ui) {
-    return '<div class="km-duel">' + a.pair.map(function (id, k) {
-      return '<div class="km-duelist' + (!a.ended && a.turn === k ? ' now' : '') + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span><span class="km-mark">' + MARK[k] + '</span></div>';
-    }).join('') + '</div>';
-  }
-  register({
-    id: 'three', name: 'Three-in-a-Row', short: 'Tic-tac-toe', practice: true,
-    rules: function (a) {
-      var n = a.order.length;
-      return ['Tic-tac-toe: call a number. Three in a row wins.', 'A draw: play again. 3 draws in the final: both win!',
-        n === 2 ? 'One match. The winner takes it all.' : n % 2 ? 'Knockout. The spinner draws; one team goes to the final.' : 'Knockout. The spinner draws who plays.'];
-    },
-    start: function (a) {
-      a.won = []; a.finalist = null;
-      if (a.practice) { a.pool = []; pairUp(a, a.order.slice(0, 2), board3); return; }
-      a.pool = a.order.slice();
-      advance(a, board3);
-    },
-    act: function (a, action, value, ctx) {
-      if (drawing(a)) drawAct(a, action, ctx, board3);
-      else if (action === 'cell' && a.phase === 'match' && !a.ended) {
-        var i = Number(value);
-        if (a.board[i] !== null) return;
-        a.board[i] = a.turn;
-        var won = line(a.board), who = a.pair[a.turn];
-        if (won) {
-          a.ended = { winner: who, line: won };
-          ctx.say('good', 'THREE IN A ROW!', nick(a, who) + ' wins the match!', who);
-          if (a.practice) ctx.win([]);
-          else if (a.final) ctx.win([who]); // the class has just watched it: straight to the winner screen
-        } else if (a.board.indexOf(null) < 0) {
-          a.ended = { winner: null, line: [] };
-          a.draws = (a.draws || 0) + 1;
-          if (a.final && !a.practice && a.draws >= 3) { ctx.say('good', '3 DRAWS IN A ROW!', 'You both win!'); ctx.win(a.pair.slice()); }
-          else ctx.say('flat', 'A draw!', 'Play it again.');
-        }
-        else a.turn = 1 - a.turn;
-      } else if (action === 'next' && a.ended) {
-        if (!a.ended.winner) { a.opens = 1 - a.opens; emptyBoard(a); return; } // a draw: the other team opens
-        a.won.push(a.ended.winner);
-        advance(a, board3);
-      }
-    },
-    play: function (a, req, ui) {
-      if (drawing(a)) return drawView(a, ui);
-      var cells = a.board.map(function (m, i) {
-        var lit = a.ended && a.ended.line.indexOf(i) >= 0 ? ' lit' : '';
-        return '<button type="button" class="km-cell' + lit + '" data-a="cell" data-v="' + i + '" aria-label="Square ' + (i + 1) + (m === null ? '' : ', taken') + '"' + (m !== null || a.ended ? ' disabled' : '') + '>' + (m === null ? i + 1 : MARK[m]) + '</button>';
-      }).join('');
-      var label = a.practice ? '' : a.order.length === 2 ? '' : '<p class="km-hint">' + (a.final ? '🏆 THE FINAL' : 'Knockout match') + '</p>';
-      var side = label + duelRow(a, ui);
-      if (a.ended && !a.practice) {
-        side += '<button type="button" class="btn gold km-go km-pulse" data-a="next">' + (!a.ended.winner ? 'Play again ▶' : 'Next match ▶') + '</button>';
-      } else if (a.ended) side += '<button type="button" class="btn km-go" data-a="next">Play again</button>';
-      else side += '<p class="km-hint">Call a number.</p>';
-      return { main: '<div class="km-grid3" style="--n:3">' + cells + '</div>', side: side };
-    },
-  });
-
   // ---------- Lucky Draw: call a number from 1 to 100. 2 teams: best of 3 draws. More: one big draw ----------
   function closest(nums, target) {
     var ids = Object.keys(nums), best = Math.min.apply(null, ids.map(function (id) { return Math.abs(nums[id] - target); }));
@@ -451,5 +381,5 @@
     },
   });
 
-  window.KruDuels = { register: register, closest: closest, guess: guess, nextCard: nextCard, line: line, player: player, SHAPES: SHAPES };
+  window.KruDuels = { register: register, closest: closest, guess: guess, nextCard: nextCard, player: player, SHAPES: SHAPES };
 })();
