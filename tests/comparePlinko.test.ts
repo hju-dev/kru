@@ -374,14 +374,51 @@ describe('gradebook and CSV', () => {
     const lines = out.slice(1).split('\r\n')
     expect(lines[0]).toBe(columns.join(','))
     expect(lines).toHaveLength(rows.length + 2) // header, two turns, end of file
-    expect(lines[1]).toBe(`2026-12-14,s,M.1/1,Team 1,${thai},a cat,a dog,big,double,0,yes,1`)
-    expect(lines[2].endsWith(',2,no,2')).toBe(true)
+    expect(lines[1]).toBe(`2026-12-14,s,M.1/1,Team 1,${thai},a cat,a dog,big,double,0,yes,1,`)
+    expect(lines[2].endsWith(',2,no,2,')).toBe(true)
   })
   it('summarizes each student and lists who is not graded yet', () => {
     const list = P.summary(rows, [{ key: 'a', name: thai }, { key: 'b', name: 'S2' }])
     expect(list[0]).toMatchObject({ turns: 2, last: 2, best: 2 })
     expect(list.filter((s: { turns: number }) => !s.turns).map((s: { name: string }) => s.name)).toEqual(['S2'])
     expect((P.summaryText(list) as string).split('\n')[1]).toBe(`${thai}\t2\t2\t2`)
+  })
+})
+
+describe('more or less cue', () => {
+  const longOnly = { ...OPTS, types: ['long'] }
+  it('only long adjectives get a cue, about half MORE and half LESS', () => {
+    const dirs: string[] = []
+    for (let i = 0; i < 40; i++) {
+      const S = newGame(longOnly)
+      P.spin(S, teams(), {}, content, Math.random)
+      dirs.push(S.turn.card.dir)
+    }
+    expect(dirs.every((d) => d === 'more' || d === 'less')).toBe(true)
+    expect(dirs).toContain('more')
+    expect(dirs).toContain('less')
+    const S = newGame({ ...OPTS, types: ['short'] })
+    P.spin(S, teams(), {}, content, rand())
+    expect(S.turn.card.dir).toBeNull()
+  })
+  it('LESS changes the answer and the retry hint, MORE does not, and the row records it', () => {
+    const adj = content.adjectives.find((a: { type: string }) => a.type === 'long')
+    expect(P.answerFor(adj, 'less')).toBe(adj.comparative.replace('more ', 'less '))
+    expect(P.answerFor(adj, 'more')).toBe(adj.comparative)
+    expect(P.hintFor(adj, 'less')).toContain('use less')
+    const S = newGame(longOnly)
+    P.spin(S, teams(), {}, content, rand())
+    S.turn.card.dir = 'less'
+    P.reveal(S)
+    expect(JSON.stringify(P.publicView(S, content, rules, teams(), (k: string) => k))).toContain('less ')
+    const rows = tap(S, 2, [])
+    expect(rows[0].direction).toBe('less')
+  })
+  it('the class view never holds the student key', () => {
+    const S = newGame(longOnly)
+    P.spin(S, teams(), {}, content, rand())
+    const v = JSON.stringify(P.publicView(S, content, rules, teams(), () => 'Student'))
+    expect(v).not.toContain(S.turn.key)
   })
 })
 

@@ -101,7 +101,7 @@
     $('key').hidden = !show;
     if (show) {
       var adj = CONTENT.adjectives.filter(function (a) { return a.id === S.turn.card.adj; })[0];
-      $('key').innerHTML = 'Answer: <b>' + esc(adj.comparative) + '</b>';
+      $('key').innerHTML = 'Answer: <b>' + esc(P.answerFor(adj, S.turn.card.dir)) + '</b>';
     }
   }
 
@@ -175,7 +175,7 @@
   function spun() {
     if (!spinning) return;
     spinning = false;
-    armTimer(RULES.speakSeconds);
+    armTimer(RULES.speakSeconds + (S.turn.card.dir ? D.CUE_SECONDS : 0)); // the clock starts when the MORE / LESS cue has gone
     tone([784, 1047], 0.12, 0.25);
     commit();
   }

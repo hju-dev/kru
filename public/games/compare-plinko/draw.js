@@ -6,7 +6,8 @@
   'use strict';
   var COLORS = ['#FFB703', '#FF6B6B', '#2EC4B6', '#A7D129', '#9B7BFF', '#4CC9F0', '#FF9EC7', '#FFB27A', '#7CE0B3', '#E8D38C'];
   var TEAM = ['#4CC9F0', '#FF9EC7'];
-  var raf = 0, timers = [], lastSig = null;
+  var raf = 0, timers = [], lastSig = null, cueFor = null;
+  var CUE_SECONDS = 2;
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function calm() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -124,8 +125,11 @@
   }
 
   // ---------- screens ----------
+  var CUE = { more: { arrow: '▲', word: 'MORE', hint: 'more + the adjective' }, less: { arrow: '▼', word: 'LESS', hint: 'less + the adjective' } };
+  function cueHtml(dir) { return '<div class="pk-cue ' + dir + '" role="status"><i>' + CUE[dir].arrow + '</i><b>' + CUE[dir].word + '</b><small>' + CUE[dir].hint + '</small></div>'; }
   function cardsHtml(view) {
-    var card = function (cls, label, text) { return '<div class="pk-card ' + cls + '"><small>' + label + '</small><span class="' + (text.length > 10 ? 'long' : '') + '">' + esc(text) + '</span></div>'; };
+    var tag = view.card.dir ? '<em class="pk-dir ' + view.card.dir + '">' + CUE[view.card.dir].arrow + ' ' + CUE[view.card.dir].word + '</em>' : '';
+    var card = function (cls, label, text) { return '<div class="pk-card ' + cls + '"><small>' + label + '</small><span class="' + (text.length > 10 ? 'long' : '') + '">' + esc(text) + '</span>' + (cls === 'adj' ? tag : '') + '</div>'; };
     return '<div class="pk-cards">' + card('subj', 'Subject', view.card.subjects[0]) + card('adj', 'Adjective', view.card.word) + card('subj', 'Subject', view.card.subjects[1]) + '</div>';
   }
   var GRADE = ['0 · Not yet', '1 · Almost!', '2 · Correct!'];
@@ -163,6 +167,15 @@
     stage.className = 'stage ' + view.phase + (o.spin ? ' spinning' : '');
     stage.innerHTML = stageHtml(view, o);
     tick(stage, Date.now());
+    // the MORE / LESS cue: once per turn, on top of the cards, then it gets out of the way
+    if (view.phase === 'speak' && view.card && view.card.dir && !o.spin && cueFor !== view.turnKey) {
+      cueFor = view.turnKey;
+      stage.insertAdjacentHTML('beforeend', cueHtml(view.card.dir));
+      var cue = stage.querySelector('.pk-cue');
+      var away = function () { if (cue.parentNode) cue.parentNode.removeChild(cue); };
+      cue.addEventListener('click', away);
+      later(CUE_SECONDS * 1000, away);
+    }
     if (o.spin) spinWheel(stage, view, o);
     if (view.phase === 'dropped') {
       var land = function (animated) {
@@ -196,5 +209,5 @@
     return left;
   }
 
-  window.PlinkoDraw = { render: render, tick: tick, stop: stop, esc: esc };
+  window.PlinkoDraw = { CUE_SECONDS: CUE_SECONDS, render: render, tick: tick, stop: stop, esc: esc };
 })();

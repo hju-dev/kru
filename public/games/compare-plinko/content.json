@@ -6,6 +6,11 @@
       "example": { "chips": ["an elephant", "big", "a mouse"], "result": "An elephant is bigger than a mouse." }
     },
     {
+      "title": "More or less",
+      "text": ["Long words show an arrow: MORE or LESS.", "Use that word with the adjective."],
+      "example": { "rows": [["\u25b2 MORE", "more expensive than"], ["\u25bc LESS", "less expensive than"]] }
+    },
+    {
       "title": "Your turn",
       "text": ["You have 10 seconds to say your sentence.", "Then we check the answer together."],
       "example": { "chips": ["Spin", "Say it", "Answer", "Grade", "Drop"] }

@@ -1,6 +1,6 @@
 {
   "game": "Compare Plinko",
-  "version": 2,
+  "version": 3,
   "summary": "Two teams. A wheel picks one student from the team whose turn it is; the screen shows two subjects and an adjective; the student says ONE comparison aloud; the teacher grades it; the team earns a Plinko drop. The grade and the Plinko result are separate: the drop never changes the grade.",
   "teams": {
     "count": 2,
@@ -180,7 +180,8 @@
       "adjective_type",
       "first_score",
       "retried",
-      "final_score"
+      "final_score",
+      "direction"
     ],
     "export": "CSV (UTF-8 with BOM so Thai names open correctly in Excel), plus copy-to-clipboard of a summary table",
     "summary": "per student: best/last score, number of turns, common error tags; a 'not yet graded' list",
