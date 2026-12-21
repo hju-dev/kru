@@ -25,7 +25,7 @@ function engine() {
   const ctx: Record<string, unknown> = {}
   ctx.window = ctx
   createContext(ctx)
-  for (const f of ['kru-mini.js', 'kru-duels.js', 'kru-dice.js']) runInContext(read(`public/games/shared/${f}`), ctx)
+  for (const f of ['kru-mini.js', 'kru-duels.js']) runInContext(read(`public/games/shared/${f}`), ctx)
   return ctx as unknown as { KruMini: Mini }
 }
 
@@ -66,38 +66,39 @@ describe('Mini Games: the shared rules', () => {
   })
   it('a new game keeps the settings and nothing else', () => {
     const old = e.KruMini.fix(undefined, { bonus: 20 })
-    old.set.on = true; old.set.every = 3; old.awards.push({ game: 'dice', name: 'Dice Push Your Luck', teamId: 'a', points: 20 }); old.picked.a = ['1']
+    old.set.on = true; old.set.every = 3; old.awards.push({ game: 'dice', name: 'Rock-Paper-Scissors', teamId: 'a', points: 20 }); old.picked.a = ['1']
     const next = e.KruMini.fresh(old, { bonus: 20 })
     expect([next.set.on, next.set.every, next.awards.length, Object.keys(next.picked).length]).toEqual([true, 3, 0, 0])
   })
   it('writes one Notes line with every game, empty when nothing was won', () => {
-    const a = (teamId: string, points: number, name = 'Dice Push Your Luck') => ({ game: 'x', name, teamId, points })
+    const a = (teamId: string, points: number, name = 'Rock-Paper-Scissors') => ({ game: 'x', name, teamId, points })
     expect(e.KruMini.notes([a('a', 20), a('c', 20), a('a', 30), a('b', 30, 'Lucky Draw')], (id) => 'T' + ({ a: 1, b: 2, c: 3 } as Record<string, number>)[id]))
-      .toBe('Mini Games: Dice, Lucky Draw (T1 +50, T3 +20, T2 +30)')
+      .toBe('Mini Games: Rock-Paper-Scissors, Lucky Draw (T1 +50, T3 +20, T2 +30)')
     expect(e.KruMini.notes([], String)).toBe('')
   })
   it('the game summary joins typed notes and is never doubled', () => {
-    const s = 'Mini Games: Dice Push Your Luck (T1 +20)'
+    const s = 'Mini Games: Rock-Paper-Scissors (T1 +20)'
     expect(mergeNotes('', s)).toBe(s)
     expect(mergeNotes('Friday', s)).toBe('Friday · ' + s)
-    expect(mergeNotes('Friday · ' + s, 'Mini Games: Dice Push Your Luck (T1 +40)')).toBe('Friday · Mini Games: Dice Push Your Luck (T1 +40)')
-    expect(mergeNotes('Friday · Mini game: Dice Push Your Luck (T1 +5)', s)).toBe('Friday · ' + s) // lines saved before the names changed
+    expect(mergeNotes('Friday · ' + s, 'Mini Games: Rock-Paper-Scissors (T1 +40)')).toBe('Friday · Mini Games: Rock-Paper-Scissors (T1 +40)')
+    expect(mergeNotes('Friday · Mini game: Rock-Paper-Scissors (T1 +5)', s)).toBe('Friday · ' + s) // lines saved before the names changed
     expect(mergeNotes('Friday · Wildcard: Lucky Draw (T1 +5)', s)).toBe('Friday · ' + s)
     expect(mergeNotes('Friday', undefined)).toBe('Friday')
     expect(mergeNotes('x'.repeat(199), s)).toHaveLength(200)
   })
   it('a pool with nothing to play lets the host go on', () => {
     const store = e.KruMini.fix(undefined)
-    for (const id of ['dice']) (store.set as unknown as { off: Record<string, boolean> }).off[id] = true
+    for (const id of (e.KruMini as unknown as { games(): string[] }).games()) (store.set as unknown as { off: Record<string, boolean> }).off[id] = true
     const req: Req = { order: ['a'], store, content: {}, onAward: () => {} }
     expect(e.KruMini.begin(req)).toBe(false)
     expect(store.active).toBeNull()
   })
   it('a game saved in the middle of Memory Tiles is dropped, not played', () => {
     const store = e.KruMini.fix({ active: { game: 'memory', mode: 'break', order: ['a'] }, last: 'memory', set: { match: 20, turns: 2 } })
-    const req: Req = { order: ['a'], store, content: {}, onAward: () => {} }
+    const team = (id: string) => ({ id, members: [1, 2, 3].map((n) => ({ id: n, no: n, nick: id + n })) })
+    const req = { order: ['a', 'b'], teams: [team('a'), team('b')], store, content: {}, onAward: () => {} } as unknown as Req
     store.active = null
     expect(e.KruMini.begin(req, () => 0)).toBe(true)
-    expect((store.active as Active | null)!.game).toBe('dice')
+    expect((store.active as Active | null)!.game).toBe('lucky')
   })
 })

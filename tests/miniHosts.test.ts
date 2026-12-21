@@ -10,7 +10,7 @@ function engine() {
   const ctx: Record<string, any> = { document: { createElement: () => ({}) } }
   ctx.window = ctx
   createContext(ctx)
-  for (const f of ['kru-mini.js', 'kru-duels.js', 'kru-dice.js']) runInContext(read(`public/games/shared/${f}`), ctx)
+  for (const f of ['kru-mini.js', 'kru-duels.js']) runInContext(read(`public/games/shared/${f}`), ctx)
   return ctx
 }
 
@@ -76,7 +76,7 @@ describe('the games that have them', () => {
   it('load the shared scripts, the picker and the styles', () => {
     for (const g of PAGES) {
       const html = read(`public/games/${g}/index.html`)
-      for (const f of ['kru-mini-fx.js', 'kru-mini.js', 'kru-duels.js', 'kru-dice.js', 'kru-mini.css', 'kru-picker.js', 'kru-picker.css', 'kru-menu.js'])
+      for (const f of ['kru-mini-fx.js', 'kru-mini.js', 'kru-duels.js', 'kru-mini.css', 'kru-picker.js', 'kru-picker.css', 'kru-menu.js'])
         expect(html, `${g} ${f}`).toContain(`/games/shared/${f}`)
     }
   })
