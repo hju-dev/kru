@@ -14,7 +14,7 @@ function engine() {
   return ctx
 }
 const plain = <T>(x: T) => JSON.parse(JSON.stringify(x)) as T
-const DUELS = ['lucky', 'rps', 'highlow', 'odd', 'dice-duel']
+const DUELS = ['lucky', 'rps', 'highlow', 'odd', 'quick', 'clock', 'dice-duel']
 const letters = 'abcdefghij'.split('')
 
 /** A game about to be played: only `id` switched on, `n` teams of three students. */
@@ -61,10 +61,10 @@ describe('one pool of Mini Games', () => {
       return active(g).game as string
     }
     for (const r of [0, 0.5, 0.99]) {
-      const round = Array.from({ length: 5 }, () => next(r))
-      expect(new Set(round).size).toBe(5)
+      const round = Array.from({ length: 7 }, () => next(r))
+      expect(new Set(round).size).toBe(7)
       expect(round).not.toContain('odd')
-      expect(next(r)).not.toBe(round[4])
+      expect(next(r)).not.toBe(round[6])
       g.store.played = []
     }
   })
@@ -101,8 +101,66 @@ describe('one pool of Mini Games', () => {
     expect([tap(g, 'skip'), g.scores]).toEqual([true, {}])
   })
   it('each duel has its own how-to-play lines', () => {
-    expect((read('public/games/shared/kru-duels.js').match(/rules: function/g) ?? []).length).toBe(4)
+    expect((read('public/games/shared/kru-duels.js').match(/rules: function/g) ?? []).length).toBe(6)
     expect((read('public/games/shared/kru-dice.js').match(/rules: function|function rules/g) ?? []).length).toBe(2)
+  })
+})
+
+describe('Quick Draw and Stop the Clock (Henry, Dec 21)', () => {
+  /** A tap at a given moment (milliseconds), with the random number it will draw. */
+  const at = (g: G, action: string, now: number, random = 0) => g.e.KruMini.act(g.req, action, undefined, now, () => random)
+  it('Quick Draw: the fastest tap after GO wins; a tap before GO has no time', () => {
+    const g = game('quick', 3)
+    begin(g)
+    const [x, y, z] = active(g).order
+    at(g, 'run', 1000) // random 0 = a 2 s wait, so GO is at 3000
+    expect(active(g).delay).toBe(2000)
+    at(g, 'tap', 3400); at(g, 'next', 3500)
+    at(g, 'run', 4000); at(g, 'tap', 5000) // too early
+    expect(active(g).times[y]).toBeNull()
+    at(g, 'next', 5100)
+    at(g, 'run', 6000); at(g, 'tap', 8250) // 250 ms after GO
+    at(g, 'next', 8300)
+    expect([active(g).times[x], active(g).times[z]]).toEqual([400, 250])
+    expect([active(g).step, plain(active(g).winners), g.scores]).toEqual(['result', [z], { [z]: 30 }])
+  })
+  it('Quick Draw: the wait is 2 to 6 seconds, and everybody too early means no winner', () => {
+    const g = game('quick', 2)
+    begin(g)
+    at(g, 'run', 0, 0.999)
+    expect(active(g).delay).toBeLessThanOrEqual(6000)
+    at(g, 'tap', 10); at(g, 'next', 20); at(g, 'run', 30, 0); at(g, 'tap', 40); at(g, 'next', 50)
+    expect([active(g).step, plain(active(g).winners), g.scores]).toEqual(['result', [], {}])
+  })
+  it('Stop the Clock: the closest to 5 seconds wins, over or under', () => {
+    const g = game('clock', 2)
+    begin(g)
+    const [x, y] = active(g).order
+    at(g, 'run', 0); at(g, 'stop', 3500); at(g, 'next', 3600) // 1.5 s early
+    at(g, 'run', 4000); at(g, 'stop', 9200); at(g, 'next', 9300) // 0.2 s late
+    expect([active(g).times[x], active(g).times[y], active(g).stops[y]]).toEqual([1500, 200, 5200])
+    expect(plain(active(g).winners)).toEqual([y])
+  })
+  it('Stop the Clock: a tie is played again by the tied teams only', () => {
+    const g = game('clock', 3)
+    begin(g)
+    const [x, y, z] = active(g).order
+    at(g, 'run', 0); at(g, 'stop', 5100); at(g, 'next', 5200)
+    at(g, 'run', 6000); at(g, 'stop', 10900); at(g, 'next', 11000) // also 100 ms off
+    at(g, 'run', 12000); at(g, 'stop', 15000); at(g, 'next', 15100) // 2 s off
+    expect([active(g).step, plain(active(g).queue), active(g).tie]).toEqual(['play', [x, y], 1])
+    expect(z).toBeDefined()
+  })
+  it('both have a practice round that scores nothing', () => {
+    for (const id of ['quick', 'clock']) {
+      const g = game(id, 3)
+      tap(g, 'players'); tap(g, 'rules'); tap(g, 'practice')
+      expect(plain(active(g).queue), id).toHaveLength(1)
+      at(g, 'run', 0)
+      at(g, id === 'quick' ? 'tap' : 'stop', 5000)
+      at(g, 'next', 5100)
+      expect([active(g).practiceDone, g.scores], id).toEqual([true, {}])
+    }
   })
 })
 
