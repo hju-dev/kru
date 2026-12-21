@@ -41,7 +41,7 @@
   var said = {}; // the pop-up lines used so far, one memory per list
   var TIERS = [['easy', 'Easy'], ['regular', 'Regular'], ['hard', 'Hard'], ['impossible', 'Impossible']];
   var flip = null, flipTimer = 0, peeking = false, hintShown = false, called = null;
-  var clock = 0, answerEnd = 0, answerLeft = 0, lastTick = 0, audio = null;
+  var clock = 0, answerEnd = 0, answerLeft = 0, pickEnd = 0, pickLeft = 0, lastTick = 0, audio = null;
   var SESSION = {}, MINI = {}; // Mini Games (games/shared/kru-mini.js); the saved part is S.mini
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -204,7 +204,7 @@
     var risked = S.risk;
     if (risked) S.powers = L.usePower(S.powers, me, 'risk'); // Risk it is spent once the answer is judged
     if (ok) {
-      S.step = 'pick'; hintShown = false; save(); render();
+      S.step = 'pick'; hintShown = false; save(); render(); armPick();
       // Free Play had its own banner already
       if (free) tone([523, 659, 784], 0.08, 0.2, 0.3);
       else show({ art: window.TyphoonArt.check(), motion: 'bounce', title: line('right'), sub: team(me).name + ', pick a square!', mood: 'good', wait: 1600 });
@@ -239,6 +239,7 @@
   function pickSquare(c) {
     if (S.step !== 'pick' || S.opened[c] || !under[c]) return;
     unlockAudio();
+    pickEnd = 0;
     var tile = under[c];
     S.opened[c] = tile;
     var me = picker().id;
@@ -265,7 +266,7 @@
     }
     // the next turn is saved straight away (a reload never loses it); the square and the banner play over it
     holdAsk = true;
-    if (out.result.again && !full()) { S.step = 'pick'; S.pending = null; S.shown = false; save(); } // Go again: another square, no question
+    if (out.result.again && !full()) { S.step = 'pick'; S.pending = null; S.shown = false; save(); armPick(); } // Go again: another square, no question
     else endTurn();
     flipThen(c, function () { show(banner); announceSkips(); KruFx.after(release); });
   }
@@ -305,7 +306,7 @@
   function undo() {
     var back = L.undo(S);
     if (!back) return;
-    clearTimeout(flipTimer); flip = null; peeking = false; hintShown = false; called = null; answerEnd = 0; answerLeft = 0;
+    clearTimeout(flipTimer); flip = null; peeking = false; hintShown = false; called = null; answerEnd = 0; answerLeft = 0; pickEnd = 0;
     if (!back.mini.active) back.mini.due = false; // the answer that ended the round is taken back
     waiting = false; holdAsk = false; pendingAsk = false; clockHeld = false; who = ''; skipNotes = [];
     var scores = back.scores;
@@ -316,12 +317,21 @@
     tone([440, 330], 0.08, 0.15, 0.2);
   }
   function finish() {
-    S.step = 'over'; S.q = null; answerEnd = 0; save(); render();
+    S.step = 'over'; S.q = null; answerEnd = 0; pickEnd = 0; save(); render();
     var go = function () { if (S.step === 'over') KruEnd.show(); };
     setTimeout(function () { KruFx.after(go); }, 1300);
   }
 
   // ---------- timers ----------
+  /** The square timer starts once the banners are gone and the board is free; at 0:00 a random closed square opens. */
+  function armPick() {
+    pickEnd = 0; pickLeft = S.pickSecs || 0;
+    if (!S.pickSecs || S.step !== 'pick') return;
+    KruFx.after(function () {
+      if (S.step !== 'pick' || flip || pickEnd) return;
+      pickEnd = Date.now() + S.pickSecs * 1000; pickLeft = S.pickSecs;
+    });
+  }
   function startAnswerClock() { answerEnd = S.answerSecs ? Date.now() + S.answerSecs * 1000 : 0; answerLeft = S.answerSecs; }
   function tick() {
     if (!S) return;
@@ -336,8 +346,20 @@
     if (answerEnd) {
       var was = Math.ceil(answerLeft);
       answerLeft = Math.max(0, (answerEnd - now) / 1000);
-      if (!answerLeft) { answerEnd = 0; tone([880, 660], 0.15, 0.25, 0.4); }
+      if (!answerLeft) {
+        answerEnd = 0; tone([880, 660], 0.15, 0.25, 0.4);
+        if (!S.shown && (S.step === 'question' || S.step === 'bonus') && !waiting) reveal(); // time is up: show the answer, then mark it
+      }
       else if (answerLeft <= 5 && Math.ceil(answerLeft) !== was) tone([880], 0, 0.08, 0.2);
+    }
+    if (pickEnd) {
+      var wasP = Math.ceil(pickLeft);
+      pickLeft = Math.max(0, (pickEnd - now) / 1000);
+      if (!pickLeft) {
+        pickEnd = 0; tone([880, 660], 0.15, 0.25, 0.4);
+        var free = L.randomSquare(grid().size, S.opened, Math.random);
+        if (S.step === 'pick' && !flip && free) pickSquare(free);
+      } else if (pickLeft <= 5 && Math.ceil(pickLeft) !== wasP) tone([880], 0, 0.08, 0.2);
     }
     paintClocks();
   }
@@ -345,8 +367,10 @@
   function paintClocks() {
     var a = $('answerClock'), g = $('gameClock');
     var asking = S.started && S.answerSecs && !waiting && (S.step === 'question' || S.step === 'bonus') && !S.shown;
-    a.textContent = asking ? String(Math.ceil(answerLeft)) : '';
-    a.classList.toggle('hot', asking && answerLeft <= 5);
+    var picking = !!pickEnd && S.step === 'pick' && !flip;
+    a.textContent = asking ? String(Math.ceil(answerLeft)) : picking ? String(Math.ceil(pickLeft)) : '';
+    a.setAttribute('aria-label', picking ? 'Time to pick a square' : 'Time to answer');
+    a.classList.toggle('hot', (asking && answerLeft <= 5) || (picking && pickLeft <= 5));
     g.textContent = S.started && S.minutes && S.step !== 'over' ? (S.timeUp ? 'Last turn!' : mmss(S.gameLeft)) : '';
     g.classList.toggle('hot', !!S.timeUp || (S.minutes > 0 && S.gameLeft <= 60));
   }
@@ -355,7 +379,7 @@
   function render() {
     var stage = $('stage'), view = viewName();
     stage.className = 'stage v-' + view;
-    if (view === 'start') stage.innerHTML = startHtml();
+    if (view === 'start') { stage.innerHTML = startHtml(); startTiers(); } // the level buttons belong to this card, so every redraw refills them
     else if (view === 'board') stage.innerHTML = boardHtml();
     else if (view === 'wait') stage.innerHTML = '';
     else if (view === 'question') stage.innerHTML = questionHtml();
@@ -532,9 +556,11 @@
       var r = RULES[k], v = r.value ? r.value() : '';
       return '<button class="btn rule" data-r="' + k + '"' + (r.on ? ' aria-pressed="' + r.on() + '"' : '') + '>' + r.icon + '<b>' + r.name + '</b><small>' + (v || 'Slides') + '</small></button>';
     }).join('');
-    var a = CFG.answerTimer, g = CFG.gameTimer;
+    var a = CFG.answerTimer, g = CFG.gameTimer, pk = CFG.pickTimer;
     $('answerRow').innerHTML = '<button class="btn" data-t="answer" aria-pressed="' + !!S.answerSecs + '">' + (S.answerSecs ? 'On' : 'Off') + '</button><div id="answerCtl"></div>';
     if (S.answerSecs) KruMenu.timer($('answerCtl'), S.answerSecs, function (v) { S.answerSecs = v; if (!S.shown && answerEnd) startAnswerClock(); save(); render(); }, { min: a.min, max: a.max });
+    $('pickRow').innerHTML = '<button class="btn" data-t="pick" aria-pressed="' + !!S.pickSecs + '">' + (S.pickSecs ? 'On' : 'Off') + '</button><div id="pickCtl"></div>';
+    if (S.pickSecs) KruMenu.timer($('pickCtl'), S.pickSecs, function (v) { S.pickSecs = v; if (pickEnd) { pickEnd = Date.now() + v * 1000; pickLeft = v; } save(); render(); }, { min: pk.min, max: pk.max });
     $('gameRow').innerHTML = '<button class="btn" data-t="game" aria-pressed="' + !!S.minutes + '">' + (S.minutes ? 'On' : 'Off') + '</button><div id="gameCtl"></div>';
     if (S.minutes) KruMenu.stepper($('gameCtl'), S.minutes, function (v) { S.minutes = v; S.gameLeft = v * 60; S.timeUp = false; lastTick = Date.now(); save(); render(); }, { min: g.min, max: g.max, step: g.step, unit: ' min', label: 'minutes' });
   }
@@ -543,6 +569,13 @@
     if (!e.target.closest('[data-t]')) return;
     S.answerSecs = S.answerSecs ? 0 : CFG.answerTimer.default;
     if (S.step === 'question' || S.step === 'bonus') { if (!S.shown && !waiting) startAnswerClock(); else answerEnd = 0; }
+    save(); renderMenu(); render();
+  });
+  $('pickRow').addEventListener('click', function (e) {
+    if (!e.target.closest('[data-t]')) return;
+    S.pickSecs = S.pickSecs ? 0 : CFG.pickTimer.default;
+    pickEnd = 0; pickLeft = S.pickSecs;
+    if (S.step === 'pick' && !flip) armPick();
     save(); renderMenu(); render();
   });
   $('gameRow').addEventListener('click', function (e) {
@@ -665,7 +698,7 @@
   $('newGame').addEventListener('click', function () {
     var btn = this;
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
-    clearTimeout(flipTimer); flip = null; peeking = false; answerEnd = 0;
+    clearTimeout(flipTimer); flip = null; peeking = false; answerEnd = 0; pickEnd = 0;
     waiting = false; holdAsk = false; pendingAsk = false; clockHeld = false; who = ''; skipNotes = [];
     KruMini.close();
     S.scores = {};
@@ -679,7 +712,7 @@
     return {
       v: 2, bank: o.bank || BANKS[0].id, started: false, step: 'start', grid: o.grid || d.grid, tiersOn: o.tiersOn || {}, who: o.who === undefined ? d.who : o.who, mpicked: {}, powers: {}, gone: [], risk: false, skip: {},
       typhoon: o.typhoon || d.typhoon, passOnMiss: o.passOnMiss === undefined ? d.passOnMiss : o.passOnMiss,
-      answerSecs: o.answerSecs === undefined ? d.answerSecs : o.answerSecs, minutes: o.minutes === undefined ? d.minutes : o.minutes,
+      answerSecs: o.answerSecs === undefined ? d.answerSecs : o.answerSecs, pickSecs: o.pickSecs === undefined ? d.pickSecs : o.pickSecs, minutes: o.minutes === undefined ? d.minutes : o.minutes,
       gameLeft: 0, timeUp: false, scores: {}, shields: {}, opened: {}, used: [], q: null, bonusQ: null, pending: null,
       shown: false, rot: 0, turn: 0, passed: false, history: [], introDone: false,
       rounds: 0, mini: KruMini.fresh(o.mini, CFG.mini),
@@ -732,13 +765,14 @@
       players = Kru.allTeams().filter(function (t) { return !t.teacher; }).slice(0, CFG.teams.max);
       var saved = session.resume;
       S = saved && saved.v === 2 && CFG.grids[saved.grid] ? saved : fresh();
+      if (S.pickSecs === undefined) S.pickSecs = CFG.defaults.pickSecs; // a game saved before the square timer
       S.mini = KruMini.fix(S.mini, CFG.mini); S.rounds = S.rounds || 0; // a game saved before Mini Games
       if (S.wild) S.mini.due = true; // an older game's surprise one that was waiting
       delete S.wild; delete S.wildUsed;
       var minis = KruMini.load(session.level || 'M.2', session.unit).then(function (c) { MINI = c; }).catch(function () {}); // never blocks the game
       return Promise.all([loadQuestions(session), minis]).then(function () {
         if (S.started) under = L.layout(grid(), S.opened, Math.random);
-        startAnswerClock();
+        startAnswerClock(); armPick();
         KruEnd.setup({ standings: function () { return players.map(function (t) { return { name: t.name, points: pts(t.id) }; }); } });
         render(); startTiers();
         clearInterval(clock); lastTick = Date.now(); clock = setInterval(tick, 200);

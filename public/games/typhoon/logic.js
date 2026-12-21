@@ -253,6 +253,11 @@
     var history = game.history.slice(), snap = history.pop();
     return Object.assign({}, game, snap, { history: history });
   }
+  /** A random square nobody has opened yet (the square timer's choice at 0:00), or null when the board is full. */
+  function randomSquare(size, opened, r) {
+    var free = coords(size).filter(function (c) { return !opened[c]; });
+    return free.length ? free[Math.min(free.length - 1, Math.floor(r() * free.length))] : null;
+  }
   /** Rounds completed when the turn moves `steps` places on from team number `from` (frozen teams add steps). */
   function roundsEnded(from, steps, teams) { return teams > 0 ? Math.floor((from + steps) / teams) : 0; }
   /** Best first; teams with the same score share the rank (1, 1, 3). */
@@ -354,7 +359,7 @@
     fromPack: fromPack, deckFor: deckFor, LINES: LINES, nextLine: nextLine, prizeTier: prizeTier,
     LEVELS: LEVELS, rng: rng, shuffle: shuffle, coords: coords, parseCoord: parseCoord, bag: bag, layout: layout,
     validate: validate, pronounParts: pronounParts, remaining: remaining, counts: counts, shortfall: shortfall, pick: pick, turnsLeft: turnsLeft,
-    targets: targets, apply: apply, bonus: bonus, remember: remember, undo: undo, ranking: ranking, placePoints: placePoints, roundsEnded: roundsEnded,
+    targets: targets, apply: apply, bonus: bonus, remember: remember, undo: undo, ranking: ranking, placePoints: placePoints, roundsEnded: roundsEnded, randomSquare: randomSquare,
     POWERS: POWERS, powerUsed: powerUsed, powerLeft: powerLeft, usePower: usePower, fiftyPool: fiftyPool, fifty: fifty, bump: bump,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
