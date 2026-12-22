@@ -1,0 +1,1523 @@
+{
+ "id": "m3-english-t2-midterm-practice",
+ "level": "M.3",
+ "course": "M.3 English",
+ "title": "English: Term 2 Midterm Practice (reported speech and B1 grammar)",
+ "games": [
+  "typhoon",
+  "quiz-island",
+  "race-board"
+ ],
+ "classes": [
+  "M.3/2",
+  "M.3/3"
+ ],
+ "source": "Written for Henry (Dec 22): 100 new questions on reported speech (statements, said/told, questions, requests and commands, reporting verbs, reverse work) and 10 B1+ grammar points, 25 per tier. Each question has a concept number (1-17). American English. Not taken from the real midterm or the practice exams.",
+ "sets": [
+  {
+   "name": "Midterm practice: all 100",
+   "questions": [
+    {
+     "q": "On Thursday, Tom said to Fah, \"I play chess.\" Two weeks later, Fah told Mint: Tom said that he ____ chess.",
+     "choices": [
+      "play",
+      "playing",
+      "played",
+      "to play"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "easy",
+     "why": "Present simple becomes past simple after said that.",
+     "read_aloud": "Tom said that he played chess.",
+     "concept": 1
+    },
+    {
+     "q": "On Saturday, Ruth told Tom, \"I am reading a comic.\" On Monday, Tom told Beam: Ruth said that she ____ a comic.",
+     "choices": [
+      "were reading",
+      "be reading",
+      "reading",
+      "was reading"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "easy",
+     "why": "Present continuous becomes past continuous: am reading, was reading.",
+     "read_aloud": "Ruth said that she was reading a comic.",
+     "concept": 1
+    },
+    {
+     "q": "On Wednesday, Mint said to Fah, \"I can swim.\" The next month, Fah told Ava: Mint said that she ____ swim.",
+     "choices": [
+      "could",
+      "can't",
+      "would",
+      "must"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "easy",
+     "why": "Can becomes could in reported speech.",
+     "read_aloud": "Mint said that she could swim.",
+     "concept": 1
+    },
+    {
+     "q": "On Monday, Beam said to Luis, \"My bike is new.\" On Friday, Luis told Nora: Beam said that ____ bike was new.",
+     "choices": [
+      "my",
+      "your",
+      "her",
+      "his"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "easy",
+     "why": "Beam's bike is reported by Luis, so my becomes his.",
+     "read_aloud": "Beam said that his bike was new.",
+     "concept": 2
+    },
+    {
+     "q": "On Tuesday, Ava said to Ruth, \"I love your hat.\" On Friday, Ruth told Mint: Ava said that she loved ____ hat.",
+     "choices": [
+      "her",
+      "your",
+      "their",
+      "my"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "easy",
+     "why": "Your hat is Ruth's hat. Ruth is reporting, so your becomes my.",
+     "read_aloud": "Ava said that she loved my hat.",
+     "concept": 2
+    },
+    {
+     "q": "Beam ____ his teacher that he had finished.",
+     "choices": [
+      "said",
+      "spoke",
+      "told",
+      "talked"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "easy",
+     "why": "Told needs a person right after it: told his teacher that.",
+     "read_aloud": "Beam told his teacher that he had finished.",
+     "concept": 3
+    },
+    {
+     "q": "Nora ____ to the class that the lesson was over.",
+     "choices": [
+      "told",
+      "said",
+      "tell",
+      "asked"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "easy",
+     "why": "Said needs to before the person: said to Luis that.",
+     "read_aloud": "Nora said to the class that the lesson was over.",
+     "concept": 3
+    },
+    {
+     "q": "Ellie ____ that she was hungry.",
+     "choices": [
+      "told",
+      "spoke",
+      "talked",
+      "said"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "easy",
+     "why": "With no person after it, use said that. Told needs a person.",
+     "read_aloud": "Ellie said that she was hungry.",
+     "concept": 3
+    },
+    {
+     "q": "On Monday, Tom asked Ava, \"Are you busy?\" On Thursday, Ava told Fah: Tom asked me ____ busy.",
+     "choices": [
+      "was I",
+      "if I was",
+      "if was I",
+      "that I was"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "easy",
+     "why": "A yes/no question needs if or whether, then statement order.",
+     "read_aloud": "Tom asked me if I was busy.",
+     "concept": 4
+    },
+    {
+     "q": "On Friday, Nora asked Luis, \"Where do you live?\" On Sunday, Luis told Beam: Nora asked me where I ____.",
+     "choices": [
+      "lived",
+      "do live",
+      "did live",
+      "was live"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "easy",
+     "why": "Reported questions have no do or did. Present simple becomes past simple.",
+     "read_aloud": "Nora asked me where I lived.",
+     "concept": 4
+    },
+    {
+     "q": "At school on Monday, Mint's teacher said to her, \"Open your book.\" Mint told Beam: The teacher told me ____ my book.",
+     "choices": [
+      "open",
+      "opening",
+      "to open",
+      "that open"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "easy",
+     "why": "Command: told + person + to + base verb.",
+     "read_aloud": "The teacher told me to open my book.",
+     "concept": 5
+    },
+    {
+     "q": "On Sunday, Dad said to Tom, \"Don't touch the stove.\" On Monday, Tom told Ava: Dad told me ____ the stove.",
+     "choices": [
+      "not to touch",
+      "don't touch",
+      "to touching",
+      "not touch"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "easy",
+     "why": "Negative command: told + person + not to + base verb.",
+     "read_aloud": "Dad told me not to touch the stove.",
+     "concept": 5
+    },
+    {
+     "q": "On Monday, Fah said to Ava and me, \"I will help you.\" On Tuesday, I told Tom: Fah ____ to help us.",
+     "choices": [
+      "advised",
+      "reminded",
+      "offered",
+      "warned"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "easy",
+     "why": "Offer + to + verb. Advise, remind and warn need a person.",
+     "read_aloud": "Fah offered to help us.",
+     "concept": 6
+    },
+    {
+     "q": "Ellie said to Tom, \"No, I won't give you my phone.\" Later, Tom told Luis: Ellie refused ____ me her phone.",
+     "choices": [
+      "giving",
+      "to give",
+      "give",
+      "gave"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "easy",
+     "why": "Refuse + to + base verb.",
+     "read_aloud": "Ellie refused to give me her phone.",
+     "concept": 6
+    },
+    {
+     "q": "On Sunday, Ava told Tom that she was cooking dinner that night. What were Ava's exact words?",
+     "choices": [
+      "\"She is cooking dinner tonight.\"",
+      "\"I was cooking dinner tonight.\"",
+      "\"I am cooking dinner tonight.\"",
+      "\"I am cooking dinner that night.\""
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "easy",
+     "why": "Go back one step: was cooking becomes am cooking, that night becomes tonight.",
+     "read_aloud": "I am cooking dinner tonight.",
+     "concept": 7
+    },
+    {
+     "q": "Look! Beam ____ a picture right now.",
+     "choices": [
+      "draws",
+      "draw",
+      "drew",
+      "is drawing"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "easy",
+     "why": "Right now and Look! mean it is happening at this moment: present continuous.",
+     "read_aloud": "Beam is drawing a picture right now.",
+     "concept": 8
+    },
+    {
+     "q": "Tom ____ his homework when the doorbell rang.",
+     "choices": [
+      "watched",
+      "was watching",
+      "is watching",
+      "has watched"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "easy",
+     "why": "A longer action in progress (past continuous) is interrupted by rang.",
+     "read_aloud": "Tom was watching his homework when the doorbell rang.",
+     "concept": 9
+    },
+    {
+     "q": "Neither Mint nor her friends ____ at school today.",
+     "choices": [
+      "are",
+      "is",
+      "am",
+      "be"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "easy",
+     "why": "The verb agrees with the nearer subject: friends, so are.",
+     "read_aloud": "Neither Mint nor her friends are at school today.",
+     "concept": 10
+    },
+    {
+     "q": "Our coach lets us ____ water during practice.",
+     "choices": [
+      "to drink",
+      "drinking",
+      "drink",
+      "drank"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "easy",
+     "why": "After let + person, use the base verb with no to.",
+     "read_aloud": "Our coach lets us drink water during practice.",
+     "concept": 11
+    },
+    {
+     "q": "My uncle, ____ lives in Phuket, is a chef.",
+     "choices": [
+      "who",
+      "which",
+      "where",
+      "whose"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "easy",
+     "why": "Use who for a person in a clause with commas.",
+     "read_aloud": "My uncle, who lives in Phuket, is a chef.",
+     "concept": 12
+    },
+    {
+     "q": "You like noodles, ____?",
+     "choices": [
+      "don't you",
+      "do you",
+      "aren't you",
+      "won't you"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "easy",
+     "why": "A positive sentence with like takes a negative tag with do: don't you.",
+     "read_aloud": "You like noodles, don't you?",
+     "concept": 13
+    },
+    {
+     "q": "It is cold outside. You ____ wear a jacket.",
+     "choices": [
+      "had better to",
+      "would better",
+      "have better",
+      "had better"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "easy",
+     "why": "Had better is followed by the base verb, with no to.",
+     "read_aloud": "You had better wear a jacket.",
+     "concept": 14
+    },
+    {
+     "q": "Tomorrow is Sunday, so we ____ get up early.",
+     "choices": [
+      "mustn't",
+      "don't have to",
+      "don't must",
+      "haven't to"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "easy",
+     "why": "Don't have to means it is not necessary. Mustn't means it is not allowed.",
+     "read_aloud": "Tomorrow is Sunday, so we don't have to get up early.",
+     "concept": 15
+    },
+    {
+     "q": "The floor is wet and the glass is on the table. Someone ____ spilled the juice.",
+     "choices": [
+      "must have",
+      "can't have",
+      "must",
+      "has"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "easy",
+     "why": "Must have + past participle: you are almost sure it happened.",
+     "read_aloud": "Someone must have spilled the juice.",
+     "concept": 16
+    },
+    {
+     "q": "If I ____ a dog, I would walk it every day.",
+     "choices": [
+      "have",
+      "had",
+      "would have",
+      "will have"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "easy",
+     "why": "Second conditional: if + past simple, would + base verb.",
+     "read_aloud": "If I had a dog, I would walk it every day.",
+     "concept": 17
+    },
+    {
+     "q": "On Monday, Tom said to Ruth, \"I have finished my project.\" The next month, Ruth told Luis: Tom said that he ____ his project.",
+     "choices": [
+      "has finished",
+      "had finished",
+      "was finishing",
+      "will finish"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "medium",
+     "why": "Present perfect becomes past perfect. My becomes his.",
+     "read_aloud": "Tom said that he had finished his project.",
+     "concept": 1
+    },
+    {
+     "q": "On Thursday, Fah said to Mint, \"I went to Chiang Mai.\" The next year, Mint told Ava: Fah said that she ____ to Chiang Mai.",
+     "choices": [
+      "has gone",
+      "goes",
+      "was going",
+      "had gone"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "medium",
+     "why": "Past simple becomes past perfect: went, had gone.",
+     "read_aloud": "Fah said that she had gone to Chiang Mai.",
+     "concept": 1
+    },
+    {
+     "q": "On Monday at school, Ellie said to Beam, \"I will meet you here tomorrow.\" On Wednesday at the park, Beam told Nora: Ellie said that she would meet me ____.",
+     "choices": [
+      "there the next day",
+      "here tomorrow",
+      "there tomorrow",
+      "here the next day"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "medium",
+     "why": "Here becomes there and tomorrow becomes the next day. Both changed.",
+     "read_aloud": "Ellie said that she would meet me there the next day.",
+     "concept": 2
+    },
+    {
+     "q": "On Tuesday, Luis said to Ava, \"I am busy today.\" On Friday, Ava told Fah: Luis said that ____.",
+     "choices": [
+      "he was busy that day",
+      "he is busy today",
+      "he was busy today",
+      "I was busy that day"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "medium",
+     "why": "Am becomes was, today becomes that day, I becomes he.",
+     "read_aloud": "Luis said that he was busy that day.",
+     "concept": 2
+    },
+    {
+     "q": "On Sunday, Nora said to Tom, \"My parents are traveling next week.\" Two weeks later, Tom told Mint: Nora said that ____.",
+     "choices": [
+      "my parents were traveling next week",
+      "her parents are traveling next week",
+      "her parents were traveling the following week",
+      "their parents were traveling the following week"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "medium",
+     "why": "My becomes her, are becomes were, next week becomes the following week.",
+     "read_aloud": "Nora said that her parents were traveling the following week.",
+     "concept": 2
+    },
+    {
+     "q": "On Monday, Ellie said ____ that the test was easy.",
+     "choices": [
+      "Tom",
+      "to Tom",
+      "told Tom",
+      "for Tom"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "medium",
+     "why": "Said needs to before the person. Told already includes the person and cannot follow said.",
+     "read_aloud": "On Monday, Ellie said to Tom that the test was easy.",
+     "concept": 3
+    },
+    {
+     "q": "On Friday, Fah asked Beam, \"Do you have a pencil?\" On Monday, Beam told Tom: Fah asked me ____ a pencil.",
+     "choices": [
+      "if I had",
+      "if did I have",
+      "did I have",
+      "that I had"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "medium",
+     "why": "Yes/no question: if + statement order, no did, backshift.",
+     "read_aloud": "Fah asked me if I had a pencil.",
+     "concept": 4
+    },
+    {
+     "q": "On Wednesday, Mint asked Luis, \"Where did you buy those shoes?\" On Saturday, Luis told Ava: Mint asked me where ____ those shoes.",
+     "choices": [
+      "did I buy",
+      "I had bought",
+      "I buy",
+      "had I bought"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "medium",
+     "why": "Statement order, no did, and past simple becomes past perfect.",
+     "read_aloud": "Mint asked me where I had bought those shoes.",
+     "concept": 4
+    },
+    {
+     "q": "On Tuesday, Tom asked Ruth, \"Can you help me tomorrow?\" On Thursday, Ruth told Nora: Tom asked me ____.",
+     "choices": [
+      "could I help him the next day",
+      "if I can help him tomorrow",
+      "if could I help him tomorrow",
+      "if I could help him the next day"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "medium",
+     "why": "If, statement order, can becomes could, tomorrow becomes the next day.",
+     "read_aloud": "Tom asked me if I could help him the next day.",
+     "concept": 4
+    },
+    {
+     "q": "On Monday, Mom said to Beam, \"Please don't leave your shoes here.\" On Friday, Beam told Fah: Mom asked me ____ my shoes there.",
+     "choices": [
+      "don't leave",
+      "not leaving",
+      "not to leave",
+      "to don't leave"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "medium",
+     "why": "Negative request: asked + person + not to + base verb.",
+     "read_aloud": "Mom asked me not to leave my shoes there.",
+     "concept": 5
+    },
+    {
+     "q": "At the zoo on Sunday, the guide told the kids, \"Stay here.\" On Monday at school, Ava told Tom: The guide told us ____.",
+     "choices": [
+      "stay there",
+      "to stay here",
+      "that we stay there",
+      "to stay there"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "medium",
+     "why": "Command: told + person + to + base verb. Here becomes there.",
+     "read_aloud": "The guide told us to stay there.",
+     "concept": 5
+    },
+    {
+     "q": "Fah said to Mint, \"You should drink more water.\" Later, Mint told Ava: Fah ____ me to drink more water.",
+     "choices": [
+      "advised",
+      "suggested",
+      "offered",
+      "refused"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "medium",
+     "why": "Advise + person + to + verb. Suggest does not take person + to.",
+     "read_aloud": "Fah advised me to drink more water.",
+     "concept": 6
+    },
+    {
+     "q": "Mom said to Beam, \"Don't forget to feed the cat.\" Later, Beam told Ava: Mom ____ me to feed the cat.",
+     "choices": [
+      "refused",
+      "offered",
+      "threatened",
+      "reminded"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "medium",
+     "why": "Remind + person + to + verb.",
+     "read_aloud": "Mom reminded me to feed the cat.",
+     "concept": 6
+    },
+    {
+     "q": "On Tuesday, Nora told Ellie that she was playing games that night. What were Nora's exact words?",
+     "choices": [
+      "\"She is playing games tonight.\"",
+      "\"I was playing games tonight.\"",
+      "\"I am playing games tonight.\"",
+      "\"I am playing games that night.\""
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "medium",
+     "why": "Go back one step: she becomes I, was becomes am, that night becomes tonight.",
+     "read_aloud": "I am playing games tonight.",
+     "concept": 7
+    },
+    {
+     "q": "On Monday, Tom told Ruth: \"Ellie asked me where was the library.\" Which fix is correct?",
+     "choices": [
+      "Ellie asked me where was the library.",
+      "Ellie asked me where did the library be.",
+      "Ellie asked me where is the library?",
+      "Ellie asked me where the library was."
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "medium",
+     "why": "In a reported question the verb goes after the subject, with no question mark.",
+     "read_aloud": "Ellie asked me where the library was.",
+     "concept": 7
+    },
+    {
+     "q": "Ruth usually plays tennis, but this week she ____ swimming because the courts are closed.",
+     "choices": [
+      "goes",
+      "is going",
+      "go",
+      "went"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "medium",
+     "why": "This week is a temporary situation: present continuous.",
+     "read_aloud": "Ruth usually plays tennis, but this week she is going swimming because the courts are closed.",
+     "concept": 8
+    },
+    {
+     "q": "Ava was cooking when her sister suddenly ____ in.",
+     "choices": [
+      "come",
+      "has come",
+      "came",
+      "coming"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "medium",
+     "why": "The short action that interrupts is past simple.",
+     "read_aloud": "Ava was cooking when her sister suddenly came in.",
+     "concept": 9
+    },
+    {
+     "q": "Neither my parents nor I ____ planning to go.",
+     "choices": [
+      "am",
+      "are",
+      "is",
+      "be"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "medium",
+     "why": "The verb agrees with the nearer subject: I, so am.",
+     "read_aloud": "Neither my parents nor I am planning to go.",
+     "concept": 10
+    },
+    {
+     "q": "My parents don't allow me ____ my phone at dinner.",
+     "choices": [
+      "use",
+      "using",
+      "used",
+      "to use"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "medium",
+     "why": "Allow + person + to + base verb.",
+     "read_aloud": "My parents don't allow me to use my phone at dinner.",
+     "concept": 11
+    },
+    {
+     "q": "Chiang Mai, ____ is in the north, is famous for its festivals.",
+     "choices": [
+      "that",
+      "which",
+      "who",
+      "where"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "medium",
+     "why": "A clause between commas about a thing uses which, not that.",
+     "read_aloud": "Chiang Mai, which is in the north, is famous for its festivals.",
+     "concept": 12
+    },
+    {
+     "q": "Nora can't drive, ____?",
+     "choices": [
+      "can't she",
+      "can she",
+      "does she",
+      "is she"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "medium",
+     "why": "A negative sentence takes a positive tag with the same helper: can she.",
+     "read_aloud": "Nora can't drive, can she?",
+     "concept": 13
+    },
+    {
+     "q": "It is going to rain. You ____ forget your umbrella.",
+     "choices": [
+      "had better not",
+      "had better not to",
+      "would better not",
+      "have better not"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "medium",
+     "why": "Had better not + base verb.",
+     "read_aloud": "You had better not forget your umbrella.",
+     "concept": 14
+    },
+    {
+     "q": "Visitors ____ feed the animals. There is a sign on the cage.",
+     "choices": [
+      "don't have to",
+      "haven't to",
+      "mustn't",
+      "needn't to"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "medium",
+     "why": "Mustn't means it is not allowed. A sign shows a rule.",
+     "read_aloud": "Visitors mustn't feed the animals.",
+     "concept": 15
+    },
+    {
+     "q": "Luis was with me all afternoon, so he ____ broken your window.",
+     "choices": [
+      "must have",
+      "should",
+      "can't have",
+      "can't"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "medium",
+     "why": "Can't have + past participle: you are sure it did not happen.",
+     "read_aloud": "Luis was with me all afternoon, so he can't have broken your window.",
+     "concept": 16
+    },
+    {
+     "q": "If Nora ____ more time, she would join the club.",
+     "choices": [
+      "had",
+      "has",
+      "would have",
+      "will have"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "medium",
+     "why": "Second conditional: if + past simple.",
+     "read_aloud": "If Nora had more time, she would join the club.",
+     "concept": 17
+    },
+    {
+     "q": "On Monday, Beam said to Ellie, \"I have been to Japan twice.\" The next year, Ellie told Mint: Beam said that he ____ to Japan twice.",
+     "choices": [
+      "has been",
+      "was",
+      "had been",
+      "would be"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "hard",
+     "why": "Present perfect becomes past perfect: have been, had been.",
+     "read_aloud": "Beam said that he had been to Japan twice.",
+     "concept": 1
+    },
+    {
+     "q": "On Saturday at school, Mint said to Tom, \"We moved here last month.\" Months later at the mall, Tom told Luis: Mint said that ____.",
+     "choices": [
+      "we had moved here the month before",
+      "they moved here last month",
+      "they had moved there the month before",
+      "they had moved here last month"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "hard",
+     "why": "Past simple becomes past perfect, here becomes there, last month becomes the month before.",
+     "read_aloud": "Mint said that they had moved there the month before.",
+     "concept": 2
+    },
+    {
+     "q": "Which sentence is correct?",
+     "choices": [
+      "Fah told her friends that the show was over.",
+      "Fah told that the show was over.",
+      "Fah said her friends that the show was over.",
+      "Fah told to her friends that the show was over."
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "hard",
+     "why": "Told needs a person right after it, with no to.",
+     "read_aloud": "Fah told her friends that the show was over.",
+     "concept": 3
+    },
+    {
+     "q": "Which sentence is NOT correct?",
+     "choices": [
+      "Ava told us that she was leaving.",
+      "Tom said that he was tired.",
+      "Ruth said to me that she was lost.",
+      "Nora told that she was ill."
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "hard",
+     "why": "Told needs a person after it. Told that is always wrong.",
+     "read_aloud": "Nora told that she was ill.",
+     "concept": 3
+    },
+    {
+     "q": "Which sentence is correct?",
+     "choices": [
+      "Beam said the teacher that he was sick.",
+      "Beam told to the teacher that he was sick.",
+      "Beam told the teacher that he was sick.",
+      "Beam said that to the teacher he was sick."
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "hard",
+     "why": "Told + person + that. Never said + person.",
+     "read_aloud": "Beam told the teacher that he was sick.",
+     "concept": 3
+    },
+    {
+     "q": "On Wednesday, Ava asked Fah, \"Who took my pen?\" On Friday, Fah told Tom: Ava asked ____.",
+     "choices": [
+      "who did take her pen",
+      "who had taken her pen",
+      "who had she taken pen",
+      "did who take her pen"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "hard",
+     "why": "A subject question keeps its word order. Backshift: took becomes had taken.",
+     "read_aloud": "Ava asked who had taken her pen.",
+     "concept": 4
+    },
+    {
+     "q": "On Monday, Luis asked Ruth, \"Do you know the answer?\" On Tuesday, Ruth told Nora: Luis asked me ____ the answer.",
+     "choices": [
+      "whether did I know",
+      "whether I knew",
+      "that I knew",
+      "if knew I"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "hard",
+     "why": "Yes/no question: whether or if, statement order, no did.",
+     "read_aloud": "Luis asked me whether I knew the answer.",
+     "concept": 4
+    },
+    {
+     "q": "Which sentence is correct?",
+     "choices": [
+      "Ellie asked Tom where he was going.",
+      "Ellie asked Tom where was he going.",
+      "Ellie asked to Tom where he was going.",
+      "Ellie asked Tom where did he go."
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "hard",
+     "why": "Reported question: statement order, no did, and no to after asked.",
+     "read_aloud": "Ellie asked Tom where he was going.",
+     "concept": 4
+    },
+    {
+     "q": "Which sentence is correct?",
+     "choices": [
+      "The nurse told me not to run.",
+      "The nurse told me don't run.",
+      "The nurse said me not to run.",
+      "The nurse told not to run me."
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "hard",
+     "why": "Told + person + not to + base verb.",
+     "read_aloud": "The nurse told me not to run.",
+     "concept": 5
+    },
+    {
+     "q": "Mom said to Beam, \"Please clean your room.\" Which report is correct?",
+     "choices": [
+      "Mom asked Beam cleaning his room.",
+      "Mom asked Beam to clean his room.",
+      "Mom asked to Beam clean his room.",
+      "Mom asked Beam that he cleans his room."
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "hard",
+     "why": "Request: asked + person + to + base verb.",
+     "read_aloud": "Mom asked Beam to clean his room.",
+     "concept": 5
+    },
+    {
+     "q": "Which sentence is correct?",
+     "choices": [
+      "Tom accused Ava to take his pen.",
+      "Tom accused Ava for taking his pen.",
+      "Tom accused Ava taking his pen.",
+      "Tom accused Ava of taking his pen."
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "hard",
+     "why": "Accuse + person + of + -ing.",
+     "read_aloud": "Tom accused Ava of taking his pen.",
+     "concept": 6
+    },
+    {
+     "q": "The coach warned the players ____ late.",
+     "choices": [
+      "don't be",
+      "to being",
+      "not being",
+      "not to be"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "hard",
+     "why": "Warn + person + (not) to + base verb.",
+     "read_aloud": "The coach warned the players not to be late.",
+     "concept": 6
+    },
+    {
+     "q": "Mint blamed her brother ____ the broken vase.",
+     "choices": [
+      "for breaking",
+      "of breaking",
+      "to break",
+      "about break"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "hard",
+     "why": "Blame + person + for + -ing.",
+     "read_aloud": "Mint blamed her brother for breaking the broken vase.",
+     "concept": 6
+    },
+    {
+     "q": "On Monday, Fah told Beam that she was going to the market the next day. What were Fah's exact words?",
+     "choices": [
+      "\"She was going to the market the next day.\"",
+      "\"I was going to the market tomorrow.\"",
+      "\"I am going to the market tomorrow.\"",
+      "\"I am going to the market the next day.\""
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "hard",
+     "why": "Go back: was going becomes am going, the next day becomes tomorrow, she becomes I.",
+     "read_aloud": "I am going to the market tomorrow.",
+     "concept": 7
+    },
+    {
+     "q": "On Friday, Ruth told Luis that she had asked Nora whether she would help her the next day. What were Ruth's exact words to Nora?",
+     "choices": [
+      "\"Will you help me the next day?\"",
+      "\"Will you help me tomorrow?\"",
+      "\"Did you help me tomorrow?\"",
+      "\"Will she help you tomorrow?\""
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "hard",
+     "why": "Would becomes will, the next day becomes tomorrow, her becomes me, she becomes you.",
+     "read_aloud": "Will you help me tomorrow?",
+     "concept": 7
+    },
+    {
+     "q": "Which sentence is correct?",
+     "choices": [
+      "Mint is brushing her teeth every morning.",
+      "Mint brushes her teeth every morning.",
+      "Mint brush her teeth every morning.",
+      "Mint is brush her teeth every morning."
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "hard",
+     "why": "Every morning is a habit: present simple with s for she.",
+     "read_aloud": "Mint brushes her teeth every morning.",
+     "concept": 8
+    },
+    {
+     "q": "Which sentence has a mistake?",
+     "choices": [
+      "Ava was sleeping when the storm started.",
+      "Beam was reading when his mom came in.",
+      "Luis was playing when the lights went out.",
+      "Fah was walking when it was started to rain."
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "hard",
+     "why": "The interrupting action is past simple: when it started to rain.",
+     "read_aloud": "Fah was walking when it was started to rain.",
+     "concept": 9
+    },
+    {
+     "q": "Neither the twins nor their brother ____ interested in the trip today.",
+     "choices": [
+      "are",
+      "were",
+      "have",
+      "is"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "hard",
+     "why": "The verb agrees with the nearer subject: the coach, so is.",
+     "read_aloud": "Neither the twins nor their brother is interested in the trip today.",
+     "concept": 10
+    },
+    {
+     "q": "Which sentence is correct?",
+     "choices": [
+      "The teacher let us to leave early.",
+      "The teacher made us to stay late.",
+      "The teacher let us leave early.",
+      "The teacher allowed us leave early."
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "hard",
+     "why": "Let and make take the base verb. Allow takes to + base verb.",
+     "read_aloud": "The teacher let us leave early.",
+     "concept": 11
+    },
+    {
+     "q": "Which sentence is punctuated correctly?",
+     "choices": [
+      "My cousin, who lives in Rayong, is a nurse.",
+      "My cousin who lives in Rayong, is a nurse.",
+      "My cousin, who lives in Rayong is a nurse.",
+      "My cousin, that lives in Rayong, is a nurse."
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "hard",
+     "why": "A non-defining clause has a comma before and after, and uses who, not that.",
+     "read_aloud": "My cousin, who lives in Rayong, is a nurse.",
+     "concept": 12
+    },
+    {
+     "q": "There is a test tomorrow, ____?",
+     "choices": [
+      "isn't it",
+      "isn't there",
+      "doesn't there",
+      "is there"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "hard",
+     "why": "The tag repeats the helper and subject of the sentence: there is, isn't there.",
+     "read_aloud": "There is a test tomorrow, isn't there?",
+     "concept": 13
+    },
+    {
+     "q": "Which sentence is correct?",
+     "choices": [
+      "You had better not to wait.",
+      "You better not waiting.",
+      "You had better don't wait.",
+      "You had better not wait."
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "hard",
+     "why": "Had better not + base verb.",
+     "read_aloud": "You had better not wait.",
+     "concept": 14
+    },
+    {
+     "q": "Which sentence means \"it is not necessary\"?",
+     "choices": [
+      "You don't have to pay.",
+      "You mustn't pay.",
+      "You can't pay.",
+      "You mustn't to pay."
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "hard",
+     "why": "Don't have to = not necessary. Mustn't = not allowed.",
+     "read_aloud": "You don't have to pay.",
+     "concept": 15
+    },
+    {
+     "q": "Nora was in the library until 6, so she ____ seen the match at 5.",
+     "choices": [
+      "can't have",
+      "must have",
+      "should",
+      "can't"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "hard",
+     "why": "Can't have + past participle: you are sure it was impossible.",
+     "read_aloud": "Nora was in the library until 6, so she can't have seen the match at 5.",
+     "concept": 16
+    },
+    {
+     "q": "Which sentence is correct?",
+     "choices": [
+      "If I would be taller, I would play basketball.",
+      "If I am taller, I would play basketball.",
+      "If I were taller, I would play basketball.",
+      "If I was taller, I will play basketball."
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "hard",
+     "why": "Second conditional: if + past simple (were), then would + base verb.",
+     "read_aloud": "If I were taller, I would play basketball.",
+     "concept": 17
+    },
+    {
+     "q": "On Tuesday, Luis said to Nora, \"I was sleeping at nine.\" The next week, Nora told Fah: Luis said that he ____ at nine.",
+     "choices": [
+      "had been sleeping",
+      "has been sleeping",
+      "would be sleeping",
+      "had slept"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "impossible",
+     "why": "Past continuous becomes past perfect continuous: was sleeping, had been sleeping.",
+     "read_aloud": "Luis said that he had been sleeping at nine.",
+     "concept": 1
+    },
+    {
+     "q": "On Friday, Nora said to Tom, \"I can't come because I will be at my aunt's house.\" The next month, Tom told Luis: Nora said that she ____.",
+     "choices": [
+      "can't come because she will be at her aunt's house",
+      "couldn't come because she would be at her aunt's house",
+      "couldn't come because I would be at my aunt's house",
+      "couldn't come because she will be at her aunt's house"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "impossible",
+     "why": "Three changes: can't, couldn't, will, would, and my, her. I becomes she.",
+     "read_aloud": "Nora said that she couldn't come because she would be at her aunt's house.",
+     "concept": 1
+    },
+    {
+     "q": "On Monday at school, Ellie said to Beam, \"I saw your sister here yesterday.\" On Friday at the mall, Beam told Mint: Ellie said that she ____.",
+     "choices": [
+      "had seen your sister there yesterday",
+      "had seen my sister here the day before",
+      "had seen my sister there the day before",
+      "had seen his sister there the day before"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "impossible",
+     "why": "Four changes: saw, had seen. Your, my. Here, there. Yesterday, the day before.",
+     "read_aloud": "Ellie said that she had seen my sister there the day before.",
+     "concept": 2
+    },
+    {
+     "q": "On Tuesday morning, Fah said to Ava, \"We will leave this morning.\" On Thursday, Ava told Tom: Fah said that ____.",
+     "choices": [
+      "we would leave this morning",
+      "they would leave that morning",
+      "they will leave that morning",
+      "they would leave this morning"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "impossible",
+     "why": "Three changes: we becomes they, will becomes would, this morning becomes that morning.",
+     "read_aloud": "Fah said that they would leave that morning.",
+     "concept": 2
+    },
+    {
+     "q": "On Sunday at the stadium, Luis said to Ruth, \"My team will play here next week.\" Two weeks later at school, Ruth told Nora: Luis said that his team ____.",
+     "choices": [
+      "would play there the following week",
+      "will play here next week",
+      "would play here the following week",
+      "would play there next week"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "impossible",
+     "why": "Will becomes would, here becomes there, next week becomes the following week.",
+     "read_aloud": "Luis said that his team would play there the following week.",
+     "concept": 2
+    },
+    {
+     "q": "Why is \"Beam told that he was sick\" wrong?",
+     "choices": [
+      "Because told needs the past perfect.",
+      "Because told needs a person right after it: Beam told us that he was sick.",
+      "Because that cannot follow told.",
+      "Because Beam must change to I."
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "impossible",
+     "why": "Told always needs the listener right after it. Said does not.",
+     "read_aloud": "Because told needs a person right after it: Beam told us that he was sick.",
+     "concept": 3
+    },
+    {
+     "q": "Why is \"Luis asked me where did I park\" wrong?",
+     "choices": [
+      "Asked must be changed to said.",
+      "Where cannot follow asked.",
+      "The sentence needs a question mark.",
+      "A reported question uses statement order with no did: where I had parked."
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "impossible",
+     "why": "After asked, the question becomes a statement: no did, no inverted order.",
+     "read_aloud": "A reported question uses statement order with no did: where I had parked.",
+     "concept": 4
+    },
+    {
+     "q": "On Thursday at school, Ava asked Fah, \"Will you be here tomorrow?\" On Monday at the mall, Fah told Mint: Ava asked me ____.",
+     "choices": [
+      "would I be there the next day",
+      "if will I be here tomorrow",
+      "if I would be there the next day",
+      "whether I will be here tomorrow"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "impossible",
+     "why": "If, statement order, will becomes would, here becomes there, tomorrow becomes the next day.",
+     "read_aloud": "Ava asked me if I would be there the next day.",
+     "concept": 4
+    },
+    {
+     "q": "On Monday, Ellie asked Tom, \"What have you done with my notebook?\" On Wednesday, Tom told Ruth: Ellie asked me ____.",
+     "choices": [
+      "what I had done with her notebook",
+      "what had I done with her notebook",
+      "what have I done with her notebook",
+      "what I did with my notebook"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "impossible",
+     "why": "Statement order, present perfect becomes past perfect, my becomes her.",
+     "read_aloud": "Ellie asked me what I had done with her notebook.",
+     "concept": 4
+    },
+    {
+     "q": "Why is \"The teacher told us don't talk\" wrong?",
+     "choices": [
+      "After told + person, use (not) to + base verb: told us not to talk.",
+      "Told needs that.",
+      "Don't must change to doesn't.",
+      "Us must change to we."
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "impossible",
+     "why": "A command is reported with to + base verb, not the original words.",
+     "read_aloud": "After told + person, use (not) to + base verb: told us not to talk.",
+     "concept": 5
+    },
+    {
+     "q": "On Monday at the mall, Mom said to Fah, \"Please call me tomorrow.\" On Friday at home, Fah told Ava: Mom asked ____.",
+     "choices": [
+      "to call me tomorrow",
+      "me to call her tomorrow",
+      "me to call her the next day",
+      "I call her the next day"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "impossible",
+     "why": "Asked + me + to + base verb. Me becomes her, tomorrow becomes the next day.",
+     "read_aloud": "Mom asked me to call her the next day.",
+     "concept": 5
+    },
+    {
+     "q": "Why is \"Fah accused Ava for stealing\" wrong?",
+     "choices": [
+      "Because accuse needs to + verb.",
+      "Because stealing must be stole.",
+      "Because Ava must come before Fah.",
+      "Because accuse takes of + -ing: accused Ava of stealing."
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "impossible",
+     "why": "Accuse ... of, blame ... for. Each verb has its own word.",
+     "read_aloud": "Because accuse takes of + -ing: accused Ava of stealing.",
+     "concept": 6
+    },
+    {
+     "q": "Mom said to Beam, \"Don't forget your lunch.\" Which report is correct?",
+     "choices": [
+      "Mom reminded me to take my lunch.",
+      "Mom reminded to take my lunch.",
+      "Mom reminded me taking my lunch.",
+      "Mom reminded that I take my lunch."
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "impossible",
+     "why": "Remind + person + to + verb. The person is required.",
+     "read_aloud": "Mom reminded me to take my lunch.",
+     "concept": 6
+    },
+    {
+     "q": "On Sunday, Ruth told Beam: My sister said that she would visit us the following week. What were the sister's exact words?",
+     "choices": [
+      "\"She will visit us next week.\"",
+      "\"I would visit you the following week.\"",
+      "\"I will visit you the following week.\"",
+      "\"I will visit you next week.\""
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "impossible",
+     "why": "Go back: would becomes will, the following week becomes next week, us becomes you.",
+     "read_aloud": "I will visit you next week.",
+     "concept": 7
+    },
+    {
+     "q": "On Monday, Tom said to Mint, \"I will call you tomorrow.\" On Wednesday, Mint wrote: Tom told that he will call me tomorrow. Which is the correct fix?",
+     "choices": [
+      "Tom told me that he will call me the next day.",
+      "Tom said me that he would call me the next day.",
+      "Tom told me that he would call me the next day.",
+      "Tom told that he would call me the next day."
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "impossible",
+     "why": "Fix four things: add me after told, will becomes would, tomorrow becomes the next day.",
+     "read_aloud": "Tom told me that he would call me the next day.",
+     "concept": 7
+    },
+    {
+     "q": "Beam usually ____ to pop music, but tonight he ____ to jazz.",
+     "choices": [
+      "listens / is listening",
+      "is listening / listens",
+      "listens / listens",
+      "is listening / is listening"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "impossible",
+     "why": "Usually is a habit (simple). Tonight is now (continuous).",
+     "read_aloud": "Beam usually listens to pop music, but tonight he is listening to jazz.",
+     "concept": 8
+    },
+    {
+     "q": "Ava ____ along the river when she ____ a wallet.",
+     "choices": [
+      "was walking / was finding",
+      "was walking / found",
+      "walked / was finding",
+      "was walk / found"
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "impossible",
+     "why": "The long action is past continuous, the short interruption is past simple.",
+     "read_aloud": "Ava was walking along the river when she found a wallet.",
+     "concept": 9
+    },
+    {
+     "q": "Neither Ellie nor her cousins ____ coming, and neither the cousins nor Ellie ____ sure why.",
+     "choices": [
+      "is / are",
+      "are / are",
+      "are / is",
+      "is / is"
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "impossible",
+     "why": "Each verb agrees with the nearer subject: cousins, are. Ellie, is.",
+     "read_aloud": "Neither Ellie nor her cousins are coming, and neither the cousins nor Ellie is sure why.",
+     "concept": 10
+    },
+    {
+     "q": "Which sentence is correct?",
+     "choices": [
+      "My parents made me to apologize.",
+      "My parents let me to go.",
+      "My parents allowed me to go.",
+      "My parents allowed me go."
+     ],
+     "answer": 2,
+     "double": false,
+     "tier": "impossible",
+     "why": "Allow + to + base verb. Make and let take the base verb alone.",
+     "read_aloud": "My parents allowed me to go.",
+     "concept": 11
+    },
+    {
+     "q": "Why can't we use \"that\" in \"Bangkok, that is huge, is busy\"?",
+     "choices": [
+      "Because that is only for people.",
+      "Because that needs a comma after it.",
+      "Because which is never used with commas.",
+      "Because a clause between commas uses who or which, not that."
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "impossible",
+     "why": "Non-defining relative clauses use who or which. That is not allowed.",
+     "read_aloud": "Because a clause between commas uses who or which, not that.",
+     "concept": 12
+    },
+    {
+     "q": "She never eats meat, ____?",
+     "choices": [
+      "doesn't she",
+      "is she",
+      "eats she",
+      "does she"
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "impossible",
+     "why": "Never makes the sentence negative, so the tag is positive: does she.",
+     "read_aloud": "She never eats meat, does she?",
+     "concept": 13
+    },
+    {
+     "q": "Why is \"You had better to leave now\" wrong?",
+     "choices": [
+      "Had better needs the past tense.",
+      "Had better is followed by the base verb with no to.",
+      "Leave must be leaving.",
+      "Had better is never used with you."
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "impossible",
+     "why": "Had better + base verb. Never add to.",
+     "read_aloud": "Had better is followed by the base verb with no to.",
+     "concept": 14
+    },
+    {
+     "q": "Which sentence has the same meaning as \"It is not necessary for you to wear a uniform on Friday\"?",
+     "choices": [
+      "You mustn't wear a uniform on Friday.",
+      "You don't have to wear a uniform on Friday.",
+      "You can't wear a uniform on Friday.",
+      "You don't must wear a uniform on Friday."
+     ],
+     "answer": 1,
+     "double": false,
+     "tier": "impossible",
+     "why": "Don't have to = not necessary. Mustn't = not allowed.",
+     "read_aloud": "You don't have to wear a uniform on Friday.",
+     "concept": 15
+    },
+    {
+     "q": "Ellie was on a plane at noon, so she ____ been at the party at noon.",
+     "choices": [
+      "can't have",
+      "must have",
+      "mustn't have",
+      "can't"
+     ],
+     "answer": 0,
+     "double": false,
+     "tier": "impossible",
+     "why": "Can't have + past participle: you are sure it did not happen.",
+     "read_aloud": "Ellie was on a plane at noon, so she can't have been at the party at noon.",
+     "concept": 16
+    },
+    {
+     "q": "Why is \"If Ruth would win, she would be happy\" wrong?",
+     "choices": [
+      "Would must be will in both parts.",
+      "Be must be being.",
+      "If cannot be used with Ruth.",
+      "The if-clause uses the past simple (won), not would."
+     ],
+     "answer": 3,
+     "double": false,
+     "tier": "impossible",
+     "why": "Second conditional: if + past simple, would + base verb.",
+     "read_aloud": "The if-clause uses the past simple (won), not would.",
+     "concept": 17
+    }
+   ]
+  }
+ ]
+}
