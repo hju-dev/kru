@@ -97,6 +97,12 @@ body:has(.study) {
   background: var(--bg);
   padding: 0 14px;
 }
+.st-field small {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
 .st-field input:focus {
   outline: 3px solid var(--violet);
   border-color: var(--violet);

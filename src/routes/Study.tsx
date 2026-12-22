@@ -104,7 +104,7 @@ function StudyClass({ code, className }: { code: string; className: string }) {
       let p = profileRef.current!
       const f = await flush(p)
       p = f.profile
-      const reply = await studyApi.board(className, p.no, p.nick)
+      const reply = await studyApi.board(className, p.nick)
       if (reply.ok && reply.board) p = { ...p, board: reply.board, best: Math.max(p.best, reply.board.mine?.best ?? 0) }
       if (live) await save(p)
     })()
@@ -113,17 +113,19 @@ function StudyClass({ code, className }: { code: string; className: string }) {
     }
   }, [phase, className, flush, save])
 
-  async function join(no: number, nick: string) {
+  async function join(nick: string) {
     setProblem('')
     let board: Board | undefined
     let name = nick.trim()
     if (studyConnected) {
-      const reply = await studyApi.join(className, no, nick)
+      const reply = await studyApi.join(className, nick)
       if (!reply.ok) {
         setProblem(
           reply.error === 'no-match'
-            ? 'No match. Check your number and your nickname (spelled the way your teacher wrote it).'
-            : 'Could not reach the leaderboard. Check your internet connection and try again.',
+            ? 'Please type a name. Letters and numbers work best.'
+            : reply.error === 'full'
+              ? 'This class is full. Ask your teacher.'
+              : 'Could not reach the leaderboard. Check your internet connection and try again.',
         )
         return
       }
@@ -131,7 +133,7 @@ function StudyClass({ code, className }: { code: string; className: string }) {
       name = reply.nick ?? name
     }
     const p: StudyProfile = {
-      code, no, nick: name, best: board?.mine?.best ?? 0, runs: board?.mine?.runs ?? 0,
+      code, nick: name, best: board?.mine?.best ?? 0, runs: board?.mine?.runs ?? 0,
       badges: board?.mine?.badges ?? [], seen: [], pending: [], board,
     }
     await save(p)
@@ -153,7 +155,7 @@ function StudyClass({ code, className }: { code: string; className: string }) {
     const badges = badgesEarned(state, totalRuns)
     const newBest = state.score > p.best
     const submission = {
-      cls: className, no: p.no, nick: p.nick, runId: newRunId(), score: state.score,
+      cls: className, nick: p.nick, runId: newRunId(), score: state.score,
       correct: state.correct, answered: state.answered, badges,
     }
     const next: StudyProfile = {
@@ -215,11 +217,10 @@ function StudyClass({ code, className }: { code: string; className: string }) {
 
 // ───────────────────────────── Join ─────────────────────────────
 
-function Join({ className, problem, onJoin }: { className: string; problem: string; onJoin: (no: number, nick: string) => Promise<void> }) {
-  const [no, setNo] = useState('')
+function Join({ className, problem, onJoin }: { className: string; problem: string; onJoin: (nick: string) => Promise<void> }) {
   const [nick, setNick] = useState('')
   const [busy, setBusy] = useState(false)
-  const ok = /^\d{1,3}$/.test(no.trim()) && nick.trim().length > 0
+  const ok = nick.trim().length > 0
   return (
     <main className="study st-center">
       <form
@@ -228,7 +229,7 @@ function Join({ className, problem, onJoin }: { className: string; problem: stri
           e.preventDefault()
           if (!ok || busy) return
           setBusy(true)
-          await onJoin(Number(no), nick)
+          await onJoin(nick)
           setBusy(false)
         }}
       >
@@ -236,12 +237,9 @@ function Join({ className, problem, onJoin }: { className: string; problem: stri
         <h1>{className}</h1>
         <p className="st-muted">Midterm practice for Term 2. It is practice only: nothing here is graded.</p>
         <label className="st-field">
-          <span>Student number</span>
-          <input inputMode="numeric" autoComplete="off" value={no} onChange={(e) => setNo(e.target.value)} maxLength={3} />
-        </label>
-        <label className="st-field">
-          <span>Nickname</span>
-          <input autoComplete="off" autoCapitalize="none" value={nick} onChange={(e) => setNick(e.target.value)} maxLength={30} />
+          <span>Your name</span>
+          <input autoComplete="off" value={nick} onChange={(e) => setNick(e.target.value)} maxLength={24} placeholder="Any name you like" />
+          <small>Use the same name each time so your scores stay together. Your classmates will not see it. Your teacher will.</small>
         </label>
         {problem ? (
           <p className="st-error" role="alert">
