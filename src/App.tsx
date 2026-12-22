@@ -11,6 +11,7 @@ import { Preview } from './routes/Preview'
 import { Results } from './routes/Results'
 import { Sets } from './routes/Sets'
 import { Setup } from './routes/Setup'
+import { Study } from './routes/Study'
 import { SignIn } from './routes/SignIn'
 import { Tool } from './routes/Tool'
 import { AdminLayout } from './routes/admin/AdminLayout'
@@ -57,6 +58,8 @@ function Root() {
 }
 
 const router = createBrowserRouter([
+  // the public solo study page: no sign-in, and Root (which shows Sign in) is not involved
+  { path: '/study/:cls?', element: <Study />, errorElement: <ErrorScreen /> },
   {
     path: '/',
     element: <Root />,
