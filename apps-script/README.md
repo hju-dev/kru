@@ -76,7 +76,7 @@ The **Questions** tab is where you add your own question sets for Quiz Battle. O
 
 The public page `/study/M32` and `/study/M33` lets students practice alone and puts their best score on a class leaderboard. It uses a **Study** tab that the script creates by itself the first time a score arrives (or when you run **Kru → Set up tabs**).
 
-- Students are checked against the **Rosters** tab: class, student number and nickname must match an active student. Anyone else is refused. The leaderboard shows only ranks and scores, never names. You see names in the **Study** tab.
+- Students type any name they like (the script cleans it and allows up to 120 names per class). The leaderboard shows only ranks and scores, never names. You see names in the **Study** tab.
 - These three actions do not need your secret key (students do not have it). Everything else still does.
 - Scores come from the student's own phone, so treat them as practice, not marks. To remove a student, delete their row in the **Study** tab.
 

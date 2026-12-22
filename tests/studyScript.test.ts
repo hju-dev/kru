@@ -13,17 +13,8 @@ let pub: (body: object) => Record<string, any>
 
 beforeEach(() => {
   sheets = {
-    Rosters: new FakeSheet('Rosters', ['Class', 'No', 'Nickname', 'Active']),
     Study: new FakeSheet('Study', ['Class', 'No', 'Nickname', 'Best', 'Runs', 'Correct', 'Answered', 'LastPlayed', 'Badges', 'LastRunId']),
   }
-  const roster = [
-    ['M.3/2', 1, 'S1', true],
-    ['M.3/2', 2, 'S2', true],
-    ['M.3/2', 3, 'S3', false],
-    ['M.3/3', 1, 'S1', true],
-    ['M.1/1', 1, 'S1', true],
-  ]
-  sheets.Rosters.getRange(2, 1, roster.length, 4).setValues(roster)
   sandbox = { ...fakeGoogle(Object.values(sheets)) }
   runInNewContext(code, sandbox)
   sandbox.STUDY_MIN_GAP_MS = 0
@@ -31,30 +22,40 @@ beforeEach(() => {
   pub = (body) => JSON.parse(doPost({ postData: { contents: JSON.stringify(body) } }).text)
 })
 
-const me = { cls: 'M32', no: 1, nick: 'S1' }
+const me = { cls: 'M32', nick: 'S1' }
 const run = (n: number, extra: object = {}) => ({ action: 'studySubmit', ...me, runId: `run-${n}-abcdef`, score: 200, correct: 7, answered: 10, badges: ['first-run'], ...extra })
 
-describe('study page back end (public actions, no key)', () => {
-  it('needs a matching active student: class, number and nickname', () => {
-    expect(pub({ action: 'studyJoin', ...me })).toMatchObject({ ok: true, nick: 'S1' })
-    expect(pub({ action: 'studyJoin', cls: 'M32', no: 2, nick: ' S2 ' })).toMatchObject({ ok: true, nick: 'S2' })
-    for (const bad of [
-      { cls: 'M32', no: 1, nick: 'S9' },
-      { cls: 'M32', no: 9, nick: 'S1' },
-      { cls: 'M32', no: 3, nick: 'S3' }, // not active
-      { cls: 'M31', no: 1, nick: 'S1' }, // class not offered
-      { cls: 'M.1/1', no: 1, nick: 'S1' },
-      { cls: 'M32', no: '', nick: 'S1' },
-    ]) {
-      expect(pub({ action: 'studyJoin', ...bad })).toEqual({ ok: false, error: 'no-match' })
+describe('study page back end (public actions, no key, any name)', () => {
+  it('accepts any name in an offered class and cleans it', () => {
+    const join = (cls: string, name: string) => pub({ action: 'studyJoin', cls, nick: name })
+    expect(join('M32', 'S1')).toMatchObject({ ok: true, nick: 'S1' })
+    const messy = join('m33', '  S5   <b>  ')
+    expect(messy.ok).toBe(true)
+    expect(messy.nick).toMatch(/^S5 /)
+    expect(messy.nick).not.toMatch(/[<>]|\s\s/)
+    expect(join('M32', '=S6')).toMatchObject({ ok: true, nick: 'S6' })
+    expect(join('M32', 'S'.repeat(60)).nick).toHaveLength(24)
+  })
+
+  it('refuses an empty name and a class that is not offered', () => {
+    const join = (cls: string, name: string) => pub({ action: 'studyJoin', cls, nick: name })
+    for (const [cls, name] of [['M32', ''], ['M32', '  =@+ '], ['M31', 'S1'], ['constructor', 'S1'], ['', 'S1']]) {
+      expect(join(cls, name)).toEqual({ ok: false, error: 'no-match' })
     }
   })
 
-  it('same number in the other class is a different student', () => {
+  it('the same name in the other class is a different player', () => {
     pub(run(1))
-    const other = pub({ action: 'studyJoin', cls: 'M33', no: 1, nick: 'S1' })
+    const other = pub({ action: 'studyJoin', cls: 'M33', nick: 'S1' })
     expect(other.board.mine).toBeNull()
     expect(other.board.players).toBe(0)
+  })
+
+  it('names match ignoring extra spaces', () => {
+    pub(run(1))
+    pub(run(2, { nick: '  S1  ' }))
+    expect(sheets.Study.objects()).toHaveLength(1)
+    expect(sheets.Study.objects()[0].Runs).toBe(2)
   })
 
   it('the key-protected actions still need the key', () => {
@@ -62,12 +63,12 @@ describe('study page back end (public actions, no key)', () => {
     expect(pub({ action: 'bootstrap' })).toEqual({ ok: false, error: 'unauthorised' })
   })
 
-  it('stores one row per student: best, runs, totals and badges', () => {
+  it('stores one row per player: best, runs, totals and badges', () => {
     pub(run(1, { score: 200, correct: 7, badges: ['first-run'] }))
     const r = pub(run(2, { score: 350, correct: 9, badges: ['streak-5'] }))
     expect(r).toMatchObject({ ok: true, duplicate: false })
     expect(sheets.Study.objects()).toHaveLength(1)
-    expect(sheets.Study.objects()[0]).toMatchObject({ Class: 'M.3/2', No: 1, Nickname: 'S1', Best: 350, Runs: 2, Correct: 16, Answered: 20, Badges: 'first-run,streak-5' })
+    expect(sheets.Study.objects()[0]).toMatchObject({ Class: 'M.3/2', Nickname: 'S1', Best: 350, Runs: 2, Correct: 16, Answered: 20, Badges: 'first-run,streak-5' })
     pub(run(3, { score: 100, correct: 4 }))
     expect(sheets.Study.objects()[0]).toMatchObject({ Best: 350, Runs: 3 })
   })
@@ -78,12 +79,11 @@ describe('study page back end (public actions, no key)', () => {
     expect(sheets.Study.objects()[0].Runs).toBe(1)
   })
 
-  it('rejects scores no run could earn, bad badges and a stranger', () => {
+  it('rejects scores no run could earn and unknown badges', () => {
     expect(pub(run(1, { score: 999999 }))).toEqual({ ok: false, error: 'bad-run' })
     expect(pub(run(1, { score: 460, correct: 5 }))).toEqual({ ok: false, error: 'bad-run' })
     expect(pub(run(1, { correct: 11, answered: 11 }))).toEqual({ ok: false, error: 'bad-run' })
     expect(pub(run(1, { runId: 'x' }))).toEqual({ ok: false, error: 'bad-run' })
-    expect(pub(run(1, { nick: 'S8' }))).toEqual({ ok: false, error: 'no-match' })
     pub(run(2, { badges: ['first-run', 'hacker'] }))
     expect(sheets.Study.objects()[0].Badges).toBe('first-run')
     expect(sheets.Study.objects()).toHaveLength(1)
@@ -95,9 +95,18 @@ describe('study page back end (public actions, no key)', () => {
     expect(pub(run(2))).toEqual({ ok: false, error: 'too-fast' })
   })
 
+  it('a class holds only so many names, but known players can keep playing', () => {
+    sandbox.STUDY_MAX_PLAYERS = 2
+    expect(pub(run(1, { nick: 'S1' }))).toMatchObject({ ok: true })
+    expect(pub(run(2, { nick: 'S2' }))).toMatchObject({ ok: true })
+    expect(pub(run(3, { nick: 'S3' }))).toEqual({ ok: false, error: 'full' })
+    expect(pub(run(4, { nick: 'S1' }))).toMatchObject({ ok: true })
+    expect(pub(run(5, { cls: 'M33', nick: 'S3' }))).toMatchObject({ ok: true })
+  })
+
   it('the board shows ranks and scores only, never names, with ties sharing a rank', () => {
     pub(run(1, { score: 300, correct: 8 }))
-    pub({ ...run(2, { score: 300, correct: 8 }), cls: 'M32', no: 2, nick: 'S2' })
+    pub(run(2, { score: 300, correct: 8, nick: 'S2' }))
     const board = pub({ action: 'studyBoard', ...me }).board
     expect(board.top.map((t: any) => t.rank)).toEqual([1, 1])
     expect(board.top.filter((t: any) => t.mine)).toHaveLength(1)
