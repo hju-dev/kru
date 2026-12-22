@@ -5,7 +5,6 @@ const store = createStore('kru-study', 'kv')
 
 export interface RunSubmission {
   cls: string
-  no: number
   nick: string
   runId: string
   score: number
@@ -28,7 +27,6 @@ export interface Board {
 export interface StudyProfile {
   /** link code, "M32" */
   code: string
-  no: number
   nick: string
   best: number
   runs: number
