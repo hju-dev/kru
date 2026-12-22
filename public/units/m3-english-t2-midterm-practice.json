@@ -258,7 +258,7 @@
      "concept": 8
     },
     {
-     "q": "Tom ____ his homework when the doorbell rang.",
+     "q": "Tom ____ a movie when the doorbell rang, so he paused it.",
      "choices": [
       "watched",
       "was watching",
@@ -269,7 +269,7 @@
      "double": false,
      "tier": "easy",
      "why": "A longer action in progress (past continuous) is interrupted by rang.",
-     "read_aloud": "Tom was watching his homework when the doorbell rang.",
+     "read_aloud": "Tom was watching a movie when the doorbell rang, so he paused it.",
      "concept": 9
     },
     {
@@ -395,7 +395,7 @@
     {
      "q": "On Monday, Tom said to Ruth, \"I have finished my project.\" The next month, Ruth told Luis: Tom said that he ____ his project.",
      "choices": [
-      "has finished",
+      "finishing",
       "had finished",
       "was finishing",
       "will finish"
@@ -770,7 +770,7 @@
     {
      "q": "On Monday, Beam said to Ellie, \"I have been to Japan twice.\" The next year, Ellie told Mint: Beam said that he ____ to Japan twice.",
      "choices": [
-      "has been",
+      "been",
       "was",
       "had been",
       "would be"
@@ -824,7 +824,7 @@
      "double": false,
      "tier": "hard",
      "why": "Told needs a person after it. Told that is always wrong.",
-     "read_aloud": "Nora told that she was ill.",
+     "read_aloud": "Told needs a person: Nora told us that she was ill.",
      "concept": 3
     },
     {
@@ -948,7 +948,7 @@
      "concept": 6
     },
     {
-     "q": "Mint blamed her brother ____ the broken vase.",
+     "q": "Mint blamed her brother ____ the window.",
      "choices": [
       "for breaking",
       "of breaking",
@@ -959,7 +959,7 @@
      "double": false,
      "tier": "hard",
      "why": "Blame + person + for + -ing.",
-     "read_aloud": "Mint blamed her brother for breaking the broken vase.",
+     "read_aloud": "Mint blamed her brother for breaking the window.",
      "concept": 6
     },
     {
@@ -1019,7 +1019,7 @@
      "double": false,
      "tier": "hard",
      "why": "The interrupting action is past simple: when it started to rain.",
-     "read_aloud": "Fah was walking when it was started to rain.",
+     "read_aloud": "Fah was walking when it started to rain.",
      "concept": 9
     },
     {
