@@ -11,7 +11,7 @@
  * No student data lives in this file. It only reads and writes the Sheet.
  */
 
-var KRU_SCRIPT_VERSION = 9;
+var KRU_SCRIPT_VERSION = 10;
 
 /** Tabs and their header rows. The script finds columns by header name, so you can reorder columns. */
 var TABS = {
@@ -25,6 +25,9 @@ var TABS = {
     'SubmittedAt', 'Deleted', 'EditedAt'],
   // Quiz Battle question sets Henry types in (v6). A-D filled = multiple choice; A-D empty = short answer.
   Questions: ['Level', 'Set', 'Question', 'A', 'B', 'C', 'D', 'Answer', 'Double'],
+  // Solo study page (v10, public /study/M32): one row per student. Practice only: scores come from the
+  // student's own device, so they are not trustworthy for marks. Delete a row to remove a student.
+  Study: ['Class', 'No', 'Nickname', 'Best', 'Runs', 'Correct', 'Answered', 'LastPlayed', 'Badges', 'LastRunId'],
 };
 
 /** Actions the app can call. Admin actions are added in Phase 2b. */
@@ -43,8 +46,24 @@ var ACTIONS = {
   renameClass: actionRenameClass_,
 };
 
+/**
+ * Actions the public study page may call WITHOUT the secret key (v10). The only gate is the roster:
+ * class + student number + nickname must match an active student. Replies never contain a name.
+ */
+var PUBLIC_ACTIONS = {
+  studyJoin: actionStudyJoin_,
+  studySubmit: actionStudySubmit_,
+  studyBoard: actionStudyBoard_,
+};
+var STUDY_CLASSES = ['M32', 'M33'];
+var STUDY_RUN_LENGTH = 10;
+var STUDY_MAX_RUN_SCORE = 500;      // the most one run of 10 questions can earn is 460
+var STUDY_MAX_PER_ANSWER = 80;      // hardest question (40) x top streak bonus (2)
+var STUDY_MIN_GAP_MS = 8000;        // a run takes longer than this, so faster repeats are spam
+var STUDY_BADGES = ['first-run', 'streak-5', 'streak-10', 'perfect', 'all-tiers', 'runs-5'];
+
 /** Columns written as plain text so Sheets doesn't turn "1/2" or a nickname into a date or number. */
-var TEXT_COLUMNS = ['SessionID', 'SetID', 'Class', 'Game', 'Level', 'Mode', 'Team', 'Name', 'Nickname', 'Teammates', 'Notes'];
+var TEXT_COLUMNS = ['LastPlayed', 'Badges', 'LastRunId', 'SessionID', 'SetID', 'Class', 'Game', 'Level', 'Mode', 'Team', 'Name', 'Nickname', 'Teammates', 'Notes'];
 
 // ───────────────────────────── Web app entry points ─────────────────────────────
 
@@ -56,6 +75,7 @@ function doPost(e) {
     return json_({ ok: false, error: 'bad-request' });
   }
   try {
+    if (Object.prototype.hasOwnProperty.call(PUBLIC_ACTIONS, req.action)) return json_(PUBLIC_ACTIONS[req.action](req));
     var keyProblem = checkKey_(req.key);
     if (keyProblem) return json_({ ok: false, error: keyProblem });
     var handler = ACTIONS[req.action];
@@ -465,6 +485,117 @@ function buildBootstrap_(classRows, rosterRows, teamSetRows) {
 }
 
 // ───────────────────────────── Setup (run by Henry) ─────────────────────────────
+
+
+// ───────────────────────────── Study page (public, v10) ─────────────────────────────
+
+/** "M.3/2" and "m32" both become "M32". */
+function studyCode_(name) {
+  return text_(name).toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+/** Nicknames match ignoring capitals, spaces, dots and hyphens. */
+function nickKey_(name) {
+  return text_(name).toLowerCase().replace(/[\s.\-_]+/g, '');
+}
+
+/** Pure: the active roster row that matches this class code + number + nickname, or null. */
+function studyStudent_(rosterRows, code, no, nick) {
+  code = studyCode_(code);
+  if (STUDY_CLASSES.indexOf(code) === -1) return null;
+  var n = int_(no);
+  var nk = nickKey_(nick);
+  if (n == null || !nk) return null;
+  for (var i = 0; i < rosterRows.length; i++) {
+    var r = rosterRows[i];
+    if (studyCode_(r.Class) === code && int_(r.No) === n && nickKey_(r.Nickname) === nk && bool_(r.Active, true)) {
+      return { cls: text_(r.Class), no: n, nick: text_(r.Nickname) };
+    }
+  }
+  return null;
+}
+
+function studyBadgeList_(v) {
+  return text_(v).split(',').map(function (b) { return b.trim(); }).filter(function (b) { return STUDY_BADGES.indexOf(b) !== -1; });
+}
+
+/** Pure: the class leaderboard with no names. Top 10 by best score (ties share a rank) plus this student. */
+function studyBoardFor_(studyRows, st) {
+  var code = studyCode_(st.cls);
+  var rows = studyRows.filter(function (r) { return studyCode_(r.Class) === code && int_(r.Runs) > 0; });
+  rows.sort(function (a, b) { return (int_(b.Best) || 0) - (int_(a.Best) || 0); });
+  function isMe(r) { return int_(r.No) === st.no && nickKey_(r.Nickname) === nickKey_(st.nick); }
+  function rankOf(best) { return 1 + rows.filter(function (r) { return (int_(r.Best) || 0) > best; }).length; }
+  var top = rows.slice(0, 10).map(function (r) {
+    var best = int_(r.Best) || 0;
+    return { rank: rankOf(best), best: best, mine: isMe(r) };
+  });
+  var mine = null;
+  rows.forEach(function (r) {
+    if (!isMe(r)) return;
+    var best = int_(r.Best) || 0;
+    mine = { rank: rankOf(best), best: best, runs: int_(r.Runs) || 0, badges: studyBadgeList_(r.Badges) };
+  });
+  return { top: top, mine: mine, players: rows.length };
+}
+
+function actionStudyJoin_(req) {
+  var ss = sheet_();
+  var st = studyStudent_(readTable_(ss, 'Rosters'), req.cls, req.no, req.nick);
+  if (!st) return { ok: false, error: 'no-match' };
+  return { ok: true, nick: st.nick, board: studyBoardFor_(readTable_(ss, 'Study'), st) };
+}
+
+function actionStudyBoard_(req) {
+  return actionStudyJoin_(req);
+}
+
+function actionStudySubmit_(req) {
+  var score = int_(req.score), correct = int_(req.correct), answered = int_(req.answered);
+  var runId = text_(req.runId);
+  if (score == null || correct == null || answered == null || runId.length < 6 || runId.length > 40) return { ok: false, error: 'bad-run' };
+  if (answered < 0 || answered > STUDY_RUN_LENGTH || correct < 0 || correct > answered ||
+      score < 0 || score > STUDY_MAX_RUN_SCORE || score > correct * STUDY_MAX_PER_ANSWER) {
+    return { ok: false, error: 'bad-run' };
+  }
+  var ss = sheet_();
+  var st = studyStudent_(readTable_(ss, 'Rosters'), req.cls, req.no, req.nick);
+  if (!st) return { ok: false, error: 'no-match' };
+  var badgesIn = (Array.isArray(req.badges) ? req.badges : []).map(text_).filter(function (b) { return STUDY_BADGES.indexOf(b) !== -1; });
+  return withLock_(function () {
+    var sh = ensureTab_(ss, 'Study', TABS.Study);
+    var rows = readTable_(ss, 'Study');
+    var mine = null;
+    rows.forEach(function (r) {
+      if (studyCode_(r.Class) === studyCode_(st.cls) && int_(r.No) === st.no && nickKey_(r.Nickname) === nickKey_(st.nick)) mine = r;
+    });
+    var now = new Date();
+    if (mine && text_(mine.LastRunId) === runId) {
+      return { ok: true, duplicate: true, board: studyBoardFor_(rows, st) };
+    }
+    if (mine && mine.LastPlayed && STUDY_MIN_GAP_MS > 0 && now.getTime() - Date.parse(mine.LastPlayed) < STUDY_MIN_GAP_MS) {
+      return { ok: false, error: 'too-fast' };
+    }
+    var badges = mine ? studyBadgeList_(mine.Badges) : [];
+    badgesIn.forEach(function (b) { if (badges.indexOf(b) === -1) badges.push(b); });
+    var next = {
+      Class: st.cls, No: st.no, Nickname: st.nick,
+      Best: Math.max(score, mine ? int_(mine.Best) || 0 : 0),
+      Runs: (mine ? int_(mine.Runs) || 0 : 0) + 1,
+      Correct: (mine ? int_(mine.Correct) || 0 : 0) + correct,
+      Answered: (mine ? int_(mine.Answered) || 0 : 0) + answered,
+      LastPlayed: now.toISOString(), Badges: badges.join(','), LastRunId: runId,
+    };
+    if (mine) {
+      updateRows_(sh, function (r) {
+        return studyCode_(r.Class) === studyCode_(st.cls) && int_(r.No) === st.no && nickKey_(r.Nickname) === nickKey_(st.nick);
+      }, function () { return next; });
+    } else {
+      appendObjects_(sh, [next]);
+    }
+    return { ok: true, duplicate: false, board: studyBoardFor_(readTable_(ss, 'Study'), st) };
+  });
+}
 
 /** Adds a "Kru" menu to the Sheet. Runs automatically when the Sheet opens. */
 function onOpen() {
