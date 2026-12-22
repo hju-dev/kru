@@ -92,12 +92,12 @@ describe('Quiz Island: pirate crew mascots', () => {
   })
 })
 
-describe('Point 1-4: LM2 only on his credit slide; pop-ups are animated cartoons', () => {
+describe('Point 1-4: SomeoneWithAJob only on his credit slide; pop-ups are animated cartoons', () => {
   const fo = read('public/games/fortress/app.js')
-  it('LM2 is no longer in the pop-ups', () => {
+  it('SomeoneWithAJob is no longer in the pop-ups', () => {
     expect(fo).not.toContain("$('fxJob')")
     expect(read('public/games/fortress/index.html')).not.toContain('id="fxJob"')
-    expect(read('public/games/fortress/content.json')).toContain('Made with LM2')
+    expect(read('public/games/fortress/content.json')).toContain('Made with SomeoneWithAJob')
   })
   it('every pop-up picture is wrapped in an animated scene (ART.sc), with CSS animations, no emoji', () => {
     expect((fo.match(/art: ART\.sc\(/g) ?? []).length).toBeGreaterThanOrEqual(25) // SMASH (removed Nov 26) had a few of its own

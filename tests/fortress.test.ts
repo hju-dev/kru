@@ -98,10 +98,10 @@ describe('Point 1-4, id fortress (Henry, Nov 23-24): modern military theme', () 
     expect(js).toContain('var PLACE_PTS = [5, 3, 2, 1];')
     expect(js).toContain('function checkEnd()')
   })
-  it('credits LM2, with a drawn avatar', () => {
+  it('credits SomeoneWithAJob, with a drawn avatar', () => {
     const c = JSON.parse(read('public/games/fortress/content.json')) as { intro: { title: string; text: string[] }[] }
-    expect(JSON.stringify(c.intro)).toContain('LM2')
-    expect(JSON.stringify(c.intro)).not.toContain('Job')
+    expect(JSON.stringify(c.intro)).toContain('SomeoneWithAJob')
+    expect(JSON.stringify(c.intro).replaceAll('SomeoneWithAJob', '')).not.toContain('Job') // no real name outside the handle
     expect(read('public/games/fortress/art.js')).toContain('job: function')
     expect(c.intro.length).toBeLessThanOrEqual(6)
     for (const s of c.intro) {

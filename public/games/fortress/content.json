@@ -1,5 +1,5 @@
 {
- "about": "RedPoint (id fortress; Henry, Nov 23-24; modern military theme): four teams attack each other's bases. Created with LM2, a student. Questions come from Quiz Dash's bank, Battle of Wits sets or a unit; this file only holds the How to play slides.",
+ "about": "RedPoint (id fortress; Henry, Nov 23-24; modern military theme): four teams attack each other's bases. Created with SomeoneWithAJob, a student. Questions come from Quiz Dash's bank, Battle of Wits sets or a unit; this file only holds the How to play slides.",
  "intro": [
   {
    "title": "RedPoint",
@@ -125,15 +125,15 @@
    }
   },
   {
-   "title": "Made with LM2",
+   "title": "Made with SomeoneWithAJob",
    "text": [
-    "RedPoint was created with LM2,",
-    "a student who helped design the game. Thank you, LM2!"
+    "RedPoint was created with SomeoneWithAJob,",
+    "a student who helped design it. Thank you!"
    ],
    "example": {
     "rows": [
      [
-      "[[job]] LM2",
+      "[[job]] SomeoneWithAJob",
       "game designer"
      ],
      [
