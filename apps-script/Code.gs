@@ -11,7 +11,7 @@
  * No student data lives in this file. It only reads and writes the Sheet.
  */
 
-var KRU_SCRIPT_VERSION = 10;
+var KRU_SCRIPT_VERSION = 11;
 
 /** Tabs and their header rows. The script finds columns by header name, so you can reorder columns. */
 var TABS = {
@@ -47,15 +47,18 @@ var ACTIONS = {
 };
 
 /**
- * Actions the public study page may call WITHOUT the secret key (v10). The only gate is the roster:
- * class + student number + nickname must match an active student. Replies never contain a name.
+ * Actions the public study page may call WITHOUT the secret key (v10, v11). Students type any name they like
+ * (no roster check), so the gates are: only the offered classes, a name length limit, a cap on how many
+ * names one class can hold, a minimum gap between runs and score caps. Replies never contain a name.
  */
 var PUBLIC_ACTIONS = {
   studyJoin: actionStudyJoin_,
   studySubmit: actionStudySubmit_,
   studyBoard: actionStudyBoard_,
 };
-var STUDY_CLASSES = ['M32', 'M33'];
+var STUDY_CLASSES = { M32: 'M.3/2', M33: 'M.3/3' };
+var STUDY_MAX_PLAYERS = 120;        // names per class; stops someone filling the Sheet with made-up names
+var STUDY_NAME_MAX = 24;
 var STUDY_RUN_LENGTH = 10;
 var STUDY_MAX_RUN_SCORE = 500;      // the most one run of 10 questions can earn is 460
 var STUDY_MAX_PER_ANSWER = 80;      // hardest question (40) x top streak bonus (2)
@@ -499,20 +502,23 @@ function nickKey_(name) {
   return text_(name).toLowerCase().replace(/[\s.\-_]+/g, '');
 }
 
-/** Pure: the active roster row that matches this class code + number + nickname, or null. */
-function studyStudent_(rosterRows, code, no, nick) {
+/**
+ * Pure: cleans a name a student typed: no control characters, one space between words, at most 24 characters,
+ * and no leading = + - @ (so the Sheet can never read it as a formula). Returns '' if nothing is left.
+ */
+function studyName_(raw) {
+  var n = text_(raw).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ');
+  n = n.replace(/^[=+\-@\s]+/, '');
+  return n.slice(0, STUDY_NAME_MAX).trim();
+}
+
+/** Pure: who is playing: an offered class and a usable name, or null. */
+function studyStudent_(code, nick) {
   code = studyCode_(code);
-  if (STUDY_CLASSES.indexOf(code) === -1) return null;
-  var n = int_(no);
-  var nk = nickKey_(nick);
-  if (n == null || !nk) return null;
-  for (var i = 0; i < rosterRows.length; i++) {
-    var r = rosterRows[i];
-    if (studyCode_(r.Class) === code && int_(r.No) === n && nickKey_(r.Nickname) === nk && bool_(r.Active, true)) {
-      return { cls: text_(r.Class), no: n, nick: text_(r.Nickname) };
-    }
-  }
-  return null;
+  if (!Object.prototype.hasOwnProperty.call(STUDY_CLASSES, code)) return null;
+  var name = studyName_(nick);
+  if (!name) return null;
+  return { cls: STUDY_CLASSES[code], nick: name };
 }
 
 function studyBadgeList_(v) {
@@ -524,7 +530,7 @@ function studyBoardFor_(studyRows, st) {
   var code = studyCode_(st.cls);
   var rows = studyRows.filter(function (r) { return studyCode_(r.Class) === code && int_(r.Runs) > 0; });
   rows.sort(function (a, b) { return (int_(b.Best) || 0) - (int_(a.Best) || 0); });
-  function isMe(r) { return int_(r.No) === st.no && nickKey_(r.Nickname) === nickKey_(st.nick); }
+  function isMe(r) { return nickKey_(r.Nickname) === nickKey_(st.nick); }
   function rankOf(best) { return 1 + rows.filter(function (r) { return (int_(r.Best) || 0) > best; }).length; }
   var top = rows.slice(0, 10).map(function (r) {
     var best = int_(r.Best) || 0;
@@ -541,7 +547,7 @@ function studyBoardFor_(studyRows, st) {
 
 function actionStudyJoin_(req) {
   var ss = sheet_();
-  var st = studyStudent_(readTable_(ss, 'Rosters'), req.cls, req.no, req.nick);
+  var st = studyStudent_(req.cls, req.nick);
   if (!st) return { ok: false, error: 'no-match' };
   return { ok: true, nick: st.nick, board: studyBoardFor_(readTable_(ss, 'Study'), st) };
 }
@@ -559,7 +565,7 @@ function actionStudySubmit_(req) {
     return { ok: false, error: 'bad-run' };
   }
   var ss = sheet_();
-  var st = studyStudent_(readTable_(ss, 'Rosters'), req.cls, req.no, req.nick);
+  var st = studyStudent_(req.cls, req.nick);
   if (!st) return { ok: false, error: 'no-match' };
   var badgesIn = (Array.isArray(req.badges) ? req.badges : []).map(text_).filter(function (b) { return STUDY_BADGES.indexOf(b) !== -1; });
   return withLock_(function () {
@@ -567,9 +573,12 @@ function actionStudySubmit_(req) {
     var rows = readTable_(ss, 'Study');
     var mine = null;
     rows.forEach(function (r) {
-      if (studyCode_(r.Class) === studyCode_(st.cls) && int_(r.No) === st.no && nickKey_(r.Nickname) === nickKey_(st.nick)) mine = r;
+      if (studyCode_(r.Class) === studyCode_(st.cls) && nickKey_(r.Nickname) === nickKey_(st.nick)) mine = r;
     });
     var now = new Date();
+    if (!mine && rows.filter(function (r) { return studyCode_(r.Class) === studyCode_(st.cls); }).length >= STUDY_MAX_PLAYERS) {
+      return { ok: false, error: 'full' };
+    }
     if (mine && text_(mine.LastRunId) === runId) {
       return { ok: true, duplicate: true, board: studyBoardFor_(rows, st) };
     }
@@ -579,7 +588,7 @@ function actionStudySubmit_(req) {
     var badges = mine ? studyBadgeList_(mine.Badges) : [];
     badgesIn.forEach(function (b) { if (badges.indexOf(b) === -1) badges.push(b); });
     var next = {
-      Class: st.cls, No: st.no, Nickname: st.nick,
+      Class: st.cls, No: '', Nickname: st.nick,
       Best: Math.max(score, mine ? int_(mine.Best) || 0 : 0),
       Runs: (mine ? int_(mine.Runs) || 0 : 0) + 1,
       Correct: (mine ? int_(mine.Correct) || 0 : 0) + correct,
@@ -588,7 +597,7 @@ function actionStudySubmit_(req) {
     };
     if (mine) {
       updateRows_(sh, function (r) {
-        return studyCode_(r.Class) === studyCode_(st.cls) && int_(r.No) === st.no && nickKey_(r.Nickname) === nickKey_(st.nick);
+        return studyCode_(r.Class) === studyCode_(st.cls) && nickKey_(r.Nickname) === nickKey_(st.nick);
       }, function () { return next; });
     } else {
       appendObjects_(sh, [next]);

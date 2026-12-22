@@ -93,8 +93,8 @@ describe('Code.gs v8 class tab formulas', () => {
     expect(['1/2', '3/2P', ' M.3 '].map(tabName)).toEqual(['1/2', '3/2P', 'M.3'])
     expect(['Results', 'summary', 'Rosters', '', 'x'.repeat(101)].map(tabName)).toEqual([null, null, null, null, null])
   })
-  it('the script version is 10 (Henry must redeploy)', () => {
-    expect(sandbox.KRU_SCRIPT_VERSION).toBe(10)
+  it('the script version is 11 (Henry must redeploy)', () => {
+    expect(sandbox.KRU_SCRIPT_VERSION).toBe(11)
   })
 })
 
