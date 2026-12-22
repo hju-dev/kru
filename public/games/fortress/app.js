@@ -1,5 +1,5 @@
 /* RedPoint (was Point 1-4; folder and id: fortress; Henry, Nov 23-24; modern military / future warfare theme): four teams defend a base
-   and attack each other. Made with LM2, a student who helped create the game.
+   and attack each other. Made with SomeoneWithAJob, a student who helped create the game.
    - Every base: HQ 10,000 HP, Depot 6,000, two Towers 4,000 each; an intact Depot heals every building 450 HP per round.
    - A turn = a question. Right: the team picks 💣 a weapon (random, better ones are likelier on harder questions), 🩹 a
      repair or 🪙 gold. Power-ups (once each): Question Change (swap the question for a Hard or Impossible one: more

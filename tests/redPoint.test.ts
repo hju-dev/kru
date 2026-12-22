@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-// RedPoint (Henry, Nov 26): the new name of Point 1-4 (id fortress). Only LM2's rules are left (SMASH removed),
+// RedPoint (Henry, Nov 26): the new name of Point 1-4 (id fortress). Only SomeoneWithAJob's rules are left (SMASH removed),
 // "HTC" / Haishi is gone, and the hidden teacher panel opens from a square ✦ button.
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 const js = read('public/games/fortress/app.js')
@@ -17,12 +17,12 @@ describe('RedPoint (was Point 1-4)', () => {
     expect(js).toContain("{ title: 'RedPoint' }")
     for (const f of [html, content]) expect(f).not.toContain('Point 1-4')
   })
-  it('only the LM2 rules: no SMASH code, no rules choice, no rules button', () => {
+  it('only the SomeoneWithAJob rules: no SMASH code, no rules choice, no rules button', () => {
     for (const s of ['isSmash', 'SM_ITEMS', 'smashReward', 'RULESETS', 'applyRules', 'pickRules', 'Choose the rules']) expect(js, s).not.toContain(s)
     expect(html).not.toContain('rulesBtn')
     expect(content).not.toContain('introSmash')
     expect(js).toContain("startPhase('shop', 'THE STORE IS OPEN!'")
-    expect(js).toContain("saved.rules !== 'smash'") // a SMASH game in progress starts again with LM2's rules
+    expect(js).toContain("saved.rules !== 'smash'") // a SMASH game in progress starts again with SomeoneWithAJob's rules
   })
   it('no HTC / Haishi anywhere; the teacher panel is a square ✦ button', () => {
     for (const f of [js, html, content]) {

@@ -414,7 +414,7 @@
     "slug": "fortress",
     "title": "RedPoint",
     "file": "public/games/fortress/index.html",
-    "description": "Four teams defend a military base (HQ, Depot, two Towers) and attack each other. Answer questions to win weapons, repairs or gold; shop, fire, form alliances. Last base standing wins. Made with LM2.",
+    "description": "Four teams defend a military base (HQ, Depot, two Towers) and attack each other. Answer questions to win weapons, repairs or gold; shop, fire, form alliances. Last base standing wins. Made with SomeoneWithAJob.",
     "levels": [
       "M.1",
       "M.2",

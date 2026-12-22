@@ -1,4 +1,4 @@
-/* RedPoint: vector pictures (viewBox 0 0 120 120) for the bases, weapons, banners and LM2, the student who helped
+/* RedPoint: vector pictures (viewBox 0 0 120 120) for the bases, weapons, banners and SomeoneWithAJob, the student who helped
    create the game. Every function returns an SVG string. */
 (function () {
   'use strict';
@@ -114,7 +114,7 @@
     trophy: function () {
       return svg('<path d="M34 16h52v30c0 18-12 30-26 30S34 64 34 46z" fill="#f4c542" stroke="#b07a00" stroke-width="4"/><path d="M34 24H16c0 18 8 28 20 30M86 24h18c0 18-8 28-20 30" stroke="#b07a00" stroke-width="5" fill="none"/><rect x="52" y="76" width="16" height="16" fill="#d99a00"/><rect x="38" y="92" width="44" height="12" rx="4" fill="#b07a00"/>');
     },
-    /** LM2 (15, tall and slender, black hair, white short-sleeve shirt, khaki shorts, brown shoes) */
+    /** SomeoneWithAJob (15, tall and slender, black hair, white short-sleeve shirt, khaki shorts, brown shoes) */
     job: function () {
       return svg('<ellipse cx="60" cy="113" rx="20" ry="4" fill="#000" opacity="0.18"/>' +
         // legs: thin
