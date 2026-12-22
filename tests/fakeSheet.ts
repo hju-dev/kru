@@ -18,6 +18,9 @@ export class FakeSheet {
     for (let r = this.rows.length - 1; r >= 0; r--) if (this.rows[r].some((v) => v !== '' && v != null)) return r + 1
     return 0
   }
+  setFrozenRows() {
+    return undefined
+  }
   getLastColumn() {
     return Math.max(0, ...this.rows.map((r) => r.length))
   }

@@ -71,6 +71,17 @@ The **Questions** tab is where you add your own question sets for Quiz Battle. O
 - After adding questions, tap the **Synced…** pill at the top of the Kru home screen (or Dashboard → Settings → **Sync now**).
 - If a row can't be used (for example no Answer), the app skips it and Quiz Battle tells you the row number.
 
+
+## 4c. The student study page (script version 10 or later)
+
+The public page `/study/M32` and `/study/M33` lets students practice alone and puts their best score on a class leaderboard. It uses a **Study** tab that the script creates by itself the first time a score arrives (or when you run **Kru → Set up tabs**).
+
+- Students are checked against the **Rosters** tab: class, student number and nickname must match an active student. Anyone else is refused. The leaderboard shows only ranks and scores, never names. You see names in the **Study** tab.
+- These three actions do not need your secret key (students do not have it). Everything else still does.
+- Scores come from the student's own phone, so treat them as practice, not marks. To remove a student, delete their row in the **Study** tab.
+
+**To switch it on:** redeploy the script (Deploy → Manage deployments → pencil → Version: New version → Deploy), then in Vercel add the environment variable `VITE_STUDY_URL` with your Web app URL (the one ending in `/exec`) and redeploy the site.
+
 ## 5. Connect the app
 
 1. On your iPhone, open the Kru website in **Safari**, tap **Share → Add to Home Screen**, then open Kru from the new icon.
