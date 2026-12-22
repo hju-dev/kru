@@ -208,6 +208,21 @@
         "M.3/2",
         "M.3/3"
       ]
+    },
+    {
+      "id": "m3-english-t2-midterm-practice",
+      "level": "M.3",
+      "course": "M.3 English",
+      "title": "English: Term 2 Midterm Practice (reported speech and B1 grammar)",
+      "games": [
+        "typhoon",
+        "quiz-island",
+        "race-board"
+      ],
+      "classes": [
+        "M.3/2",
+        "M.3/3"
+      ]
     }
   ]
 }
