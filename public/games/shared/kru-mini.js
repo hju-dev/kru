@@ -130,6 +130,15 @@
     });
   }
 
+  /** A practice round names nobody (Henry, Dec 23): "Player 1", "Player 2"... in team order, which is also the order
+   *  they play it in. The real game starts again from a.pre, with the real names. */
+  function practiceNames(req, a) {
+    var ids = (req.teams || []).map(function (t) { return t.id; });
+    a.order = a.order.slice().sort(function (x, y) { return ids.indexOf(x) - ids.indexOf(y); });
+    a.who = {};
+    a.order.forEach(function (id) { a.who[id] = 'Player ' + (ids.indexOf(id) + 1); });
+  }
+
   /** Sets up a new Mini Game in the store. false = none is switched on or can play, so the host just goes on. */
   function begin(req, random) {
     var pool = games().filter(function (id) { return !req.store.set.off[id]; });
@@ -192,6 +201,7 @@
       a.practice = true;
       a.step = 'play';
       played(req, a);
+      practiceNames(req, a);
       g.start(a, ctx, req);
     } else if (action === 'real' && a.practice) {
       var real = JSON.parse(a.pre);
@@ -265,7 +275,7 @@
     return {
       main: (aside ? '<div class="km-rules-row">' + aside : '') + '<div class="km-stage"><div class="km-banner">How to play</div><ol class="km-rules">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>' +
         (ids.length ? cards(a, ids, true, 'small') : '') + '</div>' + (aside ? '</div>' : ''),
-      side: head + (g.practice ? go('practice', 'Practice round ▶') + '<button type="button" class="btn km-go" data-a="go">Start the game</button>' : go('go', 'Start ▶')),
+      side: head + (g.practice ? go('practice', 'Practice round ▶') + '<button type="button" class="btn km-go" data-a="go">Start the game</button>' : go('go', (g.goLabel && g.goLabel(a)) || 'Start ▶')),
     };
   }
   var REAL = '<button type="button" class="btn gold km-go km-pulse" data-a="real">Start the real game ▶</button>';

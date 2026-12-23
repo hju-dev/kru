@@ -29,13 +29,24 @@
         <span class="turn" id="turn" aria-live="polite"></span>
         <span class="grow"></span>
         <button class="btn gold" id="toPodium" hidden>🏆 Go to the podium ▶</button>
-        <button class="btn gold" id="ask">Question ▶</button>
         <button class="small" id="more" aria-haspopup="dialog" aria-label="Settings"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.6 4.16 L10.16 1.56 L13.84 1.56 L14.4 4.16 L15.14 4.42 L15.85 4.76 L18.08 3.32 L20.68 5.92 L19.24 8.15 L19.58 8.86 L19.84 9.6 L22.44 10.16 L22.44 13.84 L19.84 14.4 L19.58 15.14 L19.24 15.85 L20.68 18.08 L18.08 20.68 L15.85 19.24 L15.14 19.58 L14.4 19.84 L13.84 22.44 L10.16 22.44 L9.6 19.84 L8.86 19.58 L8.15 19.24 L5.92 20.68 L3.32 18.08 L4.76 15.85 L4.42 15.14 L4.16 14.4 L1.56 13.84 L1.56 10.16 L4.16 9.6 L4.42 8.86 L4.76 8.15 L3.32 5.92 L5.92 3.32 L8.15 4.76 L8.86 4.42 Z M15.6 12a3.6 3.6 0 1 0-7.2 0 3.6 3.6 0 1 0 7.2 0z"/></svg></button>
       </header>
       <div class="map" id="map" aria-label="Islands: tap one to claim it"><div class="sea" id="sea" aria-hidden="true"></div><div class="grid" id="grid"></div></div>
       <div class="legend" id="legend"></div>
       <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button class="small" id="toastUndo" hidden>Undo</button></div>
     </main>
+
+    <!-- Each team's turn starts here -->
+    <div class="backdrop rb-up" id="upBack" hidden>
+      <div class="up-card" id="upBox" role="dialog" aria-labelledby="upName">
+        <div class="up-left"><div class="up-art" id="upArt" aria-hidden="true"></div></div>
+        <div class="up-right">
+          <div class="up-name" id="upName"></div>
+          <div class="up-lab" id="upLab"></div>
+          <div class="up-btns"><button class="btn gold" id="ask">Question ▶</button></div>
+        </div>
+      </div>
+    </div>
 
     <!-- The question -->
     <div class="backdrop rb-q" id="qBack" hidden>

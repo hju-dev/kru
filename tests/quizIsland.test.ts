@@ -53,10 +53,17 @@ describe('Quiz Island', () => {
     expect(js).toContain('S.map.lock[c] = S.turn + players.length;')
     expect(js).toContain('return o && o !== id && !locked(c);')
   })
+  it('Dec 23: each turn opens a pop-up with the Question button; a due Mini Game comes before a missed turn', () => {
+    const html = readFileSync(new URL('../public/games/quiz-island/index.html', import.meta.url), 'utf8')
+    expect(html.indexOf('id="ask"')).toBeGreaterThan(html.indexOf('id="upBack"'))
+    const turn = js.slice(js.indexOf('function beginTurn()'), js.indexOf('function hideTurn()'))
+    expect(turn.indexOf('host.waiting()')).toBeGreaterThan(-1)
+    expect(turn.indexOf('host.waiting()')).toBeLessThan(turn.indexOf('STILL CAPTURED!'))
+  })
   it('Nov 30: REWARD UNLOCKED, claim first, then Cannon Fire / Extra Claim / Plunder; Pirate Raid: sink, steal or claim 2', () => {
     expect(js).toContain("title: 'REWARD UNLOCKED!'")
-    expect(js).toContain("title: 'CLAIM AN ISLAND!'")
-    expect(js).toContain('if (S.claim) S.claim.rewardAfter = v;')
+    expect(js).not.toContain("title: 'CLAIM AN ISLAND!'") // Dec 23: straight to the map, the reward pop-up after the pick
+    expect(js).toContain('startSteps(id, [{ m: \'claim\', v: v }], v);')
     expect(js).toContain("S.choice = { id: cl.id, kind: 'reward', v: cl.rewardAfter, raidAfter: !!cl.raidAfter };")
     expect(js).toContain("if (k === 'cannon') steps = [{ m: 'sink', announce: true }];")
     expect(js).toContain("else if (k === 'extra') steps = [{ m: 'claim', v: v, second: true }];")

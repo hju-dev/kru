@@ -324,7 +324,6 @@
     $('turn').innerHTML = !cur ? 'Add students to play' : S.phase === 'done' ? '🗺 The secret islands are revealed!' :
       step ? '<i class="dot" style="background:' + color(cl.id) + '"></i>' + esc(tname(cl.id)) + ': ' + HINT[step.m] + (step.m === 'claim' ? ' (+' + step.v + ' ' + COIN + ')' : '') :
       (S.crew && S.crew[cur.id] != null ? mascot(cur.id, 'crew sm') : '<i class="dot" style="background:' + color(cur.id) + '"></i>') + esc(cur.name) + "'s turn" + (S.lastEnd ? ' · 🏁 Last round' : '');
-    $('ask').hidden = !!cl || S.phase === 'done';
     $('ask').disabled = busy || S.phase !== 'play';
     $('toPodium').hidden = S.phase !== 'done';
     renderMap(); renderLegend();
@@ -343,7 +342,7 @@
     S.map = h.map; S.pts = h.pts; S.turn = h.turn; S.skip = h.skip; S.powers = h.powers; S.lastEnd = h.lastEnd || 0;
     S.claim = null; S.choice = null; S.phase = 'play'; S.reveal = false;
     $('choiceBack').hidden = true;
-    save(); render();
+    save(); render(); showTurn();
     return true;
   }
 
@@ -353,13 +352,13 @@
     return targets(id);
   }
   /** Start the steps; a step with nothing to tap is skipped (a claim on a full map becomes a steal). */
-  /** Claim an island with a big CLAIM AN ISLAND! pop-up, and open the reward menu after the claim (S.claim.rewardAfter). */
+  /** A big answer: claim an island first (no pop-up), then REWARD UNLOCKED! and the reward menu (S.claim.rewardAfter). */
   function claimFirst(id, v) {
-    banner({ crew: id, art: ART.isleV(0, color(id)), title: 'CLAIM AN ISLAND!', sub: tname(id) + ': tap an empty island on the map. Your reward comes next!', mood: 'good', wait: 2200 });
-    afterBanners(function () { startSteps(id, [{ m: 'claim', v: v }]); if (S.claim) S.claim.rewardAfter = v; save(); render(); });
+    startSteps(id, [{ m: 'claim', v: v }], v);
   }
-  function startSteps(id, steps) {
+  function startSteps(id, steps, rewardAfter) {
     S.claim = { id: id, steps: steps };
+    if (rewardAfter != null) S.claim.rewardAfter = rewardAfter;
     prepStep();
   }
   function prepStep() {
@@ -375,7 +374,9 @@
       if (targets(cl.id).length || claimCells().length) {
         S.claim = null;
         S.choice = { id: cl.id, kind: 'reward', v: cl.rewardAfter, raidAfter: !!cl.raidAfter };
-        save(); render(); afterBanners(openChoice); return;
+        save(); render();
+        banner({ crew: cl.id, art: ART.chest(), title: 'REWARD UNLOCKED!', sub: tname(cl.id) + ': choose your reward!', mood: 'magic', sound: 'fanfare', wait: 2000 });
+        afterBanners(openChoice); return;
       }
       toast('No reward can be played right now: no free or enemy island.'); cl.rewardAfter = null;
     }
@@ -483,7 +484,11 @@
     var b = e.target.closest('[data-t]');
     if (b && window.KruRoster) KruRoster.open(b.dataset.t, { color: color, teams: players.map(function (t) { return t.id; }) });
   });
-  $('map').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b) tapIsland(+b.dataset.c); });
+  $('map').addEventListener('click', function (e) {
+    if (!S.claim) { showTurn(); return; } // the pop-up was closed to look at the map: any tap brings it back
+    var b = e.target.closest('[data-c]');
+    if (b) tapIsland(+b.dataset.c);
+  });
 
   // ---------- reward choices: hard / impossible answers and Pirate Raid ----------
   function openChoice() {
@@ -568,16 +573,38 @@
       return;
     }
     if (advance()) return;
-    for (var i = 0; i < players.length; i++) {
-      var cur = current();
-      if (!S.skip[cur.id]) break;
-      S.skip[cur.id] = 0;
-      banner({ crew: cur.id, art: ART.pirates(), title: 'STILL CAPTURED!', sub: cur.name + ' is still a prisoner of the pirates. Next team!', mood: 'bad', wait: 2000 });
-      if (advance()) return;
-    }
-    save(); render();
-    if (host) host.show(); // a break or a Mini Game is due
+    beginTurn();
   }
+  /** A team's turn starts: a due Mini Game comes first, then a missed turn is announced, then the turn pop-up. */
+  function beginTurn() {
+    hideTurn();
+    save(); render();
+    if (S.phase !== 'play' || S.claim || S.choice) return;
+    if (host && host.waiting()) { host.show(); return; }
+    var cur = current();
+    if (cur && S.skip[cur.id]) {
+      S.skip[cur.id] = 0;
+      banner({ crew: cur.id, art: ART.pirates(), title: 'STILL CAPTURED!', sub: cur.name + ' misses this turn: still a prisoner of the pirates!', mood: 'bad', wait: 2000 });
+      if (advance()) return;
+      beginTurn(); return;
+    }
+    afterBanners(showTurn);
+  }
+  // ---------- the turn pop-up (the Question button lives here) ----------
+  function hideTurn() { $('upBack').hidden = true; }
+  function showTurn() {
+    var t = current();
+    if (!t || S.phase !== 'play' || S.claim || S.choice || busy || fxOn) return;
+    if (!$('qBack').hidden || !$('deckBack').hidden || !$('menuBack').hidden) return;
+    if (host && (host.busy() || host.waiting())) { hideTurn(); if (!host.busy()) host.show(); return; }
+    $('upBox').style.setProperty('--team', color(t.id));
+    $('upArt').innerHTML = S.crew && S.crew[t.id] != null ? ART.crew(crewIdx(t.id), color(t.id), '', 'is-cheer') : Kru.badge(t, color(t.id));
+    $('upName').textContent = t.name;
+    $('upLab').textContent = S.lastEnd ? '\uD83C\uDFC1 Last round!' : 'Your turn!';
+    $('upBack').hidden = false;
+  }
+  $('upBack').addEventListener('click', function (e) { if (e.target === this) hideTurn(); });
+  $('turn').addEventListener('click', showTurn);
   /** One step forward. Returns true when the game ended. */
   function advance() {
     S.turn++;
@@ -598,6 +625,7 @@
 
   // ---------- the end: Last round, the treasure map and the empire ----------
   function endGame() {
+    hideTurn();
     S.phase = 'done'; S.reveal = true; S.claim = null; S.choice = null; S.lastEnd = 0;
     save(); render();
     banner({ art: ART.map(), title: 'THE TREASURE MAP!', sub: 'Look where all the secret islands were hiding!', mood: 'magic', wait: 3200 });
@@ -606,16 +634,17 @@
     // the map stays on screen with its secrets; a button goes on to the podium (Henry, Nov 23)
     afterBanners(render);
   }
-  function showPodium() { realShow({ keepPlaying: function () { S.phase = 'play'; S.reveal = false; save(); render(); } }); }
+  function showPodium() { realShow({ keepPlaying: function () { S.phase = 'play'; S.reveal = false; save(); beginTurn(); } }); }
   $('toPodium').addEventListener('click', showPodium);
   function lastRound() {
     var n = Math.max(1, players.length);
-    if (S.lastEnd) { S.lastEnd = 0; save(); render(); toast('Last round cancelled.'); return; }
+    if (S.lastEnd) { S.lastEnd = 0; save(); render(); showTurn(); toast('Last round cancelled.'); return; }
     // the round in progress is the last one; at the start of a round, that whole round
     S.lastEnd = S.turn % n === 0 ? S.turn + n : Math.ceil(S.turn / n) * n;
     var turnsLeft = S.lastEnd - S.turn;
     save(); render();
     banner({ art: ART.flag(), title: 'LAST ROUND!', sub: turnsLeft === n ? 'Every team gets one more turn. Make it count!' : turnsLeft + ' more turn' + (turnsLeft === 1 ? '' : 's') + ' so every team gets the same number!', mood: 'magic', sound: 'fanfare' });
+    afterBanners(showTurn);
   }
 
   // ---------- decks and questions ----------
@@ -661,6 +690,7 @@
     return q;
   }
   function openDecks() {
+    hideTurn();
     $('decks').innerHTML = DECKS.map(function (d) {
       return '<button class="btn' + (d.key === S.deck ? ' gold' : '') + '" data-deck="' + esc(d.key) + '"><b>' + esc(d.label) + '</b><br /><small>' + esc(d.sub) + '</small></button>';
     }).join('');
@@ -673,10 +703,10 @@
     var same = S.deck === b.dataset.deck;
     S.deck = b.dataset.deck;
     if (!same || !POOL.easy) buildPool();
-    save(); $('deckBack').hidden = true; render();
+    save(); $('deckBack').hidden = true; render(); showTurn();
     toast('Deck: ' + deckByKey(S.deck).label);
   });
-  $('deckClose').addEventListener('click', function () { $('deckBack').hidden = true; });
+  $('deckClose').addEventListener('click', function () { $('deckBack').hidden = true; showTurn(); });
 
   // ---------- the question ----------
   var PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg>';
@@ -755,8 +785,9 @@
     }
   });
   function ask() {
-    if (host && host.waiting()) { host.show(); return; }
+    if (host && host.waiting()) { hideTurn(); host.show(); return; }
     if (busy || !current() || S.claim || S.choice || S.phase !== 'play' || fxOn) return;
+    hideTurn();
     var t = current();
     who = '';
     if (!S.deck) { openDecks(); return; }
@@ -798,11 +829,7 @@
     closeQuestion();
     if (!free) react(t.id, 'cheer', 2200);
     if (!free) { var ch = cheer(t.name); banner({ crew: t.id, art: ART.correct(), title: ch.title, sub: ch.sub, mood: 'good', sound: 'good', quick: true, wait: 1500 }); }
-    if (!rd && tier.reward) { // Nov 30: tell them a reward is coming, claim the island first, then the reward menu
-      banner({ crew: t.id, art: ART.chest(), title: 'REWARD UNLOCKED!', sub: t.name + ': claim your island first, then choose your reward!', mood: 'magic', sound: 'fanfare', wait: 2400 });
-      claimFirst(t.id, v);
-      return;
-    }
+    if (!rd && tier.reward) { claimFirst(t.id, v); return; } // Dec 23: straight to the map; the reward pop-up comes after the island is picked
     if (rd || tier.reward) {
       S.choice = { id: t.id, kind: rd ? 'raid' : 'reward', v: v, rew: !!tier.reward };
       save(); render();
@@ -845,7 +872,7 @@
   $('noAnswer').addEventListener('click', function () { missed(true); });
 
   // ---------- ⋯ menu ----------
-  function closeMenu() { $('menuBack').hidden = true; }
+  function closeMenu() { $('menuBack').hidden = true; if (!S.claim) showTurn(); }
   function renderSecs() { KruMenu.timer($('secsRow'), S.secs, function (v) { S.secs = v; save(); }); } // the alarm-clock timer (shared/kru-menu.js)
   function renderWho() { $('whoOn').textContent = '🎯 Who answers: ' + (S.who ? 'on' : 'off'); $('whoOn').setAttribute('aria-pressed', String(!!S.who)); }
   $('more').addEventListener('click', function () {
@@ -861,7 +888,7 @@
   $('menuBack').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
   $('whoOn').addEventListener('click', function () { S.who = !S.who; save(); renderWho(); });
   $('deckBtn').addEventListener('click', function () { closeMenu(); openDecks(); });
-  $('skip').addEventListener('click', function () { closeMenu(); nextTurn(); });
+  $('skip').addEventListener('click', function () { closeMenu(); hideTurn(); nextTurn(); });
   $('undoMove').addEventListener('click', function () { closeMenu(); if (undo()) toast('Back to before the last question.'); });
   $('lastRound').addEventListener('click', function () { closeMenu(); unlockAudio(); lastRound(); });
   $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.show(INTRO, { title: 'Quiz Island' }); });
@@ -878,8 +905,8 @@
     fresh(S.deck);
     S.crew = {};
     $('choiceBack').hidden = true;
-    save(); closeMenu(); render();
-    startReveal(function () { render(); });
+    save(); closeMenu(); hideTurn(); render(); // the pop-up waits until the crews are picked
+    startReveal(beginTurn);
   });
 
   document.addEventListener('keydown', function (e) {
@@ -948,7 +975,10 @@
         over: function () { return S.phase === 'done'; },
         words: { one: 'gold', many: 'gold' },
         award: function (id, points, why) { addPts(id, points, why); render(); },
-        after: function () { S.hist = []; render(); }, // Undo never reaches back past a Mini Game
+        // Undo never reaches back past a Mini Game; played or skipped, the turn goes on once its card is gone
+        after: function () { S.hist = []; setTimeout(beginTurn, 0); },
+        skipped: function () { setTimeout(beginTurn, 0); },
+        mascot: function (id) { return S.crew && S.crew[id] != null ? ART.crew(crewIdx(id), color(id), '', '') : ''; },
       });
       host.menu($('menuClose').closest('.menu'), closeMenu);
       S.tiersOff = S.tiersOff || {};
@@ -960,10 +990,11 @@
         S.introDone = true; save();
         startReveal(function () {
           render();
-          if (!S.deck) openDecks();
+          if (S.mini.active) host.show(); // closed in the middle of a Mini Game
+          else if (!S.deck) openDecks();
           else if (S.choice) openChoice();
           else if (S.claim) prepStep();
-          if (S.mini.active || (!S.choice && !S.claim)) host.show(); // closed before or in the middle of a Mini Game
+          else beginTurn();
         });
       };
       if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleQI(), { slides: INTRO })).then(afterIntro); else afterIntro();

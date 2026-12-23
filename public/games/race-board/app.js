@@ -1031,7 +1031,7 @@
         wait: function (fn) { if (window.KruFx) KruFx.after(fn); else fn(); },
         over: raceOver,
         words: { one: 'space', many: 'spaces' }, skin: c.christmas ? 'xmas' : '',
-        mascot: c.christmas && RACING ? function (id) { var t = racer(id); return KruRacing.vehicle(rideIdx(t), color(t)); } : null,
+        mascot: RACING ? function (id) { var t = racer(id); return KruRacing.vehicle(rideIdx(t), color(t)); } : null,
         award: miniAward,
         // no `picker`: Mini Games keep their own rotation (every student plays one before anyone plays a second, any type of Mini Game), separate from who answers questions
         after: function () { S.last = null; renderTrack(); walk(showTurn); }, // Undo never reaches back past a Mini Game

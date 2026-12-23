@@ -207,40 +207,47 @@ describe('Lucky Draw', () => {
 })
 
 describe('Rock-Paper-Scissors is a knockout', () => {
-  /** Plays it out, the first team of every match winning. Returns who was in each match. */
-  function play(n: number, random = 0) {
+  /** Plays it out, the first team of every match winning. Returns who was in each match and who had the bye. */
+  function play(n: number) {
     const g = game('rps', n)
-    begin(g, random)
+    begin(g)
     const matches: string[][] = []
-    const skipped: string[] = []
+    const skipped: string[] = active(g).bye ? [active(g).bye] : []
     for (let i = 0; i < 60 && active(g).step === 'play'; i++) {
       const a = active(g)
-      if (a.phase === 'spin') { tap(g, 'spin', undefined, random); tap(g, 'next') }
-      else if (a.phase === 'spun') tap(g, 'next')
-      else if (a.phase === 'bye') { if (a.toFinal) skipped.push(a.bye); tap(g, 'next') }
-      else if (a.phase === 'between') tap(g, 'next')
-      else { matches.push(plain(a.pair)); tap(g, 'won', 0); tap(g, 'won', 0) }
+      if (a.phase === 'bracket') tap(g, 'next')
+      else {
+        matches.push(a.matches[a.m].s.map((s: any) => (typeof s === 'string' ? s : a.matches[s.w].winner)))
+        tap(g, 'won', 0); tap(g, 'won', 0)
+      }
       g.req.store = plain(g.req.store) // a reload between any two taps changes nothing
       g.store = g.req.store
     }
     return { g, matches, skipped }
   }
+  it('one tap draws the whole bracket, before any match is played', () => {
+    const g = game('rps', 5)
+    begin(g)
+    expect(active(g).phase).toBe('bracket')
+    expect(active(g).matches).toHaveLength(4)
+    expect(active(g).matches.every((m: any) => m.winner === null)).toBe(true)
+  })
   it('every team plays, one winner, whatever the number of teams', () => {
-    for (let n = 2; n <= 10; n++) for (const r of [0, 0.5, 0.99]) {
-      const { g, matches } = play(n, r)
+    for (let n = 2; n <= 10; n++) {
+      const { g, matches } = play(n)
       expect(active(g).step, n + ' teams').toBe('result')
       expect(matches).toHaveLength(n - 1)
       expect(new Set(matches.flat()).size).toBe(n)
+      expect(matches.flat().every(Boolean)).toBe(true)
       expect(active(g).winners).toHaveLength(1)
       expect(Object.values(g.scores)).toEqual([30])
     }
   })
-  it('3 and 5 teams: the spinner sends one team straight to the final', () => {
+  it('3 and 5 teams: one team goes straight to the final', () => {
     for (const n of [3, 5]) {
       const { matches, skipped } = play(n)
       expect(skipped).toHaveLength(1)
-      const playedBefore = matches.slice(0, -1).flat()
-      expect(playedBefore).not.toContain(skipped[0])
+      expect(matches.slice(0, -1).flat()).not.toContain(skipped[0])
       expect(matches[matches.length - 1]).toContain(skipped[0])
     }
   })
@@ -258,6 +265,21 @@ describe('Rock-Paper-Scissors is a knockout', () => {
     g.store.active = { game: 'rps', step: 'play', order: ['a', 'b'], who: { a: 'A1', b: 'B1' }, wins: [1, 0], ties: 0 }
     tap(g, 'won', 0)
     expect(plain(active(g).winners)).toEqual(['a'])
+  })
+})
+
+describe('practice rounds name nobody (Dec 23)', () => {
+  it('Player 1, Player 2... in team order; the real game has the real students again', () => {
+    for (const id of ['highlow', 'odd', 'quick', 'clock']) {
+      const g = game(id, 3)
+      tap(g, 'players'); tap(g, 'rules')
+      const real = plain(active(g).who)
+      tap(g, 'practice')
+      expect(plain(active(g).who), id).toEqual({ a: 'Player 1', b: 'Player 2', c: 'Player 3' })
+      expect(plain(active(g).order)).toEqual(['a', 'b', 'c'])
+      tap(g, 'real')
+      expect(plain(active(g).who)).toEqual(real)
+    }
   })
 })
 

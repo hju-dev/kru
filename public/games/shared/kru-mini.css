@@ -371,16 +371,59 @@
 .km-seat.big.kept { border-style: dashed; }
 
 /* ---------- Quick Draw and Stop the Clock (Dec 21) ---------- */
-.km-react { position: relative; margin: auto; width: 100%; height: 100%; max-height: 300px; border-radius: 24px; border: 4px solid #fff; background: #b3263b; color: #fff; font: 800 64px/1 var(--display); display: flex; align-items: center; justify-content: center; animation: km-arm 0s linear forwards; animation-delay: var(--d, 0ms); }
-.km-react .w, .km-react .g { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1; padding: 0 0 .08em; }
+.km-react { position: relative; margin: auto; width: 100%; height: 100%; max-height: 300px; border-radius: 24px; border: 4px solid #fff; background: #b3263b; color: #fff; font: 800 64px/1 var(--display); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 0; animation: km-arm 0s linear forwards; animation-delay: var(--d, 0ms); }
+.km-react > * { grid-area: 1 / 1; place-self: center; }
+.km-react .w, .km-react .g { line-height: 1; } /* stacked in one grid cell: no absolute boxes inside a button (Safari) */
 .km-react .w { animation: km-hide 0s linear forwards; animation-delay: var(--d, 0ms); }
 .km-react .g { visibility: hidden; animation: km-show 0s linear forwards; animation-delay: var(--d, 0ms); }
 @keyframes km-arm { to { background: #1fa35a; } }
 @keyframes km-hide { to { visibility: hidden; } }
 @keyframes km-show { to { visibility: visible; } }
 .km-react.km-ringbtn { background: var(--panel); animation: none; }
-.km-ring { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 8px solid var(--gold); animation: km-beat 1s ease-in-out infinite; }
+.km-ring { width: 150px; height: 150px; border-radius: 50%; border: 8px solid var(--gold); animation: km-beat 1s ease-in-out infinite; }
 .km-stop { position: relative; font-size: 44px; }
 @keyframes km-beat { 50% { transform: scale(1.15); opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .km-ring { animation: none; } }
 .km-rules-row { flex: 1; min-width: 0; min-height: 0; display: flex; gap: 8px; }
+
+/* Rock-Paper-Scissors: the whole knockout at once (Dec 23) */
+.km-bracket { flex: 1; min-width: 0; min-height: 0; display: flex; gap: 10px; align-items: stretch; }
+.km-br-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-around; gap: 6px; }
+.km-br-match { display: flex; flex-direction: column; gap: 4px; padding: 4px 6px 6px; border-radius: 14px; border: 3px solid var(--line); background: var(--panel); }
+.km-br-match.now { border-color: var(--gold); box-shadow: 0 0 14px var(--gold); }
+.km-br-label { font: 800 18px/1.1 var(--display); text-align: center; }
+.km-br-slot { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 1px 6px; border-radius: 10px; border: 3px solid var(--c, var(--line)); }
+.km-br-slot .km-nick { flex: 1; min-width: 0; font: 800 20px/1.2 var(--display); white-space: nowrap; overflow: hidden; }
+.km-br-slot .km-mascot { flex: none; }
+.km-br-slot .km-mascot svg { width: 40px; height: 30px; }
+.km-br-slot.open { justify-content: center; font: 700 18px var(--body); color: var(--muted); border-style: dashed; }
+.km-br-slot.won { background: color-mix(in srgb, var(--c) 35%, transparent); }
+.km-br-slot.lost { opacity: 0.4; }
+.km-bracket.many { gap: 6px; }
+.km-bracket.many .km-br-col:first-child .km-br-label, .km-bracket.many .km-mascot { display: none; }
+.km-bracket.many .km-br-match { gap: 2px; padding: 2px 4px; }
+.km-bracket.many .km-br-slot { min-height: 24px; border-width: 2px; }
+.km-bracket.many .km-br-slot .km-nick { font-size: 18px; line-height: 1.1; }
+.km-bracket.deal .km-br-slot { animation: km-br-in 0.35s ease-out both; animation-delay: calc(var(--i) * 0.22s); }
+@keyframes km-br-in { from { opacity: 0; transform: translateX(-18px) scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .km-bracket.deal .km-br-slot { animation: none; } }
+.km-face { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; }
+.km-face .km-nick { min-width: 0; }
+.km-face .km-mascot { flex: none; }
+
+/* four cards with a mascot: side by side inside each card, so two rows fit the screen (Dec 23) */
+.km-players:has(> :nth-child(4)):not(.many):not(.small) .km-player:has(.km-mascot) { flex-direction: row; justify-content: center; align-items: center; gap: 10px; }
+
+/* the side column on a short screen (325 px): small mascot, and no hint line while the practice button is there (Dec 23) */
+.km-side .km-mascot svg { width: 56px; height: 40px; }
+.km-info:has(.km-practice) .km-hint { display: none; }
+
+/* 8 teams or more: the first round sits in two columns, so it fits a phone */
+.km-br-col.wide { flex: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: space-around; }
+
+/* long nicknames in the bracket go onto a second line instead of being cut off */
+.km-br-slot .km-nick, .km-bracket.many .km-br-slot .km-nick { white-space: normal; line-height: 1.05; }
+.km-br-slot .km-nick { overflow-wrap: normal; word-break: normal; }
+/* two columns of matches: the border colour names the team, the number badge would cost the name its room */
+.km-bracket.many .km-br-col.wide .kteam { display: none; }
+.km-player:has(.km-mascot) .km-nick { align-self: center; }
