@@ -17,7 +17,7 @@
   /** def = { id, name, short, rules(a, req) -> [lines], start(a, ctx), act(a, action, value, ctx, req), play(a, req, ui) -> { main, side, anim? }, after?(a, ui) } */
   function register(def) {
     KruMini.register({
-      id: def.id, name: def.name, short: def.short, rules: def.rules, start: def.start, after: def.after, practice: def.practice, resume: def.resume,
+      id: def.id, name: def.name, short: def.short, goLabel: def.goLabel, rules: def.rules, start: def.start, after: def.after, practice: def.practice, resume: def.resume,
       setup: function (req, random) {
         if (req.order.length < 2) return null;
         return { order: KruMini.shuffle(req.order, random), who: {}, winners: null };
@@ -38,53 +38,6 @@
     return a.order.map(function (id, k) {
       return '<div class="km-duelist' + (k === now ? ' now' : '') + (a.out && a.out.indexOf(id) >= 0 ? ' gone' : '') + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span>' + (value ? value(id, k) : '') + '</div>';
     }).join('');
-  }
-
-  // ---------- the knockout both board games share ----------
-  // The spinner draws one team ("playing now"), then the next ("playing now"); when one team is left over it is shown
-  // next and goes to the final (Henry, Dec 18). With 5: two play, then the other three are drawn the same way.
-  /** The next match: pairs come off `pool`, winners go to `won`, and when a round is used up they play again. Two left
-   *  play at once; otherwise the spinner draws them. `begin(a)` sets up the game's own match. */
-  function advance(a, begin) {
-    a.pair = null; a.picks = []; a.lucky = null; a.wheel = null; a.bye = null;
-    if (!a.pool.length) { a.pool = a.won; a.won = []; }
-    if (a.pool.length === 1 && a.finalist) { a.pool.push(a.finalist); a.finalist = null; }
-    if (a.pool.length === 2) pairUp(a, a.pool.splice(0, 2), begin);
-    else a.phase = 'spin';
-  }
-  function pairUp(a, pair, begin) {
-    a.pair = pair;
-    a.final = !a.pool.length && !a.won.length && !a.finalist;
-    a.phase = 'match';
-    begin(a);
-  }
-  /** The taps of the draw: spin, then on to the next step. */
-  function drawAct(a, action, ctx, begin) {
-    if (action === 'spin' && a.phase === 'spin') {
-      a.wheel = a.pool.slice();
-      a.lucky = a.pool.splice(int(ctx.random, a.pool.length), 1)[0];
-      a.picks.push(a.lucky);
-      a.phase = 'spun';
-    } else if (action === 'next' && a.phase === 'spun') {
-      a.lucky = null; a.wheel = null;
-      if (a.picks.length < 2) a.phase = 'spin';
-      else if (a.pool.length === 1) { // the one left over: to the final (or, later on, straight to the next round)
-        a.bye = a.pool.pop();
-        a.toFinal = !a.finalist;
-        if (a.toFinal) a.finalist = a.bye; else a.won.push(a.bye);
-        a.phase = 'bye';
-      } else pairUp(a, a.picks.slice(), begin);
-    } else if (action === 'next' && a.phase === 'bye') pairUp(a, a.picks.slice(), begin);
-  }
-  function drawing(a) { return a.phase === 'spin' || a.phase === 'spun' || a.phase === 'bye'; }
-  function drawView(a, ui) {
-    if (a.phase === 'bye') {
-      return wheelView(a, ui, a.picks.concat(a.bye), nick(a, a.bye) + (a.toFinal ? ' goes to the final!' : ' goes straight through!'), 'Play ▶');
-    }
-    var banner = a.phase === 'spun' ? nick(a, a.lucky) + (a.picks.length === 1 ? ' is playing now!' : ' is playing now too!')
-      : a.picks.length ? 'Who plays ' + nick(a, a.picks[0]) + '?' : 'Who is playing now?';
-    var button = a.phase === 'spin' ? '🎡 Spin!' : a.picks.length < 2 ? 'Draw the other team ▶' : a.pool.length === 1 ? 'Who is left? ▶' : 'Play ▶';
-    return wheelView(a, ui, a.wheel || a.pool, banner, button);
   }
 
   // ---------- Lucky Draw: call a number from 1 to 100. 2 teams: best of 3 draws. More: one big draw ----------
@@ -147,89 +100,91 @@
     },
   });
 
-  // ---------- Rock-Paper-Scissors: a knockout for every team; an odd one out spins straight to the final ----------
-  function hands(a) { a.wins = [0, 0]; }
-  /** Sets the knockout up (also for a game saved when it was two teams: its throws are kept). */
+  // ---------- Rock-Paper-Scissors: a knockout for every team. One tap draws the whole bracket (Henry, Dec 23) ----------
+  // a.order is already shuffled, so the bracket is built from it: match 1, match 2... An odd team goes straight to the
+  // final. A slot is a team id, or { w: n } = the winner of match n.
+  function buildBracket(order) {
+    var pool = order.slice(), bye = pool.length > 2 && pool.length % 2 ? pool.pop() : null, matches = [], round = 0;
+    function match(x, y) { matches.push({ s: [x, y], round: round, winner: null }); return { w: matches.length - 1 }; }
+    while (pool.length > 1) {
+      var next = [], i = 0;
+      for (; i + 1 < pool.length; i += 2) next.push(match(pool[i], pool[i + 1]));
+      if (i < pool.length) next.push(pool[i]);
+      pool = next; round++;
+    }
+    if (bye !== null) match(pool[0], bye);
+    return { matches: matches, bye: bye };
+  }
+  function slotTeam(a, slot) { return typeof slot === 'string' ? slot : a.matches[slot.w].winner; }
+  /** Sets the knockout up. A two-team game saved before the bracket keeps its throws. */
   function bracket(a) {
-    if (a.phase) { a.picks = a.picks || []; return; } // a game saved before the draw changed goes on
-    var kept = a.wins;
-    a.pool = a.order.slice(); a.won = []; a.finalist = null;
-    advance(a, hands);
-    if (kept) a.wins = kept;
+    if (a.matches) return;
+    var b = buildBracket(a.order), two = a.order.length === 2;
+    a.matches = b.matches; a.bye = b.bye; a.m = 0;
+    a.phase = two ? 'match' : 'bracket';
+    a.wins = two && a.wins ? a.wins : [0, 0];
+  }
+  function pairOf(a) { return a.matches[a.m].s.map(function (s) { return slotTeam(a, s); }); }
+  function bracketHtml(a, ui) {
+    var rounds = [], n = 0, last = a.matches.length - 1;
+    a.matches.forEach(function (m, i) { (rounds[m.round] = rounds[m.round] || []).push(i); });
+    function slot(m, s) {
+      var id = slotTeam(a, s), delay = ' style="--i:' + (n++) + (id ? ';--c:' + ui.color(id) : '') + '"';
+      if (!id) return '<div class="km-br-slot open"' + delay + '>Winner ' + (s.w + 1) + '</div>';
+      return '<div class="km-br-slot' + (m.winner ? (m.winner === id ? ' won' : ' lost') : '') + '"' + delay + '>' + ui.badge(id) + ui.mascot(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span></div>';
+    }
+    return '<div class="km-bracket' + (a.order.length > 5 ? ' many' : '') + (ui.acted === 'go' ? ' deal' : '') + '">' + rounds.map(function (list, r) {
+      return '<div class="km-br-col' + (list.length > 3 ? ' wide' : '') + '">' + list.map(function (i) {
+        var m = a.matches[i];
+        return '<div class="km-br-match' + (i === a.m ? ' now' : '') + '"><div class="km-br-label">' + (i === last ? '\uD83C\uDFC6 Final' : 'Match ' + (i + 1)) + '</div>' + slot(m, m.s[0]) + slot(m, m.s[1]) + '</div>';
+      }).join('') + '</div>';
+    }).join('') + '</div>';
   }
   register({
     id: 'rps', name: 'Rock-Paper-Scissors', short: 'Rock-Paper',
+    goLabel: function (a) { return a.order.length > 2 ? '\uD83C\uDFB2 Draw the bracket' : ''; },
     rules: function (a) {
       var n = a.order.length;
       return ['Play it by hand: rock, paper, scissors… GO!', 'First to 2 wins takes the match. Same hand: again.',
         n === 2 ? 'One match. The winner takes it all.' : n % 2 ? 'Knockout. One team goes straight to the final!' : 'Knockout: winners play each other in the final.'];
     },
-    start: function (a) { a.ties = 0; a.phase = ''; a.wins = null; bracket(a); },
+    start: function (a) { a.ties = 0; a.matches = null; a.wins = null; bracket(a); },
     act: function (a, action, value, ctx) {
       bracket(a);
-      if (drawing(a)) drawAct(a, action, ctx, hands);
+      if (action === 'next' && a.phase === 'bracket') { a.phase = 'match'; a.wins = [0, 0]; }
       else if (action === 'tie' && a.phase === 'match') a.ties++;
       else if (action === 'won' && a.phase === 'match' && (value === '0' || value === '1')) {
-        var w = Number(value), winner = a.pair[w];
+        var w = Number(value), winner = pairOf(a)[w];
         a.wins[w]++;
         if (a.wins[w] < 2) { ctx.say('good', nick(a, winner) + ' wins that throw!', a.wins[0] + ' – ' + a.wins[1], winner); return; }
-        if (a.final) { ctx.win([winner]); return; }
-        a.won.push(winner);
-        a.phase = 'between';
-        ctx.say('good', nick(a, winner) + ' wins the match!', 'On to the next round.', winner);
-      } else if (action === 'next' && a.phase === 'between') advance(a, hands);
+        a.matches[a.m].winner = winner;
+        if (a.m === a.matches.length - 1) { ctx.win([winner]); return; }
+        a.m++;
+        a.phase = 'bracket';
+        ctx.say('good', nick(a, winner) + ' wins the match!', 'On to the next match.', winner);
+      }
     },
     play: function (a, req, ui) {
       bracket(a);
-      if (drawing(a)) return drawView(a, ui);
-      var pair = a.pair, label = a.order.length === 2 ? 'Best of 3' : (a.final ? '🏆 THE FINAL' : 'Knockout match') + ' · Best of 3';
-      var cards = pair.map(function (id, k) {
-        var through = a.phase === 'between' && a.won[a.won.length - 1] === id;
-        return '<button type="button" class="km-hand' + (through ? ' through' : '') + '" data-a="won" data-v="' + k + '" style="--c:' + ui.color(id) + '" aria-label="' + esc(ui.nick(id)) + ' won this throw"' + (a.phase !== 'match' ? ' disabled' : '') + '>' +
-          ui.badge(id) + ui.mascot(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span><b>' + a.wins[k] + '</b><small>' + (through ? 'Through!' : 'Tap if they won') + '</small></button>';
+      var final = a.m === a.matches.length - 1;
+      if (a.phase === 'bracket') {
+        return {
+          main: bracketHtml(a, ui),
+          side: '<p class="km-hint">' + (a.bye && a.m === 0 ? esc(nick(a, a.bye)) + ' goes straight to the final!' : 'Here is the draw.') + '</p>' +
+            '<button type="button" class="btn gold km-go km-pulse" data-a="next">' + (final ? 'Play the final ▶' : 'Play match ' + (a.m + 1) + ' ▶') + '</button>',
+        };
+      }
+      var label = a.order.length === 2 ? 'Best of 3' : (final ? '\uD83C\uDFC6 THE FINAL' : 'Match ' + (a.m + 1)) + ' · Best of 3';
+      var cards = pairOf(a).map(function (id, k) {
+        return '<button type="button" class="km-hand" data-a="won" data-v="' + k + '" style="--c:' + ui.color(id) + '" aria-label="' + esc(ui.nick(id)) + ' won this throw">' +
+          ui.badge(id) + ui.mascot(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span><b>' + a.wins[k] + '</b><small>Tap if they won</small></button>';
       }).join('<span class="km-v">VS</span>');
       return {
         main: '<div class="km-stage"><div class="km-banner">' + label + '</div><div class="km-hands">' + cards + '</div></div>',
-        side: a.phase === 'between' ? '<button type="button" class="btn gold km-go km-pulse" data-a="next">Next match ▶</button>'
-          : '<p class="km-hint">Rock, paper, scissors… GO!</p><button type="button" class="btn km-go" data-a="tie">Same: again</button>',
+        side: '<p class="km-hint">Rock, paper, scissors… GO!</p><button type="button" class="btn km-go" data-a="tie">Same: again</button>',
       };
     },
   });
-  /** The spinner screen. The result is only written once the light has stopped, so nothing gives it away. */
-  function wheelView(a, ui, ids, banner, button) {
-    var spun = a.phase === 'spun' || a.phase === 'bye'; // a team is lit and the button goes on
-    return {
-      main: '<div class="km-stage"><div class="km-banner">' + esc(banner) + '</div><div class="km-wheel">' + ids.map(function (id) {
-        return '<div class="km-slice' + (spun && id === (a.phase === 'bye' ? a.bye : a.lucky) ? ' hit' : '') + '" data-spin="' + esc(id) + '" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span></div>';
-      }).join('') + '</div></div>',
-      side: '<button type="button" class="btn gold km-go km-pulse" data-late data-a="' + (spun ? 'next' : 'spin') + '">' + button + '</button>',
-      anim: ui.acted === 'spin' ? function (box) {
-        var el = box.querySelector('.km-banner'), said = el.textContent;
-        el.textContent = 'Spinning…';
-        var ms = spinWheel(box, a.lucky);
-        setTimeout(function () { el.textContent = said; }, ms - 500);
-        return ms;
-      } : null,
-    };
-  }
-  /** The light runs over the teams and stops on the lucky one. Returns how long it takes. */
-  function spinWheel(box, lucky) {
-    var slices = [].slice.call(box.querySelectorAll('.km-slice')), target = -1;
-    slices.forEach(function (el, i) { el.classList.remove('hit'); if (el.dataset.spin === lucky) target = i; });
-    var n = slices.length, steps = n * 3 + target, at = 0, i = 0;
-    function delay(k) { return 70 + Math.pow(k / steps, 3) * 260; }
-    for (; i <= steps; i++) {
-      at += delay(i);
-      (function (k, when) {
-        setTimeout(function () {
-          slices.forEach(function (el, j) { el.classList.toggle('lit', j === k % n); });
-          if (window.KruMiniFx) window.KruMiniFx.play(k === steps ? 'land' : 'spin');
-          if (k === steps) slices[target].classList.add('hit');
-        }, when);
-      })(i, at);
-    }
-    return Math.round(at) + 500;
-  }
 
   // ---------- Higher or Lower: take turns calling the next card; a miss knocks a team out ----------
   var RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -345,7 +300,7 @@
       if (a.phase === 'ready' || a.phase === 'done') {
         var ready = a.phase === 'ready', t = a.times[id];
         return {
-          main: '<div class="km-stage"><div class="km-banner">' + (a.tie ? 'Tiebreaker!' : 'Player ' + (a.i + 1) + ' of ' + a.queue.length) + '</div><div class="km-turncard" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span>' +
+          main: '<div class="km-stage"><div class="km-banner">' + (a.tie ? 'Tiebreaker!' : 'Player ' + (a.i + 1) + ' of ' + a.queue.length) + '</div><div class="km-turncard" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<div class="km-face">' + ui.mascot(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span></div>' +
             (ready ? '<span class="km-none">You’re up! Take the phone.</span><button type="button" class="btn gold km-go km-pulse" data-a="run">Start ▶</button>'
               : '<span class="km-none">' + (t === null ? 'Not that one. No time this round.' : 'Done! Your time:') + '</span>' + (t === null ? '' : '<b class="km-time">' + seconds(t) + '</b>') +
                 '<button type="button" class="btn gold km-go km-pulse" data-a="next">' + (a.i + 1 < a.queue.length ? 'Next player ▶' : 'Results ▶') + '</button>') +
@@ -359,7 +314,7 @@
       }
       return {
         main: '<div class="km-odds">' + cells + '</div>',
-        side: a.phase === 'run' ? clock + scoreboard(a, ui) : clock + '<p class="km-hint">Find the different one.</p>',
+        side: a.phase === 'run' ? '<div class="km-turn">' + ui.badge(id) + ui.mascot(id) + '</div><div class="km-who" style="--c:' + ui.color(id) + '">' + esc(ui.nick(id)) + '</div>' + clock : clock + '<p class="km-hint">Find the different one.</p>',
       };
     },
     after: function (a, ui) {
@@ -401,7 +356,7 @@
   function turnCard(a, ui, doneText, board) {
     var id = a.queue[a.i], ready = a.phase === 'ready', t = a.times[id], last = a.i + 1 >= a.queue.length;
     return {
-      main: '<div class="km-stage"><div class="km-banner">' + (a.practice ? 'Practice' : a.tie ? 'Tiebreaker!' : 'Player ' + (a.i + 1) + ' of ' + a.queue.length) + '</div><div class="km-turncard" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span>' +
+      main: '<div class="km-stage"><div class="km-banner">' + (a.practice ? 'Practice' : a.tie ? 'Tiebreaker!' : 'Player ' + (a.i + 1) + ' of ' + a.queue.length) + '</div><div class="km-turncard" style="--c:' + ui.color(id) + '">' + ui.badge(id) + '<div class="km-face">' + ui.mascot(id) + '<span class="km-nick">' + esc(ui.nick(id)) + '</span></div>' +
         (ready ? '<span class="km-none">You’re up! Take the phone.</span><button type="button" class="btn gold km-go km-pulse" data-a="run">Start ▶</button>'
           : '<span class="km-none">' + doneText(id, t) + '</span><button type="button" class="btn gold km-go km-pulse" data-a="next">' + (last ? 'Results ▶' : 'Next player ▶') + '</button>') +
         '</div></div>',
@@ -441,7 +396,7 @@
       var left = Math.max(0, a.delay - (Date.now() - a.t0)); // the colour flips by CSS at the right moment, so no timer is needed
       return {
         main: '<button type="button" class="km-react" data-a="tap" style="--d:' + left + 'ms" aria-label="Tap when it turns green"><span class="w">Wait…</span><span class="g">TAP!</span></button>',
-        side: '<div class="km-turn">' + ui.badge(id) + '</div><div class="km-who" style="--c:' + ui.color(id) + '">' + esc(ui.nick(id)) + '</div><p class="km-hint">Tap when it turns green.</p>',
+        side: '<div class="km-turn">' + ui.badge(id) + ui.mascot(id) + '</div><div class="km-who" style="--c:' + ui.color(id) + '">' + esc(ui.nick(id)) + '</div><p class="km-hint">Tap when it turns green.</p>',
       };
     },
     after: timeAfter(showQuick),
@@ -472,12 +427,12 @@
       if (a.phase !== 'run') return turnCard(a, ui, function (who, t) { return 'You stopped at <b class="km-time">' + ms(a.stops[who]) + '</b>' + (t === 0 ? ' Perfect!' : ''); }, timeBoard(a, ui, showClock));
       return {
         main: '<button type="button" class="km-react km-ringbtn" data-a="stop" aria-label="Stop"><span class="km-ring" aria-hidden="true"></span><span class="km-stop">STOP</span></button>',
-        side: '<div class="km-turn">' + ui.badge(id) + '</div><div class="km-who" style="--c:' + ui.color(id) + '">' + esc(ui.nick(id)) + '</div><p class="km-hint">Tap at 5 seconds. Count in your head!</p>',
+        side: '<div class="km-turn">' + ui.badge(id) + ui.mascot(id) + '</div><div class="km-who" style="--c:' + ui.color(id) + '">' + esc(ui.nick(id)) + '</div><p class="km-hint">Tap at 5 seconds. Count in your head!</p>',
       };
     },
     after: timeAfter(function (id, t) { return '±' + (t / 1000).toFixed(2) + ' s'; }),
   });
 
 
-  window.KruDuels = { register: register, closest: closest, guess: guess, nextCard: nextCard, player: player, SHAPES: SHAPES };
+  window.KruDuels = { register: register, buildBracket: buildBracket, closest: closest, guess: guess, nextCard: nextCard, player: player, SHAPES: SHAPES };
 })();
