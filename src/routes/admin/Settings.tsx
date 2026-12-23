@@ -6,6 +6,7 @@ import { requestPersistentStorage } from '../../lib/storage'
 import { timeAgo } from '../../lib/time'
 import { useApp } from '../../store/app'
 import { ClassDefaults } from './ClassDefaults'
+import { RecentTopics } from './RecentTopics'
 import './Settings.css'
 
 /** Shows the start and end of the URL only, so it's recognisable but not readable over a shoulder. */
@@ -87,6 +88,8 @@ export function Settings() {
         <RosterCheck />
 
         <ClassDefaults />
+
+        <RecentTopics />
 
         <DevicePrefs />
 
