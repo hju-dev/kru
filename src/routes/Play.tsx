@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { findGame, gameUrl, RETIRED_GAMES } from '../lib/games'
-import { initMessage, todayKey, type Session } from '../lib/session'
+import { type AnswerStats, initMessage, todayKey, type Session } from '../lib/session'
 import { classKeyOf } from '../lib/bootstrap'
 import { mergeNotes } from '../lib/results'
 import { storage } from '../lib/storage'
@@ -94,9 +94,9 @@ function PlayFrame({ session }: { session: Session }) {
   }, [])
 
   const goToResults = useCallback(
-    (scores: Record<string, number>, notes?: string) => {
+    (scores: Record<string, number>, notes?: string, stats?: AnswerStats) => {
       clearTimeout(finishTimer.current)
-      patch(session.id, (s) => ({ status: 'review', scores, notes: mergeNotes(s.notes, notes) }))
+      patch(session.id, (s) => ({ status: 'review', scores, stats, notes: mergeNotes(s.notes, notes) }))
       navigate(`/results/${session.id}`, { replace: true })
     },
     [navigate, patch, session.id],
@@ -106,7 +106,7 @@ function PlayFrame({ session }: { session: Session }) {
   useEffect(() => {
     function onMessage(e: MessageEvent) {
       if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return
-      const d = e.data as { type?: string; state?: unknown; teamId?: string; delta?: number; reason?: string; scores?: { teamId: string; points: number }[]; notes?: string }
+      const d = e.data as { type?: string; state?: unknown; teamId?: string; delta?: number; reason?: string; scores?: { teamId: string; points: number }[]; notes?: string; stats?: AnswerStats }
       const current = useSessions.getState().sessions[session.id]
       if (!current) return
       switch (d?.type) {
@@ -162,7 +162,7 @@ function PlayFrame({ session }: { session: Session }) {
         case 'kru:finish': {
           const scores = totalsFromLog(current)
           for (const sc of d.scores ?? []) if (typeof sc.points === 'number') scores[sc.teamId] = sc.points
-          goToResults(scores, d.notes)
+          goToResults(scores, d.notes, d.stats)
           break
         }
       }

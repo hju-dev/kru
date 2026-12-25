@@ -12,7 +12,7 @@ export interface RecentTopic {
 }
 
 /** Games where Henry chooses the questions; the others always have the same kind of content. */
-const CHOICE_GAMES = ['race-board', 'quiz-battle', 'quiz-island', 'fortress', 'typhoon', 'battle-of-writers', 'jeopardy']
+export const CHOICE_GAMES = ['race-board', 'quiz-battle', 'quiz-island', 'fortress', 'typhoon', 'battle-of-writers', 'battle-of-readers', 'jeopardy']
 
 interface SavedState {
   setName?: unknown

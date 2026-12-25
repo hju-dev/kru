@@ -105,6 +105,7 @@
   function openQuestion() {
     who = '';
     var t = picker();
+    S.ans = null;
     if (S.who && window.KruPicker && t.members && t.members.length) {
       waiting = true; answerEnd = 0; save(); render();
       if (holdAsk) { pendingAsk = true; return; } // a banner is still on screen: the spin waits for it
@@ -121,7 +122,7 @@
       team: t,
       get: function () { return S.mpicked[t.id] || []; },
       set: function (ids) { S.mpicked[t.id] = ids; save(); },
-      onDone: function (m) { waiting = false; who = m ? m.nick : ''; startAnswerClock(); save(); render(); },
+      onDone: function (m) { waiting = false; who = m ? m.nick : ''; S.ans = m ? { t: t.id, m: m.key } : null; startAnswerClock(); save(); render(); },
     });
   }
   function release() {
@@ -187,9 +188,11 @@
   /** ok = right or wrong. free = Free Play: already remembered for undo, counts as right. */
   function judge(ok, free) {
     unlockAudio();
+    S.stats = S.stats || { t: {}, m: {} };
     if (!free) S.history = L.remember(S.history, S);
     answerEnd = 0;
     var me = picker().id;
+    if (!free) Kru.count(S, me, S.ans && S.ans.t === me ? S.ans.m : null, ok); // Free Play is neither right nor asked
     if (S.step === 'bonus') {
       S.scores = L.bonus(S.scores, me, ok, CFG.effects);
       var card = ok ? gain(CFG.effects.bonus.points, team(me).name + ' gets the bonus')
@@ -714,7 +717,7 @@
       typhoon: o.typhoon || d.typhoon, passOnMiss: o.passOnMiss === undefined ? d.passOnMiss : o.passOnMiss,
       answerSecs: o.answerSecs === undefined ? d.answerSecs : o.answerSecs, pickSecs: o.pickSecs === undefined ? d.pickSecs : o.pickSecs, minutes: o.minutes === undefined ? d.minutes : o.minutes,
       gameLeft: 0, timeUp: false, scores: {}, shields: {}, opened: {}, used: [], q: null, bonusQ: null, pending: null,
-      shown: false, rot: 0, turn: 0, passed: false, history: [], introDone: false,
+      shown: false, rot: 0, turn: 0, passed: false, history: [], introDone: false, stats: { t: {}, m: {} }, ans: null,
       rounds: 0, mini: KruMini.fresh(o.mini, CFG.mini),
     };
   }
@@ -754,7 +757,7 @@
   Kru.onFinishRequest(function () {
     // the Sheet gets place points; the hundreds stay in the game. Mini Game points are written out in Notes.
     var notes = S ? KruMini.notes(S.mini.awards, function (id) { var t = team(id); return t ? 'T' + Kru.teamNo(t) : id; }) : '';
-    Kru.finish(L.placePoints(S ? S.scores : {}, ids(), CFG ? CFG.placePoints : []), notes || undefined);
+    Kru.finish(L.placePoints(S ? S.scores : {}, ids(), CFG ? CFG.placePoints : []), notes || undefined, S ? S.stats : undefined);
   });
 
   var loading = Promise.all([getJson('config.json'), getJson('banks/index.json'), getJson('banks/schema.json'), getJson('content.json')]);

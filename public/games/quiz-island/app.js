@@ -331,7 +331,7 @@
 
   // ---------- undo: the state before the last question ----------
   function snapshot() {
-    S.hist.push(JSON.parse(JSON.stringify({ map: S.map, pts: S.pts, turn: S.turn, skip: S.skip, powers: S.powers, lastEnd: S.lastEnd })));
+    S.hist.push(JSON.parse(JSON.stringify({ map: S.map, pts: S.pts, turn: S.turn, skip: S.skip, powers: S.powers, lastEnd: S.lastEnd, stats: S.stats || { t: {}, m: {} } })));
     if (S.hist.length > 20) S.hist.shift();
   }
   function undo() {
@@ -339,7 +339,7 @@
     if (!h) return false;
     if (host) host.undone();
     players.forEach(function (t) { var d = (h.pts[t.id] || 0) - gold(t.id); if (d) Kru.score(t.id, d, 'undo'); });
-    S.map = h.map; S.pts = h.pts; S.turn = h.turn; S.skip = h.skip; S.powers = h.powers; S.lastEnd = h.lastEnd || 0;
+    S.map = h.map; S.pts = h.pts; S.turn = h.turn; S.skip = h.skip; S.powers = h.powers; S.lastEnd = h.lastEnd || 0; S.stats = h.stats || { t: {}, m: {} };
     S.claim = null; S.choice = null; S.phase = 'play'; S.reveal = false;
     $('choiceBack').hidden = true;
     save(); render(); showTurn();
@@ -789,7 +789,7 @@
     if (busy || !current() || S.claim || S.choice || S.phase !== 'play' || fxOn) return;
     hideTurn();
     var t = current();
-    who = '';
+    who = ''; S.ans = null;
     if (!S.deck) { openDecks(); return; }
     if (S.who && window.KruPicker && t.members && t.members.length) {
       busy = true; render();
@@ -798,7 +798,7 @@
         team: t,
         get: function () { return S.mpicked[t.id] || []; },
         set: function (ids) { S.mpicked[t.id] = ids; save(); },
-        onDone: function (m) { busy = false; who = m ? m.nick : ''; openQuestion(); },
+        onDone: function (m) { busy = false; who = m ? m.nick : ''; S.ans = m ? { t: t.id, m: m.key } : null; openQuestion(); },
       });
       return;
     }
@@ -822,10 +822,12 @@
     ['YO HO HO!', 'Smart pirates, {t}!'], ['BULLSEYE!', '{t} hits the mark!'], ['TREASURE ANSWER!', '{t} is on a roll!'], ['FULL SAIL!', '{t} charges ahead!']];
   var lastCheer = -1;
   function cheer(t) { var i = Math.floor(Math.random() * CHEERS.length); if (i === lastCheer) i = (i + 1) % CHEERS.length; lastCheer = i; return { title: CHEERS[i][0], sub: CHEERS[i][1].replace('{t}', t) }; }
+  function judged(teamId, ok) { Kru.count(S, teamId, S.ans && S.ans.t === teamId ? S.ans.m : null, ok); }
   function rightAnswer(free) {
     var t = current(), tier = TIERS[tierOf(Q)], v = tier.pts, rd = raid;
     raid = false;
     if (rd) use(t.id, 'raid');
+    if (free !== true) { judged(t.id, true); save(); } // Free Play is neither right nor asked (the ✓ button passes its click event)
     closeQuestion();
     if (!free) react(t.id, 'cheer', 2200);
     if (!free) { var ch = cheer(t.name); banner({ crew: t.id, art: ART.correct(), title: ch.title, sub: ch.sub, mood: 'good', sound: 'good', quick: true, wait: 1500 }); }
@@ -850,6 +852,7 @@
     var t = current(), rd = raid;
     raid = false;
     if (rd) use(t.id, 'raid');
+    judged(t.id, false); save();
     closeQuestion();
     react(t.id, 'groan', 2200);
     if (!silent) banner({ crew: t.id, art: ART.incorrect(), title: 'INCORRECT', sub: encourage(), mood: 'bad', sound: 'bad' });
@@ -927,11 +930,11 @@
     realShow = KruEnd.show;
     KruEnd.show = function (o) { if (S && S.phase === 'play') endGame(); else realShow(o); };
   }
-  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : finalPts(t.id) }; }), host ? host.notes(teams) : undefined); });
+  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : finalPts(t.id) }; }), host ? host.notes(teams) : undefined, S.stats); });
 
   // ---------- start ----------
   function fresh(deck) {
-    S = { v: 3, level: S ? S.level : '', deck: deck || '', map: newMap(), pts: {}, turn: 0, skip: {}, powers: {}, mpicked: {}, who: S ? !!S.who : true, mini: KruMini.fresh(S && S.mini, MINI),
+    S = { v: 3, level: S ? S.level : '', deck: deck || '', map: newMap(), pts: {}, turn: 0, skip: {}, powers: {}, stats: { t: {}, m: {} }, mpicked: {}, who: S ? !!S.who : true, mini: KruMini.fresh(S && S.mini, MINI),
       secs: S ? S.secs : 30, hist: [], claim: null, choice: null, phase: 'play', lastEnd: 0, reveal: false, introDone: S ? S.introDone : false, order: {}, qi: {} };
     shownGold = {};
     buildPool();

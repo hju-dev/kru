@@ -239,7 +239,7 @@
   }
 
   // ---------- undo and the end ----------
-  var KEPT = ['scores', 'shields', 'opened', 'used', 'q', 'rot', 'turn', 'passed', 'shown', 'step', 'pending', 'bonusQ', 'powers', 'gone', 'risk', 'skip', 'rounds'];
+  var KEPT = ['scores', 'shields', 'opened', 'used', 'q', 'rot', 'turn', 'passed', 'shown', 'step', 'pending', 'bonusQ', 'powers', 'gone', 'risk', 'skip', 'rounds', 'stats', 'ans'];
   var DEPTH = 12;
   /** Call before a ✓ or ✗ is counted. */
   function remember(history, game) {
