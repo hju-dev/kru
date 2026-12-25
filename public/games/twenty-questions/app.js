@@ -14,6 +14,7 @@
   var CATS = ['Person', 'Place', 'Thing', 'Idea', 'Any noun'];
   var INTRO = [];
   var solo = false;
+  var duel = false;    // 1-on-1: duel.js runs the screen
   var teams = [];      // group: the teams; solo: every student (for picking the winner)
   var S = null;        // saved: { v, total, round, cat, left: {id: n}, winner, done, pts, log, opts, asked, cur, introDone }
   var audio = null;
@@ -331,7 +332,7 @@
   // ---------- ⋯ menu ----------
   function closeMenu() { $('menuBack').hidden = true; }
   function disarm() { $('resetScores').classList.remove('armed'); $('resetScores').textContent = 'New Game'; }
-  $('more').addEventListener('click', function () { disarm(); render(); $('teamsBtn').hidden = solo || !window.KruRoster || !teams.length; $('menuBack').hidden = false; });
+  $('more').addEventListener('click', function () { if (duel) { disarm(); $('menuBack').hidden = false; return; } disarm(); render(); $('teamsBtn').hidden = solo || !window.KruRoster || !teams.length; $('menuBack').hidden = false; });
   // Nov 26: a tap on a team tile takes a question, so the team roster opens from Settings (team tabs inside it)
   $('teamsBtn').addEventListener('click', function () {
     $('menuBack').hidden = true;
@@ -354,8 +355,9 @@
   $('secsLess').addEventListener('click', function () { setSecs(-15); });
   $('secsMore').addEventListener('click', function () { setSecs(15); });
   $('pickOpt').addEventListener('click', function () { S.opts.picker = !S.opts.picker; save(); render(); });
-  $('howTo').addEventListener('click', function () { closeMenu(); showIntro(); });
+  $('howTo').addEventListener('click', function () { if (duel) return; closeMenu(); showIntro(); });
   $('resetScores').addEventListener('click', function () {
+    if (duel) return;
     var btn = this;
     if (!btn.classList.contains('armed')) {
       btn.classList.add('armed'); btn.textContent = 'Tap again to confirm';
@@ -375,7 +377,9 @@
 
   var contentReady = fetch('content.json').then(function (r) { return r.json(); });
   Kru.ready(function (session) {
+    duel = session.mode === 'tool' || /[?&]duel=1/.test(location.search);
     contentReady.then(function (content) {
+      if (duel) return fetch('words.json').then(function (r) { return r.json(); }).then(function (words) { TQDuel.start(session, words, content); });
       CATS = content.categories || CATS;
       INTRO = content.intro || [];
       solo = session.mode === 'solo';
