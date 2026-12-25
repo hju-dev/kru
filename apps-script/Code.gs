@@ -11,7 +11,7 @@
  * No student data lives in this file. It only reads and writes the Sheet.
  */
 
-var KRU_SCRIPT_VERSION = 11;
+var KRU_SCRIPT_VERSION = 12;
 
 /** Tabs and their header rows. The script finds columns by header name, so you can reorder columns. */
 var TABS = {
@@ -20,7 +20,9 @@ var TABS = {
   Rosters: ['Class', 'No', 'Nickname', 'Active', 'Order'],
   TeamSets: ['SetID', 'Class', 'Name', 'Team', 'No', 'Nickname', 'SavedAt'],
   Results: ['SessionID', 'Date', 'Time', 'Class', 'Game', 'Level', 'Mode', 'Team', 'No', 'Nickname',
-    'Points', 'Rank', 'Teammates', 'Notes', 'Deleted', 'EditedAt', 'Order'],
+    'Points', 'Rank', 'Teammates', 'Notes', 'Deleted', 'EditedAt', 'Order',
+    // v12: answers judged right out of asked (team, and the student who was chosen), and the question set
+    'TeamRight', 'TeamAsked', 'StudentRight', 'StudentAsked', 'QuestionSet'],
   Sessions: ['SessionID', 'Date', 'Class', 'Game', 'Level', 'Mode', 'TeamCount', 'TeacherTeamPoints',
     'SubmittedAt', 'Deleted', 'EditedAt'],
   // Quiz Battle question sets Henry types in (v6). A-D filled = multiple choice; A-D empty = short answer.
@@ -66,7 +68,7 @@ var STUDY_MIN_GAP_MS = 8000;        // a run takes longer than this, so faster r
 var STUDY_BADGES = ['first-run', 'streak-5', 'streak-10', 'perfect', 'all-tiers', 'runs-5'];
 
 /** Columns written as plain text so Sheets doesn't turn "1/2" or a nickname into a date or number. */
-var TEXT_COLUMNS = ['LastPlayed', 'Badges', 'LastRunId', 'SessionID', 'SetID', 'Class', 'Game', 'Level', 'Mode', 'Team', 'Name', 'Nickname', 'Teammates', 'Notes'];
+var TEXT_COLUMNS = ['LastPlayed', 'Badges', 'LastRunId', 'SessionID', 'SetID', 'Class', 'Game', 'Level', 'Mode', 'Team', 'Name', 'Nickname', 'Teammates', 'Notes', 'QuestionSet'];
 
 // ───────────────────────────── Web app entry points ─────────────────────────────
 

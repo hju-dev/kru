@@ -144,3 +144,5 @@ Editing a roster in the app keeps everyone's Order. A student whose nickname you
 | "Google couldn't find that script" | Copy the Web app URL again from **Deploy → Manage deployments**. |
 | Changes to the script don't seem to work | You probably saved but didn't make a **New version** (see above). |
 | A class shows up as a long date ("Fri Jan 02 2026…") | Sheets turned a class like `1/2` into a date. Run **Kru → Set up tabs**: it changes the Class columns to plain text and turns those dates back into `1/2`. Then tap Sync in the app. |
+
+**v12 (answer counts):** new Results columns `TeamRight`, `TeamAsked`, `StudentRight`, `StudentAsked`, `QuestionSet`. Redeploy a New version, then run **Kru → Set up tabs** so the columns appear.
