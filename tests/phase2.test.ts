@@ -121,7 +121,7 @@ describe('results', () => {
     const joe = sub.rows.find((r) => r.No === 7)!
     expect(joe).toEqual({
       Date: '2026-11-04', Time: '14:05', Class: 'M.3/2', Game: 'Scoreboard', Level: 'M.3', Mode: 'group',
-      Team: 'Team 2', No: 7, Nickname: 'Joe', Points: 17, Rank: 1, Teammates: 'S8, S3', Notes: 'good game',
+      Team: 'Team 2', No: 7, Nickname: 'Joe', Points: 17, Rank: 1, Teammates: 'S8, S3', Notes: 'good game', TeamRight: '', TeamAsked: '', StudentRight: '', StudentAsked: '', QuestionSet: '',
     })
     expect(sub.rows.some((r) => r.No === 9)).toBe(false) // absent
     expect(sub.rows.some((r) => r.Team === 'T. Henry')).toBe(false) // teacher

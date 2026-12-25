@@ -75,6 +75,10 @@ describe('Chainlink around the game', () => {
     expect(app).toContain("$('peek').hidden = !duel || over")
     expect(app).toContain("if (S.phase === 'key') S.phase = 'gate'")
   })
+  it('records answer counts, and Undo restores them', () => {
+    expect(app).toContain('Kru.count(S, t.id, S.whoKey, isRight)')
+    expect(app).toContain('S.stats = o.stats')
+  })
   it('does not double its board note when a game is finished twice', () => {
     const once = mergeNotes('Good class', 'Chainlink: M.2-01')
     expect(mergeNotes(once, 'Chainlink: M.2-01, M.2-02')).toBe('Good class · Chainlink: M.2-01, M.2-02')

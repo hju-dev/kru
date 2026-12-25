@@ -189,9 +189,21 @@
       post({ type: 'kru:score', teamId: teamId, delta: delta, reason: reason });
     },
 
-    finish: function (scores, notes) {
-      if (mock) console.log('[Kru mock] finish', scores, notes || '');
-      post({ type: 'kru:finish', scores: scores, notes: notes });
+    /** Count one judged answer in the game's saved state: state.stats = { t: { teamId: [right, asked] },
+     *  m: { member.key: [right, asked] } }. memberKey = the chosen student's key, or nothing if nobody was picked. */
+    count: function (state, teamId, memberKey, ok) {
+      var st = state.stats || (state.stats = { t: {}, m: {} });
+      [[st.t, teamId], [st.m, memberKey]].forEach(function (p) {
+        if (!p[1]) return;
+        var c = p[0][p[1]] || (p[0][p[1]] = [0, 0]);
+        if (ok) c[0]++;
+        c[1]++;
+      });
+    },
+
+    finish: function (scores, notes, stats) {
+      if (mock) console.log('[Kru mock] finish', scores, notes || '', stats || '');
+      post({ type: 'kru:finish', scores: scores, notes: notes, stats: stats });
     },
 
     /** The game's own "End game" button: same as Henry tapping Kru's home → Finish. */

@@ -62,7 +62,7 @@
     stopSpin();
     var id = C.pick(ids(level), usedByClass(), total);
     S.games++;
-    S.hist = []; S.who = '';
+    S.hist = []; S.who = ''; S.whoKey = '';
     if (!id) { S.id = null; S.phase = 'allplayed'; }
     else { S.id = id; S.board = C.newBoard(chain(id).words); S.phase = 'gate'; }
     save(); render();
@@ -85,7 +85,7 @@
       team: t,
       get: function () { return S.mpicked[t.id] || []; },
       set: function (list) { S.mpicked[t.id] = list; save(); },
-      onDone: function (s) { S.who = s ? s.nick : ''; save(); render(); },
+      onDone: function (s) { S.who = s ? s.nick : ''; S.whoKey = s ? s.key : ''; save(); render(); },
     });
   }
 
@@ -122,7 +122,7 @@
 
   // ---------- the three taps ----------
   function snapshot() {
-    return JSON.stringify({ board: S.board, turn: S.turn || 0, pts: duel ? S.match.pts : S.pts, who: S.who || '' });
+    return JSON.stringify({ board: S.board, turn: S.turn || 0, pts: duel ? S.match.pts : S.pts, who: S.who || '', whoKey: S.whoKey || '', stats: S.stats });
   }
   function tap(isRight) {
     if (S.phase !== 'play' || C.done(S.board)) return;
@@ -134,9 +134,10 @@
     if (duel) S.match.pts[guesser()] += won;
     else {
       var t = team();
+      Kru.count(S, t.id, S.whoKey, isRight); // answer counts for the Sheet
       if (won) { S.pts[t.id] = pts(t.id) + won; Kru.score(t.id, won, 'word'); }
       S.turn = (S.turn + 1) % teams.length; // right or wrong, the next team goes
-      S.who = '';
+      S.who = ''; S.whoKey = '';
     }
     save(); render();
     spinSoon(1200);
@@ -146,11 +147,11 @@
     if (!last) return;
     stopSpin();
     var o = JSON.parse(last);
-    S.board = o.board; S.who = o.who;
+    S.board = o.board; S.who = o.who; S.whoKey = o.whoKey;
     if (duel) S.match.pts = o.pts;
     else {
       teams.forEach(function (t) { var d = (o.pts[t.id] || 0) - pts(t.id); if (d) Kru.score(t.id, d, 'undo'); });
-      S.pts = o.pts; S.turn = o.turn;
+      S.pts = o.pts; S.turn = o.turn; S.stats = o.stats;
     }
     S.phase = 'play'; save(); render();
   }
@@ -312,14 +313,14 @@
     closeMenu();
     if (duel) { S.phase = 'setup'; save(); render(); return; }
     teams.forEach(function (t) { if (pts(t.id)) Kru.score(t.id, -pts(t.id), 'reset'); });
-    S.pts = {}; S.turn = 0; S.mpicked = {};
+    S.pts = {}; S.turn = 0; S.mpicked = {}; delete S.stats;
     newClassBoard();
   });
 
-  Kru.onTeams(function () { if (S && !duel) { S.who = ''; save(); render(); } });
+  Kru.onTeams(function () { if (S && !duel) { S.who = ''; S.whoKey = ''; save(); render(); } });
   Kru.onFinishRequest(function () {
     if (duel) return;
-    Kru.finish(teams.map(function (t) { return { teamId: t.id, points: pts(t.id) }; }), S.played.length ? 'Chainlink: ' + S.played.join(', ') : '');
+    Kru.finish(teams.map(function (t) { return { teamId: t.id, points: pts(t.id) }; }), S.played.length ? 'Chainlink: ' + S.played.join(', ') : '', S.stats);
   });
 
   function start(session) {

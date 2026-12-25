@@ -202,7 +202,7 @@
   }
   function fresh(deck) {
     S = { v: 4, rules: 'lm2', started: false, level: S ? S.level : '', deck: deck || '', t: newTeams(), phase: 'turn', round: 1, queue: [], cur: 0, skip: {}, elim: [], over: false,
-      maxRounds: S ? S.maxRounds : DEFAULT_ROUNDS, joined: {}, hitBy: {}, allyLog: [], byHp: false, bonusNote: '', tieNote: '',
+      maxRounds: S ? S.maxRounds : DEFAULT_ROUNDS, joined: {}, hitBy: {}, allyLog: [], stats: { t: {}, m: {} }, byHp: false, bonusNote: '', tieNote: '',
       aim: null, mini: KruMini.fresh(S && S.mini, MINI), secs: S ? S.secs : 30, hist: [], introDone: S ? S.introDone : false, order: {}, qi: {} };
     S.queue = living();
     buildPool();
@@ -892,7 +892,7 @@
       choose({ art: ART.sc('orders', ART.orders()), title: 'Question Change: swap it for a harder one (more gold!)',
         options: ['hard', 'impossible'].map(function (t) { return { html: '<b>' + TIERS[t].label + ' question</b><small>' + money(GOLD[t]) + ' gold if you win it</small>', fn: function () { changeQuestion(t); } }; }),
         foot: [{ label: 'Cancel', cls: 'ghost', fn: closeChoice }] });
-    } else if (p === 'free') { use(id, 'free'); banner({ art: ART.sc('coin', ART.coin()), title: 'INTEL LEAK!', sub: tname(id) + ' gets the answer from a spy. Free Answer!', mood: 'magic', wait: 1500 }); rightAnswer(); }
+    } else if (p === 'free') { use(id, 'free'); banner({ art: ART.sc('coin', ART.coin()), title: 'INTEL LEAK!', sub: tname(id) + ' gets the answer from a spy. Free Answer!', mood: 'magic', wait: 1500 }); Q._free = true; rightAnswer(); }
     else if (p === 'risk') {
       risk = !risk; tone(risk ? [392, 523, 659] : [440], 0.08); renderPowers();
       if (risk) banner({ art: ART.sc('risk', ART.risk()), title: 'ALL-IN STRIKE!', sub: 'Right: a better weapon or 5x gold. Wrong: every building but the HQ loses half!', mood: 'boom', wait: 1700 });
@@ -984,6 +984,7 @@
     var id = curId(), tier = tierOf(Q), rk = risk;
     risk = false;
     if (rk) use(id, 'risk');
+    if (!Q._free) { Kru.count(S, id, null, true); save(); } // Free Answer is neither right nor asked
     closeQuestion();
     banner({ art: ART.sc('shield', ART.shield()), title: 'CORRECT!', sub: tname(id) + ' earns a reward!', mood: 'good', wait: 1200 });
     afterBanners(function () { rewardPanel(id, tier, rk); });
@@ -1026,6 +1027,7 @@
     var id = curId(), rk = risk;
     risk = false;
     if (rk) use(id, 'risk');
+    Kru.count(S, id, null, false);
     closeQuestion();
     banner({ art: ART.sc('incorrect', incorrectArt()), title: 'INCORRECT', sub: encourage(), mood: 'bad', sound: 'bad' });
     if (rk) {
@@ -1153,7 +1155,7 @@
   window.addEventListener('resize', function () { if (!$('qBack').hidden) KruQuiz.fit($('stage')); });
 
   // End Game and Kru's Finish: if the game is still going, rank by remaining HP
-  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : finalPts(t.id) }; }), host ? host.notes(teams) : undefined); });
+  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : finalPts(t.id) }; }), host ? host.notes(teams) : undefined, S.stats); });
 
   // ---------- start ----------
   if (/[?&]mock=1/.test(location.search)) window.__ft = function () { return S; }; // for testing in mock mode only
