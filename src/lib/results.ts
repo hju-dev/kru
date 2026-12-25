@@ -1,6 +1,9 @@
 import type { Session } from './session'
 import { todayKey } from './session'
 import { levelFromClass } from './bootstrap'
+import { currentSlug } from './games'
+import { CHOICE_GAMES, topicOf } from './recentTopics'
+import { memberKey } from './roster'
 
 /** Competition ranking, highest first: 17, 12, 12, 5 -> 1, 2, 2, 4. */
 export function rankTeams(points: { teamId: string; points: number }[]): Record<string, number> {
@@ -27,6 +30,12 @@ export interface ResultRow {
   Rank: number
   Teammates: string
   Notes: string
+  // answers judged right out of asked; blank = not tracked (never 0 for "nobody was asked")
+  TeamRight: number | ''
+  TeamAsked: number | ''
+  StudentRight: number | ''
+  StudentAsked: number | ''
+  QuestionSet: string
 }
 
 export interface SessionRow {
@@ -74,8 +83,11 @@ export function buildSubmission(
   const teams = submittedTeams(s, points, opts.onlyScored)
   const ranks = rankTeams(teams.map((t) => ({ teamId: t.id, points: points[t.id] ?? 0 })))
   const rows: ResultRow[] = []
+  const set = CHOICE_GAMES.includes(currentSlug(s.game)) ? topicOf(s) : ''
   for (const team of teams) {
+    const [TeamRight, TeamAsked] = s.stats?.t[team.id] ?? (['', ''] as const)
     for (const m of team.members) {
+      const [StudentRight, StudentAsked] = s.stats?.m[memberKey(m)] ?? (['', ''] as const)
       rows.push({
         Date: date,
         Time: time,
@@ -94,6 +106,11 @@ export function buildSubmission(
           .map((o) => o.nick)
           .join(', '),
         Notes: notes,
+        TeamRight,
+        TeamAsked,
+        StudentRight,
+        StudentAsked,
+        QuestionSet: set === 'Not recorded' ? '' : set,
       })
     }
   }

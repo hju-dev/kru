@@ -55,10 +55,17 @@ export interface Session {
 
   // review
   scores: Record<string, number> | null
+  /** right answers out of questions asked, per team id and per chosen student (member key); games that judge each answer */
+  stats?: AnswerStats
   /** false = the teams screen hasn't been shown yet (group games show it once, before the game) */
   teamsShown?: boolean
   notes: string
   submittedAt?: number
+}
+
+export interface AnswerStats {
+  t: Record<string, [right: number, asked: number]>
+  m: Record<string, [right: number, asked: number]>
 }
 
 export const TEACHER_NAME = 'T. Henry'

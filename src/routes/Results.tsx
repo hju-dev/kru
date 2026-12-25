@@ -4,6 +4,7 @@ import { DEMO_URL } from '../lib/demo'
 import { findGame, gameTitle } from '../lib/games'
 import { buildSubmission, rankTeams, submittedTeams } from '../lib/results'
 import { displayTeams } from '../lib/mix'
+import { memberKey } from '../lib/roster'
 import type { Session } from '../lib/session'
 import { useApp } from '../store/app'
 import { useSessions } from '../store/sessions'
@@ -148,6 +149,7 @@ function ResultsView({ session: s }: { session: Session }) {
             <div className="result-team">
               <b>{t.name}</b>
               {s.mode === 'group' && <span className="muted">{(shownNames.get(t.id) ?? t.members).map((m) => m.nick).join(', ')}</span>}
+              {s.stats?.t[t.id] && <span className="answers">{answers(s, t)}</span>}
             </div>
             <Points value={pts(t.id)} disabled={submitted} onChange={(v) => setPoints(t.id, v)} label={t.name} />
           </div>
@@ -172,6 +174,16 @@ function ResultsView({ session: s }: { session: Session }) {
       )}
     </main>
   )
+}
+
+/** "Right 5 of 7 · Nok 2/2, Bee 1/3": what will go to the Sheet for this team. */
+function answers(s: Session, t: Session['teams'][number]) {
+  const [right, asked] = s.stats!.t[t.id]
+  const each = t.members.flatMap((m) => {
+    const c = s.stats!.m[memberKey(m)]
+    return c ? [`${m.nick} ${c[0]}/${c[1]}`] : []
+  })
+  return `Right ${right} of ${asked}${each.length ? ` · ${each.join(', ')}` : ''}`
 }
 
 function Points({ value, onChange, disabled, label }: { value: number; onChange: (v: number) => void; disabled: boolean; label: string }) {

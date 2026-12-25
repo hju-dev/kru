@@ -652,8 +652,14 @@
   }
 
   // ---------- undo: the whole board as it was before the last roll ----------
+  var preStats = null; // the counts before the answer being judged: Undo takes that answer back too
+  function judged(ok) {
+    var t = current();
+    preStats = JSON.parse(JSON.stringify(S.stats || { t: {}, m: {} }));
+    Kru.count(S, t.id, S.who && S.up && S.up.t === t.id ? S.up.m : null, ok);
+  }
   function snapshot() {
-    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, rounds: S.rounds, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret, extra: S.extra || {}, up: S.up || null }));
+    return JSON.parse(JSON.stringify({ pos: S.pos, finished: S.finished, rounds: S.rounds, turn: S.turn, skip: S.skip, shield: S.shield, dbl: S.dbl, mathsci: S.mathsci, secret: S.secret, extra: S.extra || {}, up: S.up || null, stats: preStats || S.stats || { t: {}, m: {} } }));
   }
 
   // ---------- the question ----------
@@ -890,6 +896,7 @@
   $('right').addEventListener('click', function () {
     var id = current().id, spec = diceFor(Q.tier || 'regular', true, risk), rk = risk, tn = current().name;
     if (risk) use(id, 'risk');
+    judged(true);
     closeQuestion(); busy = true;
     fx(rk ? 'riskWin' : 'right', { t: tn }, function () { roll(id, spec); });
   });
@@ -897,7 +904,9 @@
     unlockAudio();
     var t = current(), spec = diceFor(Q.tier || 'regular', false, risk), rk = risk;
     if (risk) use(t.id, 'risk');
+    judged(false);
     closeQuestion();
+    save();
     if (S.shield[t.id]) { S.shield[t.id] = false; save(); fx('wrong', { t: t.name }); fx('shield', { t: t.name }); nextTurn(); return; }
     if (pos(t.id) === 0) { toast(t.name + ' is on START: no move back.'); fx('wrong', { t: t.name }); nextTurn(); return; }
     busy = true;
@@ -927,7 +936,7 @@
     var before = {};
     racers.forEach(function (t) { before[t.id] = points(t.id); });
     if (host) host.undone();
-    S.pos = L.pos; S.finished = L.finished; S.rounds = L.rounds || 0; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.extra = L.extra || {}; S.last = null;
+    S.pos = L.pos; S.finished = L.finished; S.rounds = L.rounds || 0; S.turn = L.turn; S.skip = L.skip; S.shield = L.shield; S.dbl = L.dbl; S.mathsci = L.mathsci; S.secret = L.secret; S.extra = L.extra || {}; S.stats = L.stats || { t: {}, m: {} }; preStats = null; S.last = null;
     racers.forEach(function (t) { var d = points(t.id) - before[t.id]; if (d) Kru.score(t.id, d, 'undo'); });
     S.up = L.up || null;
     save(); closeMenu(); renderTrack(); showTurn();
@@ -939,7 +948,7 @@
     racers.forEach(function (t) { var p = points(t.id); if (p) Kru.score(t.id, -p, 'reset'); });
     if (host) host.stop();
     S.mini = KruMini.fresh(S.mini, MINI); slide = {}; S.rounds = 0;
-    S.pos = {}; S.finished = []; S.turn = 0; S.last = null; S.skip = {}; S.shield = {}; S.dbl = {}; S.mathsci = {}; S.secret = newSecret(); S.powers = {}; S.extra = {}; S.rides = {}; S.rcol = {}; S.up = null; hideTurn();
+    S.pos = {}; S.finished = []; S.turn = 0; S.last = null; S.skip = {}; S.shield = {}; S.dbl = {}; S.mathsci = {}; S.secret = newSecret(); S.powers = {}; S.extra = {}; S.rides = {}; S.rcol = {}; S.up = null; S.stats = { t: {}, m: {} }; preStats = null; hideTurn();
     save(); closeMenu(); renderTrack(); startReveal(function () { showTurn(); });
   });
 
@@ -954,7 +963,7 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tick(); });
   window.addEventListener('resize', function () { if (!$('qBack').hidden) KruQuiz.fit($('stage')); });
 
-  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : points(t.id) }; }), host ? host.notes(teams) : undefined); });
+  Kru.onFinishRequest(function () { Kru.finish(teams.map(function (t) { return { teamId: t.id, points: t.teacher ? 0 : points(t.id) }; }), host ? host.notes(teams) : undefined, S.stats); });
 
   // ---------- start ----------
   /** Plain squares: not START, FINISH or a special one. */
