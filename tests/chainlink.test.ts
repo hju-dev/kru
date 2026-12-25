@@ -1,0 +1,86 @@
+import { readFileSync } from 'node:fs'
+import vm from 'node:vm'
+import { describe, expect, it } from 'vitest'
+import { mergeNotes } from '../src/lib/results'
+
+const read = (p: string) => readFileSync(new URL(`../public/games/chainlink/${p}`, import.meta.url), 'utf8')
+type Board = { words: string[]; row: number; shown: number[]; got: (number | null)[] }
+const ctx: Record<string, unknown> = {}
+vm.runInNewContext(read('logic.js'), ctx)
+const C = ctx.KruChain as {
+  newBoard(w: string[]): Board
+  mask(w: string, n: number): string
+  worth(w: string, n: number): number
+  done(b: Board): boolean
+  correct(b: Board): number
+  wrong(b: Board): string | null
+  pick(ids: string[], used: (i: string) => boolean, total: (i: string) => number, random?: () => number): string | null
+  count(m: unknown[], id: string): number
+}
+const chains = JSON.parse(read('chains.json')) as { id: string; level: string; words: string[] }[]
+
+describe('Chainlink chains', () => {
+  it('has 10 boards per level, 10 words each, unique ids and no repeated link', () => {
+    for (const l of ['M.1', 'M.2', 'M.3']) expect(chains.filter((c) => c.level === l)).toHaveLength(10)
+    expect(new Set(chains.map((c) => c.id)).size).toBe(30)
+    const links = new Set<string>()
+    for (const c of chains) {
+      expect(c.words, c.id).toHaveLength(10)
+      expect(new Set(c.words).size, c.id).toBe(10)
+      for (const w of c.words) expect(w, c.id).toMatch(/^[A-Z]{2,9}$/)
+      c.words.slice(1).forEach((w, i) => links.add(`${c.words[i]} ${w}`))
+    }
+    expect(links.size).toBe(270)
+  })
+})
+
+describe('Chainlink rules', () => {
+  const words = chains.find((c) => c.id === 'M.3-01')!.words // RAIN BOW TIE ...
+  it('shows the first letter and a dash for each other letter', () => {
+    expect(C.mask('BOAT', 1)).toBe('B_ _ _')
+    expect(C.mask('BOAT', 2)).toBe('BO_ _')
+    expect(C.mask('BOAT', 4)).toBe('BOAT')
+  })
+  it('scores 3, minus 1 per extra letter, never below 1, and 0 when all show', () => {
+    expect([1, 2, 3, 4, 5].map((n) => C.worth('STATION', n))).toEqual([3, 2, 1, 1, 1])
+    expect(C.worth('BOW', 2)).toBe(2)
+    expect(C.worth('BOW', 3)).toBe(0)
+    expect([C.worth('UP', 1), C.worth('UP', 2)]).toEqual([3, 0])
+  })
+  it('gives words 1 and 10, solves 2-9 in order, and moves on when every letter shows', () => {
+    const b = C.newBoard(words)
+    expect(b.shown[0]).toBe(words[0].length)
+    expect(b.shown[9]).toBe(words[9].length)
+    expect(C.wrong(b)).toBe('letter')
+    expect(C.correct(b)).toBe(2)
+    expect(C.wrong(b)).toBe('letter') // TIE: TI_
+    expect(C.wrong(b)).toBe('gone')
+    expect([b.row, b.got[2]]).toEqual([3, 0])
+    while (!C.done(b)) C.correct(b)
+    expect(b.row).toBe(9)
+    expect(C.correct(b)).toBe(0)
+    expect(C.wrong(b)).toBe(null)
+  })
+  it('picks an unused board, the least played first, and null when all are used', () => {
+    const total = (id: string) => ({ a: 2, b: 0, c: 1 })[id] ?? 0
+    expect(C.pick(['a', 'b', 'c'], (i) => i === 'b', total)).toBe('c')
+    expect(C.pick(['a', 'b'], () => true, total)).toBe(null)
+    expect(C.count([{ plays: [{ id: 'a' }, { id: 'b' }] }, { plays: [{ id: 'a' }] }, null], 'a')).toBe(2)
+  })
+})
+
+describe('Chainlink around the game', () => {
+  const app = read('app.js')
+  it('has no Peek in class mode and never restores the key after a reload', () => {
+    expect(app).toContain("$('peek').hidden = !duel || over")
+    expect(app).toContain("if (S.phase === 'key') S.phase = 'gate'")
+  })
+  it('records answer counts, and Undo restores them', () => {
+    expect(app).toContain('Kru.count(S, t.id, S.whoKey, isRight)')
+    expect(app).toContain('S.stats = o.stats')
+  })
+  it('does not double its board note when a game is finished twice', () => {
+    const once = mergeNotes('Good class', 'Chainlink: M.2-01')
+    expect(mergeNotes(once, 'Chainlink: M.2-01, M.2-02')).toBe('Good class · Chainlink: M.2-01, M.2-02')
+  })
+})

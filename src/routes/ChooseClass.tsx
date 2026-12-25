@@ -74,6 +74,17 @@ export function ChooseClass() {
           🎄 Mixed group (pick from every class)
         </button>
       )}
+      {game.duel && (
+        <button
+          className="btn step-btn"
+          onClick={() => {
+            useLibrary.getState().played(game.slug)
+            navigate(`/tool/${game.slug}`)
+          }}
+        >
+          1-on-1 (no class)
+        </button>
+      )}
       {classes.length === 0 ? (
         <p className="muted">No classes yet. Add students in your Google Sheet, then sync on the home screen.</p>
       ) : (

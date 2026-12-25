@@ -66,7 +66,7 @@ export interface Submission {
  */
 export function mergeNotes(typed: string, fromGame?: string): string {
   if (!fromGame) return typed
-  const own = typed.split(/(?: · )?(?=(?:Mini games?|Mini Games?|Wildcard): )/)[0]
+  const own = typed.split(/(?: · )?(?=(?:Mini games?|Mini Games?|Wildcard|Chainlink): )/)[0]
   return [own, fromGame].filter(Boolean).join(' · ').slice(0, 200)
 }
 

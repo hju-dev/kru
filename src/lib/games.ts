@@ -40,6 +40,12 @@ export interface GameInfo {
   startMode?: Mode
   /** true = can be played by a mixed group picked from every class (Christmas Race Board) */
   mixed?: boolean
+  /** true = also playable 1-on-1 with no class (Chainlink): opens /tool/<slug>, nothing goes to the Sheet */
+  duel?: boolean
+  /** true = the teacher hosts, so team setup has no teacher team (Chainlink) */
+  noTeacher?: boolean
+  /** true = the game also gets the other classes' long-term memory, for play counts (Chainlink) */
+  sharedCounts?: boolean
   /** a special look for the screens around the game (Find your team, Mixed group list) */
   theme?: 'christmas'
   /** ready = playable; migrate / new = coming in a later phase */
