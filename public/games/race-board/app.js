@@ -870,7 +870,7 @@
   $('turn').addEventListener('click', peekBack);
   function openQuestion() {
     unlockAudio();
-    shown = false; risk = false;
+    shown = false; risk = false; preStats = null; /* last turn's answer is settled: Free Play must not roll it back */
     Q = pickQuestion(current().id);
     save();
     stopTimer(); total = left = S.secs; renderClock();

@@ -34,5 +34,6 @@ describe('answer counts', () => {
     expect(rows[0]).toMatchObject({ TeamRight: 0, TeamAsked: 2, StudentRight: 0, StudentAsked: 1 })
     expect(rows[1]).toMatchObject({ TeamRight: 0, TeamAsked: 2, StudentRight: '', StudentAsked: '' })
     expect(buildSubmission(session(), {}, '', 'Typhoon').rows[0]).toMatchObject({ TeamRight: '', StudentAsked: '', QuestionSet: '' })
+    expect(buildSubmission({ ...session(), setKey: 'u7' }, {}, '', 'Typhoon').rows[0].QuestionSet).toBe('Unit 7: pronouns')
   })
 })
