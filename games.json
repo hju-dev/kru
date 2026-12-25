@@ -305,6 +305,7 @@
     "results": "scored-solo",
     "status": "ready",
     "section": "speaking",
+    "duel": true,
     "twoTeams": true,
     "startMode": "solo"
   },

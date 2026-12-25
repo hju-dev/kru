@@ -111,5 +111,6 @@
     ]
    }
   }
- ]
+ ],
+ "duelIntro": [{"title": "20 Questions: 1-on-1", "text": ["One player sees a secret word.", "The other asks yes / no questions out loud."], "example": {"rows": [["Is it alive?", "No"], ["Can you eat it?", "Yes"]]}}, {"title": "Count every question", "text": ["Tap Yes or No after each question.", "A right guess? Tap Got it! It counts as a question too."], "example": {"rows": [["Got it on question 5", "+16"], ["Got it on question 20", "+1"], ["No guess by 20", "0"]]}}, {"title": "Then swap", "text": ["Take turns. Each player guesses once per round.", "The most points wins."], "example": {"rows": [["Ann", "16"], ["Ben", "12"]]}}]
 }

@@ -362,3 +362,12 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) { .asker.landed .asker-name { animation: none; } }
 /* low time stays amber under the color theme */
 .clock .digits.warn { color: #ffb703; }
+
+/* 1-on-1 (duel.js): the secret word, big, for the player holding the phone */
+.tq .stage .cover { align-self: stretch; }
+.secret { font-size: 56px; text-transform: uppercase; color: var(--gold); }
+.qn { font-size: 26px; }
+.cover .muted { font-size: 18px; }
+.acts .btn.teal { background: var(--teal); border-color: var(--teal); color: var(--bg); }
+.acts .btn.coral { background: var(--coral); border-color: var(--coral); color: var(--bg); }
+.tq .acts .btn { min-width: 120px; }

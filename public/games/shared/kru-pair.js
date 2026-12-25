@@ -118,11 +118,12 @@
     var lines = (o.mirror ? ['Stop mirroring first: Control Center → Screen Mirroring → Stop Mirroring.'] : []).concat(o.lines || []);
     return cover('Pass to ' + esc(o.to), lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join(''), btn('ready', 'Ready', 'gold'));
   }
-  function resultHtml(names, pts) {
+  /** o.more = label of an extra button (data-act="more") that keeps the totals, e.g. "One more round". */
+  function resultHtml(names, pts, o) {
     var w = winner(pts);
     return cover(w === null ? 'A draw' : esc(names[w]) + ' wins',
       '<div class="scores">' + names.map(function (n, i) { return '<div>' + esc(n) + '<b>' + pts[i] + '</b></div>'; }).join('') + '</div>',
-      btn('undoEnd', 'Undo') + btn('setup', 'Change players') + btn('rematch', 'Play again', 'gold'));
+      btn('undoEnd', 'Undo') + btn('setup', 'Change players') + (o && o.more ? btn('more', o.more) : '') + btn('rematch', 'Play again', 'gold'));
   }
 
   root.KruPair = {
