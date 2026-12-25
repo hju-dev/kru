@@ -75,7 +75,7 @@
   function render() {
     var p = S.phase, html = '';
     if (p === 'setup') html = P.setupHtml({ names: S.names, level: S.level, labels: ['Guesses first', 'Answers first'] });
-    else if (p === 'pass') html = P.passHtml({ to: holderName(), lines: [holderName() + ' answers. ' + guesserName() + ' guesses.', 'Only ' + holderName() + ' may look at the next screen.'] });
+    else if (p === 'pass') html = P.passHtml({ to: holderName(), lines: [holderName() + ' answers. ' + guesserName() + ' guesses.', 'Category: ' + item(S.words[S.match.i]).c, 'Only ' + holderName() + ' may look at the next screen.'] });
     else if (p === 'play') {
       var w = item(S.words[S.match.i]);
       html = P.cover('<span class="secret">' + esc(w.w) + '</span>',
