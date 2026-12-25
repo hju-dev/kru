@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Tilt Test</title>
+    <link rel="stylesheet" href="/games/shared/kru-game.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="game tt">
+      <header class="bar">Tilt Test</header>
+      <section class="stage" id="stage">
+        <div class="word" id="word" aria-live="assertive">Tap Start</div>
+        <button id="start">Start</button>
+        <div class="nums">
+          <span>Down (correct) <b id="down">0</b></span>
+          <span>Up (skip) <b id="up">0</b></span>
+          <span>z <b id="z">–</b></span>
+        </div>
+        <div id="status">Allow motion when the iPhone asks.</div>
+      </section>
+    </main>
+    <script src="/sdk/kru.js"></script>
+    <script src="/games/shared/kru-menu.js"></script>
+    <script src="logic.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -353,6 +353,19 @@
     "section": "tools"
   },
   {
+    "slug": "tilt-test",
+    "title": "Tilt Test",
+    "file": "public/games/tilt-test/index.html",
+    "description": "Temporary: checks that tilting the iPhone works, before Forehead is built.",
+    "levels": [],
+    "type": "tool",
+    "minutes": null,
+    "modes": [],
+    "phoneLandscape": true,
+    "status": "ready",
+    "section": "tools"
+  },
+  {
     "slug": "would-you-rather",
     "title": "Would You Rather?",
     "file": "public/games/would-you-rather/index.html",
