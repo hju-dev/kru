@@ -353,9 +353,11 @@ function SetupBoard({ session: s, roster, gameTitle, modes, slug, patch, onStart
           <button className="tool" onClick={() => { setBins(clearBins(s.bins)); setSelected([]) }}>
             Clear
           </button>
-          <button className={`tool${s.teacher ? ' on' : ''}`} onClick={() => update({ teacher: !s.teacher })} aria-pressed={s.teacher} title="Add a teacher team">
-            {TEACHER_NAME}
-          </button>
+          {!gameInfo?.noTeacher && (
+            <button className={`tool${s.teacher ? ' on' : ''}`} onClick={() => update({ teacher: !s.teacher })} aria-pressed={s.teacher} title="Add a teacher team">
+              {TEACHER_NAME}
+            </button>
+          )}
           {!s.mix && !two && (
             <>
               <button className="tool" onClick={() => setSheet('load')}>

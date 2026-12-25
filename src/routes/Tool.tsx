@@ -17,7 +17,7 @@ const FADE_MS = 3000
 export function Tool() {
   const { game: slug = '' } = useParams()
   const game = findGame(slug)
-  if (!game || game.status !== 'ready' || game.modes.length > 0) return <Navigate to="/" replace />
+  if (!game || game.status !== 'ready' || (game.modes.length > 0 && !game.duel)) return <Navigate to="/" replace />
   return <ToolFrame slug={slug} title={game.title} />
 }
 

@@ -1,0 +1,4 @@
+/* Color theme: Forged steel. Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #0c1014; --stage: #171f27; --panel: #171f27; --line: #34495a; --gold: #8fd3ff; --muted: #9fabb5; }
+body { background: radial-gradient(ellipse at 50% -10%, #171f27, #0c1014 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #171f27 0%, #0c1014 70%); }

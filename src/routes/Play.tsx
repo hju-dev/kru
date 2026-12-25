@@ -118,9 +118,10 @@ function PlayFrame({ session }: { session: Session }) {
           void Promise.all([
             storage.getDayState(current.game, ck, todayKey()).catch(() => undefined),
             storage.getKeepState(current.game, ck).catch(() => undefined),
-          ]).then(([day, keep]) => {
+            findGame(current.game)?.sharedCounts ? storage.getOtherKeepStates(current.game, ck).catch(() => []) : [],
+          ]).then(([day, keep, others]) => {
               const msg = initMessage(current, benchFor(current, useApp.getState().data?.rosters[current.class]))
-              const extra: Record<string, unknown> = { day: day ?? null, keep: keep ?? null }
+              const extra: Record<string, unknown> = { day: day ?? null, keep: keep ?? null, others }
               if (findGame(current.game)?.sheetQuestions) {
                 // Quiz Battle: the Questions tab sets for this level (from the last Sync)
                 const data = useApp.getState().data
