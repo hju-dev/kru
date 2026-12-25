@@ -7,6 +7,7 @@
 (function () {
   'use strict';
   var C = KruChain;
+  var P = KruPair; // the shared 1-on-1 parts
   var COLORS = ['#FFB703', '#FF6B6B', '#2EC4B6', '#9B7BFF', '#4CC9F0', '#A7D129', '#F15BB5', '#FF9F1C', '#00BBF9', '#C77DFF'];
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -47,8 +48,6 @@
     keep.plays.slice(keep.from || 0).forEach(function (p) { seen[p.id] = true; });
     return function (id) { return !!seen[id]; };
   }
-  function who(name) { return name.trim().toLowerCase(); }
-  function playerHad(name, id) { return (S.history[who(name)] || []).indexOf(id) >= 0; }
   /** A board counts once per game, when it first appears on screen. */
   function countClassPlay(id) {
     if (keep.plays.some(function (p) { return p.id === id && p.s === sessionId + ':' + S.games; })) return;
@@ -92,29 +91,24 @@
   // ---------- 1-on-1 ----------
   function startDuel(a, b) {
     var pair = [a, b];
-    var used = function (id) { return pair.some(function (n) { return playerHad(n, id); }); };
-    var all = function (id) { return Object.keys(S.history).reduce(function (n, k) { return n + (S.history[k].indexOf(id) >= 0 ? 1 : 0); }, 0); };
-    var first = C.pick(ids(S.level), used, all);
-    var second = first && C.pick(ids(S.level), function (id) { return id === first || used(id); }, all);
+    var boards = P.draw(ids(S.level), pair, S.history, 2);
     S.names = pair;
-    if (!second) { S.phase = 'allplayed'; save(); render(); return; }
-    S.match = { ids: [first, second], i: 0, pts: [0, 0] };
-    S.board = C.newBoard(chain(first).words); S.hist = []; S.phase = 'pass';
+    if (!boards) { S.phase = 'allplayed'; save(); render(); return; }
+    S.match = P.match(2);
+    S.match.ids = boards;
+    S.board = C.newBoard(chain(boards[0]).words); S.hist = []; S.phase = 'pass';
     save(); render();
   }
-  function guesser() { return S.match.i; }
-  function hostName() { return S.names[1 - S.match.i]; }
+  function guesser() { return P.player(S.match); }
+  function hostName() { return S.names[1 - guesser()]; }
   function ready() {
     var id = S.match.ids[S.match.i];
     // the host sees the answers with Peek, so both players have now had this board
-    S.names.forEach(function (n) {
-      var k = who(n), h = S.history[k] || (S.history[k] = []);
-      if (h.indexOf(id) < 0) h.push(id);
-    });
+    P.mark(S.history, S.names, id);
     S.phase = 'play'; save(); render();
   }
   function nextAfterBoard() {
-    if (S.match.i === 0) {
+    if (!P.over(S.match)) {
       S.match.i = 1; S.board = C.newBoard(chain(S.match.ids[1]).words); S.hist = []; S.phase = 'pass';
     } else S.phase = 'result';
     save(); render();
@@ -122,12 +116,12 @@
 
   // ---------- the three taps ----------
   function snapshot() {
-    return JSON.stringify({ board: S.board, turn: S.turn || 0, pts: duel ? S.match.pts : S.pts, who: S.who || '', whoKey: S.whoKey || '', stats: S.stats });
+    return { board: S.board, turn: S.turn || 0, pts: duel ? S.match.pts : S.pts, who: S.who || '', whoKey: S.whoKey || '', stats: S.stats };
   }
   function tap(isRight) {
     if (S.phase !== 'play' || C.done(S.board)) return;
     unlock();
-    S.hist.push(snapshot());
+    P.push(S.hist, snapshot());
     var won = 0;
     if (isRight) { won = C.correct(S.board); tones([523, 659, 784]); }
     else tones(C.wrong(S.board) === 'gone' ? [260, 200, 150] : [300, 240]);
@@ -143,10 +137,9 @@
     spinSoon(1200);
   }
   function undo() {
-    var last = S.hist.pop();
-    if (!last) return;
+    var o = P.pop(S.hist);
+    if (!o) return;
     stopSpin();
-    var o = JSON.parse(last);
     S.board = o.board; S.who = o.who; S.whoKey = o.whoKey;
     if (duel) S.match.pts = o.pts;
     else {
@@ -167,10 +160,7 @@
         esc(C.mask(w, b.shown[i])) + '</span>' + (open ? '<span class="p">+' + b.got[i] + '</span>' : '') + '</div>';
     }).join('') + '</div>';
   }
-  function cover(big, lines, acts) {
-    return '<div class="cover"><div class="big">' + big + '</div>' + lines + '<div class="acts">' + acts + '</div></div>';
-  }
-  function btn(act, label, cls) { return '<button class="btn ' + (cls || '') + '" data-act="' + act + '">' + label + '</button>'; }
+  var cover = P.cover, btn = P.btn;
 
   function render() {
     stopPeek();
@@ -186,20 +176,9 @@
       btn('chains', 'Chains played') + btn('again', 'Start the 10 again'));
     else if (p === 'allplayed') html = cover('All played', '<p>' + esc(S.names.join(' and ')) + ' have no two new ' + S.level + ' chains left.</p>',
       btn('setup', 'Back') + btn('again', 'Start them again'));
-    else if (p === 'setup') {
-      var n = S.names || ['', ''];
-      html = cover('1-on-1', '<div class="names"><label>Guesses first<input id="n0" maxlength="14" autocomplete="off" value="' + esc(n[0]) + '"></label>' +
-        '<label>Hosts first<input id="n1" maxlength="14" autocomplete="off" value="' + esc(n[1]) + '"></label></div>' +
-        '<div class="acts">' + ['M.1', 'M.2', 'M.3'].map(function (l) { return '<button class="btn" data-level="' + l + '" aria-pressed="' + (l === S.level) + '">' + l + '</button>'; }).join('') + '</div>' +
-        '<p id="nameErr" class="warn" hidden>Type two different names.</p>', btn('start', 'Start', 'gold'));
-    } else if (p === 'pass') html = cover('Pass to ' + esc(hostName()),
-      '<p>' + esc(S.names[guesser()]) + ' guesses. ' + esc(hostName()) + ' hosts.</p><p>Hold Peek to see a word. Keep it to yourself.</p>', btn('ready', 'Ready', 'gold'));
-    else if (p === 'result') {
-      var a = S.match.pts[0], b = S.match.pts[1];
-      html = cover(a === b ? 'A draw' : esc(S.names[a > b ? 0 : 1]) + ' wins',
-        '<div class="scores">' + S.names.map(function (nm, i) { return '<div>' + esc(nm) + '<b>' + S.match.pts[i] + '</b></div>'; }).join('') + '</div>',
-        btn('undoEnd', 'Undo') + btn('setup', 'Change players') + btn('rematch', 'Play again', 'gold'));
-    }
+    else if (p === 'setup') html = P.setupHtml({ names: S.names, level: S.level, labels: ['Guesses first', 'Hosts first'] });
+    else if (p === 'pass') html = P.passHtml({ to: hostName(), lines: [S.names[guesser()] + ' guesses. ' + hostName() + ' hosts.', 'Hold Peek to see a word. Keep it to yourself.'] });
+    else if (p === 'result') html = P.resultHtml(S.names, S.match.pts);
     $('stage').innerHTML = html;
 
     var turn = $('turn'), foot = $('foot'), over = playing && C.done(S.board);
@@ -208,7 +187,7 @@
     if (!playing) return;
     $('peek').hidden = !duel || over;
     $('wrong').hidden = over;
-    $('right').textContent = over ? (duel ? (S.match.i === 0 ? 'Swap ▶' : 'Result ▶') : 'Another board') : 'Correct';
+    $('right').textContent = over ? (duel ? (P.over(S.match) ? 'Result ▶' : 'Swap ▶') : 'Another board') : 'Correct';
     $('undo').disabled = !S.hist.length;
     if (duel) {
       turn.textContent = S.names[guesser()] + ' guesses';
@@ -267,7 +246,7 @@
   $('stage').addEventListener('click', function (e) {
     var lv = e.target.closest('[data-level]');
     if (lv) {
-      S.names = [$('n0').value, $('n1').value]; S.level = lv.dataset.level; save(); render(); return;
+      S.names = P.readNames(document).typed; S.level = lv.dataset.level; save(); render(); return;
     }
     var b = e.target.closest('[data-act]');
     if (!b) return;
@@ -279,12 +258,12 @@
     else if (act === 'board') showBoard();
     else if (act === 'again') {
       if (!arm(b)) return;
-      if (duel) { S.names.forEach(function (n) { S.history[who(n)] = []; }); startDuel(S.names[0], S.names[1]); }
+      if (duel) { P.forget(S.history, S.names, ids(S.level)); startDuel(S.names[0], S.names[1]); }
       else { keep.from = keep.plays.length; Kru.saveKeep(keep); newClassBoard(); }
     } else if (act === 'start') {
-      var a = $('n0').value.trim(), c = $('n1').value.trim();
-      if (!a || !c || who(a) === who(c)) { $('nameErr').hidden = false; return; }
-      startDuel(a, c);
+      var typed = P.readNames(document);
+      if (!typed.ok) { $('nameErr').hidden = false; return; }
+      startDuel(typed.names[0], typed.names[1]);
     } else if (act === 'ready') ready();
     else if (act === 'setup') { S.phase = 'setup'; save(); render(); }
     else if (act === 'rematch') startDuel(S.names[0], S.names[1]);
