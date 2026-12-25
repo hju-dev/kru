@@ -258,7 +258,7 @@
     else if (act === 'board') showBoard();
     else if (act === 'again') {
       if (!arm(b)) return;
-      if (duel) { P.forget(S.history, S.names); startDuel(S.names[0], S.names[1]); }
+      if (duel) { P.forget(S.history, S.names, ids(S.level)); startDuel(S.names[0], S.names[1]); }
       else { keep.from = keep.plays.length; Kru.saveKeep(keep); newClassBoard(); }
     } else if (act === 'start') {
       var typed = P.readNames(document);
