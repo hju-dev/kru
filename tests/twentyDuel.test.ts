@@ -7,7 +7,8 @@ const read = (p: string) => readFileSync(new URL(`../public/games/${p}`, import.
 type Turn = { used: number; over: boolean; got: boolean; points: number }
 const ctx: Record<string, unknown> = {}
 vm.runInNewContext(read('twenty-questions/logic.js'), ctx)
-const R = ctx.KruTQ as { turn(): Turn; ask(t: Turn): Turn; guess(t: Turn): Turn }
+const R = ctx.KruTQ as { turn(): Turn; ask(t: Turn): Turn; guess(t: Turn): Turn
+  another(list: { w: string }[], used: string[], current: string, random?: () => number): { w: string } | null }
 const after = (questions: number) => {
   const t = R.turn()
   for (let i = 0; i < questions; i++) R.ask(t)
@@ -18,6 +19,11 @@ describe('20 Questions 1-on-1 rules', () => {
   it('scores 21 minus the questions used, counting the guess itself', () => {
     expect(R.guess(R.turn())).toMatchObject({ used: 1, points: 20, got: true, over: true })
     expect(R.guess(after(19))).toMatchObject({ used: 20, points: 1 })
+  })
+  it('shuffles to a word that is not the current one and not used, or null', () => {
+    const list = [{ w: 'dog' }, { w: 'cat' }, { w: 'pig' }]
+    expect(R.another(list, ['cat'], 'dog', () => 0)).toEqual({ w: 'pig' })
+    expect(R.another(list, ['cat', 'pig'], 'dog')).toBe(null)
   })
   it('scores 0 and ends at question 20 without a right guess', () => {
     const t = after(20)

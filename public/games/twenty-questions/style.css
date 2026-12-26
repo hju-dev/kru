@@ -363,6 +363,9 @@ button:focus-visible {
 /* low time stays amber under the color theme */
 .clock .digits.warn { color: #ffb703; }
 
+.secret-back { z-index: 6; background: var(--bg); flex-direction: column; text-align: center; }
+.secret-back .cover { width: 100%; }
+
 /* 1-on-1 (duel.js): the secret word, big, for the player holding the phone */
 .tq .stage .cover { align-self: stretch; }
 .secret { font-size: 56px; text-transform: uppercase; color: var(--gold); }
