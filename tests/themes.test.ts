@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 // Color themes (Henry, Dec 15): each of these games has its own colors in public/games/<slug>/theme.css.
 const THEMED = [
   'quiz-battle', 'battle-of-readers', 'think-tank-showdown', 'race-board', 'typhoon', 'board-race', 'category-grid',
-  'one-word-story', 'hot-seat-vocab', 'twenty-questions', 'forehead', 'off-limits', 'category-blitz', 'would-you-rather', 'tag-team', 'tag-team-debate',
+  'one-word-story', 'hot-seat-vocab', 'twenty-questions', 'forehead', 'off-limits', 'category-blitz', 'match-me', 'would-you-rather', 'tag-team', 'tag-team-debate',
   'secret-message', 'message-relay', 'compare-plinko', 'group-maker', 'let-me-explain', 'chainlink',
 ]
 

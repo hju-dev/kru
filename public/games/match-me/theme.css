@@ -1,0 +1,4 @@
+/* Color theme: Teal night */
+:root { --bg: #04222a; --stage: #0b4450; --panel: #0b4450; --line: #14697a; --gold: #ffd25e; --muted: #9fcbd1; }
+body { background: radial-gradient(ellipse at 50% -10%, #0b4450, #04222a 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #0b4450 0%, #04222a 70%); }
