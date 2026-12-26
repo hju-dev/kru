@@ -44,6 +44,18 @@
     return 'gone';
   }
   /**
+   * 1-on-1 after a miss or a letter: the players change places. game = { board, match: { i, other } }, where
+   * board belongs to guesser i and other waits. No change (false) once the other board is finished.
+   */
+  function swap(game) {
+    var waiting = game.match.other;
+    if (!waiting || done(waiting)) return false;
+    game.match.other = game.board;
+    game.board = waiting;
+    game.match.i = 1 - game.match.i;
+    return true;
+  }
+  /**
    * The next board: one not used yet, preferring the least played overall. null = every one is used.
    * used(id) -> true when this class or pair has had it; total(id) -> plays ever.
    */
@@ -62,5 +74,5 @@
     });
     return n;
   }
-  root.KruChain = { newBoard: newBoard, mask: mask, worth: worth, done: done, correct: correct, wrong: wrong, pick: pick, count: count };
+  root.KruChain = { newBoard: newBoard, mask: mask, worth: worth, done: done, correct: correct, wrong: wrong, swap: swap, pick: pick, count: count };
 })(typeof window !== 'undefined' ? window : this);

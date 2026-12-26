@@ -113,10 +113,13 @@
     var names = typed.map(function (n) { return n.trim(); });
     return { typed: typed, names: names, ok: !!names[0] && !!names[1] && who(names[0]) !== who(names[1]) };
   }
-  /** "Pass to [name]" before anything secret. o.lines = plain text; o.mirror = the TV must not see what comes next. */
+  /**
+   * "Pass to [name]" before anything secret. o.lines = plain text; o.mirror = the TV must not see what comes next;
+   * o.undo = offer to take back the tap that ended the turn (data-act="undoEnd").
+   */
   function passHtml(o) {
     var lines = (o.mirror ? ['Stop mirroring first: Control Center → Screen Mirroring → Stop Mirroring.'] : []).concat(o.lines || []);
-    return cover('Pass to ' + esc(o.to), lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join(''), btn('ready', 'Ready', 'gold'));
+    return cover('Pass to ' + esc(o.to), lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join(''), (o.undo ? btn('undoEnd', 'Undo') : '') + btn('ready', 'Ready', 'gold'));
   }
   /** o.more = label of an extra button (data-act="more") that keeps the totals, e.g. "One more round". */
   function resultHtml(names, pts, o) {
