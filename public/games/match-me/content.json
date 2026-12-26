@@ -1,0 +1,105 @@
+{
+ "about": "Match Me: How to play slides. The questions are in questions.json.",
+ "introDuel": [
+  {
+   "title": "Match Me",
+   "text": [
+    "Two people get the same question.",
+    "Each one types an answer in private."
+   ],
+   "example": {
+    "rows": [
+     [
+      "Name a yellow fruit.",
+      "?"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Think alike",
+   "text": [
+    "Think what your partner will say.",
+    "Do your answers match?"
+   ],
+   "example": {
+    "rows": [
+     [
+      "banana · Banana",
+      "✓ +1"
+     ],
+     [
+      "mango · banana",
+      "✗"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "One score together",
+   "text": [
+    "Pass the phone between you.",
+    "Every match counts for both of you."
+   ],
+   "example": {
+    "rows": [
+     [
+      "10 questions",
+      "Match!"
+     ]
+    ]
+   }
+  }
+ ],
+ "intro": [
+  {
+   "title": "Match Me",
+   "text": [
+    "Two people get the same question.",
+    "Each one types an answer in private."
+   ],
+   "example": {
+    "rows": [
+     [
+      "Name a yellow fruit.",
+      "?"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Think alike",
+   "text": [
+    "Think what your teammate will say.",
+    "Do your answers match?"
+   ],
+   "example": {
+    "rows": [
+     [
+      "banana · Banana",
+      "✓ +1"
+     ],
+     [
+      "mango · banana",
+      "✗"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Score for your team",
+   "text": [
+    "Two students play for each team.",
+    "A match gives the team a point."
+   ],
+   "example": {
+    "rows": [
+     [
+      "10 questions",
+      "Match!"
+     ]
+    ]
+   }
+  }
+ ]
+}
