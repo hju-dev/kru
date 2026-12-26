@@ -63,12 +63,14 @@
     // "It's a PERSON", "It's an IDEA", "It could be ANY NOUN"
     $('its').textContent = !S.cat ? "It's a…" : S.cat === 'Any noun' ? 'It could be…' : /^[AEIOU]/i.test(S.cat) ? "It's an…" : "It's a…";
     $('cat').classList.toggle('none', !S.cat);
+    // round over: the secret word takes the category's place, so the result needs no extra line
+    if (S.done && S.word) { $('its').textContent = 'It was…'; $('cat').textContent = S.word; }
     $('cats').innerHTML = CATS.concat(['Random']).map(function (c) {
       return '<button class="btn" data-cat="' + esc(c) + '" aria-pressed="' + (c === S.cat) + '">' + esc(c) + '</button>';
     }).join('');
     $('cats').hidden = S.done || anyAsked() || !!(S.opts.picker && S.cur); // choose before the first question
     $('secretBtn').hidden = !WORDS || $('cats').hidden; // same moment as the categories: before the first question
-    $('soloCount').hidden = !solo;
+    $('soloCount').hidden = !solo || !!S.done; // the result line says it, and both don't fit
     if (solo) {
       $('soloLeft').textContent = Math.max(0, left(CLASS));
       $('soloCount').classList.toggle('low', left(CLASS) <= 3);
@@ -80,7 +82,6 @@
       if (S.winner === CLASS) res.textContent = 'The whole class got it with ' + q + ' left! +' + S.done.points + ' for everyone';
       else res.textContent = w ? w.name + ' got it with ' + S.done.left + ' question' + (S.done.left === 1 ? '' : 's') + ' left! +' + S.done.points
         : 'Nobody got it this time!';
-      if (S.word) res.textContent += ' · The word: ' + S.word;
       res.hidden = false;
     } else res.hidden = true;
     $('gotIt').hidden = !!S.done;
@@ -94,8 +95,8 @@
     $('undo').disabled = !S.log.length;
     // optional timer + name picker
     $('clock').hidden = !S.opts.timer;
-    // Solo with the timer and the picker on: a shorter label, so the row fits the phone
-    $('minusClass').textContent = S.opts.timer && S.opts.picker ? 'Asked −1' : 'Question asked −1';
+    // Solo with the timer plus the picker or the Secret word button: a shorter label, so the row fits the phone
+    $('minusClass').textContent = S.opts.timer && (S.opts.picker || !$('secretBtn').hidden) ? 'Asked −1' : 'Question asked −1';
     $('pick').hidden = !S.opts.picker || !!S.done;
     $('pick').textContent = S.cur ? '🎯 Next student −1' : '🎯 Who asks?';
     $('free').hidden = !S.opts.picker || !S.cur || !!S.done;
@@ -142,7 +143,7 @@
   function closeSecret() { $('secretBack').hidden = true; $('secretBack').innerHTML = ''; draft = null; }
   $('secretBack').addEventListener('click', function (e) {
     var lv = e.target.closest('[data-level]');
-    if (lv) { level = lv.dataset.level; draft = newWord(); secretScreen('word'); return; }
+    if (lv) { level = S.wordLevel = lv.dataset.level; save(); draft = newWord(); secretScreen('word'); return; }
     var b = e.target.closest('[data-act]');
     if (!b) return;
     unlockAudio();
@@ -448,7 +449,7 @@
       S.cur = S.cur || null;
       tTotal = tLeft = S.opts.secs;
       render();
-      level = /^M\.[123]$/.test(session.level) ? session.level : 'M.2';
+      level = S.wordLevel || (/^M\.[123]$/.test(session.level) ? session.level : 'M.2');
       if (session.keep && Array.isArray(session.keep.words)) keep = session.keep;
       // without the word list the game still works: Henry thinks of his own
       fetch('words.json').then(function (r) { return r.json(); }).then(function (words) { WORDS = words; render(); }).catch(function () {});
