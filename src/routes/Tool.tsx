@@ -8,6 +8,7 @@ import { useFrameReady } from '../lib/useFrameReady'
 import './Play.css'
 
 const FADE_MS = 3000
+const DUEL_KEY = '1-on-1'
 
 /**
  * A tool (for example Talk Timer): no class, no teams, no results.
@@ -43,12 +44,18 @@ function ToolFrame({ slug, title }: { slug: string; title: string }) {
   useEffect(() => {
     async function onMessage(e: MessageEvent) {
       if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return
-      const d = e.data as { type?: string; state?: unknown }
+      const d = e.data as { type?: string; state?: unknown; data?: unknown }
       if (d?.type === 'kru:ready') {
         markReady()
         const resume = (await storage.getToolState(slug).catch(() => undefined)) ?? undefined
-        const session = { id: `tool:${slug}`, class: '', level: null, mode: 'tool', teams: [], teacherTeam: null, resume }
+        // games with a shared memory (keepAs) also get it in 1-on-1, where there is no class
+        const keepAs = findGame(slug)?.keepAs
+        const keep = keepAs ? ((await storage.getKeepState(keepAs, DUEL_KEY).catch(() => undefined)) ?? null) : null
+        const session = { id: `tool:${slug}`, class: '', level: null, mode: 'tool', teams: [], teacherTeam: null, resume, keep }
         frame.current?.contentWindow?.postMessage({ type: 'kru:init', session }, location.origin)
+      } else if (d?.type === 'kru:keep') {
+        const keepAs = findGame(slug)?.keepAs
+        if (keepAs) void storage.setKeepState(keepAs, DUEL_KEY, d.data).catch(() => undefined)
       } else if (d?.type === 'kru:state') {
         void storage.setToolState(slug, d.state).catch(() => undefined)
       }

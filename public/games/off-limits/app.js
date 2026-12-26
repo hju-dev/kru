@@ -1,0 +1,1 @@
+KruWords.start({ kind: 'offlimits' });

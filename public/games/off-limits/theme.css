@@ -1,0 +1,4 @@
+/* Color theme: Dark red */
+:root { --bg: #2b0d10; --stage: #4d1a1f; --panel: #4d1a1f; --line: #74323a; --gold: #7ee0c3; --muted: #c9a7aa; }
+body { background: radial-gradient(ellipse at 50% -10%, #4d1a1f, #2b0d10 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #4d1a1f 0%, #2b0d10 70%); }

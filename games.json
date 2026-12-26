@@ -353,19 +353,6 @@
     "section": "tools"
   },
   {
-    "slug": "tilt-test",
-    "title": "Tilt Test",
-    "file": "public/games/tilt-test/index.html",
-    "description": "Temporary: checks that tilting the iPhone works, before Forehead is built.",
-    "levels": [],
-    "type": "tool",
-    "minutes": null,
-    "modes": [],
-    "phoneLandscape": true,
-    "status": "ready",
-    "section": "tools"
-  },
-  {
     "slug": "would-you-rather",
     "title": "Would You Rather?",
     "file": "public/games/would-you-rather/index.html",
@@ -552,5 +539,37 @@
     "duel": true,
     "noTeacher": true,
     "sharedCounts": true
+  },
+  {
+    "slug": "forehead",
+    "title": "Forehead",
+    "file": "public/games/forehead/index.html",
+    "description": "Hold the phone on your forehead and guess the word from clues: tilt down for correct, up to skip. 60 seconds per turn. Teams in class or two players 1-on-1.",
+    "levels": ["M.1", "M.2", "M.3"],
+    "type": "word game",
+    "minutes": 10,
+    "phoneLandscape": true,
+    "modes": ["group"],
+    "status": "ready",
+    "section": "speaking",
+    "duel": true,
+    "noTeacher": true,
+    "keepAs": "word-bank"
+  },
+  {
+    "slug": "off-limits",
+    "title": "Off Limits",
+    "file": "public/games/off-limits/index.html",
+    "description": "Give clues for a word without saying the 3 forbidden words. 60 seconds per turn. Teams in class or two players 1-on-1.",
+    "levels": ["M.1", "M.2", "M.3"],
+    "type": "word game",
+    "minutes": 10,
+    "phoneLandscape": true,
+    "modes": ["group"],
+    "status": "ready",
+    "section": "speaking",
+    "duel": true,
+    "noTeacher": true,
+    "keepAs": "word-bank"
   }
 ]

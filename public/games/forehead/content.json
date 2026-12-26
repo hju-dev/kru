@@ -1,0 +1,58 @@
+{
+ "about": "Forehead: How to play slides. The words are in games/shared/word-bank.json.",
+ "intro": [
+  {
+   "title": "Forehead",
+   "text": [
+    "One player holds the phone on their forehead.",
+    "The others give clues. Guess the word!"
+   ],
+   "example": {
+    "rows": [
+     [
+      "It barks",
+      "dog"
+     ],
+     [
+      "You read it",
+      "book"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Tilt to score",
+   "text": [
+    "Tilt down when you get it. Tilt up to skip.",
+    "Come back upright before the next tilt."
+   ],
+   "example": {
+    "rows": [
+     [
+      "Tilt down",
+      "+1"
+     ],
+     [
+      "Tilt up",
+      "skip"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "60 seconds",
+   "text": [
+    "Get as many words as you can.",
+    "No saying the word, and no spelling it."
+   ],
+   "example": {
+    "rows": [
+     [
+      "7 words",
+      "+7"
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "about": "Off Limits: How to play slides. The words are in games/shared/word-bank.json.",
+ "intro": [
+  {
+   "title": "Off Limits",
+   "text": [
+    "One player sees a word and gives clues.",
+    "The others guess it."
+   ],
+   "example": {
+    "rows": [
+     [
+      "Word",
+      "dog"
+     ],
+     [
+      "Do not say",
+      "pet, bark, puppy"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Three forbidden words",
+   "text": [
+    "Say anything except the word and the three words under it.",
+    "No spelling and no acting."
+   ],
+   "example": {
+    "rows": [
+     [
+      "“It chases cats”",
+      "OK"
+     ],
+     [
+      "“It is a pet”",
+      "−1"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "60 seconds",
+   "text": [
+    "Correct: +1. Forbidden word: −1.",
+    "Skip costs nothing."
+   ],
+   "example": {
+    "rows": [
+     [
+      "5 right, 1 forbidden",
+      "+4"
+     ]
+    ]
+   }
+  }
+ ]
+}
