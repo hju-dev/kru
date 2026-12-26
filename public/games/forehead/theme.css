@@ -1,0 +1,4 @@
+/* Color theme: Plum */
+:root { --bg: #2a0f2e; --stage: #4a1d52; --panel: #4a1d52; --line: #6d3377; --gold: #ffd166; --muted: #c4a9c9; }
+body { background: radial-gradient(ellipse at 50% -10%, #4a1d52, #2a0f2e 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #4a1d52 0%, #2a0f2e 70%); }

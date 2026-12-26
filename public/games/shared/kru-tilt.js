@@ -1,5 +1,5 @@
 /**
- * Tilt detection for Forehead (tests/tiltTest.test.ts). z = accelerationIncludingGravity.z, the pull along the
+ * Tilt detection for Forehead (tests/tiltTest.test.ts, used by Forehead). z = accelerationIncludingGravity.z, the pull along the
  * screen's axis, so it reads the same whichever way the phone is rotated. iPhone convention: screen facing the
  * ceiling is about -9.8, facing the floor about +9.8, upright on a forehead about 0.
  * One tilt counts once: the phone has to come back upright before the next.

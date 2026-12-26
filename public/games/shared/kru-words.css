@@ -1,0 +1,41 @@
+/* Forehead and Off Limits (kru-words.js), iPhone landscape: 712 x 325 and up. */
+.wg { display: flex; flex-direction: column; gap: 5px; height: 100%; }
+.wg .bar { display: flex; align-items: center; gap: 10px; min-height: var(--tap); padding-right: 56px; }
+.wg .logo { font: 800 22px/1 var(--display); white-space: nowrap; }
+.wg .info { font-size: 18px; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wg .grow { flex: 1; }
+.wg .clock { font: 800 32px var(--mono); min-width: 2.4ch; text-align: right; }
+.wg .clock.low { color: #ff6b6b; }
+.wg .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: safe center; gap: 6px; padding: 4px 8px; text-align: center; overflow-y: auto; }
+.wg .play { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.wg .word { align-self: stretch; font-family: var(--display); font-weight: 800; line-height: 1.05; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+.wg .play p, .wg .recap p { margin: 0; font-size: 18px; }
+.taboo { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.taboo span { padding: 6px 16px; border: 3px solid #ff6b6b; border-radius: 12px; font: 800 28px/1.1 var(--display); text-transform: uppercase; }
+.wg .acts .btn { min-width: 120px; min-height: 52px; }
+.wg .acts .btn:disabled { opacity: 0.35; }
+.wg .btn.teal { background: #2ec4b6; border-color: #2ec4b6; color: #111; }
+.wg .btn.coral { background: #ff6b6b; border-color: #ff6b6b; color: #111; }
+.wg .cover { gap: 6px; }
+.wg .count { font: 800 110px/1 var(--display); }
+.recap { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.recap > * { flex-shrink: 0; }
+.recap .big { font: 800 26px/1.15 var(--display); }
+/* a long list scrolls on its own, so the total and the next button stay on screen */
+.recap > .chips { flex: 0 1 auto; min-height: 44px; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 5px; overflow-y: auto; }
+.chip { min-height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); font: 700 18px var(--body); }
+.chip.ok { background: #2ec4b6; border-color: #2ec4b6; color: #111; }
+.chip.foul { background: #ff6b6b; border-color: #ff6b6b; color: #111; }
+.scoreline { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 14px; font-size: 20px; }
+.scoreline .who { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; }
+.scoreline button.who { padding: 0 8px; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); font-size: 20px; }
+.wg.live .bar button:not(#more) { visibility: hidden; }
+.wg .acts.blind { align-self: stretch; flex-wrap: nowrap; }
+.wg .acts.blind .btn { flex: 1; min-height: 100px; font-size: 32px; }
+/* the pass screen has to fit 325 px high with 10 teams: smaller lines, team scores in one row */
+.wg .cover { flex: 1 0 auto; gap: 4px; }
+.wg .cover .big { font-size: 26px; }
+.wg .cover p { font-size: 18px; line-height: 1.2; }
+.wg .scoreline { flex-wrap: nowrap; gap: 4px; justify-content: safe center; overflow-x: auto; }
+.wg .scoreline .who { flex: none; min-height: 38px; }
+.wg .scoreline button.who { padding: 0 4px; gap: 3px; }

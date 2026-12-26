@@ -3,7 +3,7 @@ import vm from 'node:vm'
 import { describe, expect, it } from 'vitest'
 
 const ctx: Record<string, unknown> = {}
-vm.runInNewContext(readFileSync(new URL('../public/games/tilt-test/logic.js', import.meta.url), 'utf8'), ctx)
+vm.runInNewContext(readFileSync(new URL('../public/games/shared/kru-tilt.js', import.meta.url), 'utf8'), ctx)
 const T = ctx.KruTilt as { detector(): (z: number) => 'down' | 'up' | null }
 
 describe('tilt detection', () => {

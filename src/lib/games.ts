@@ -42,6 +42,8 @@ export interface GameInfo {
   mixed?: boolean
   /** true = also playable 1-on-1 with no class (Chainlink): opens /tool/<slug>, nothing goes to the Sheet */
   duel?: boolean
+  /** Games with the same key share one class memory (Kru.saveKeep), e.g. the word bank of Forehead and Off Limits */
+  keepAs?: string
   /** true = the teacher hosts, so team setup has no teacher team (Chainlink) */
   noTeacher?: boolean
   /** true = the game also gets the other classes' long-term memory, for play counts (Chainlink) */

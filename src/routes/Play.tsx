@@ -117,7 +117,7 @@ function PlayFrame({ session }: { session: Session }) {
           const ck = classKeyOf(current.class)
           void Promise.all([
             storage.getDayState(current.game, ck, todayKey()).catch(() => undefined),
-            storage.getKeepState(current.game, ck).catch(() => undefined),
+            storage.getKeepState(findGame(current.game)?.keepAs ?? current.game, ck).catch(() => undefined),
             findGame(current.game)?.sharedCounts ? storage.getOtherKeepStates(current.game, ck).catch(() => []) : [],
           ]).then(([day, keep, others]) => {
               const msg = initMessage(current, benchFor(current, useApp.getState().data?.rosters[current.class]))
@@ -137,7 +137,7 @@ function PlayFrame({ session }: { session: Session }) {
           if (!(d as { on?: unknown }).on) wake()
           break
         case 'kru:keep':
-          void storage.setKeepState(current.game, classKeyOf(current.class), (d as { data?: unknown }).data).catch(() => undefined)
+          void storage.setKeepState(findGame(current.game)?.keepAs ?? current.game, classKeyOf(current.class), (d as { data?: unknown }).data).catch(() => undefined)
           break
         case 'kru:day':
           void storage.setDayState(current.game, classKeyOf(current.class), todayKey(), (d as { data?: unknown }).data).catch(() => undefined)
