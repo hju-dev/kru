@@ -1,6 +1,7 @@
 /**
  * Chainlink. Class: teams take turns on one board, the teacher hosts from a paper key (no Peek: the phone is mirrored).
- * 1-on-1 (opened without a class, mode "tool"): two players, one hosts with press-and-hold Peek while the other guesses.
+ * 1-on-1 (opened without a class, mode "tool"): two players, one hosts with press-and-hold Peek (the word shows in the
+ * board) while the other guesses. Each has their own board; a miss or a Letter swaps them behind a "pass the phone" screen.
  * Memory: class = Kru.saveKeep { plays: [{ id, at, s }], from } (from = where the current round of 10 started);
  * other classes' memories arrive as session.others, only for the counts. 1-on-1 = inside the saved state: history[name].
  */
@@ -96,7 +97,8 @@
     if (!boards) { S.phase = 'allplayed'; save(); render(); return; }
     S.match = P.match(2);
     S.match.ids = boards;
-    S.board = C.newBoard(chain(boards[0]).words); S.hist = []; S.phase = 'pass';
+    S.match.other = C.newBoard(chain(boards[1]).words);
+    S.board = C.newBoard(chain(boards[0]).words); S.hist = []; S.note = ''; S.phase = 'pass';
     save(); render();
   }
   function guesser() { return P.player(S.match); }
@@ -105,18 +107,33 @@
     var id = S.match.ids[S.match.i];
     // the host sees the answers with Peek, so both players have now had this board
     P.mark(S.history, S.names, id);
-    S.phase = 'play'; save(); render();
+    // no Undo back across a handover: it would put the new host's own board on their screen
+    S.hist = []; S.note = ''; S.phase = 'play'; save(); render();
   }
+  /** A finished board stays on screen until the host moves on. */
   function nextAfterBoard() {
-    if (!P.over(S.match)) {
-      S.match.i = 1; S.board = C.newBoard(chain(S.match.ids[1]).words); S.hist = []; S.phase = 'pass';
-    } else S.phase = 'result';
+    if (C.swap(S)) { S.note = ''; S.phase = 'pass'; }
+    else S.phase = 'result';
     save(); render();
   }
+  function otherDone() { return !S.match.other || C.done(S.match.other); }
+  /** What the last miss or letter showed, for the pass screen. */
+  function shownNote(row) {
+    var b = S.board, w = b.words[row];
+    return b.row === row ? 'New letter: ' + C.mask(w, b.shown[row]) : 'No letters left. The word was ' + w + '.';
+  }
 
-  // ---------- the three taps ----------
+  // ---------- the taps: Correct, Wrong and (1-on-1) Letter ----------
   function snapshot() {
-    return { board: S.board, turn: S.turn || 0, pts: duel ? S.match.pts : S.pts, who: S.who || '', whoKey: S.whoKey || '', stats: S.stats };
+    return { board: S.board, match: S.match, turn: S.turn || 0, pts: duel ? null : S.pts, who: S.who || '', whoKey: S.whoKey || '', stats: S.stats };
+  }
+  /** 1-on-1: a miss and a letter are the same move: one more letter, then the phone changes hands. */
+  function miss() {
+    var row = S.board.row;
+    tones(C.wrong(S.board) === 'gone' ? [260, 200, 150] : [300, 240]);
+    if (C.done(S.board)) return; // stays on screen; the button under it moves on
+    var note = shownNote(row);
+    if (C.swap(S)) { S.note = note; S.phase = 'pass'; }
   }
   function tap(isRight) {
     if (S.phase !== 'play' || C.done(S.board)) return;
@@ -124,9 +141,11 @@
     P.push(S.hist, snapshot());
     var won = 0;
     if (isRight) { won = C.correct(S.board); tones([523, 659, 784]); }
-    else tones(C.wrong(S.board) === 'gone' ? [260, 200, 150] : [300, 240]);
-    if (duel) S.match.pts[guesser()] += won;
-    else {
+    else if (!duel) tones(C.wrong(S.board) === 'gone' ? [260, 200, 150] : [300, 240]);
+    if (duel) {
+      if (isRight) S.match.pts[guesser()] += won;
+      else miss();
+    } else {
       var t = team();
       Kru.count(S, t.id, S.whoKey, isRight); // answer counts for the Sheet
       if (won) { S.pts[t.id] = pts(t.id) + won; Kru.score(t.id, won, 'word'); }
@@ -141,7 +160,7 @@
     if (!o) return;
     stopSpin();
     S.board = o.board; S.who = o.who; S.whoKey = o.whoKey;
-    if (duel) S.match.pts = o.pts;
+    if (duel) { S.match = o.match; S.note = ''; }
     else {
       teams.forEach(function (t) { var d = (o.pts[t.id] || 0) - pts(t.id); if (d) Kru.score(t.id, d, 'undo'); });
       S.pts = o.pts; S.turn = o.turn; S.stats = o.stats;
@@ -177,22 +196,24 @@
     else if (p === 'allplayed') html = cover('All played', '<p>' + esc(S.names.join(' and ')) + ' have no two new ' + S.level + ' chains left.</p>',
       btn('setup', 'Back') + btn('again', 'Start them again'));
     else if (p === 'setup') html = P.setupHtml({ names: S.names, level: S.level, labels: ['Guesses first', 'Hosts first'] });
-    else if (p === 'pass') html = P.passHtml({ to: hostName(), lines: [S.names[guesser()] + ' guesses. ' + hostName() + ' hosts.', 'Hold Peek to see a word. Keep it to yourself.'] });
+    else if (p === 'pass') html = P.passHtml({ to: hostName(), undo: S.hist.length > 0, lines: (S.note ? [S.note] : []).concat(S.names[guesser()] + ' guesses. ' + hostName() + ' hosts.', 'Hold Peek to see a word. Keep it to yourself.') });
     else if (p === 'result') html = P.resultHtml(S.names, S.match.pts);
     $('stage').innerHTML = html;
 
+    $('foot').classList.toggle('duel', duel);
     var turn = $('turn'), foot = $('foot'), over = playing && C.done(S.board);
     foot.hidden = !playing;
     turn.hidden = !playing;
     if (!playing) return;
     $('peek').hidden = !duel || over;
     $('wrong').hidden = over;
-    $('right').textContent = over ? (duel ? (P.over(S.match) ? 'Result ▶' : 'Swap ▶') : 'Another board') : 'Correct';
+    $('letter').hidden = !duel || over;
+    $('right').textContent = over ? (duel ? (otherDone() ? 'Result ▶' : 'Swap ▶') : 'Another board') : 'Correct';
     $('undo').disabled = !S.hist.length;
     if (duel) {
       turn.textContent = S.names[guesser()] + ' guesses';
       turn.style.removeProperty('--c');
-      $('strip').innerHTML = S.names.map(function (nm, i) { return '<button type="button" class="' + (i === guesser() ? 'now' : '') + '">' + esc(nm) + ' ' + S.match.pts[i] + '</button>'; }).join('');
+      $('strip').innerHTML = S.names.map(function (nm, i) { return '<button type="button" class="' + (i === guesser() ? 'now' : '') + '"><span class="nm">' + esc(nm) + '</span> ' + S.match.pts[i] + '</button>'; }).join('');
     } else {
       var t = team();
       turn.textContent = over ? 'Board complete' : t.name + (S.who ? ' · ' + S.who : ' · pick ▶');
@@ -207,11 +228,22 @@
 
   // ---------- Peek: only while the finger is on the button ----------
   function peekWord() { return S && S.board && !C.done(S.board) ? S.board.words[S.board.row] : ''; }
-  function stopPeek() { $('peek').textContent = 'Peek'; }
+  // the word shows in its row on the board: under a finger, the button can't be read
+  function curWord() { return $('stage').querySelector('.row.cur .w'); }
+  function stopPeek() {
+    var el = curWord();
+    if (el && el.parentNode.classList.contains('peeking')) {
+      el.textContent = C.mask(peekWord(), S.board.shown[S.board.row]);
+      el.parentNode.classList.remove('peeking');
+    }
+  }
   function startPeek(e) {
     if (!duel || S.phase !== 'play') return;
     e.preventDefault();
-    $('peek').textContent = peekWord();
+    var el = curWord();
+    if (!el) return;
+    el.textContent = peekWord();
+    el.parentNode.classList.add('peeking');
   }
   $('peek').addEventListener('pointerdown', startPeek);
   $('peek').addEventListener('pointermove', function (e) {
@@ -274,6 +306,7 @@
     tap(true);
   });
   $('wrong').addEventListener('click', function () { tap(false); });
+  $('letter').addEventListener('click', function () { tap(false); }); // 1-on-1 only: asking for a letter costs the turn
   $('undo').addEventListener('click', undo);
   $('turn').addEventListener('click', function () { if (!duel) spin(); });
   $('strip').addEventListener('click', function (e) {
@@ -320,6 +353,8 @@
         return Kru.allTeams().filter(function (t) { return !t.teacher; }).map(function (t) { return { name: t.name, points: pts(t.id) }; });
       } });
     }
+    // a 1-on-1 match saved before the boards took turns: names and history stay, the match starts again
+    if (duel && S.match && !S.match.other) { delete S.match; S.hist = []; S.phase = 'setup'; }
     if (!S.phase) newClassBoard();
     else {
       // a reload never puts the key back on screen: before Done it goes back to the "stop mirroring" screen
