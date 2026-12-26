@@ -14,6 +14,7 @@ const C = ctx.KruChain as {
   done(b: Board): boolean
   correct(b: Board): number
   wrong(b: Board): string | null
+  swap(g: { board: Board; match: { i: number; other: Board | null } }): boolean
   pick(ids: string[], used: (i: string) => boolean, total: (i: string) => number, random?: () => number): string | null
   count(m: unknown[], id: string): number
 }
@@ -60,6 +61,15 @@ describe('Chainlink rules', () => {
     expect(b.row).toBe(9)
     expect(C.correct(b)).toBe(0)
     expect(C.wrong(b)).toBe(null)
+  })
+  it('swaps 1-on-1 players between their own boards until the other board is finished', () => {
+    const a = C.newBoard(words), b = C.newBoard(words)
+    const g = { board: a, match: { i: 0, other: b } }
+    expect(C.swap(g)).toBe(true)
+    expect([g.board === b, g.match.other === a, g.match.i]).toEqual([true, true, 1])
+    while (!C.done(a)) C.correct(a)
+    expect(C.swap(g)).toBe(false)
+    expect([g.board === b, g.match.i]).toEqual([true, 1])
   })
   it('picks an unused board, the least played first, and null when all are used', () => {
     const total = (id: string) => ({ a: 2, b: 0, c: 1 })[id] ?? 0
