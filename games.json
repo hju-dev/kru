@@ -541,6 +541,23 @@
     "sharedCounts": true
   },
   {
+      "slug": "category-blitz",
+      "title": "Category Blitz",
+      "file": "public/games/category-blitz/index.html",
+      "description": "Say a word for the category and letter, then tap. A hidden timer of 20 to 45 seconds: get caught and the others score. First to 5. Teams pass the phone; 1-on-1 uses one giant button.",
+      "levels": ["M.1", "M.2", "M.3"],
+      "type": "word game",
+      "minutes": 10,
+      "phoneLandscape": true,
+      "modes": ["group"],
+      "status": "ready",
+      "section": "speaking",
+      "duel": true,
+      "noTeacher": true,
+      "teamChoices": [2, 3, 4],
+      "keepAs": "category-blitz"
+    },
+    {
     "slug": "forehead",
     "title": "Forehead",
     "file": "public/games/forehead/index.html",
