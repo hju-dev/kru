@@ -1,0 +1,37 @@
+{
+ "about": "Category Blitz: How to play slides. The categories are in categories.json.",
+ "introDuel": [
+  {
+   "title": "Category Blitz",
+   "text": ["You get a category and a letter.", "Say a word, then tap the button with your name."],
+   "example": { "rows": [["Animals · B", "bear"], ["Animals · T", "tiger"]] }
+  },
+  {
+   "title": "Don't get caught",
+   "text": ["A hidden timer is running.", "Still your turn at zero? The other player scores."],
+   "example": { "rows": [["💥 Sam", "+1 Alex"]] }
+  },
+  {
+   "title": "First to 5",
+   "text": ["Not a real answer? Tap Not accepted.", "It is their turn again."],
+   "example": { "rows": [["Animals · P", "pizza ✗"]] }
+  }
+ ],
+ "intro": [
+  {
+   "title": "Category Blitz",
+   "text": ["You get a category and a letter.", "Say a word, tap, and pass the phone."],
+   "example": { "rows": [["Animals · B", "bear"], ["Animals · T", "tiger"]] }
+  },
+  {
+   "title": "Don't be holding it",
+   "text": ["A hidden timer is running.", "Caught with the phone? The others get a point."],
+   "example": { "rows": [["💥 Sam", "+1 Alex"]] }
+  },
+  {
+   "title": "First to 5",
+   "text": ["Not a real answer? Tap Not accepted.", "The phone goes straight back."],
+   "example": { "rows": [["Animals · P", "pizza ✗"]] }
+  }
+ ]
+}

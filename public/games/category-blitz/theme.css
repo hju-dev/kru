@@ -1,0 +1,4 @@
+/* Color theme: Ember */
+:root { --bg: #2b1206; --stage: #4f240d; --panel: #4f240d; --line: #7a3c1a; --gold: #ffc145; --muted: #d8b49c; }
+body { background: radial-gradient(ellipse at 50% -10%, #4f240d, #2b1206 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #4f240d 0%, #2b1206 70%); }
