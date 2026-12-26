@@ -44,6 +44,7 @@
       <div class="controls">
         <span class="hint" id="hint"></span>
         <span class="grow"></span>
+        <button class="btn" id="secretBtn" hidden>🤫 Secret word</button>
         <span class="clock" id="clock" hidden><span class="digits" id="digits">1:00</span><button class="btn" id="go">Start</button></span>
         <button class="btn pick-btn" id="pick" hidden>🎯 Who asks?</button>
         <button class="btn" id="free" hidden title="Not sure if the answer is yes or no: nobody loses a question">🤷 Free question</button>
@@ -68,6 +69,9 @@
         <button class="btn ghost" id="winClose">Cancel</button>
       </div>
     </div>
+
+    <!-- the class game's secret word (stop mirroring first) -->
+    <div class="backdrop secret-back" id="secretBack" hidden></div>
 
     <!-- ⋯ menu -->
     <div class="backdrop" id="menuBack" hidden>

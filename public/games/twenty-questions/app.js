@@ -2,6 +2,8 @@
    class, in Solo) count down their questions. Got it! -> the winner gets a point for every question left.
    Optional (⋯ menu, Henry Nov 10): a timer (−15 / +15, resets each round) and a name picker that spins to choose
    the student who asks the next question (no repeats until everyone has had a turn).
+   Dec 26: "Secret word" (before the first question) gives Henry a word from words.json behind a stop-mirroring gate,
+   with Shuffle. It never goes on the board until the round is over, and is never restored after a reload.
    Nov 24: the picked student shows BIG on the main screen (S.cur), under "It's a… PLACE". "Next student −1" counts the
    question for that student's team (or the class) and spins the next student; "Free question" spins the next
    student WITHOUT taking a question away (when the answer to a yes/no question isn't known). */
@@ -19,6 +21,7 @@
   var S = null;        // saved: { v, total, round, cat, left: {id: n}, winner, done, pts, log, opts, asked, cur, introDone }
   var audio = null;
   var tLeft = 0, tTotal = 0, running = false, endAt = 0, timer = 0;
+  var WORDS = null, keep = { words: [] }, level = 'M.2', draft = null; // the secret word being looked at
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
@@ -64,6 +67,7 @@
       return '<button class="btn" data-cat="' + esc(c) + '" aria-pressed="' + (c === S.cat) + '">' + esc(c) + '</button>';
     }).join('');
     $('cats').hidden = S.done || anyAsked() || !!(S.opts.picker && S.cur); // choose before the first question
+    $('secretBtn').hidden = !WORDS || $('cats').hidden; // same moment as the categories: before the first question
     $('soloCount').hidden = !solo;
     if (solo) {
       $('soloLeft').textContent = Math.max(0, left(CLASS));
@@ -76,6 +80,7 @@
       if (S.winner === CLASS) res.textContent = 'The whole class got it with ' + q + ' left! +' + S.done.points + ' for everyone';
       else res.textContent = w ? w.name + ' got it with ' + S.done.left + ' question' + (S.done.left === 1 ? '' : 's') + ' left! +' + S.done.points
         : 'Nobody got it this time!';
+      if (S.word) res.textContent += ' · The word: ' + S.word;
       res.hidden = false;
     } else res.hidden = true;
     $('gotIt').hidden = !!S.done;
@@ -109,6 +114,53 @@
     $('pickOpt').setAttribute('aria-pressed', String(!!S.opts.picker));
     renderClock();
   }
+
+  // ---------- the secret word: the TV must not see it, so it sits between two mirroring screens ----------
+  function newWord() {
+    var list = WORDS[level], cur = draft && draft.w;
+    var x = KruTQ.another(list, keep.words, cur);
+    if (!x) { // every word of this level has been played: start the list again
+      var ids = list.map(function (o) { return o.w; });
+      keep.words = keep.words.filter(function (w) { return ids.indexOf(w) < 0; });
+      x = KruTQ.another(list, keep.words, cur);
+    }
+    return x;
+  }
+  function secretScreen(step) {
+    var P = KruPair, html = '';
+    if (step === 'gate') html = P.cover('Stop mirroring first',
+      '<p>The secret word comes next. The TV must not see it.</p><p>Control Center → Screen Mirroring → <b>Stop Mirroring</b></p>',
+      P.btn('cancel', 'Cancel') + P.btn('show', 'Show the word', 'gold'));
+    else if (step === 'word') html = P.cover('<span class="secret">' + esc(draft.w) + '</span>', '<p>' + esc(draft.c) + '</p>' +
+      '<div class="acts">' + Object.keys(WORDS).filter(function (k) { return /^M/.test(k); }).map(function (l) {
+        return '<button class="btn" data-level="' + l + '" aria-pressed="' + (l === level) + '">' + l + '</button>';
+      }).join('') + '</div>', P.btn('shuffle', '🔀 Shuffle') + P.btn('done', 'Hide the word', 'gold'));
+    else html = P.cover('Word hidden', '<p>Mirror your phone again, then show the board.</p>', P.btn('cancel', 'Show the board', 'gold'));
+    $('secretBack').innerHTML = html;
+    $('secretBack').hidden = false;
+  }
+  function closeSecret() { $('secretBack').hidden = true; $('secretBack').innerHTML = ''; draft = null; }
+  $('secretBack').addEventListener('click', function (e) {
+    var lv = e.target.closest('[data-level]');
+    if (lv) { level = lv.dataset.level; draft = newWord(); secretScreen('word'); return; }
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    unlockAudio();
+    var act = b.dataset.act;
+    if (act === 'show') {
+      // tapped again before the first question: the same word comes back
+      draft = WORDS[level].filter(function (x) { return x.w === S.word; })[0] || newWord();
+      secretScreen('word');
+    } else if (act === 'shuffle') { draft = newWord(); secretScreen('word'); }
+    else if (act === 'done') {
+      S.word = draft.w; S.cat = draft.c;
+      if (keep.words.indexOf(draft.w) < 0) keep.words.push(draft.w);
+      Kru.saveKeep(keep); save();
+      draft = null; render(); secretScreen('mirror');
+    } else closeSecret();
+  });
+  // leaving the app must not leave the word on screen for when it comes back mirrored
+  document.addEventListener('visibilitychange', function () { if (draft && document.visibilityState === 'hidden') closeSecret(); });
 
   // ---------- optional timer ----------
   function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -303,7 +355,7 @@
   function newRound() {
     resetTimer();
     S.round++;
-    S.cat = null; S.left = {}; S.winner = null; S.done = null; S.cur = null;
+    S.cat = null; S.word = null; S.left = {}; S.winner = null; S.done = null; S.cur = null;
     S.log = S.log.filter(function (L) { return L.k === 'win'; }); // can't undo questions from old rounds
     save();
     render();
@@ -315,11 +367,13 @@
     if (!b) return;
     unlockAudio();
     var c = b.dataset.cat;
+    S.word = null; // a category picked by hand: Henry's own word
     S.cat = c === 'Random' ? CATS[Math.floor(Math.random() * CATS.length)] : c;
     save();
     tone([784, 988], 0.1);
     render();
   });
+  $('secretBtn').addEventListener('click', function () { secretScreen('gate'); });
   $('strip').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) ask(b.dataset.t); });
   $('minusClass').addEventListener('click', function () { ask(CLASS); });
   $('gotIt').addEventListener('click', function () { if (!S.cat) { toast('Choose the category first.', false); return; } openWin(); });
@@ -394,6 +448,10 @@
       S.cur = S.cur || null;
       tTotal = tLeft = S.opts.secs;
       render();
+      level = /^M\.[123]$/.test(session.level) ? session.level : 'M.2';
+      if (session.keep && Array.isArray(session.keep.words)) keep = session.keep;
+      // without the word list the game still works: Henry thinks of his own
+      fetch('words.json').then(function (r) { return r.json(); }).then(function (words) { WORDS = words; render(); }).catch(function () {});
       if (!S.introDone) showIntro().then(function () { S.introDone = true; save(); });
     }).catch(function () {
       $('cat').textContent = 'Could not load. Close and open again.';

@@ -51,6 +51,22 @@
     P.mark(S.history, S.names, S.words[S.match.i]);
     S.phase = 'play'; save(); render();
   }
+  /** Before the first question: a new word of the same category (the guesser has already been told it). */
+  function nextWord() {
+    var cur = S.words[S.match.i], c = item(cur).c;
+    var used = S.words.slice();
+    S.names.forEach(function (n) { used = used.concat(S.history[P.who(n)] || []); });
+    return R.another(WORDS[S.level].filter(function (x) { return x.c === c; }), used, cur);
+  }
+  function shuffle() {
+    if (S.phase !== 'play' || S.turn.used) return;
+    var x = nextWord();
+    if (!x) return;
+    unlock();
+    S.words[S.match.i] = x.w;
+    P.mark(S.history, S.names, x.w);
+    save(); render();
+  }
   function tap(got) {
     if (S.phase !== 'play' || S.turn.over) return;
     unlock();
@@ -80,7 +96,8 @@
       var w = item(S.words[S.match.i]);
       html = P.cover('<span class="secret">' + esc(w.w) + '</span>',
         '<p>' + esc(w.c) + ' · Question <b class="qn">' + (S.turn.used + 1) + '</b> of ' + R.MAX + '</p><p class="muted">A right guess is Got it, not Yes.</p>',
-        '<button class="btn" data-act="undo"' + (S.hist.length ? '' : ' disabled') + '>Undo</button>' +
+        (S.turn.used ? '<button class="btn" data-act="undo"' + (S.hist.length ? '' : ' disabled') + '>Undo</button>' :
+          '<button class="btn" data-act="shuffle"' + (nextWord() ? '' : ' disabled') + '>🔀 Shuffle</button>') +
         P.btn('no', 'No', 'coral') + P.btn('yes', 'Yes', 'teal') + P.btn('got', 'Got it!', 'gold'));
     } else if (p === 'end') {
       var t = S.turn;
@@ -117,6 +134,7 @@
       } else if (act === 'ready') ready();
       else if (act === 'yes' || act === 'no') tap(false);
       else if (act === 'got') tap(true);
+      else if (act === 'shuffle') shuffle();
       else if (act === 'undo' || act === 'undoEnd') undo();
       else if (act === 'next') next();
       else if (act === 'more') { S.match.turns += 2; S.match.i++; startRound(); }
