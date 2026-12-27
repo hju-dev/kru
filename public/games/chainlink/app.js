@@ -2,7 +2,7 @@
  * Chainlink. Class: teams take turns on one board, the teacher hosts from a paper key (no Peek: the phone is mirrored).
  * 1-on-1 (opened without a class, mode "tool"): two players, one hosts with press-and-hold Peek (the word shows in the
  * board) while the other guesses. Each has their own board; a miss or a Letter swaps them behind a "pass the phone" screen.
- * Memory: class = Kru.saveKeep { plays: [{ id, at, s }], from } (from = where the current round of 10 started);
+ * Memory: class = Kru.saveKeep { plays: [{ id, at, s }], from } (from = where the current round of boards started);
  * other classes' memories arrive as session.others, only for the counts. 1-on-1 = inside the saved state: history[name].
  */
 (function () {
@@ -123,6 +123,34 @@
     return b.row === row ? 'New letter: ' + C.mask(w, b.shown[row]) : 'No letters left. The word was ' + w + '.';
   }
 
+  // ---------- skip a board that has been done before (⚙) ----------
+  function canSkip() {
+    if (duel) return (S.phase === 'pass' || S.phase === 'play') && !C.done(S.board);
+    return ['gate', 'key', 'mirror', 'play'].indexOf(S.phase) >= 0 && !C.done(S.board);
+  }
+  /** The skipped board is remembered as had, so it does not come back; points already won stay. */
+  function skip() {
+    if (!canSkip()) return;
+    stopSpin();
+    if (!duel) {
+      // counted once per game; not in S.played, so the Sheet note lists only boards that were shown
+      var stamp = sessionId + ':' + S.games;
+      if (!keep.plays.some(function (p) { return p.id === S.id && p.s === stamp; })) {
+        keep.plays.push({ id: S.id, at: Date.now(), s: stamp });
+        Kru.saveKeep(keep);
+      }
+      newClassBoard();
+      return;
+    }
+    var i = S.match.i, taken = S.match.ids;
+    P.mark(S.history, S.names, taken[i]);
+    var next = P.draw(ids(S.level).filter(function (id) { return taken.indexOf(id) < 0; }), S.names, S.history, 1);
+    if (!next) { S.note = 'No other new chain is left. Keep this one.'; S.phase = 'pass'; save(); render(); return; }
+    taken[i] = next[0];
+    S.board = C.newBoard(chain(next[0]).words); S.hist = []; S.note = 'New chain.'; S.phase = 'pass';
+    save(); render();
+  }
+
   // ---------- the taps: Correct, Wrong and (1-on-1) Letter ----------
   function snapshot() {
     return { board: S.board, match: S.match, turn: S.turn || 0, pts: duel ? null : S.pts, who: S.who || '', whoKey: S.whoKey || '', stats: S.stats };
@@ -191,8 +219,8 @@
     else if (p === 'key') html = '<ol class="key">' + chain(S.id).words.map(function (w, i) { return '<li><span>' + (i + 1) + '</span>' + w + '</li>'; }).join('') + '</ol>' +
       '<div class="keyfoot"><p>Copy the key before you mirror the phone. ' + esc(S.id) + ', played ' + total(S.id) + ' time' + (total(S.id) === 1 ? '' : 's') + ' before.</p>' + btn('keydone', 'Done', 'gold') + '</div>';
     else if (p === 'mirror') html = cover('Key hidden', '<p>Mirror your phone again, then show the board.</p>', btn('board', 'Show the board', 'gold'));
-    else if (p === 'allplayed' && !duel) html = cover('All 10 played', '<p>This class has had every ' + level + ' chain.</p>',
-      btn('chains', 'Chains played') + btn('again', 'Start the 10 again'));
+    else if (p === 'allplayed' && !duel) html = cover('All ' + ids(level).length + ' played', '<p>This class has had every ' + level + ' chain.</p>',
+      btn('chains', 'Chains played') + btn('again', 'Start them again'));
     else if (p === 'allplayed') html = cover('All played', '<p>' + esc(S.names.join(' and ')) + ' have no two new ' + S.level + ' chains left.</p>',
       btn('setup', 'Back') + btn('again', 'Start them again'));
     else if (p === 'setup') html = P.setupHtml({ names: S.names, level: S.level, labels: ['Guesses first', 'Hosts first'] });
@@ -315,11 +343,15 @@
   });
 
   function closeMenu() { $('menuBack').hidden = true; }
-  $('more').addEventListener('click', function () { stopSpin(); $('chainsBtn').hidden = duel; $('menuBack').hidden = false; });
+  $('more').addEventListener('click', function () { stopSpin(); $('chainsBtn').hidden = duel; $('skipBtn').hidden = !canSkip(); $('menuBack').hidden = false; });
   $('menuClose').addEventListener('click', closeMenu);
   $('menuBack').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
   $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.show(INTRO, { title: 'Chainlink' }); });
   $('chainsBtn').addEventListener('click', function () { closeMenu(); showList(); });
+  $('skipBtn').addEventListener('click', function () {
+    if (!arm(this)) return;
+    closeMenu(); skip();
+  });
   $('resetScores').addEventListener('click', function () {
     if (!arm(this)) return;
     closeMenu();

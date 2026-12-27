@@ -45,9 +45,9 @@
 .list table { width: 100%; border-collapse: collapse; font-size: 18px; }
 .list td, .list th { padding: 2px 6px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .list td.n, .list th.n { text-align: right; }
-/* all 10 chains and Back fit a 325 px high screen */
+/* the list scrolls; Back stays in reach */
 .menu.list { gap: 4px; padding-top: 6px; padding-bottom: 6px; }
 .list h2 { font-size: 17px; margin: 0; }
 .list table { font-size: 14px; line-height: 1.3; }
 .list td, .list th { padding: 0 6px; }
-.list .btn { min-height: 44px; }
+.list .btn { min-height: 44px; position: sticky; bottom: -6px; flex: none; background: var(--panel); }
