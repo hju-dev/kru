@@ -21,9 +21,9 @@ const C = ctx.KruChain as {
 const chains = JSON.parse(read('chains.json')) as { id: string; level: string; words: string[] }[]
 
 describe('Chainlink chains', () => {
-  it('has 10 boards per level, 10 words each, unique ids and no repeated link', () => {
-    for (const l of ['M.1', 'M.2', 'M.3']) expect(chains.filter((c) => c.level === l)).toHaveLength(10)
-    expect(new Set(chains.map((c) => c.id)).size).toBe(30)
+  it('has 10 boards for M.1 and M.2 and 40 for M.3, 10 words each, unique ids and no repeated link', () => {
+    for (const [l, n] of [['M.1', 10], ['M.2', 10], ['M.3', 40]] as const) expect(chains.filter((c) => c.level === l)).toHaveLength(n)
+    expect(new Set(chains.map((c) => c.id)).size).toBe(60)
     const links = new Set<string>()
     for (const c of chains) {
       expect(c.words, c.id).toHaveLength(10)
@@ -31,7 +31,7 @@ describe('Chainlink chains', () => {
       for (const w of c.words) expect(w, c.id).toMatch(/^[A-Z]{2,9}$/)
       c.words.slice(1).forEach((w, i) => links.add(`${c.words[i]} ${w}`))
     }
-    expect(links.size).toBe(270)
+    expect(links.size).toBe(540)
   })
 })
 
@@ -80,10 +80,15 @@ describe('Chainlink rules', () => {
 })
 
 describe('Chainlink around the game', () => {
-  const app = read('app.js')
+  const app = read('app.js').replace(/\r\n/g, '\n')
   it('has no Peek in class mode and never restores the key after a reload', () => {
     expect(app).toContain("$('peek').hidden = !duel || over")
     expect(app).toContain("if (S.phase === 'key') S.phase = 'gate'")
+  })
+  it('can skip a board done before, remembered so it does not come back', () => {
+    expect(read('index.html')).toContain('id="skipBtn"')
+    expect(app).toContain('Kru.saveKeep(keep);\n      }\n      newClassBoard()')
+    expect(app).toContain('P.mark(S.history, S.names, taken[i])')
   })
   it('records answer counts, and Undo restores them', () => {
     expect(app).toContain('Kru.count(S, t.id, S.whoKey, isRight)')
