@@ -3,3 +3,7 @@
 body { background: radial-gradient(ellipse at 50% -10%, #2a2c34, #141519 65%); }
 .kp { background: radial-gradient(ellipse at 50% 110%, #2a2c34 0%, #141519 70%); }
 .p1 .kp-name { color: #ffd25e; }
+
+/* Rules (How to play): Back and Next filled so they can be seen (Henry, Dec 29): the teal of "the starting grid" */
+.ki .ki-nav .ki-btn { background: #2ec4b6; border: 3px solid #fff; color: #fff; }
+.ki .ki-nav .ki-btn:disabled { opacity: 0.55; }

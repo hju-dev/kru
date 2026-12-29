@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 const THEMED = [
   'quiz-battle', 'battle-of-readers', 'think-tank-showdown', 'race-board', 'typhoon', 'board-race', 'category-grid',
   'one-word-story', 'hot-seat-vocab', 'twenty-questions', 'forehead', 'off-limits', 'category-blitz', 'match-me', 'same-wavelength', 'would-you-rather', 'tag-team', 'tag-team-debate',
-  'secret-message', 'message-relay', 'compare-plinko', 'group-maker', 'let-me-explain', 'chainlink', 'relic-raiders',
+  'secret-message', 'message-relay', 'compare-plinko', 'group-maker', 'let-me-explain', 'chainlink', 'relic-raiders', 'in-auction',
 ]
 
 const file = (path: string) => readFileSync(`public/games/${path}`, 'utf8')

@@ -1,4 +1,3 @@
-.signin-owl { width: 84px; height: 84px; margin: 0 auto; }
 .signin {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);

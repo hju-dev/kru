@@ -8,6 +8,7 @@
  *   Kru.score(teamId, delta, reason)      // optional live log
  *   Kru.saveDay(data)                     // memory for this class today; comes back as session.day
  *   Kru.saveKeep(data)                    // memory for this class across lessons; comes back as session.keep
+ *   Kru.saveShared(data)                  // kept on the phone for every class; comes back as session.shared
  *   Kru.onFinishRequest(function () { Kru.finish([{ teamId, points }], notes) })
  *   Kru.saveTeams()                       // Henry changed the students on the teams (kru-roster.js): Kru rewrites session.teams
  *   Kru.onTeams(function (teams) { ... }) // a game that shows names redraws them after such a change
@@ -24,13 +25,13 @@
   var mockKey = 'kru-mock-state:' + location.pathname;
   var mockDayKey = 'kru-mock-day:' + location.pathname;
   var mockKeepKey = 'kru-mock-keep:' + location.pathname;
+  var mockSharedKey = 'kru-mock-shared:' + location.pathname;
   var mockTeamsKey = 'kru-mock-teams:' + location.pathname;
   var teamCallbacks = [];
 
   var session = null;
   var readyCallbacks = [];
   var finishCallbacks = [];
-  var beforeFinish = null; // e.g. the podium: shown first when Henry taps Kru's home → Finish
 
   function post(msg) {
     if (!mock) window.parent.postMessage(msg, location.origin);
@@ -72,6 +73,8 @@
     try { day = JSON.parse(sessionStorage.getItem(mockDayKey) || 'null'); } catch (e) {}
     var keep = null;
     try { keep = JSON.parse(sessionStorage.getItem(mockKeepKey) || 'null'); } catch (e) {}
+    var shared = null;
+    try { shared = JSON.parse(sessionStorage.getItem(mockSharedKey) || 'null'); } catch (e) {}
     return {
       id: 'mock',
       class: 'M.' + level.slice(2) + '/1',
@@ -84,6 +87,7 @@
       resume: resume,
       day: day,
       keep: keep,
+      shared: shared,
     };
   }
 
@@ -101,10 +105,8 @@
     if (e.origin !== location.origin || e.source !== window.parent) return;
     var d = e.data || {};
     if (d.type === 'kru:init') start(d.session);
-    else if (d.type === 'kru:finish-request') {
-      if (beforeFinish) { post({ type: 'kru:finish-wait' }); beforeFinish(); }
-      else finishCallbacks.forEach(function (cb) { cb(); });
-    }
+    // Kru's home → Finish goes straight to the score review (Henry, Dec 29): no podium, whatever is open in the game
+    else if (d.type === 'kru:finish-request') finishCallbacks.forEach(function (cb) { cb(); });
   });
 
   var Kru = {
@@ -158,6 +160,13 @@
       } else post({ type: 'kru:keep', data: data });
     },
 
+    /** Remember something on this phone for every class (InAuction: the items Henry adds). */
+    saveShared: function (data) {
+      if (mock) {
+        try { sessionStorage.setItem(mockSharedKey, JSON.stringify(data)); } catch (e) {}
+      } else post({ type: 'kru:shared', data: data });
+    },
+
     /** Students of this class who are on no team (absent today, or taken off a team during the game). */
     bench: function () {
       return (session && session.bench) || [];
@@ -209,11 +218,6 @@
     /** The game's own "End game" button: same as Henry tapping Kru's home → Finish. */
     endGame: function () {
       finishCallbacks.forEach(function (cb) { cb(); });
-    },
-
-    /** fn runs first when Henry taps Kru's home → Finish (the podium). Kru waits; Kru.endGame() then sends the scores. */
-    beforeFinish: function (fn) {
-      beforeFinish = fn;
     },
 
     /** cb runs when Henry taps "Finish & review scores". It should call Kru.finish(...). */

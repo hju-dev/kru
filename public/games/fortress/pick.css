@@ -1,0 +1,70 @@
+/* RedPoint initiatives (Henry, Dec 29): the cards, the description screen and the emblem on a base.
+   Phone landscape: must fit 812 x 375, 712 x 354 and 812 x 325. */
+.emb .f { fill: var(--i); stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
+
+.ipick {
+  position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 50% 0%, #1d2d3c 0%, #0b1016 75%);
+  color: var(--fg);
+}
+.ipick[hidden] { display: none; }
+/* room on the right for the Home button */
+.ip-head { display: flex; justify-content: center; align-items: baseline; gap: 10px; min-height: 30px; padding: 0 56px; font: 700 20px var(--display); }
+.ip-head b { font-size: 24px; font-weight: 800; }
+
+.ip-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.icard {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 0; overflow: hidden;
+  padding: 6px 2px; border-radius: 14px; border: 3px solid var(--i); color: var(--fg); font-family: var(--display); cursor: pointer; text-align: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--i) 30%, #101820) 0%, #101820 62%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 4px 0 color-mix(in srgb, var(--i) 45%, #000);
+}
+.icard.tyrant { background: linear-gradient(180deg, color-mix(in srgb, var(--i) 70%, #101820) 0%, #101820 90%); }
+.icard:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.icard:disabled { opacity: 0.38; filter: grayscale(0.7); cursor: default; }
+.icard .emb { width: 62px; height: 62px; max-height: 26vh; flex-shrink: 1; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--i) 70%, transparent)); }
+.ic-title { font-size: 14px; font-weight: 700; color: var(--muted); line-height: 1.1; }
+.ic-name { font-size: 20px; font-weight: 800; line-height: 1.1; }
+.ic-tags { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.itag {
+  padding: 2px 6px; border-radius: 8px; font: 800 14px/1.1 var(--display); text-align: center;
+  background: color-mix(in srgb, var(--i) 35%, #000); border: 1px solid var(--i); color: #fff;
+}
+.ip-none, .ip-team {
+  border-radius: 12px; border: 3px solid var(--line); background: #141d26; color: var(--fg); font: 800 20px var(--display); cursor: pointer;
+}
+.ip-none { min-height: 44px; flex-shrink: 0; }
+
+.ip-ask { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 20px; }
+.ip-ask .emb { width: 130px; height: 130px; max-height: 100%; }
+.ip-ask p { max-width: 380px; margin: 0; font: 700 22px/1.25 var(--display); }
+.ip-teams { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ip-team { min-height: 56px; border-color: var(--c); background: color-mix(in srgb, var(--c) 30%, #141d26); }
+
+.idetail {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px;
+  border-radius: 16px; border: 3px solid var(--i); background: linear-gradient(180deg, color-mix(in srgb, var(--i) 18%, #101820), #101820 55%);
+}
+.id-q { margin: 0; padding: 0 56px; text-align: center; font: 800 22px var(--display); }
+.id-body { flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; font-size: 18px; }
+.id-who { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; font-family: var(--display); min-height: 0; }
+.id-who .emb { width: 92px; height: 92px; max-height: 30vh; }
+.id-col { min-height: 0; padding: 4px 8px; border-radius: 10px; border: 2px solid; }
+.id-col.good { border-color: #2fbf71; background: rgb(47 191 113 / 0.12); }
+.id-col.bad { border-color: #ff5a5f; background: rgb(255 90 95 / 0.12); }
+.id-col h3 { margin: 0 0 2px; font: 800 1em var(--display); text-transform: uppercase; letter-spacing: 0.05em; }
+.id-col.good h3 { color: #6ee7a0; }
+.id-col.bad h3 { color: #ff8b8f; }
+.id-col ul { list-style: none; margin: 0; padding: 0; }
+.id-col li { position: relative; padding-left: 0.9em; margin-bottom: 0.2em; line-height: 1.15; font-weight: 700; }
+.id-col li::before { position: absolute; left: 0; font-weight: 800; }
+.id-col.good li::before { content: '+'; color: #6ee7a0; }
+.id-col.bad li::before { content: '−'; color: #ff8b8f; }
+.id-foot { display: flex; justify-content: flex-end; gap: 14px; }
+.id-foot .btn { min-width: 130px; min-height: 46px; }
+
+/* the initiative on a base: tap the emblem to read it again */
+.b-init { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; }
+.b-init .emb { width: 26px; height: 26px; }
+.b-init i { font: 800 14px var(--mono); font-style: normal; color: var(--gold); }

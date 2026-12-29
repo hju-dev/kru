@@ -102,7 +102,7 @@ describe('RedPoint, Dec 3: Dual Headed Missile and betrayal', () => {
     expect(js).toContain("two hits, same or different targets")
   })
   it('an allied team can betray on its own turn or while firing; that alliance no longer counts for the bonus', () => {
-    expect(js).toContain("return !S.over && (S.phase === 'turn' || S.phase === 'fire') && !!id && alive(id) && !!allyOf(id);")
+    expect(js).toContain("return !S.over && !tyrantUp() && (S.phase === 'turn' || S.phase === 'fire') && !!id && alive(id) && !!allyOf(id);")
     expect(js).toContain('T(a).ally = null; T(b).ally = null; S.aim = null;')
     expect(js).toContain('S.allyLog = (S.allyLog || []).filter(')
     expect(js).toContain("traitor.id = 'betray'")

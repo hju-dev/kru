@@ -1,0 +1,4 @@
+/* Color theme: Auction house (Dec 29). Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #1c0d12; --stage: #341a22; --panel: #341a22; --line: #643642; --gold: #ffd23f; --muted: #bda9ae; }
+body { background: radial-gradient(ellipse at 40% -10%, #4a2230, #1c0d12 70%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #341a22 0%, #1c0d12 70%); }

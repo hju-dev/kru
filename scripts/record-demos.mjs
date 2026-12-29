@@ -737,7 +737,7 @@ async function redPoint(browser, { phase = 'turn', teams = {}, round = 2 } = {})
   const t = Object.fromEntries(['t1', 't2', 't3', 't4'].map((id) => [id, base4(teams[id])]))
   await page.evaluate(([k, t, phase, round]) => {
     const S = window.__ft()
-    Object.assign(S, { t, phase, round, maxRounds: 6, cur: 0, queue: ['t1', 't2', 't3', 't4'], deck: 'bank', started: true, introDone: true, hist: [] })
+    Object.assign(S, { t, phase, round, maxRounds: 6, cur: 0, queue: ['t1', 't2', 't3', 't4'], deck: 'bank', started: true, introDone: true, hist: [], drafted: true, asked: true, tyrant: '' })
     S.seenRules = Object.fromEntries(['depot', 'hq', 'captured', 'alliance', 'betray', 'scatter', 'dual', 'jammer', 'tos', 'sarmat', 'win'].map((r) => [r, true])) // no rule slides inside a clip
     S.mini.set.on = false
     sessionStorage.setItem(k, JSON.stringify(S))

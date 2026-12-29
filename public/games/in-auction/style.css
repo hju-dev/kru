@@ -1,0 +1,133 @@
+/* InAuction: phone landscape (812 × 375, down to 712 × 325). The item on a podium with the wheel behind it, its card on
+ * the right, the teams' gold along the bottom. */
+html, body { overflow: hidden; }
+.au {
+  height: var(--app-h, 100dvh); min-height: 0; display: grid; gap: 6px;
+  grid-template-columns: minmax(0, 1fr) clamp(200px, 29vw, 260px); grid-template-rows: minmax(0, 1fr) 62px;
+}
+.au-stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 16px; background: linear-gradient(#4a2230, var(--stage) 60%); }
+.au-rays { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg at 50% 62%, rgb(255 210 63 / 0.1) 0 9deg, transparent 0 24deg); }
+
+/* the wheel: the top half shows behind the podium */
+.au-wheelbox { position: absolute; left: 50%; top: 66px; bottom: 0; width: 0; }
+.au-wheel { position: absolute; top: 0; left: 0; transform-origin: center; }
+.au-wheel svg { display: block; width: 100%; height: 100%; }
+.au-pointer { position: absolute; left: 50%; top: 62px; margin-left: -12px; border: 12px solid transparent; border-top: 22px solid #fff; border-bottom: 0; z-index: 3; filter: drop-shadow(0 2px 3px #000); }
+
+.au-lot { position: absolute; left: 50%; bottom: 22px; height: 56%; aspect-ratio: 5 / 4; transform: translateX(-50%); z-index: 2; transition: opacity 0.2s; }
+.au-item { position: absolute; left: 0; right: 0; top: 0; bottom: 20px; }
+.au-item svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.55)); }
+.au-item.in { animation: au-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+.au-podium { position: absolute; left: 2%; right: 2%; bottom: -10px; height: 40px; border-radius: 50%; background: #f6f3ec; box-shadow: 0 8px 0 #b9ab9c, 0 20px 16px rgb(0 0 0 / 0.5); z-index: -1; }
+.au-stage.spinning .au-lot { opacity: 0.18; }
+
+.au-tools { position: absolute; left: 6px; top: 6px; display: flex; flex-direction: column; gap: 6px; z-index: 4; }
+.au-tools .small { width: 48px; min-width: 48px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); }
+.au-clock { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); z-index: 3; min-width: 176px; padding: 2px 14px; text-align: center; border-radius: 10px; background: #14080b; }
+.au-clock span { display: block; font: 700 12px/1.3 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.au-clock b { display: block; font: 500 38px/1.05 var(--mono); font-variant-numeric: tabular-nums; }
+.au-clock.hot b, .au-clock.hot span { color: var(--coral); }
+.au-price { position: absolute; right: 6px; top: 6px; z-index: 3; min-width: 92px; padding: 4px 8px; text-align: center; border-radius: 10px; background: #14080b; border: 2px solid var(--line); }
+.au-price:empty { display: none; }
+.au-price b { display: block; font: 500 26px/1.1 var(--mono); color: var(--gold); }
+.au-price small { display: flex; align-items: center; justify-content: center; gap: 4px; font: 700 13px/1.2 var(--body); }
+.au-price small .kteam { min-width: 22px; height: 22px; font-size: 13px; }
+
+.au-controls { position: absolute; left: 6px; right: 6px; bottom: 6px; z-index: 4; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; pointer-events: none; }
+.au-controls .btn { pointer-events: auto; min-height: 48px; white-space: nowrap; }
+.au-controls .btn.ghost { background: #14080b; }
+.au-controls .big { min-width: 108px; font-size: 20px; }
+.au-controls .left { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.btn.go { background: var(--gold); color: #1c0d12; border-color: var(--gold); }
+.btn.go:disabled { opacity: 0.4; }
+
+/* the item card (the Home button sits above it) */
+.au-card { min-width: 0; min-height: 0; margin-top: 50px; overflow: hidden; padding: 10px 12px; border-radius: 14px; background: #14080b; border: 2px solid var(--line); }
+.au-card .n { font: 700 13px/1.2 var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.au-card h1 { margin: 4px 0 6px; font: 800 24px/1.1 var(--display); color: var(--gold); }
+.au-card p { margin: 0; font: 500 18px/1.3 var(--body); }
+
+/* the teams */
+.au-teams { grid-column: 1 / -1; display: flex; gap: 8px; min-width: 0; }
+.au-team { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 14px; border: 3px solid var(--c); background: #14080b; }
+.au-team b { margin-left: auto; font: 500 30px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--gold); }
+.au-team .won { font: 700 13px/1.2 var(--body); color: var(--muted); white-space: nowrap; overflow: hidden; }
+.au-team.holds { background: color-mix(in srgb, var(--c) 34%, #14080b); box-shadow: 0 0 14px var(--c); }
+.au-team .flag { font: 800 12px/1 var(--body); background: var(--c); color: #111; border-radius: 6px; padding: 4px 5px; }
+
+/* full-screen layers: bid, sold, set up, items */
+.au-over { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; gap: 8px; padding: max(env(safe-area-inset-top), 8px) max(env(safe-area-inset-right), 12px) max(env(safe-area-inset-bottom), 8px) max(env(safe-area-inset-left), 12px); background: #1c0d12; }
+.au-head { display: flex; align-items: center; gap: 10px; min-height: 48px; padding-right: 60px; font: 800 20px/1.1 var(--display); white-space: nowrap; }
+.au-head .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.au-head .t { margin-left: auto; font: 500 30px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.au-head .t.hot { color: var(--coral); }
+.au-mid { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; align-items: center; gap: 8px; text-align: center; }
+.au-foot { display: flex; align-items: center; justify-content: flex-end; gap: 28px; min-height: 52px; }
+.au-foot .btn { min-width: 140px; min-height: 52px; font-size: 20px; }
+.au-foot .first { margin-right: auto; }
+.au-big { font: 800 40px/1.1 var(--display); }
+.au-sub { font: 500 20px/1.3 var(--body); color: var(--muted); }
+.au-q { font-size: 30px; font-weight: 800; line-height: 1.25; font-family: var(--display); max-width: 100%; }
+.au-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; font-size: 20px; text-align: left; }
+.au-opts div { padding: 6px 12px; border-radius: 10px; background: #f6f3ec; color: #111; font-weight: 700; line-height: 1.25; }
+.au-opts div.right { background: #8ce08a; }
+.au-opts div.off { opacity: 0.35; }
+.au-answer { padding: 6px 14px; border-radius: 10px; background: #8ce08a; color: #111; font: 800 22px/1.25 var(--body); }
+.au-why { font: 500 18px/1.3 var(--body); color: var(--gold); }
+.btn.yes { background: var(--gold); color: #111; }
+.btn.no { background: #d63a4f; color: #fff; }
+.btn.white { background: #f6f3ec; color: #111; }
+
+.au-sold .au-mid { gap: 4px; }
+.au-sold .art { height: min(32vh, 120px); aspect-ratio: 1; }
+.au-sold .art svg { width: 100%; height: 100%; }
+.au-sold .stamp { font: 800 48px/1 var(--display); color: var(--gold); animation: au-stamp 0.4s ease-in; }
+.au-value { font: 500 46px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.au-net { font: 800 24px/1.2 var(--body); }
+.au-net.up { color: #8ce08a; }
+.au-net.down { color: var(--coral); }
+.au-row { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
+
+.au-lobby .menu-label { display: block; margin-bottom: 4px; }
+.au-lobby .btn { min-height: 48px; min-width: 48px; }
+.au-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.au-two .btn { min-width: 44px; }
+
+/* your items: the form at the top left (the keyboard covers the bottom), the list on the right */
+.au-items .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; }
+.au-items .form, .au-items .list { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.au-items input, .au-items textarea { width: 100%; font: 500 16px/1.3 var(--body); color: var(--fg); background: #14080b; border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; -webkit-user-select: text; user-select: text; }
+.au-items .two { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; }
+.au-items textarea.io { flex: 1; min-height: 90px; -webkit-user-select: all; user-select: all; }
+.au-pics { display: flex; flex-wrap: wrap; gap: 4px; flex: 0 0 auto; }
+.au-pics button { flex: 0 0 44px; height: 44px; padding: 3px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); }
+.au-pics button[aria-pressed='true'] { border-color: var(--gold); background: #5a3540; }
+.au-pics svg { width: 100%; height: 100%; }
+.au-mine { display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 10px; background: var(--panel); }
+.au-mine .pic { flex: 0 0 34px; height: 34px; }
+.au-mine .pic svg { width: 100%; height: 100%; }
+.au-mine span { min-width: 0; flex: 1; font: 700 14px/1.2 var(--body); }
+.au-mine .btn { min-height: 44px; padding: 0 10px; }
+.au-err { color: var(--coral); font-weight: 700; min-height: 1.3em; }
+
+.au-set { display: flex; flex-direction: column; gap: 4px; }
+
+@keyframes au-in { from { transform: translateY(-80px) scale(0.4); opacity: 0; } }
+@keyframes au-stamp { from { transform: scale(3) rotate(-12deg); opacity: 0; } }
+@media (max-height: 340px) {
+  .au-card h1 { font-size: 20px; }
+  .au-card p { font-size: 16px; }
+  .au-big { font-size: 32px; }
+  .au-sold .stamp { font-size: 36px; }
+  .au-sold .art { height: 90px; }
+  .au-value { font-size: 38px; }
+  .au-items .form { gap: 4px; }
+  .au-items input { padding: 5px 10px; }
+  .au-items .form .btn { min-height: 44px; }
+  .menu.menu { gap: 4px; padding-top: 6px; padding-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .au-item.in, .au-sold .stamp { animation: none; } .au-wheel { transition: none !important; } }
+
+/* Rules (How to play): Back and Next filled so they can be seen (Henry, Dec 29) */
+.ki .ki-nav .ki-btn { background: #ffd23f; border: 3px solid #fff; color: #000; }
+.ki .ki-nav .ki-btn:disabled { opacity: 0.55; }

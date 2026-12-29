@@ -119,9 +119,10 @@ function PlayFrame({ session }: { session: Session }) {
             storage.getDayState(current.game, ck, todayKey()).catch(() => undefined),
             storage.getKeepState(findGame(current.game)?.keepAs ?? current.game, ck).catch(() => undefined),
             findGame(current.game)?.sharedCounts ? storage.getOtherKeepStates(current.game, ck).catch(() => []) : [],
-          ]).then(([day, keep, others]) => {
+            storage.getSharedState(current.game).catch(() => undefined),
+          ]).then(([day, keep, others, shared]) => {
               const msg = initMessage(current, benchFor(current, useApp.getState().data?.rosters[current.class]))
-              const extra: Record<string, unknown> = { day: day ?? null, keep: keep ?? null, others }
+              const extra: Record<string, unknown> = { day: day ?? null, keep: keep ?? null, others, shared: shared ?? null }
               if (findGame(current.game)?.sheetQuestions) {
                 // Quiz Battle: the Questions tab sets for this level (from the last Sync)
                 const data = useApp.getState().data
@@ -139,6 +140,9 @@ function PlayFrame({ session }: { session: Session }) {
         case 'kru:keep':
           void storage.setKeepState(findGame(current.game)?.keepAs ?? current.game, classKeyOf(current.class), (d as { data?: unknown }).data).catch(() => undefined)
           break
+        case 'kru:shared':
+          void storage.setSharedState(current.game, (d as { data?: unknown }).data).catch(() => undefined)
+          break
         case 'kru:day':
           void storage.setDayState(current.game, classKeyOf(current.class), todayKey(), (d as { data?: unknown }).data).catch(() => undefined)
           break
@@ -155,10 +159,6 @@ function PlayFrame({ session }: { session: Session }) {
           if (d.teamId && typeof d.delta === 'number') {
             patch(session.id, (s) => ({ log: [...s.log, { teamId: d.teamId!, delta: d.delta!, reason: d.reason, at: Date.now() }] }))
           }
-          break
-        case 'kru:finish-wait':
-          // the game is showing its podium first; it sends kru:finish when Henry taps "Save scores & finish"
-          clearTimeout(finishTimer.current)
           break
         case 'kru:finish': {
           const scores = totalsFromLog(current)

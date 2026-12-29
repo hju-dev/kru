@@ -82,7 +82,19 @@
   function T(id) { return S.t[id]; }
   function alive(id) { return !!S.t[id] && S.t[id].alive; }
   function living() { return players.filter(function (t) { return alive(t.id); }).map(function (t) { return t.id; }); }
-  function allyOf(id) { var a = S.t[id] && S.t[id].ally; return a && alive(a) ? a : null; }
+  function tyrantUp() { return !!S.tyrant && alive(S.tyrant); }
+  /** While a Tyrant stands, the other three are one alliance; otherwise it is the pair made with Ally. */
+  function allies(id) {
+    if (tyrantUp()) return id === S.tyrant ? [] : living().filter(function (o) { return o !== id && o !== S.tyrant; });
+    var a = S.t[id] && S.t[id].ally;
+    return a && alive(a) ? [a] : [];
+  }
+  function allyOf(id) { return allies(id)[0] || null; }
+  function maxHp(id, k) { return Math.round(MAXHP[k] * FtInit.hp(T(id))); }
+  function lateGold() { return S.round >= LATE_FROM; }
+  function goldTimes(id) { return FtInit.gold(T(id), lateGold(), goldBoost()); }
+  function dmgOf(id, it) { return Math.round(it.dmg * FtInit.damage(T(id))); }
+  function healOf(id, hp) { return Math.round(hp * FtInit.heal(T(id))); }
   function curId() { return S.queue[S.cur] || null; }
   function tierOf(q) { return TIERS[q.tier] ? q.tier : 'regular'; }
   /** 12000 -> "12k", 7500 -> "7.5k" (the board is small) */
@@ -92,16 +104,16 @@
   // ---------- defense: towers and depots are shared with an ally ----------
   function towers(id) {
     var n = 0;
-    [id, allyOf(id)].forEach(function (x) { if (x) ['t1', 't2'].forEach(function (k) { if (T(x).hp[k] > 0) n++; }); });
+    [id].concat(allies(id)).forEach(function (x) { if (x) ['t1', 't2'].forEach(function (k) { if (T(x).hp[k] > 0) n++; }); });
     return n;
   }
-  function depotOk(id) { return T(id).hp.depot > 0 || (allyOf(id) ? T(allyOf(id)).hp.depot > 0 : false); }
+  function depotOk(id) { return [id].concat(allies(id)).some(function (x) { return T(x).hp.depot > 0; }); }
   function resist(id, key) { return Math.min(RES_CAP, RES * towers(id)) + (key === 'hq' && allyOf(id) ? ALLY_HQ : 0); }
   /** your own Depot gone: the gold from questions is halved and [Q] items and better cost 1.6x */
   function goldMult(id) { return depotOk(id) ? 1 : NO_DEPOT_GOLD; }
   /** the chance the towers shoot this item down: the full class chance with both towers, half with one, none with none */
   function shootChance(it, id) { return (it.chance != null ? it.chance : SHOOT[it.cls]) * Math.min(1, towers(id) / 2); }
-  function priceOf(id, key) { var it = ITEMS[key]; return Math.round(it.price * (it.cls !== 'LQ' && !depotOk(id) ? NO_DEPOT_PRICE : 1)); }
+  function priceOf(id, key) { var it = ITEMS[key]; return Math.round(it.price * FtInit.price(T(id)) * (it.cls !== 'LQ' && !depotOk(id) ? NO_DEPOT_PRICE : 1)); }
   function kitPrice() { return KIT + KIT_RISE * (S.round - 1); }
   function totalHp(id) { return KEYS.reduce(function (n, k) { return n + Math.max(0, T(id).hp[k]); }, 0); }
 
@@ -204,14 +216,14 @@
   function newTeams() {
     var t = {};
     players.forEach(function (p) {
-      t[p.id] = { hp: { hq: MAXHP.hq, depot: MAXHP.depot, t1: MAXHP.t1, t2: MAXHP.t2 }, gold: 0, kits: 0, bombs: [], alive: true, ally: null, powers: {}, curse: false, streak: 0 };
+      t[p.id] = { hp: { hq: MAXHP.hq, depot: MAXHP.depot, t1: MAXHP.t1, t2: MAXHP.t2 }, gold: 0, kits: 0, bombs: [], alive: true, ally: null, powers: {}, curse: false, streak: 0, init: '', revived: false, ascended: false };
     });
     return t;
   }
   function fresh(deck) {
     S = { v: 4, rules: 'lm2', started: false, level: S ? S.level : '', deck: deck || '', t: newTeams(), phase: 'turn', round: 1, queue: [], cur: 0, skip: {}, elim: [], over: false,
       maxRounds: S ? S.maxRounds : DEFAULT_ROUNDS, joined: {}, hitBy: {}, allyLog: [], stats: { t: {}, m: {} }, byHp: false, bonusNote: '', tieNote: '',
-      aim: null, mini: KruMini.fresh(S && S.mini, MINI), secs: S ? S.secs : 30, hist: [], introDone: S ? S.introDone : false, order: {}, qi: {}, seenRules: (S && S.seenRules) || {} };
+      aim: null, mini: KruMini.fresh(S && S.mini, MINI), secs: S ? S.secs : 30, hist: [], introDone: S ? S.introDone : false, order: {}, qi: {}, drafted: false, asked: false, tyrant: '', seenRules: (S && S.seenRules) || {} };
     S.queue = living();
     buildPool();
   }
@@ -240,12 +252,23 @@
   }
   function startPhase(name, title, sub, art) {
     S.phase = name; S.queue = living(); S.cur = 0; S.aim = null;
+    if (name === 'shop') tithe();
     skipDead();
     if (S.cur >= S.queue.length) { save(); advance2(name); return; }
     banner({ art: art, title: title, sub: sub, mood: 'magic', wait: 1500 });
     save(); render();
     if (name === 'shop') afterBanners(openShop);
     else if (name === 'repair') afterBanners(openRepair);
+  }
+  /** The Inquisitor gives 30% of its gold to its allies as the store opens (nothing without an ally). */
+  function tithe() {
+    living().forEach(function (id) {
+      var al = allies(id), each = al.length ? Math.floor(Math.floor(T(id).gold * FtInit.TITHE) / al.length) : 0;
+      if (T(id).init !== 'inquisitor' || !each) return;
+      T(id).gold -= each * al.length;
+      al.forEach(function (a) { T(a).gold += each; });
+      banner({ art: ART.sc('coin', ART.coin()), title: 'TRIBUTE!', sub: tname(id) + ' gives ' + money(each) + ' gold to ' + al.map(tname).join(' and ') + '.', mood: 'magic', wait: 1500 });
+    });
   }
   /** a phase nobody can use (no gold / no bombs): go on to the next one */
   function advance2(name) { S.cur = S.queue.length; if (name === 'shop') startPhase('fire', 'FIRE AT WILL!', 'Aim your bombs at an enemy building.', ART.boom()); else if (name === 'fire') startPhase('repair', 'END OF ROUND!', 'Use your repair kits as often as you like.', ART.repair()); else endRound(); }
@@ -254,7 +277,7 @@
     living().forEach(function (id) {
       if (!depotOk(id)) return;
       var any = false;
-      KEYS.forEach(function (k) { var h = T(id).hp[k]; if (h > 0 && h < MAXHP[k]) { T(id).hp[k] = Math.min(MAXHP[k], h + ROUND_HEAL); any = true; } });
+      KEYS.forEach(function (k) { var h = T(id).hp[k]; if (h > 0 && h < maxHp(id, k)) { T(id).hp[k] = Math.min(maxHp(id, k), h + healOf(id, ROUND_HEAL)); any = true; } });
       if (any) healed.push(tname(id));
     });
     if (S.round >= (S.maxRounds || DEFAULT_ROUNDS)) { lastRoundDone(healed); return; } // the planned rounds are over: more, or the strongest base wins
@@ -285,7 +308,7 @@
 
   // ---------- damage, destruction, elimination ----------
   function setHp(id, key, hp) { T(id).hp[key] = Math.max(0, hp); }
-  function enemies(id) { return living().filter(function (o) { return o !== id && allyOf(id) !== o; }); }
+  function enemies(id) { return living().filter(function (o) { return o !== id && allies(id).indexOf(o) < 0; }); }
   function aliveKeys(id) { return KEYS.filter(function (b) { return T(id).hp[b] > 0; }); }
   /** Which buildings a launch hits, from what the teacher tapped. */
   function expand(it, picks) {
@@ -299,10 +322,14 @@
     if (bi < 0) bi = T(from).bombs.map(function (x) { return x.k; }).indexOf(bomb.k);
     T(from).bombs.splice(bi, 1);
     S.aim = null;
-    var boost = 1;
+    var boost = FtInit.damage(T(from));
     boom();
     if (it.mode === 'jam') {
       var jt = picks[0].t;
+      if (T(jt).init === 'tyrant') {
+        banner({ art: ART.sc('shield', ART.shield()), title: 'IMMUNE!', sub: 'Signal Jammers cannot stop the Tyrant.', mood: 'bad', wait: 1500 });
+        afterBanners(continueFire); save(); return;
+      }
       S.skip[jt] = true; S.jamUsed = S.jamUsed || {}; S.jamUsed[from] = S.round; save();
       banner({ art: ART.sc('jammed', ART.jammed()), title: 'SIGNAL JAMMED!', sub: tname(jt) + ' will skip its next turn.', mood: 'magic', wait: 1500 });
       afterBanners(continueFire);
@@ -319,10 +346,11 @@
       banner({ art: ART.sc('shield', ART.shield()), title: 'SHOT DOWN!', sub: "A tower shot down " + tname(from) + "'s " + it.name + '!', mood: 'good', sound: 'magic', wait: 1500 });
       afterBanners(continueFire); save(); return;
     }
-    var destroyed = 0, total = 0, depotLost = false;
+    var destroyed = 0, total = 0, soaked = {}, depotLost = false;
     landed.forEach(function (h) {
       var dmg = Math.round(it.dmg * boost * (1 - resist(h.t, h.b)));
       var was = T(h.t).hp[h.b];
+      if (was > 0) dmg -= redirect(h.t, h.b, Math.min(was, dmg), soaked);
       setHp(h.t, h.b, was - dmg); total += Math.min(was, dmg);
       if (was > 0 && T(h.t).hp[h.b] <= 0) { destroyed++; if (h.b === 'depot') depotLost = true; } // the second head on a building that just fell does not count again
     });
@@ -330,6 +358,7 @@
     var where = landedTeams.map(tname).join(' & ');
     var spots = landed.map(function (h) { return h.t + ':' + h.b; }).filter(function (x, i, l) { return l.indexOf(x) === i; }).length;
     var sub = tname(from) + ' hits ' + where + (spots > 1 ? ' (' + spots + ' buildings)' : "'s " + BNAME[landed[0].b] + (landed.length > 1 ? ' twice' : '')) + ' for ' + money(total) + (destroyed ? ': ' + destroyed + ' DESTROYED!' : '.') +
+      Object.keys(soaked).map(function (v) { return ' ' + tname(v) + "'s Vanguard takes " + money(soaked[v]) + '.'; }).join('') +
       (shot.length ? ' Shot down at ' + shot.map(tname).join(' & ') + '.' : '') + (it.curse ? ' Their next bomb is cursed!' : '');
     banner({ art: ART.sc('weapon', ART.weapon(bomb.k)), title: it.name.toUpperCase() + '!', sub: sub, mood: 'boom', wait: 1800 });
     save();
@@ -337,6 +366,15 @@
       var falls = function () { processFalls(landedTeams, continueFire); };
       if (depotLost) teach('depot', falls); else falls();
     });
+  }
+  /** An allied Vanguard takes part of the hit on the same building (or its HQ), never below 1 HP. */
+  function redirect(t, b, dmg, soaked) {
+    var v = allies(t).filter(function (x) { return T(x).init === 'vanguard'; })[0];
+    if (!v) return 0;
+    var k = T(v).hp[b] > 0 ? b : 'hq';
+    var took = Math.min(Math.round(dmg * FtInit.redirect(T(v).bombs.length)), Math.max(0, T(v).hp[k] - 1));
+    if (took > 0) { setHp(v, k, T(v).hp[k] - took); soaked[v] = (soaked[v] || 0) + took; }
+    return took;
   }
   /** Teams whose HQ fell, one after the other. */
   function processFalls(list, done) {
@@ -352,15 +390,16 @@
   }
   /** The HQ is destroyed: use a repair kit (kept, or bought on the spot), sacrifice another building, or the base falls. */
   function hqFell(id, next) {
-    var d = T(id), rest = KEYS.filter(function (b) { return b !== 'hq' && d.hp[b] > 0; });
-    var kp = kitPrice(), haveKit = d.kits > 0, canBuy = !haveKit && d.gold >= kp;
-    if (!rest.length && !haveKit && !canBuy) { eliminate(id, next); return; }
+    var d = T(id), patriot = d.init === 'patriot'; // the Patriot has no kits and cannot sacrifice
+    var rest = patriot ? [] : KEYS.filter(function (b) { return b !== 'hq' && d.hp[b] > 0; });
+    var kp = kitPrice(), haveKit = !patriot && d.kits > 0, canBuy = !patriot && !haveKit && d.gold >= kp;
+    if (!rest.length && !haveKit && !canBuy) { if (FtInit.canRevive(d)) revive(id, next); else eliminate(id, next); return; }
     banner({ art: ART.sc('ruins', ART.ruins()), title: 'HQ DESTROYED!', sub: tname(id) + ' is on the brink! It can still fight on.', mood: 'bad', wait: 1500 });
     var choices = function () {
       var opts = [];
-      if (haveKit || canBuy) opts.push({ html: '<b>🧰 ' + (haveKit ? 'Use a repair kit' : 'Buy and use a repair kit (' + money(kp) + ' gold)') + '</b><small>the HQ comes back with ' + money(KIT_HP) + ' HP' + (haveKit ? ' · you have ' + d.kits : '') + '</small>', fn: function () {
+      if (haveKit || canBuy) opts.push({ html: '<b>🧰 ' + (haveKit ? 'Use a repair kit' : 'Buy and use a repair kit (' + money(kp) + ' gold)') + '</b><small>the HQ comes back with ' + money(healOf(id, KIT_HP)) + ' HP' + (haveKit ? ' · you have ' + d.kits : '') + '</small>', fn: function () {
         if (haveKit) d.kits--; else d.gold -= kp;
-        d.hp.hq = KIT_HP; closeChoice(); save();
+        d.hp.hq = healOf(id, KIT_HP); closeChoice(); save();
         banner({ art: ART.sc('repair', ART.repair()), title: 'EMERGENCY REPAIRS!', sub: tname(id) + "'s HQ is back in action!", mood: 'magic', wait: 1500 });
         afterBanners(next);
       } });
@@ -374,12 +413,31 @@
     };
     afterBanners(function () { teach('hq', choices); });
   }
+  /** The Vanguard's one comeback, when nothing else can save the HQ. */
+  function revive(id, next) {
+    T(id).revived = true; T(id).hp.hq = Math.round(maxHp(id, 'hq') * FtInit.REVIVE); save();
+    banner({ art: ART.sc('hq', ART.hq(color(id))), title: 'THE VANGUARD RISES!', sub: tname(id) + "'s HQ returns at half HP. It cannot happen again.", mood: 'magic', sound: 'fanfare', wait: 2200 });
+    afterBanners(next);
+  }
+  /** Two bases left and the revive unused: the Vanguard changes form. */
+  function ascend() {
+    var l = living();
+    if (l.length !== 2) return;
+    l.forEach(function (id) {
+      if (!FtInit.canRevive(T(id))) return;
+      T(id).ascended = true;
+      KEYS.forEach(function (k) { if (T(id).hp[k] > 0) T(id).hp[k] = maxHp(id, k); });
+      banner({ art: ART.sc('boom', ART.boom()), title: 'LAST STAND!', sub: tname(id) + "'s Vanguard: full heal, 1.2x HP and 1.5x damage. No more revive.", mood: 'boom', sound: 'fanfare', wait: 2600 });
+    });
+  }
   function eliminate(id, next) {
     T(id).alive = false; T(id).hp.hq = 0;
     if (S.t[id].ally && S.t[S.t[id].ally]) S.t[S.t[id].ally].ally = null;
     S.elim.push(id);
     banner({ art: ART.sc('ruins', ART.ruins()), title: 'BASE FALLEN!', sub: tname(id) + ' is out of the fight.', mood: 'bad', sound: 'bad' });
     dissolveAlliances();
+    if (id === S.tyrant && living().length > 1) banner({ art: ART.sc('alliance', ART.alliance()), title: 'THE TYRANT HAS FALLEN!', sub: 'The alliance is over. Every team fights for itself!', mood: 'magic', wait: 2200 });
+    ascend();
     afterBanners(function () {
       var l = living();
       if (l.length <= 1) { if (l.length) S.joined[id] = l[0]; checkEnd(); return; }
@@ -405,7 +463,7 @@
   /** Two bases left: every alliance ends. */
   function dissolveAlliances() {
     var l = living();
-    if (l.length !== 2 || allyOf(l[0]) !== l[1]) return;
+    if (l.length !== 2 || tyrantUp() || allyOf(l[0]) !== l[1]) return;
     T(l[0]).ally = null; T(l[1]).ally = null;
     banner({ art: ART.sc('alliance', ART.alliance()), title: 'ALLIANCE BROKEN!', sub: 'Only two bases are left: ' + tname(l[0]) + ' and ' + tname(l[1]) + ' fight alone!', mood: 'bad', wait: 1800 });
   }
@@ -492,21 +550,21 @@
   }
   function baseHtml(t) {
     var id = t.id, d = T(id), cur = curId() === id && S.phase !== 'over';
-    var ally = allyOf(id);
-    var aim = !!S.aim && curId() && alive(id) && id !== curId() && ally !== curId() && allyOf(curId()) !== id; // an enemy base the bomb can be aimed at
+    var al = d.alive ? allies(id) : [], it = FtInit.get(d.init);
+    var aim = !!S.aim && curId() && alive(id) && id !== curId() && allies(curId()).indexOf(id) < 0 && al.indexOf(curId()) < 0; // an enemy base the bomb can be aimed at
     var bombs = IORDER.map(function (key) {
       var n = d.bombs.filter(function (b) { return b.k === key; }).length;
       return n ? '<i class="bm" title="' + ITEMS[key].name + '">' + ART.weapon(key) + '<b>' + n + '</b></i>' : '';
     }).join('');
     var rows = KEYS.map(function (k) {
-      var hp = d.hp[k], dead = hp <= 0, pct = Math.max(0, hp) / MAXHP[k] * 100;
+      var hp = d.hp[k], dead = hp <= 0, pct = Math.min(100, Math.max(0, hp) / maxHp(id, k) * 100);
       var ico = k === 'hq' ? ART.hq(color(id)) : k === 'depot' ? ART.depot() : ART.tower();
       return '<button class="bld' + (dead ? ' dead' : '') + '' + '" data-t="' + esc(id) + '" data-k="' + k + '"' + ' tabindex="-1"' +
         ' aria-label="' + esc(t.name) + ' ' + BNAME[k] + ', ' + Math.max(0, hp) + ' HP"><span class="ico">' + (dead ? ART.ruins() : ico) + '</span>' +
         '<span class="hp"><i class="' + (pct < 34 ? 'low' : pct < 67 ? 'mid' : '') + '" style="width:' + pct + '%"></i></span><span class="num">' + kfmt(hp) + '</span></button>';
     }).join('');
     return '<section class="base' + (cur ? ' cur' : '') + (d.alive ? '' : ' out') + (aim ? ' target' : '') + '" data-t="' + esc(id) + '" style="--c:' + color(id) + '">' +
-      '<div class="b-head">' + Kru.badge(t, color(id)) + '<span class="gold">' + coinHtml() + kfmt(d.gold) + '</span>' + (d.kits ? '<span class="kits" title="Repair kits">🧰' + d.kits + '</span>' : '') + (ally ? '<span class="ally" title="Allied with ' + esc(tname(ally)) + '">🤝</span>' : '') + '</div>' +
+      '<div class="b-head">' + Kru.badge(t, color(id)) + (it ? '<button class="b-init" data-init="' + it.id + '" aria-label="' + it.title + '">' + FtPick.emblem(it.id) + (it.id === 'officer' ? '<i>' + goldTimes(id) + 'x</i>' : '') + '</button>' : '') + '<span class="gold">' + coinHtml() + kfmt(d.gold) + '</span>' + (d.kits ? '<span class="kits" title="Repair kits">🧰' + d.kits + '</span>' : '') + (al.length ? '<span class="ally" title="Allied with ' + esc(al.map(tname).join(' and ')) + '">🤝</span>' : '') + '</div>' +
       (S.joined && S.joined[id] ? '<div class="joined">joined ' + Kru.badge(team(S.joined[id]), color(S.joined[id])) + '</div>' : '') +
       '<div class="b-bombs">' + (bombs || '<span class="none">no bombs</span>') + '</div>' + rows + '</section>';
   }
@@ -514,6 +572,8 @@
   // tap the team you want to hit; then a bigger menu shows its buildings
   $('board').addEventListener('click', function (e) {
     var b = e.target.closest('.base.target');
+    var em = e.target.closest('.b-init');
+    if (em && !S.aim) { FtPick.detail({ id: em.dataset.init, question: 'Initiative', no: FtPick.close }); return; }
     if (!S.aim) { // Nov 26: not aiming -> tap a base's team number to see its students (move, add or remove them)
       var h = e.target.closest('.b-head'), base = h && h.closest('.base');
       if (base && window.KruRoster) KruRoster.open(base.dataset.t, { color: color, teams: players.map(function (t) { return t.id; }) });
@@ -541,17 +601,17 @@
     var cards = KEYS.map(function (k) {
       var hp = t.hp[k], dead = hp <= 0, aimed = (a.picks || []).some(function (p) { return p.t === tid && p.b === k; }); // a Dual Headed Missile may hit the same building twice
       var ico = k === 'hq' ? ART.hq(color(tid)) : k === 'depot' ? ART.depot() : ART.tower();
-      var pct = Math.max(0, hp) / MAXHP[k] * 100;
+      var pct = Math.min(100, Math.max(0, hp) / maxHp(tid, k) * 100);
       var hit = it.mode === 'all' || it.mode === 'jam' ? false : true;
       return '<button class="acard' + (dead ? ' dead' : '') + '" data-k="' + k + '"' + (dead || !hit ? ' disabled' : '') + '><span class="si-ico">' + (dead ? ART.ruins() : ico) + '</span>' +
         '<b>' + (aimed ? '🎯 ' : '') + BNAME[k] + (k.charAt(0) === 't' ? ' ' + k.charAt(1) : '') + '</b>' +
-        '<span class="hp"><i style="width:' + pct + '%"></i></span><span class="ahp">' + (dead ? 'destroyed' : money(hp) + ' / ' + money(MAXHP[k]) + ' HP') + '</span>' +
+        '<span class="hp"><i style="width:' + pct + '%"></i></span><span class="ahp">' + (dead ? 'destroyed' : money(hp) + ' / ' + money(maxHp(tid, k)) + ' HP') + '</span>' +
         '<small>' + DESC[k] + '</small></button>';
     }).join('');
-    var whole = it.mode === 'all' || it.mode === 'jam';
+    var whole = it.mode === 'all' || it.mode === 'jam', immune = it.mode === 'jam' && t.init === 'tyrant';
     // a whole-base weapon (TOS-2M, Sarmat, Jammer): the Fire button comes FIRST so it is never pushed off the small screen
     $('aimGrid').className = 'aim-grid' + (whole ? ' compact' : '');
-    $('aimGrid').innerHTML = (whole ? '<button class="btn gold aim-go" data-go="1">' + (it.mode === 'jam' ? '📡 Jam ' + esc(tname(tid)) : '💥 Fire at the whole base') + '</button>' : '') + cards + (whole ? '' : '<div class="aim-hint">' + asText + '</div>');
+    $('aimGrid').innerHTML = (whole ? '<button class="btn gold aim-go" data-go="1"' + (immune ? ' disabled' : '') + '>' + (immune ? 'The Tyrant cannot be jammed' : it.mode === 'jam' ? '📡 Jam ' + esc(tname(tid)) : '💥 Fire at the whole base') + '</button>' : '') + cards + (whole ? '' : '<div class="aim-hint">' + asText + '</div>');
     $('aimBack').hidden = false;
   }
   function pickTarget(tid, key) {
@@ -619,9 +679,9 @@
     if (b && choiceOpts) choiceOpts.foot[+b.dataset.f].fn();
   });
   function pickBuilding(id, title, fn) {
-    var list = KEYS.filter(function (k) { return T(id).hp[k] < MAXHP[k]; }); // damaged OR destroyed (a kit rebuilds it)
+    var list = KEYS.filter(function (k) { return T(id).hp[k] < maxHp(id, k); }); // damaged OR destroyed (a kit rebuilds it)
     if (!list.length) { toast(tname(id) + ' has nothing to repair.'); return false; }
-    choose({ art: ART.sc('repair', ART.repair()), title: title, options: list.map(function (k) { return { html: '<b>' + BNAME[k] + (k.charAt(0) === 't' ? ' ' + k.charAt(1) : '') + '</b><small>' + (T(id).hp[k] <= 0 ? 'destroyed · rebuild it' : money(T(id).hp[k]) + ' / ' + money(MAXHP[k]) + ' HP') + '</small>', fn: function () { closeChoice(); fn(k); } }; }),
+    choose({ art: ART.sc('repair', ART.repair()), title: title, options: list.map(function (k) { return { html: '<b>' + BNAME[k] + (k.charAt(0) === 't' ? ' ' + k.charAt(1) : '') + '</b><small>' + (T(id).hp[k] <= 0 ? 'destroyed · rebuild it' : money(T(id).hp[k]) + ' / ' + money(maxHp(id, k)) + ' HP') + '</small>', fn: function () { closeChoice(); fn(k); } }; }),
       foot: [{ label: 'Cancel', cls: 'ghost', fn: function () { closeChoice(); reopen(); } }] });
     return true;
   }
@@ -641,8 +701,8 @@
       if (Math.random() < CURSE_CHANCE) {
         closeShop();
         cart.items[key]--;
-        setHp(id, 'depot', d.hp.depot - it.dmg);
-        KEYS.forEach(function (b) { if (b !== 'depot' && d.hp[b] > 0) setHp(id, b, d.hp[b] - it.dmg / 2); });
+        setHp(id, 'depot', d.hp.depot - dmgOf(id, it));
+        KEYS.forEach(function (b) { if (b !== 'depot' && d.hp[b] > 0) setHp(id, b, d.hp[b] - dmgOf(id, it) / 2); });
         save();
         banner({ art: ART.sc('boom', ART.boom()), title: 'CURSED WEAPON!', sub: tname(id) + "'s new " + it.name + ' exploded in the Depot!', mood: 'boom', wait: 1800 });
         afterBanners(function () { processFalls([id], function () { if (S.over) return; if (alive(id)) openShop(); else advance(); }); });
@@ -665,24 +725,24 @@
     if (d.kits < 1) return;
     closeShop();
     var ok = pickBuilding(id, 'Use a repair kit on which building?', function (k) {
-      snap(); d.kits--; d.hp[k] = Math.min(MAXHP[k], d.hp[k] + KIT_HP);
+      snap(); d.kits--; d.hp[k] = Math.min(maxHp(id, k), d.hp[k] + healOf(id, KIT_HP));
       save(); tone([523, 659, 784], 0.08); openShop(); render();
     });
     if (!ok) openShop();
   }
   // ---------- end of round: repair kits can be used as many times as the team has them ----------
-  function canRepair(id) { var d = T(id); return d.kits > 0 && KEYS.some(function (k) { return d.hp[k] < MAXHP[k]; }); }
+  function canRepair(id) { var d = T(id); return d.init !== 'patriot' && d.kits > 0 && KEYS.some(function (k) { return d.hp[k] < maxHp(id, k); }); }
   function openRepair() {
     var id = curId();
     if (S.phase !== 'repair' || !id || fxOn || miniFirst()) return;
     if (!canRepair(id)) { closeChoice(); advance(); return; }
     var d = T(id);
     reopen = openRepair;
-    var list = KEYS.filter(function (k) { return d.hp[k] < MAXHP[k]; });
+    var list = KEYS.filter(function (k) { return d.hp[k] < maxHp(id, k); });
     choose({ art: ART.sc('repair', ART.repair()), title: tname(id) + ': repairs (' + d.kits + ' kit' + (d.kits === 1 ? '' : 's') + ' left)',
       options: list.map(function (k) {
-        return { html: '<b>' + BNAME[k] + (k.charAt(0) === 't' ? ' ' + k.charAt(1) : '') + '</b><small>' + (d.hp[k] <= 0 ? 'destroyed · rebuild it' : money(d.hp[k]) + ' / ' + money(MAXHP[k]) + ' HP') + ' · +' + money(KIT_HP) + '</small>',
-          fn: function () { closeChoice(); snap(); d.kits--; d.hp[k] = Math.min(MAXHP[k], d.hp[k] + KIT_HP); save(); tone([523, 659, 784], 0.08); render(); openRepair(); } };
+        return { html: '<b>' + BNAME[k] + (k.charAt(0) === 't' ? ' ' + k.charAt(1) : '') + '</b><small>' + (d.hp[k] <= 0 ? 'destroyed · rebuild it' : money(d.hp[k]) + ' / ' + money(maxHp(id, k)) + ' HP') + ' · +' + money(healOf(id, KIT_HP)) + '</small>',
+          fn: function () { closeChoice(); snap(); d.kits--; d.hp[k] = Math.min(maxHp(id, k), d.hp[k] + healOf(id, KIT_HP)); save(); tone([523, 659, 784], 0.08); render(); openRepair(); } };
       }),
       foot: [{ label: 'Done', cls: 'gold', fn: function () { closeChoice(); snap(); advance(); } }] });
   }
@@ -695,18 +755,18 @@
     renderShop(id);
   }
   function renderShop(id) {
-    var d = T(id), ally = allyOf(id), kp = kitPrice();
+    var d = T(id), al = allies(id), kp = kitPrice(), noKit = d.init === 'patriot';
     $('shop').style.setProperty('--c', color(id));
     // the buying team and its gold sit together, under the company name (the corner buttons never cover them)
     $('shopBuyer').innerHTML = Kru.badge(team(id), color(id)) + '<b class="buyer-name">' + esc(tname(id)) + ' is buying</b>' +
       '<span class="shop-gold">' + coinHtml() + ' ' + money(d.gold) + '</span>' +
-      '<span class="buyer-note">' + (ally ? '🤝 allied with ' + esc(tname(ally)) + ' ' : '') + (depotOk(id) ? '' : '⚠ no Depot: [Q]+ cost 1.6x ') + (d.curse ? '☠ cursed ' : '') + '</span>';
-    var cards = [{ key: 'kit', name: 'Repair kit', price: kp, cls: '', icon: ART.repair(), info: '+' + money(KIT_HP) + ' HP · keep it' }].concat(IORDER.map(function (key) {
+      '<span class="buyer-note">' + (al.length ? '🤝 allied with ' + esc(al.map(tname).join(' & ')) + ' ' : '') + (depotOk(id) ? '' : '⚠ no Depot: [Q]+ cost 1.6x ') + (d.curse ? '☠ cursed ' : '') + '</span>';
+    var cards = [{ key: 'kit', name: 'Repair kit', price: kp, cls: '', icon: ART.repair(), off: noKit, info: noKit ? 'not for the Patriot' : '+' + money(healOf(id, KIT_HP)) + ' HP · keep it' }].concat(IORDER.map(function (key) {
       var it = ITEMS[key];
-      return { key: key, name: it.name, price: priceOf(id, key), cls: it.cls, icon: ART.weapon(key), info: it.mode === 'jam' ? 'skip a turn' : money(it.dmg) + ' · ' + { one: '1 target', scatter: 'all but 1', dual: '2 hits', all: 'whole base' }[it.mode] };
+      return { key: key, name: it.name, price: priceOf(id, key), cls: it.cls, icon: ART.weapon(key), info: it.mode === 'jam' ? 'skip a turn' : money(dmgOf(id, it)) + ' · ' + { one: '1 target', scatter: 'all but 1', dual: '2 hits', all: 'whole base' }[it.mode] };
     }));
     $('shopGrid').innerHTML = cards.map(function (c) {
-      return '<button class="sitem" data-i="' + c.key + '"' + (d.gold < c.price ? ' disabled' : '') + '><span class="si-ico">' + c.icon + '</span><b>' + c.name + '</b>' +
+      return '<button class="sitem" data-i="' + c.key + '"' + (c.off || d.gold < c.price ? ' disabled' : '') + '><span class="si-ico">' + c.icon + '</span><b>' + c.name + '</b>' +
         '<span class="si-price">' + coinHtml() + ' ' + money(c.price) + '</span><small>' + (c.cls ? '[' + c.cls + '] ' : '') + c.info + '</small></button>';
     }).join('');
     // the team's inventory: weapons and repair kits
@@ -716,7 +776,7 @@
       return '<span class="chip-c" title="' + ITEMS[k].name + '"><i>' + ART.weapon(k) + '</i>' + ITEMS[k].name + ' ×' + counts[k] + '</span>';
     }).join('') + (d.kits ? '<span class="chip-c kit"><i>' + ART.repair() + '</i>Repair kit ×' + d.kits + '</span>' : '');
     $('shopInv').innerHTML = '<span class="cart-lab">📦 Inventory:</span>' + (inv || '<span class="cart-empty">nothing yet</span>') +
-      (d.kits ? '<button class="btn use-kit" data-use="kit">🧰 Use a kit</button>' : '');
+      (d.kits && !noKit ? '<button class="btn use-kit" data-use="kit">🧰 Use a kit</button>' : '');
     var names = { kit: 'Repair kit' };
     var chips = Object.keys(cart.items).filter(function (k2) { return cart.items[k2] > 0; }).map(function (k2) {
       return '<span class="chip-c"><i>' + (k2 === 'kit' ? ART.repair() : ART.weapon(k2)) + '</i>' + (names[k2] || ITEMS[k2].name) + ' ×' + cart.items[k2] + '</span>';
@@ -753,7 +813,7 @@
       '<div class="tt-row"><b>🧰 Repair kits: ' + d.kits + '</b><button class="btn" data-tk="-1">−1</button><button class="btn" data-tk="1">+1</button></div>' +
       '<div class="tt-row"><b>🚀 Give a weapon:</b>' + IORDER.map(function (k) { return '<button class="btn tt-w" data-ti="' + k + '" title="' + ITEMS[k].name + '"><span class="bi">' + ART.weapon(k) + '</span>' + ITEMS[k].name + '</button>'; }).join('') + '</div>' +
       '<div class="tt-row"><b>🏗 Buildings:</b>' + KEYS.map(function (k) {
-        return '<span class="tt-b"><i>' + BNAME[k] + (k.charAt(0) === 't' ? ' ' + k.charAt(1) : '') + ': ' + money(d.hp[k]) + '/' + money(MAXHP[k]) + '</i>' +
+        return '<span class="tt-b"><i>' + BNAME[k] + (k.charAt(0) === 't' ? ' ' + k.charAt(1) : '') + ': ' + money(d.hp[k]) + '/' + money(maxHp(toolTeam, k)) + '</i>' +
           '<button class="btn" data-tb="' + k + ':-1000">−1k</button><button class="btn" data-tb="' + k + ':1000">+1k</button><button class="btn" data-tb="' + k + ':full">full</button></span>';
       }).join('') + '</div>';
     $('toolsBody').innerHTML = body;
@@ -767,14 +827,14 @@
     snap();
     if (b.dataset.tg) d.gold = Math.max(0, d.gold + Number(b.dataset.tg));
     else if (b.dataset.ta) living().forEach(function (i) { T(i).gold += Number(b.dataset.ta); });
-    else if (b.dataset.tx === 'fix') KEYS.forEach(function (k) { d.hp[k] = MAXHP[k]; });
+    else if (b.dataset.tx === 'fix') KEYS.forEach(function (k) { d.hp[k] = maxHp(toolTeam, k); });
     else if (b.dataset.tx === 'skip') S.skip[toolTeam] = !S.skip[toolTeam];
     else if (b.dataset.tx === 'round') S.maxRounds = Math.min(15, (S.maxRounds || DEFAULT_ROUNDS) + 1);
     else if (b.dataset.tk) d.kits = Math.max(0, d.kits + Number(b.dataset.tk));
     else if (b.dataset.ti) d.bombs.push({ k: b.dataset.ti });
     else if (b.dataset.tb) {
       var p = b.dataset.tb.split(':'), k = p[0];
-      d.hp[k] = p[1] === 'full' ? MAXHP[k] : Math.max(0, Math.min(MAXHP[k], d.hp[k] + Number(p[1])));
+      d.hp[k] = p[1] === 'full' ? maxHp(toolTeam, k) : Math.max(0, Math.min(maxHp(toolTeam, k), d.hp[k] + Number(p[1])));
     }
     save(); render(); renderTools();
     if (!$('shopBack').hidden && curId() === toolTeam) renderShop(toolTeam);
@@ -847,8 +907,44 @@
     if (!same || !POOL.easy) buildPool();
     save(); $('deckBack').hidden = true; render();
     toast('Deck: ' + deckByKey(S.deck).label);
+    draft();
   });
   $('deckClose').addEventListener('click', function () { $('deckBack').hidden = true; });
+
+  // ---------- initiatives: picked once, before the first turn ----------
+  function setInit(id, init) {
+    T(id).init = init;
+    KEYS.forEach(function (k) { T(id).hp[k] = maxHp(id, k); });
+    if (init === 'tyrant') S.tyrant = id;
+  }
+  /** First the Tyrant question, then each other team in turn. A reload carries on with the next team. */
+  function draft() {
+    if (S.drafted || !S.deck) return;
+    if (!S.asked) {
+      FtPick.tyrant({ teams: players.map(function (t) { return { id: t.id, name: t.name, color: color(t.id) }; }), done: function (id) {
+        unlockAudio(); S.asked = true; S.picked = {};
+        if (id) { setInit(id, 'tyrant'); S.picked[id] = true; }
+        save(); render(); draft();
+      } });
+      return;
+    }
+    var next = players.filter(function (t) { return !S.picked[t.id]; })[0];
+    if (next) {
+      FtPick.cards({ team: next.name, color: color(next.id), locked: { tyrant: S.tyrant ? 'taken' : 'chosen first' }, done: function (init) {
+        unlockAudio(); setInit(next.id, init); S.picked[next.id] = true; save(); render(); draft();
+      } });
+      return;
+    }
+    S.drafted = true; S.hist = [];
+    FtPick.close();
+    if (S.tyrant) {
+      var others = players.map(function (t) { return t.id; }).filter(function (i) { return i !== S.tyrant; });
+      others.slice(1).forEach(function (o) { S.allyLog.push([others[0], o]); }); // beating all three counts for the grading
+      banner({ art: ART.sc('alliance', ART.alliance()), title: 'THE TYRANT RISES!', sub: others.map(tname).join(', ') + ' are allied against ' + tname(S.tyrant) + '.', mood: 'boom', sound: 'fanfare', wait: 2600 });
+    }
+    save(); render();
+    afterBanners(function () { if (host) host.show(); });
+  }
 
   // ---------- the question ----------
   var PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg>';
@@ -905,7 +1001,7 @@
     var id = curId(), p = b.dataset.pw;
     if (p === 'change') {
       choose({ art: ART.sc('orders', ART.orders()), title: 'Question Change: swap it for a harder one (more gold!)',
-        options: ['hard', 'impossible'].map(function (t) { return { html: '<b>' + TIERS[t].label + ' question</b><small>' + money(GOLD[t]) + ' gold if you win it</small>', fn: function () { changeQuestion(t); } }; }),
+        options: ['hard', 'impossible'].map(function (t) { return { html: '<b>' + TIERS[t].label + ' question</b><small>' + money(Math.round(GOLD[t] * goldTimes(id) * goldMult(id))) + ' gold if you win it</small>', fn: function () { changeQuestion(t); } }; }),
         foot: [{ label: 'Cancel', cls: 'ghost', fn: closeChoice }] });
     } else if (p === 'free') { use(id, 'free'); banner({ art: ART.sc('coin', ART.coin()), title: 'INTEL LEAK!', sub: tname(id) + ' gets the answer from a spy. Free Answer!', mood: 'magic', wait: 1500 }); Q._free = true; rightAnswer(); }
     else if (p === 'risk') {
@@ -953,11 +1049,13 @@
     var el = tierPickEl();
     $('tpWho').textContent = 'TEAM ' + Kru.teamNo(team(id));
     $('tpWho').style.color = color(id);
+    var officer = T(id).init === 'officer' && !!((POOL.hard || []).length + (POOL.impossible || []).length); // Hard and above only
     $('tpGrid').innerHTML = ORDER.map(function (t) {
-      var n = (POOL[t] || []).length, gold = Math.round(GOLD[t] * goldBoost() * goldMult(id));
+      var locked = officer && (t === 'easy' || t === 'regular');
+      var n = locked ? 0 : (POOL[t] || []).length, gold = Math.round(GOLD[t] * goldTimes(id) * goldMult(id));
       return '<button class="tp tp-' + t + '" data-tier="' + t + '"' + (n ? '' : ' disabled') + '><span class="tp-wear"></span><span class="tp-ico">' + TP_ART[t] + '</span>' +
         '<b class="tp-name">' + TIERS[t].label.toUpperCase() + '</b><span class="tp-rank">' + TP_RANK[t] + '</span>' +
-        '<span class="tp-gold">' + coinHtml() + money(gold) + '</span><small>' + (n ? TP_LINE[t] : 'no questions in this deck') + '</small></button>';
+        '<span class="tp-gold">' + coinHtml() + money(gold) + '</span><small>' + (n ? TP_LINE[t] : locked ? 'locked for the Officer' : 'no questions in this deck') + '</small></button>';
     }).join('');
     el.hidden = false;
     tone([392, 523], 0.1);
@@ -967,6 +1065,7 @@
     var id = curId();
     if (!id || S.phase !== 'turn' || fxOn || !$('choiceBack').hidden) return;
     if (!S.deck) { openDecks(); return; }
+    if (!S.drafted) { draft(); return; }
     openTierPick(id);
   }
   function askTier(tier) {
@@ -996,24 +1095,25 @@
     return ['LQ', 'Q', 'HQ'].filter(function (c) { return by[c]; }).map(function (c) { return '[' + c + '] ' + Math.round(by[c] / sum * 100) + '%'; }).join(' · ');
   }
   function rightAnswer() {
-    var id = curId(), tier = tierOf(Q), rk = risk;
+    var id = curId(), tier = tierOf(Q), rk = risk, times = goldTimes(id);
     risk = false;
+    if (T(id).init === 'officer' && !Q._free) { T(id).streak++; save(); } // this reward uses the old number
     if (rk) use(id, 'risk');
     if (!Q._free) { Kru.count(S, id, null, true); save(); } // Free Answer is neither right nor asked
     closeQuestion();
     banner({ art: ART.sc('shield', ART.shield()), title: 'CORRECT!', sub: tname(id) + ' earns a reward!', mood: 'good', wait: 1200 });
-    afterBanners(function () { rewardPanel(id, tier, rk); });
+    afterBanners(function () { rewardPanel(id, tier, rk, times); });
   }
   /** The reward after a right answer: a bomb, a repair or gold. */
-  function rewardPanel(id, tier, rk) {
-    var gold = Math.round(GOLD[tier] * goldBoost() * (rk ? RISK_GOLD : 1) * goldMult(id));
-    reopen = function () { rewardPanel(id, tier, rk); };
+  function rewardPanel(id, tier, rk, times) {
+    var gold = Math.round(GOLD[tier] * times * (rk ? FtInit.riskGold(T(id), RISK_GOLD) : 1) * goldMult(id));
+    reopen = function () { rewardPanel(id, tier, rk, times); };
     choose({ art: ART.sc('weapon', ART.weapon('missile')), title: tname(id) + ': choose your reward' + (rk ? ' (Risk It!)' : ''),
       options: [
         { html: '<b>💣 A bomb</b><small>random: ' + oddsText(tier, rk) + '</small>', fn: function () { closeChoice(); gotBomb(id, rollItem(tier, rk)); } },
-        { html: '<b>🩹 Repair</b><small>+' + money(HEAL[tier]) + ' HP to one building</small>', fn: function () {
+        T(id).init === 'patriot' ? null : { html: '<b>🩹 Repair</b><small>+' + money(healOf(id, HEAL[tier])) + ' HP to one building</small>', fn: function () {
           pickBuilding(id, 'Repair which building?', function (b) {
-            T(id).hp[b] = Math.min(MAXHP[b], T(id).hp[b] + HEAL[tier]); save();
+            T(id).hp[b] = Math.min(maxHp(id, b), T(id).hp[b] + healOf(id, HEAL[tier])); save();
             banner({ art: ART.sc('repair', ART.repair()), title: 'REPAIRED!', sub: tname(id) + "'s " + BNAME[b] + ' is stronger.', mood: 'good', wait: 1200 });
             afterBanners(advance);
           }); } },
@@ -1021,20 +1121,23 @@
           closeChoice(); T(id).gold += gold; save();
           banner({ art: ART.sc('coin', ART.coin()), title: '+' + money(gold) + ' GOLD!', sub: tname(id) + ' fills its treasury.', mood: 'good', wait: 1200 });
           afterBanners(advance); } },
-      ] });
+      ].filter(Boolean) });
   }
+  /** a won weapon goes into the arsenal (the Patriot gets a copy of [LQ] and [Q] ones) */
+  function give(id, key) { for (var n = FtInit.copies(T(id), ITEMS[key].cls); n > 0; n--) T(id).bombs.push({ k: key }); }
   function gotBomb(id, key) {
-    var ally = allyOf(id), it = ITEMS[key];
-    banner({ art: ART.sc('weapon', ART.weapon(key)), title: it.name.toUpperCase() + '!', sub: tname(id) + ' gets a ' + it.name + ' [' + it.cls + '].', mood: 'good', sound: 'fanfare', wait: 1300 });
+    var al = allies(id), it = ITEMS[key], extra = FtInit.copies(T(id), it.cls) > 1;
+    banner({ art: ART.sc('weapon', ART.weapon(key)), title: it.name.toUpperCase() + '!', sub: tname(id) + ' gets ' + (extra ? 'two ' : 'a ') + it.name + ' [' + it.cls + '].', mood: 'good', sound: 'fanfare', wait: 1300 });
     afterBanners(function () {
-      if (!ally) { T(id).bombs.push({ k: key }); save(); advance(); return; }
-      var weaker = IORDER[Math.max(0, IORDER.indexOf(key) - 1)];
+      if (!al.length) { give(id, key); save(); advance(); return; }
+      var shared = T(id).init === 'vanguard' ? key : IORDER[Math.max(0, IORDER.indexOf(key) - 1)];
       choose({ art: ART.sc('alliance', ART.alliance()), title: 'Allies: keep it or share it?',
         options: [
-          { html: '<b>Keep it</b><small>Only ' + esc(tname(id)) + ' can fire the ' + it.name + '</small>', fn: function () { closeChoice(); T(id).bombs.push({ k: key }); save(); advance(); } },
-          { html: '<b>Share it</b><small>a ' + ITEMS[weaker].name + ' for BOTH teams</small>', fn: function () {
-            closeChoice(); T(id).bombs.push({ k: weaker }); T(ally).bombs.push({ k: weaker }); save(); advance(); } },
-        ] });
+          { html: '<b>Keep it</b><small>Only ' + esc(tname(id)) + ' can fire the ' + it.name + '</small>', fn: function () { closeChoice(); give(id, key); save(); advance(); } },
+        ].concat(al.map(function (o) {
+          return { html: '<b>Share with ' + esc(tname(o)) + '</b><small>a ' + ITEMS[shared].name + ' for BOTH teams</small>', fn: function () {
+            closeChoice(); give(id, shared); give(o, shared); save(); advance(); } };
+        })) });
     });
   }
   function missed() {
@@ -1047,11 +1150,16 @@
     banner({ art: ART.sc('incorrect', incorrectArt()), title: 'INCORRECT', sub: encourage(), mood: 'bad', sound: 'bad' });
     if (rk) {
       var hit = [];
-      KEYS.forEach(function (k) { if (k !== 'hq' && T(id).hp[k] > 0) { T(id).hp[k] = Math.max(0, T(id).hp[k] - MAXHP[k] * RISK_LOSS); hit.push(k); } });
+      KEYS.forEach(function (k) { if (k !== 'hq' && T(id).hp[k] > 0) { T(id).hp[k] = Math.max(0, T(id).hp[k] - maxHp(id, k) * RISK_LOSS); hit.push(k); } });
       banner({ art: ART.sc('boom', ART.boom()), title: 'RISK BACKFIRES!', sub: tname(id) + ': every building except the HQ loses half of its starting HP!', mood: 'boom', wait: 1800 });
     }
+    if (T(id).init === 'officer') {
+      T(id).streak = 0;
+      KEYS.forEach(function (k) { if (T(id).hp[k] > 0) setHp(id, k, T(id).hp[k] - FtInit.OFFICER.penalty); });
+      banner({ art: ART.sc('boom', ART.boom()), title: 'COURT MARTIAL!', sub: tname(id) + ': every building loses ' + money(FtInit.OFFICER.penalty) + ' HP. Gold back to ' + FtInit.OFFICER.base + 'x.', mood: 'boom', wait: 1800 });
+    }
     save();
-    afterBanners(advance);
+    afterBanners(function () { processFalls([id], function () { if (!S.over) advance(); }); });
   }
   function incorrectArt() {
     return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="60" cy="56" r="44" fill="#e63946" stroke="#8f1525" stroke-width="5"/><path d="M40 36l40 40M80 36L40 76" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg>';
@@ -1076,7 +1184,7 @@
   // ---------- alliance (a power-up: skip your turn, the other team must skip too) ----------
   function canAlly() {
     var id = curId();
-    return S.phase === 'turn' && id && living().length > 2 && !used(id, 'ally') && !allyOf(id) && living().filter(function (o) { return o !== id && !allyOf(o); }).length > 0;
+    return S.phase === 'turn' && !tyrantUp() && id && living().length > 2 && !used(id, 'ally') && !allyOf(id) && living().filter(function (o) { return o !== id && !allyOf(o); }).length > 0;
   }
   function openAlly() {
     if (!canAlly() || fxOn) return;
@@ -1105,7 +1213,7 @@
   // ---------- betrayal (Dec 3): an allied team may turn on its partner on its own turn, before the question or while firing ----------
   function canBetray() {
     var id = curId();
-    return !S.over && (S.phase === 'turn' || S.phase === 'fire') && !!id && alive(id) && !!allyOf(id);
+    return !S.over && !tyrantUp() && (S.phase === 'turn' || S.phase === 'fire') && !!id && alive(id) && !!allyOf(id);
   }
   function openBetray() {
     if (!canBetray() || fxOn) return;
@@ -1161,8 +1269,8 @@
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
     if (host) host.stop();
     fresh(S.deck);
-    closeChoice(); closeShop(); closeAim(); closeQuestion();
-    save(); closeMenu(); render();
+    closeChoice(); closeShop(); closeAim(); closeQuestion(); FtPick.close();
+    save(); closeMenu(); render(); draft();
   });
   document.addEventListener('keydown', function (e) {
     if (!$('menuBack').hidden || !$('deckBack').hidden || !$('choiceBack').hidden || !$('shopBack').hidden || !$('aimBack').hidden || !$('toolsBack').hidden) return;
@@ -1191,6 +1299,9 @@
         S = saved; S.rules = 'lm2'; buildPoolKeep();
       } else { S = null; fresh(session.setKey && deckByKey(session.setKey) ? session.setKey : QZ.unit ? 'unit' : ''); S.level = QZ.level; } // the deck picked before the team builder
       S.secs = KruMenu.snap(S.secs); S.hist = S.hist || []; S.skip = S.skip || {}; S.aim = null;
+      if (S.drafted === undefined) { S.drafted = !!S.started; S.asked = S.drafted; S.tyrant = ''; } // a game saved before initiatives
+      S.picked = S.picked || {};
+      players.forEach(function (p) { var d = T(p.id); d.init = d.init || ''; d.streak = d.streak || 0; });
       skipDead();
       MINE = mine;
       S.mini = KruMini.fix(S.mini, MINI);
@@ -1219,7 +1330,7 @@
       var baseRender = render;
       render = function () { baseRender(); ally.hidden = !canAlly(); traitor.hidden = !canBetray(); };
       render();
-      var afterIntro = function () { S.introDone = true; save(); if (!S.deck) openDecks(); else if (S.phase === 'shop') openShop(); else if (S.phase === 'repair') openRepair(); host.show(); }; // show(): closed before or during a Mini Game
+      var afterIntro = function () { S.introDone = true; save(); if (!S.deck) openDecks(); else if (!S.drafted) { draft(); return; } else if (S.phase === 'shop') openShop(); else if (S.phase === 'repair') openRepair(); host.show(); }; // show(): closed before or during a Mini Game
       var startFlow = function () { if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleRP(), { slides: walkSlides() })).then(afterIntro); else afterIntro(); };
       startFlow();
     }).catch(function (err) {

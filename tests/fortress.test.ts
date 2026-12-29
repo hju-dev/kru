@@ -18,7 +18,7 @@ describe('Point 1-4, id fortress (Henry, Nov 23-24): modern military theme', () 
   it('question gold: base 150/250/500/836, x4.5 in rounds 1-2 and x7.5 from round 3; Risk It pays 5x', () => {
     expect(js).toContain('var GOLD = { easy: 150, regular: 250, hard: 500, impossible: 836 };')
     expect(js).toContain('GOLD_EARLY = 4.5, GOLD_LATE = 7.5, LATE_FROM = 3, RISK_GOLD = 5')
-    expect(js).toContain('GOLD[tier] * goldBoost() * (rk ? RISK_GOLD : 1) * goldMult(id)')
+    expect(js).toContain('GOLD[tier] * times * (rk ? FtInit.riskGold(T(id), RISK_GOLD) : 1) * goldMult(id)')
   })
   it('the RS-28 Sarmat cannot come from a reward (store only), also not through Risk It', () => {
     expect(js).toContain('impossible: [0, 0, 0, 10, 15, 10, 25, 40, 0]')
