@@ -25,104 +25,193 @@
    }
   },
   {
-   "title": "Weapons",
+   "title": "Your turn",
    "text": [
-    "Right answer: choose a weapon, a repair or gold.",
-    "You pick the level: harder = better weapons!"
+    "Pick a level. Right answer?",
+    "Choose your reward!"
    ],
-   "example": {
-    "rows": [
-     [
-      "[[bomb1]] [LQ] Crude Bomb",
-      "250 damage"
-     ],
-     [
-      "[[bomb2]] [Q] High Speed Missile",
-      "1,750 damage"
-     ],
-     [
-      "[[bomb3]] [HQ] Avangard",
-      "4,000 damage"
-     ],
-     [
-      "[[bomb4]] [HQ] RS-28 Sarmat",
-      "9,000 to every building (store only)"
-     ]
-    ]
-   }
+   "clip": "demos/turn.mp4"
+  },
+  {
+   "title": "🩹 Repair",
+   "text": [
+    "Or fix a damaged building."
+   ],
+   "clip": "demos/repair.mp4"
+  },
+  {
+   "title": "[[coin]] Gold",
+   "text": [
+    "Or take gold for the store."
+   ],
+   "clip": "demos/gold.mp4"
   },
   {
    "title": "The store",
    "text": [
-    "After every team has had a turn: the store opens.",
-    "Then fire your weapons at any enemy base!"
+    "After every team’s turn:",
+    "buy weapons and repair kits."
    ],
-   "example": {
-    "rows": [
-     [
-      "[[coin]] Gold",
-      "buys weapons and repair kits"
-     ],
-     [
-      "[[repair]] Repair kit",
-      "keep it: fixes or rebuilds a building"
-     ],
-     [
-      "Every round",
-      "intact Depots heal a little"
-     ]
-    ]
-   }
+   "clip": "demos/store.mp4"
   },
   {
-   "title": "Defend your base",
+   "title": "💥 Fire!",
    "text": [
-    "Towers shoot weapons down: [LQ] always, [Q] 16%, [HQ] 8%.",
-    "HQ destroyed? Use a repair kit or sacrifice a building!"
+    "Pick a weapon, a team,",
+    "then a building."
    ],
-   "example": {
-    "rows": [
-     [
-      "[[tower]] Towers",
-      "one tower gone = half the chance"
-     ],
-     [
-      "[[hq]] HQ falls",
-      "kit or sacrifice, or you are out"
-     ],
-     [
-      "No Depot",
-      "half gold, pricey [Q]+, no healing"
-     ]
-    ]
-   }
+   "clip": "demos/fire.mp4"
   },
   {
-   "title": "Power-ups",
+   "title": "[[tower]] Towers",
    "text": [
-    "One of each per team, once per game.",
-    "Question Change: swap for a Hard or Impossible question!"
+    "Two towers always shoot down",
+    "[LQ] bombs."
    ],
-   "example": {
-    "rows": [
-     [
-      "Question Change",
-      "harder question = more gold"
-     ],
-     [
-      "Free Answer",
-      "a correct answer"
-     ],
-     [
-      "[[risk]] Risk It",
-      "better reward, big risk"
-     ],
-     [
-      "[[alliance]] Alliance",
-      "share towers; you can betray!"
-     ]
-    ]
-   }
+   "clip": "demos/shot.mp4"
+  },
+  {
+   "title": "[[tower]] Tower down",
+   "text": [
+    "One tower gone:",
+    "half the chance to shoot."
+   ],
+   "clip": "demos/tower-down.mp4"
+  },
+  {
+   "title": "🧰 Repair kit",
+   "text": [
+    "It rebuilds a destroyed building."
+   ],
+   "clip": "demos/kit.mp4"
+  },
+  {
+   "title": "🔁 Question Change",
+   "text": [
+    "Swap for a harder question:",
+    "more gold!"
+   ],
+   "clip": "demos/change.mp4"
+  },
+  {
+   "title": "🎟 Free Answer",
+   "text": [
+    "Counts as a right answer."
+   ],
+   "clip": "demos/free.mp4"
+  },
+  {
+   "title": "🎲 Risk It",
+   "text": [
+    "Right: better weapon",
+    "or 5x gold."
+   ],
+   "clip": "demos/risk.mp4"
+  },
+  {
+   "title": "🎲 Risk missed",
+   "text": [
+    "Every building but the HQ",
+    "loses half!"
+   ],
+   "clip": "demos/risk-wrong.mp4"
+  },
+  {
+   "title": "[[depot]] No Depot",
+   "text": [
+    "Half gold, no healing,",
+    "dearer [Q] and [HQ] weapons."
+   ],
+   "clip": "demos/depot.mp4",
+   "later": "depot"
+  },
+  {
+   "title": "[[hq]] HQ falls",
+   "text": [
+    "Use a repair kit",
+    "or sacrifice a building."
+   ],
+   "clip": "demos/hq.mp4",
+   "later": "hq"
+  },
+  {
+   "title": "Captured!",
+   "text": [
+    "Nothing left? You join",
+    "the team that beat you."
+   ],
+   "clip": "demos/captured.mp4",
+   "later": "captured"
+  },
+  {
+   "title": "[[alliance]] Alliance",
+   "text": [
+    "Both skip a turn,",
+    "then share towers and Depots."
+   ],
+   "clip": "demos/alliance.mp4",
+   "later": "alliance"
+  },
+  {
+   "title": "🗡 Betray",
+   "text": [
+    "End the alliance",
+    "and attack right away!"
+   ],
+   "clip": "demos/betray.mp4",
+   "later": "betray"
+  },
+  {
+   "title": "Scatter Bomb",
+   "text": [
+    "Hits every building",
+    "but the one you spare."
+   ],
+   "clip": "demos/scatter.mp4",
+   "later": "scatter"
+  },
+  {
+   "title": "Dual Headed Missile",
+   "text": [
+    "Two hits:",
+    "same or different targets."
+   ],
+   "clip": "demos/dual.mp4",
+   "later": "dual"
+  },
+  {
+   "title": "Signal Jammer",
+   "text": [
+    "That team misses its next turn."
+   ],
+   "clip": "demos/jammer.mp4",
+   "later": "jammer"
+  },
+  {
+   "title": "TOS-2M",
+   "text": [
+    "Hits the whole base",
+    "and curses their next weapon."
+   ],
+   "clip": "demos/tos.mp4",
+   "later": "tos"
+  },
+  {
+   "title": "RS-28 Sarmat",
+   "text": [
+    "9,000 damage to every building!"
+   ],
+   "clip": "demos/sarmat.mp4",
+   "later": "sarmat"
+  },
+  {
+   "title": "🏆 Winning",
+   "text": [
+    "Be the last base standing,",
+    "or the strongest at the end."
+   ],
+   "clip": "demos/win.mp4",
+   "later": "win"
   },
   {
    "title": "Made with SomeoneWithAJob",
