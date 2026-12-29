@@ -204,117 +204,141 @@
   {
    "title": "Your turn",
    "text": [
-    "Answer one question. Harder questions = more dice!",
-    "Wrong? Roll the same dice backwards, or take a Forfeit."
+    "Answer right: roll the dice and ride.",
+    "Hard: 2 dice. Impossible: 2 Golden Dice (8+)."
    ],
-   "example": {
-    "rows": [
-     [
-      "Easy or Regular",
-      "1 die"
-     ],
-     [
-      "Hard",
-      "2 dice"
-     ],
-     [
-      "Impossible",
-      "2 Golden Dice (8+)"
-     ]
-    ]
-   }
+   "clip": "demos/turn.mp4"
   },
   {
-   "title": "Power-ups",
+   "title": "Wrong answer",
    "text": [
-    "One of each per team. Finish a Challenge to win more!",
-    "Risk it on Impossible? Right = 3 Golden Dice!"
+    "Roll the same dice backwards…",
+    "…or take a Forfeit instead."
    ],
-   "example": {
-    "rows": [
-     [
-      "50/50",
-      "2 wrong answers go"
-     ],
-     [
-      "Free Play",
-      "counts as right"
-     ],
-     [
-      "Risk it",
-      "right 2 Golden Dice, wrong 2 back"
-     ]
-    ]
-   }
+   "clip": "demos/wrong.mp4"
   },
   {
-   "title": "Special squares",
+   "title": "🎭 Forfeit",
    "text": [
-    "★ boost · ⚠ slip back · 🎲 roll again · ? chance · ⇄ switch · 🎄 challenge.",
-    "Some squares hide secret snow traps and ski slopes…"
+    "Do the Forfeit: stay on your square.",
+    "No Forfeit after Risk it."
    ],
-   "example": {
-    "rows": [
-     [
-      "★ +2",
-      "Forward 2"
-     ],
-     [
-      "⚠ −2",
-      "Back 2"
-     ],
-     [
-      "⇄",
-      "Switch places with any team"
-     ],
-     [
-      "🎄",
-      "Challenge card"
-     ]
-    ]
-   }
+   "clip": "demos/forfeit.mp4"
   },
   {
-   "title": "Challenges and forfeits",
+   "title": "✂ 50/50",
    "text": [
-    "🎄 square: draw a Challenge card and do it together!",
-    "Wrong answer? Do a Forfeit and stay put, or roll back."
+    "Two wrong answers disappear.",
+    "One of each power-up per team."
    ],
-   "example": {
-    "rows": [
-     [
-      "Forfeit done",
-      "Stay on your square"
-     ],
-     [
-      "Forfeit refused",
-      "Roll the back dice"
-     ],
-     [
-      "Risk it and wrong",
-      "No forfeit: back dice"
-     ]
-    ]
-   }
+   "clip": "demos/fifty.mp4"
+  },
+  {
+   "title": "⏳ +20 s",
+   "text": [
+    "20 more seconds.",
+    "It works even at 0:00."
+   ],
+   "clip": "demos/time.mp4"
+  },
+  {
+   "title": "🎟 Free Play",
+   "text": [
+    "It counts as a right answer.",
+    "Roll the dice!"
+   ],
+   "clip": "demos/free.mp4"
+  },
+  {
+   "title": "🎲 Risk it: right",
+   "text": [
+    "Tap it before the answer.",
+    "2 Golden Dice forward! (Impossible: 3)"
+   ],
+   "clip": "demos/risk.mp4"
+  },
+  {
+   "title": "🎲 Risk it: wrong",
+   "text": [
+    "2 Golden Dice backwards."
+   ],
+   "clip": "demos/risk-wrong.mp4"
+  },
+  {
+   "title": "🎄 Challenge",
+   "text": [
+    "Land on 🎄: do it together.",
+    "Done? Win another power-up!"
+   ],
+   "clip": "demos/challenge.mp4"
   },
   {
    "title": "Exact finish",
    "text": [
-    "You need the exact number to land on FINISH.",
-    "Too many? Bounce back the extra squares."
+    "Land exactly on FINISH to win.",
+    "Too many? Bounce back."
    ],
-   "example": {
-    "rows": [
-     [
-      "2 squares to go, roll 2",
-      "Win!"
-     ],
-     [
-      "2 squares to go, roll 5",
-      "Back 3"
-     ]
-    ]
-   }
+   "clip": "demos/finish.mp4"
+  },
+  {
+   "title": "★ Sleigh boost",
+   "text": [
+    "Land on ★: ride forward."
+   ],
+   "clip": "demos/star.mp4",
+   "later": "star"
+  },
+  {
+   "title": "⚠ Slippery ice",
+   "text": [
+    "Land on ⚠: slide back."
+   ],
+   "clip": "demos/oil.mp4",
+   "later": "oil"
+  },
+  {
+   "title": "🎲 Roll again",
+   "text": [
+    "Land on 🎲: roll one more die."
+   ],
+   "clip": "demos/again.mp4",
+   "later": "again"
+  },
+  {
+   "title": "? Chance card",
+   "text": [
+    "Land on ?: draw a card.",
+    "Anything can happen!"
+   ],
+   "clip": "demos/chance.mp4",
+   "later": "chance"
+  },
+  {
+   "title": "⇄ Switch places",
+   "text": [
+    "Land on ⇄: pick a team.",
+    "You trade squares."
+   ],
+   "clip": "demos/swap.mp4",
+   "later": "swap"
+  },
+  {
+   "title": "🧊 Snow trap",
+   "text": [
+    "A secret square!",
+    "Miss your next turn."
+   ],
+   "clip": "demos/trap.mp4",
+   "later": "trap"
+  },
+  {
+   "title": "🛷 Ski slope",
+   "text": [
+    "A secret square!",
+    "Zoom 8 squares forward."
+   ],
+   "clip": "demos/slide.mp4",
+   "later": "slide"
   }
  ],
  "questions": {
