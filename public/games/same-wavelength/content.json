@@ -1,0 +1,143 @@
+{
+ "about": "Same Wavelength: How to play slides. The scales are in scales.json.",
+ "introDuel": [
+  {
+   "title": "Same Wavelength",
+   "text": [
+    "A scale has two ends.",
+    "The clue giver sees a secret spot on it."
+   ],
+   "example": {
+    "rows": [
+     [
+      "cold ↔ hot",
+      "80"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Say one clue",
+   "text": [
+    "Think of one thing that fits that spot.",
+    "Say it. No numbers, no scale words."
+   ],
+   "example": {
+    "rows": [
+     [
+      "cold ↔ hot · 80",
+      "\"soup\""
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Drag and reveal",
+   "text": [
+    "The guesser drags the marker to the spot.",
+    "The closer you are, the more points."
+   ],
+   "example": {
+    "rows": [
+     [
+      "5 away or less",
+      "+4"
+     ],
+     [
+      "12 or less",
+      "+3"
+     ],
+     [
+      "20 or less",
+      "+2"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "One score together",
+   "text": [
+    "You swap roles every turn.",
+    "Every point counts for both of you."
+   ],
+   "example": {
+    "rows": [
+     [
+      "10 turns",
+      "best 40"
+     ]
+    ]
+   }
+  }
+ ],
+ "intro": [
+  {
+   "title": "Same Wavelength",
+   "text": [
+    "A scale has two ends.",
+    "The clue giver sees a secret spot on it."
+   ],
+   "example": {
+    "rows": [
+     [
+      "cold ↔ hot",
+      "80"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Say one clue",
+   "text": [
+    "Think of one thing that fits that spot.",
+    "Say it. No numbers, no scale words."
+   ],
+   "example": {
+    "rows": [
+     [
+      "cold ↔ hot · 80",
+      "\"soup\""
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Drag and reveal",
+   "text": [
+    "The guesser drags the marker to the spot.",
+    "The closer you are, the more points."
+   ],
+   "example": {
+    "rows": [
+     [
+      "5 away or less",
+      "+4"
+     ],
+     [
+      "12 or less",
+      "+3"
+     ],
+     [
+      "20 or less",
+      "+2"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Score for your team",
+   "text": [
+    "Two students play for each team.",
+    "Teams take turns."
+   ],
+   "example": {
+    "rows": [
+     [
+      "Team 1, then Team 2",
+      "your points"
+     ]
+    ]
+   }
+  }
+ ]
+}
