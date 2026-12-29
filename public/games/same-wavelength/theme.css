@@ -1,0 +1,4 @@
+/* Color theme: Violet waves */
+:root { --bg: #170b2e; --stage: #2a1752; --panel: #2a1752; --line: #46308a; --gold: #ffd25e; --muted: #bcaee6; }
+body { background: radial-gradient(ellipse at 50% -10%, #2a1752, #170b2e 65%); }
+.kp { background: radial-gradient(ellipse at 50% 110%, #2a1752 0%, #170b2e 70%); }
