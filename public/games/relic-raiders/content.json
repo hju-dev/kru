@@ -1,0 +1,7 @@
+{
+  "intro": [
+    { "title": "Find your relic", "text": ["Every team has a relic in 5 pieces.", "Your chest does not have all of them."], "example": { "big": "Moon 2", "tag": "PIECE" } },
+    { "title": "Dig", "text": ["Answer right to open your chest once.", "Wrong: the next team can steal."], "example": { "rows": [["Chest", "5 pieces"], ["Also", "coins and power-ups"]] } },
+    { "title": "The Whip", "text": ["A team with a Whip can take the steal", "before the next team does."], "example": { "note": "It works once." } }
+  ]
+}

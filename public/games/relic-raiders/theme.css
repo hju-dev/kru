@@ -1,0 +1,3 @@
+/* Color theme: Jungle temple. Linked before the game's own style.css, so game rules still win. */
+:root { --bg: #131a0f; --stage: #263019; --panel: #263019; --line: #47572c; --gold: #ffc94a; --muted: #b3b99d; }
+body { background: radial-gradient(ellipse at 50% -10%, #2c3a1c, #131a0f 65%); }
