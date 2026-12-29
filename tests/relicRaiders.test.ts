@@ -141,7 +141,7 @@ describe('Relic Raiders dig rounds', () => {
     expect(R.answer(steal, false)).toMatchObject({ step: 'ask', turn: 1 })
   })
 
-  it('goes dig 1, market 1, dig 2, last dig, market 2, end, and every item comes out', () => {
+  it('goes dig 1, market 1, dig 2, last dig, market 2, build, and every item comes out', () => {
     for (const n of [3, 4, 5]) {
       let g = R.newGame(n, n)
       let turns = 0
@@ -160,7 +160,7 @@ describe('Relic Raiders dig rounds', () => {
       expect(g.phase).toBe('market2')
       expect(g.chests.flat()).toEqual([])
       expect(g.bags.flat()).toHaveLength(n * 8)
-      expect(R.next(g).phase).toBe('end')
+      expect(R.next(g).phase).toBe('build')
     }
   })
 
@@ -201,5 +201,114 @@ describe('Relic Raiders dig rounds', () => {
     expect(R.coins(g, 0)).toBe(5)
     g.bags[0] = [{ type: 'coins', n: 3 }, { type: 'power', kind: 'shield' }]
     expect(R.counts(g, 0)).toEqual({ tiles: 0, powers: 1, coins: 8 })
+  })
+})
+
+interface Piece { n: number; turn: number; back: boolean }
+interface Result { team: number; done: boolean; time: number; limit: number; correct: number; rank?: number }
+interface Build { team: number; stage: string; pieces: Piece[]; left: number; lock: number; limit: number; results: Result[] }
+type BG = Game & { build: Build; lost?: number[] }
+const B = mod.exports as unknown as {
+  rng: Api['rng']
+  newGame(teams: number, seed: number): BG
+  skipToBuild(g: BG): BG
+  look(g: BG): BG
+  begin(g: BG, random: () => number): BG
+  scramble(random: () => number): Piece[]
+  solved(p: Piece[]): boolean
+  rotate(g: BG, i: number): BG
+  flip(g: BG, i: number): BG
+  swap(g: BG, i: number, j: number): BG
+  check(g: BG): BG
+  tick(g: BG, tenths: number): BG
+  nextTeam(g: BG): BG
+  lookTime(g: BG, team: number): number
+  buildTime(g: BG, team: number): number
+  ranking(r: Result[]): Result[]
+}
+/** A team at the building board, with no power-ups. */
+const building = () => {
+  const g = B.skipToBuild(B.newGame(3, 1))
+  g.bags = g.bags.map((bag) => bag.filter((i) => i.type !== 'power'))
+  return B.begin(B.look(g), B.rng(2))
+}
+/** Puts every piece right using only the three moves a student has. */
+const solve = (g: BG) => {
+  for (let i = 0; i < 5; i++) {
+    g = B.swap(g, i, g.build.pieces.findIndex((p) => p.n === i + 1))
+    if (g.build.pieces[i].back) g = B.flip(g, i)
+    while (g.build.pieces[i].turn) g = B.rotate(g, i)
+  }
+  return g
+}
+
+describe('Relic Raiders building', () => {
+  it('practice gives every team all its items', () => {
+    const g = B.skipToBuild(B.newGame(4, 3))
+    expect(g.phase).toBe('build')
+    expect(g.chests.flat()).toEqual([])
+    expect(g.bags.flat()).toHaveLength(32)
+  })
+
+  it('never lays the pieces out already solved, and uses every turn and both faces', () => {
+    const seen = new Set<string>()
+    for (let seed = 0; seed < 2000; seed++) {
+      const p = B.scramble(B.rng(seed))
+      expect(B.solved(p)).toBe(false)
+      expect(p.map((x) => x.n).sort()).toEqual([1, 2, 3, 4, 5])
+      p.forEach((x) => seen.add(`${x.turn}${x.back}`))
+    }
+    expect(seen.size).toBe(8)
+  })
+
+  it('15 s to look and 60 s to build; a Compass, an Hourglass and the Curse change them', () => {
+    const g = B.skipToBuild(B.newGame(3, 1))
+    g.bags = [[], [{ type: 'power', kind: 'compass' }, { type: 'power', kind: 'hourglass' }], []]
+    expect([B.lookTime(g, 0), B.buildTime(g, 0)]).toEqual([150, 600])
+    expect([B.lookTime(g, 1), B.buildTime(g, 1)]).toEqual([250, 750])
+    g.lost = [30, 0, 99]
+    expect(B.buildTime(g, 0)).toBe(300)
+    expect(B.buildTime(g, 2)).toBe(150) // never less than 15 s
+  })
+
+  it('the blueprint does not start the build clock by running out', () => {
+    let g = B.look(B.skipToBuild(B.newGame(3, 1)))
+    g = B.tick(g, 999)
+    expect(g.build).toMatchObject({ stage: 'look', left: 0 })
+  })
+
+  it('a right Check finishes with the time used', () => {
+    let g = solve(building())
+    g = B.check(B.tick(g, 250))
+    expect(g.build.stage).toBe('done')
+    expect(g.build.results).toEqual([{ team: 0, done: true, time: 250, limit: 600, correct: 5 }])
+  })
+
+  it('a wrong Check locks the board for 10 s while the clock runs', () => {
+    let g = B.check(building())
+    expect(g.build.lock).toBe(100)
+    expect(B.rotate(g, 0)).toBe(g)
+    expect(B.swap(g, 0, 1)).toBe(g)
+    expect(B.check(g)).toBe(g)
+    g = B.tick(g, 100)
+    expect(g.build).toMatchObject({ lock: 0, left: 500 })
+    expect(B.rotate(g, 0)).not.toBe(g)
+  })
+
+  it('out of time counts the pieces in place, then the next team, then the end', () => {
+    let g = B.tick(solve(building()), 600)
+    expect(g.build.results[0]).toMatchObject({ done: false, correct: 5 })
+    for (let t = 1; t < 3; t++) {
+      g = B.nextTeam(g)
+      expect(g.build).toMatchObject({ team: t, stage: 'ready' })
+      g = B.tick(B.begin(B.look(g), B.rng(t)), 9999)
+    }
+    expect(B.nextTeam(g).phase).toBe('end')
+  })
+
+  it('ranks by the share of the time used, then by pieces in place, with shared places', () => {
+    const r = (team: number, done: boolean, time: number, limit: number, correct: number) => ({ team, done, time, limit, correct })
+    const out = B.ranking([r(0, false, 600, 600, 1), r(1, true, 300, 600, 5), r(2, true, 300, 750, 5), r(3, false, 600, 600, 3), r(4, true, 225, 450, 5)])
+    expect(out.map((x) => [x.team, x.rank])).toEqual([[2, 1], [1, 2], [4, 2], [3, 4], [0, 5]])
   })
 })

@@ -66,5 +66,41 @@
 
   function powerIcon() { return svg('0 0 24 24', '<path d="M13 2 L4 14 H11 L10 22 L20 9 H13 Z" fill="#8ab4ff" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>', 'ic'); }
 
-  window.RelicArt = { powerIcon: powerIcon, symbol: symbol, tile: tile, chest: chest, coin: coin, power: power, tileIcon: tileIcon };
+  // ---------- the relic picture, cut into 5 square pieces (phase 4) ----------
+  // A band runs across all five: the height where it leaves one piece is where it enters the next, and no two joins are
+  // at the same height, so the order can be worked out. The stone floor shows which way is up.
+  var JOINS = [[50, 30, 40, 68, 58, 44], [44, 66, 56, 32, 40, 62], [62, 48, 30, 40, 68, 54], [36, 50, 68, 58, 32, 46], [56, 68, 44, 34, 52, 30]];
+  var dark = ' fill="none" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+  var GLYPHS = [
+    '<path d="M2 28 L9 19 H12 L15 12 H18 L21 19 H24 L30 28 Z"' + dark + '/>',
+    '<path d="M2 16 C10 4 22 4 30 16 C22 28 10 28 2 16 Z"' + dark + '/><circle cx="16" cy="16" r="5" fill="' + INK + '"/>',
+    '<path d="M16 16 C20 12 24 20 16 22 C6 24 6 8 18 8 C32 8 30 30 12 29"' + dark + '/>',
+    '<path d="M10 4 H22 M12 4 C12 10 4 12 6 20 C8 29 24 29 26 20 C28 12 20 10 20 4"' + dark + '/>',
+    '<path d="M6 28 C4 10 16 4 28 4 C28 18 20 28 6 28 Z M6 28 L20 12"' + dark + '/>',
+  ];
+  // the little stone in one corner: each relic has it in its own place, and the back of a piece gets it wrong in its own way
+  var GEMS = [[50, 86], [14, 14], [86, 14], [86, 86], [14, 86]];
+  function gem(x, y, fill) { return '<path d="M' + x + ' ' + (y - 10) + ' l10 10 -10 10 -10 -10 Z" fill="' + (fill || '#3fd0e0') + '"' + line + '/>'; }
+  function backGem(r, x, y) {
+    if (r === 0) return '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#3fd0e0"' + line + '/>';
+    if (r === 1) return gem(x, y, '#d8c9a6');
+    if (r === 2) return '';
+    if (r === 3) return gem(x, y) + gem(x - 21, y);
+    return '<path d="M' + x + ' ' + (y - 10) + ' L' + (x + 10) + ' ' + (y + 8) + ' H' + (x - 10) + ' Z" fill="#3fd0e0"' + line + '/>';
+  }
+  /** Piece n (1-5) of relic number r; back = the trick face. */
+  function piece(relic, r, n, back) {
+    var i = n - 1, a = JOINS[r][i], b = JOINS[r][i + 1], g = GEMS[r];
+    var path = 'M-6 ' + a + ' H0 C50 ' + a + ' 50 ' + b + ' 100 ' + b + ' H106';
+    var mark = i === (r + 2) % 5
+      ? '<g transform="translate(-18 -18) scale(.57)">' + SYMBOLS[relic.symbol](relic.color) + '</g>'
+      : '<g transform="translate(-16 -16)">' + GLYPHS[(i + r) % 5] + '</g>';
+    return svg('0 0 100 100',
+      '<rect width="100" height="100" fill="#d8c9a6"/><rect y="84" width="100" height="16" fill="#9a855c"/>' +
+      '<path d="' + path + '" fill="none" stroke="' + INK + '" stroke-width="17"/><path d="' + path + '" fill="none" stroke="' + relic.color + '" stroke-width="11"/>' +
+      '<g transform="translate(50 ' + ((a + b) / 2 < 50 ? 68 : 26) + ')">' + mark + '</g>' +
+      '<g transform="translate(' + g[0] + ' ' + g[1] + ') scale(1.3) translate(' + -g[0] + ' ' + -g[1] + ')">' + (back ? backGem(r, g[0], g[1]) : gem(g[0], g[1])) + '</g>', 'art piece-art');
+  }
+
+  window.RelicArt = { piece: piece, powerIcon: powerIcon, symbol: symbol, tile: tile, chest: chest, coin: coin, power: power, tileIcon: tileIcon };
 })();
