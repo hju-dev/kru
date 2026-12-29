@@ -18,9 +18,9 @@
         '<ellipse cx="42" cy="10" rx="11" ry="8" fill="' + c + '"' + line + '/><circle cx="45" cy="8" r="2.4" fill="' + INK + '"/>' +
         '<path d="M53 11 l8 2 m-8 -2 l7 -4" fill="none" stroke="#ff6b5e" stroke-width="2.4" stroke-linecap="round"/>';
     },
-    moon: function (c) {
-      return '<path d="M40 5 C16 6 6 22 8 35 C10 52 30 64 48 54 C28 54 20 42 21 30 C22 18 29 9 40 5 Z" fill="' + c + '"' + line + '/>' +
-        '<path d="M46 20 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="' + c + '"' + line + '/>';
+    moon: function (c) { // a full moon with craters: never a crescent
+      return '<circle cx="32" cy="32" r="22" fill="' + c + '"' + line + '/>' +
+        '<g fill="#5b7fd0"><circle cx="24" cy="24" r="6"/><circle cx="40" cy="36" r="8"/><circle cx="25" cy="43" r="4"/><circle cx="41" cy="20" r="3"/></g>';
     },
     eagle: function (c) {
       return '<path d="M32 22 C24 10 10 8 3 12 C6 16 8 17 11 18 C8 20 7 21 6 23 C10 24 12 24 15 24 C13 27 13 28 12 30 C18 31 23 31 27 34 L24 54 L32 49 L40 54 L37 34 C41 31 46 31 52 30 C51 28 51 27 49 24 C52 24 54 24 58 23 C57 21 56 20 53 18 C56 17 58 16 61 12 C54 8 40 10 32 22 Z" fill="' + c + '"' + line + '/>' +
@@ -78,28 +78,20 @@
     '<path d="M10 4 H22 M12 4 C12 10 4 12 6 20 C8 29 24 29 26 20 C28 12 20 10 20 4"' + dark + '/>',
     '<path d="M6 28 C4 10 16 4 28 4 C28 18 20 28 6 28 Z M6 28 L20 12"' + dark + '/>',
   ];
-  // the little stone in one corner: each relic has it in its own place, and the back of a piece gets it wrong in its own way
-  var GEMS = [[50, 86], [14, 14], [86, 14], [86, 86], [14, 86]];
-  function gem(x, y, fill) { return '<path d="M' + x + ' ' + (y - 10) + ' l10 10 -10 10 -10 -10 Z" fill="' + (fill || '#3fd0e0') + '"' + line + '/>'; }
-  function backGem(r, x, y) {
-    if (r === 0) return '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#3fd0e0"' + line + '/>';
-    if (r === 1) return gem(x, y, '#d8c9a6');
-    if (r === 2) return '';
-    if (r === 3) return gem(x, y) + gem(x - 21, y);
-    return '<path d="M' + x + ' ' + (y - 10) + ' L' + (x + 10) + ' ' + (y + 8) + ' H' + (x - 10) + ' Z" fill="#3fd0e0"' + line + '/>';
-  }
-  /** Piece n (1-5) of relic number r; back = the trick face. */
+  // the little stone sits in a corner, so it jumps to the other side when a piece is flipped
+  var GEMS = [[14, 86], [14, 14], [86, 14], [86, 86], [14, 86]];
+  function gem(x, y) { return '<path d="M' + x + ' ' + (y - 13) + ' l13 13 -13 13 -13 -13 Z" fill="#3fd0e0"' + line + '/>'; }
+  /** Piece n (1-5) of relic number r; back = the trick face, a mirror picture. */
   function piece(relic, r, n, back) {
     var i = n - 1, a = JOINS[r][i], b = JOINS[r][i + 1], g = GEMS[r];
     var path = 'M-6 ' + a + ' H0 C50 ' + a + ' 50 ' + b + ' 100 ' + b + ' H106';
     var mark = i === (r + 2) % 5
       ? '<g transform="translate(-18 -18) scale(.57)">' + SYMBOLS[relic.symbol](relic.color) + '</g>'
       : '<g transform="translate(-16 -16)">' + GLYPHS[(i + r) % 5] + '</g>';
-    return svg('0 0 100 100',
-      '<rect width="100" height="100" fill="#d8c9a6"/><rect y="84" width="100" height="16" fill="#9a855c"/>' +
+    var face = '<rect width="100" height="100" fill="#d8c9a6"/><rect y="84" width="100" height="16" fill="#9a855c"/>' +
       '<path d="' + path + '" fill="none" stroke="' + INK + '" stroke-width="17"/><path d="' + path + '" fill="none" stroke="' + relic.color + '" stroke-width="11"/>' +
-      '<g transform="translate(50 ' + ((a + b) / 2 < 50 ? 68 : 26) + ')">' + mark + '</g>' +
-      '<g transform="translate(' + g[0] + ' ' + g[1] + ') scale(1.3) translate(' + -g[0] + ' ' + -g[1] + ')">' + (back ? backGem(r, g[0], g[1]) : gem(g[0], g[1])) + '</g>', 'art piece-art');
+      '<g transform="translate(50 ' + ((a + b) / 2 < 50 ? 68 : 26) + ')">' + mark + '</g>' + gem(g[0], g[1]);
+    return svg('0 0 100 100', back ? '<g transform="translate(100 0) scale(-1 1)">' + face + '</g>' : face, 'art piece-art');
   }
 
   window.RelicArt = { piece: piece, powerIcon: powerIcon, symbol: symbol, tile: tile, chest: chest, coin: coin, power: power, tileIcon: tileIcon };

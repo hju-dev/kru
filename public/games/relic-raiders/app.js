@@ -12,7 +12,7 @@
     whip: ['Whip', 'Take a steal before the next team does.'],
   };
 
-  var players = [], INTRO = [], S = null, KEEP = { went: {} }, audio = null, sel = null, lastTick = Date.now(), owed = 0;
+  var players = [], INTRO = [], S = null, KEEP = { went: {} }, audio = null, sel = null, swapping = false, flipped = null, lastTick = Date.now(), owed = 0;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function relic(i) { return L.RELICS[i]; }
   function save() { Kru.saveState(S); }
@@ -117,13 +117,13 @@
     }
     if (b.stage === 'build') {
       var pieces = b.pieces.map(function (p, i) {
-        return '<button class="slot' + (sel === i ? ' sel' : '') + '" data-act="slot" data-i="' + i + '" aria-label="Place ' + (i + 1) + '" aria-pressed="' + (sel === i) + '">' +
+        return '<button class="slot' + (sel === i ? ' sel' : '') + (flipped === i ? ' flipping' : '') + '" data-act="slot" data-i="' + i + '" aria-label="Place ' + (i + 1) + '" aria-pressed="' + (sel === i) + '">' +
           '<span style="transform:rotate(' + p.turn * 90 + 'deg)">' + A.piece(r, t, p.n, p.back) + '</span></button>';
       }).join('');
       var off = sel === null || b.lock ? ' disabled' : '';
-      return '<div class="board' + (b.lock ? ' locked' : '') + '"><div class="board-top"><div class="say"><b>Say:</b> Turn the first one. · Swap the second and fourth. · Flip it.</div>' +
+      return '<div class="board' + (b.lock ? ' locked' : '') + '"><div class="board-top"><div class="say">' + (swapping ? '<b>' + (sel === null ? 'Tap two pieces to swap.' : 'Now tap the other piece.') + '</b>' : '<b>Say:</b> Turn the first one. · Swap the second and fourth. · Flip it.') + '</div>' +
         '<div class="timer" id="timer">' + clock(b.left) + '</div></div>' + row('slots', pieces) +
-        '<div class="board-btns"><button class="btn" data-act="rotate"' + off + '>↻ Rotate</button><button class="btn" data-act="flip"' + off + '>⇋ Flip</button>' +
+        '<div class="board-btns"><button class="btn' + (swapping ? ' on' : '') + '" data-act="swap" aria-pressed="' + swapping + '"' + (b.lock ? ' disabled' : '') + '>⇄ Swap</button><button class="btn" data-act="rotate"' + off + '>↻ Rotate</button><button class="btn" data-act="flip"' + off + '>⇋ Flip</button>' +
         '<button class="btn gold-btn" data-act="check" id="checkBtn"' + (b.lock ? ' disabled' : '') + '>' + (b.lock ? 'Locked ' + clock(b.lock) : '✓ Check') + '</button></div></div>';
     }
     var res = b.results[b.results.length - 1], last = t === g.teams - 1;
@@ -209,14 +209,15 @@
       var i = Number(b.dataset.i);
       if (S.game.build.lock) return;
       if (sel === null || sel === i) { sel = sel === i ? null : i; render(); }
-      else { var from = sel; sel = null; tones([440]); move(L.swap(S.game, from, i)); }
-    } else if (act === 'rotate') { if (sel !== null) { tones([520]); move(L.rotate(S.game, sel)); } }
-    else if (act === 'flip') { if (sel !== null) { tones([600]); move(L.flip(S.game, sel)); } }
+      else { var from = sel; sel = null; swapping = false; tones([440]); move(L.swap(S.game, from, i)); }
+    } else if (act === 'swap') { swapping = !swapping; render(); }
+    else if (act === 'rotate') { if (sel !== null) { swapping = false; tones([520]); move(L.rotate(S.game, sel)); } }
+    else if (act === 'flip') { if (sel !== null) { swapping = false; flipped = sel; tones([600]); move(L.flip(S.game, sel)); flipped = null; } }
     else if (act === 'check') {
-      sel = null;
+      sel = null; swapping = false;
       move(L.check(S.game));
       tones(S.game.build.stage === 'done' ? [523, 659, 784, 1047] : [220, 165]);
-    } else if (act === 'nextteam') { sel = null; move(L.nextTeam(S.game)); }
+    } else if (act === 'nextteam') { sel = null; swapping = false; move(L.nextTeam(S.game)); }
   });
   // ---------- the clock (stands still while the settings or the title screen are up) ----------
   function paused() { return !$('menuBack').hidden || KruTitle.isOpen() || !!document.querySelector('.ki'); }
@@ -231,7 +232,7 @@
     if (!tenths) return;
     owed -= tenths * 100;
     var next = L.tick(S.game, tenths), n = next.build;
-    if (b.stage === 'look' && !n.left) { S.game = L.begin(next); sel = null; save(); render(); return; }
+    if (b.stage === 'look' && !n.left) { S.game = L.begin(next); sel = null; swapping = false; save(); render(); return; }
     var second = clock(n.left) !== clock(b.left);
     S.game = next;
     if (n.stage !== b.stage) { tones([330, 247, 165]); save(); render(); return; }
