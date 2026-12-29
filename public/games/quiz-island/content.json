@@ -85,8 +85,8 @@
   {
    "title": "💎 Treasure islands",
    "text": [
-    "Treasure islands are worth extra gold.",
-    "A stolen island is safe for one round."
+    "Treasure islands are worth extra gold. A stolen island is safe for one round.",
+    "In last place? A Message in a Bottle may bring you gold!"
    ],
    "example": {
     "rows": [
@@ -97,6 +97,10 @@
      [
       "🔒 Stolen island",
       "safe for one round"
+     ],
+     [
+      "🍾 Last place, new round",
+      "+3"
      ]
     ]
    }
@@ -136,11 +140,19 @@
    "title": "Always guess!",
    "text": [
     "Wrong answer: no gold lost. No answer: −3 gold!",
-    "At the end, the biggest group of islands gets +10."
+    "The game ends after the last round, or when the map is full."
    ],
    "example": {
-    "big": "−3 [[coin]]",
-    "tag": "for silence"
+    "rows": [
+     [
+      "No answer",
+      "−3 [[coin]]"
+     ],
+     [
+      "At the end: biggest island group",
+      "+10 [[coin]]"
+     ]
+    ]
    }
   }
  ]

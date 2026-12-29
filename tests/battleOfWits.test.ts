@@ -46,7 +46,7 @@ describe('Battle of Wits', () => {
   })
   it('the slides are about writing (not saying) the answers', () => {
     const text = JSON.stringify(c.intro)
-    expect(c.intro.map((s: { title: string }) => s.title)).toEqual(['Battle of Wits', 'Be quick!', 'Check together', 'Hidden bonuses!', 'Count your points'])
+    expect(c.intro.map((s: { title: string }) => s.title)).toEqual(['Battle of Wits', 'Be quick!', 'Check together', 'Hidden bonuses!', 'Count your points', 'The final question'])
     expect(text).toMatch(/writes each answer/)
     expect(text).not.toMatch(/out loud|say it|shout the/i)
   })

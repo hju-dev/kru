@@ -527,6 +527,17 @@
      "big": "1 board",
      "tag": "work as a team"
     }
+   },
+   {
+    "title": "The final question",
+    "text": [
+     "After the last round: ONE very hard question.",
+     "No bonuses. A right answer is worth 5 points!"
+    ],
+    "example": {
+     "big": "+5",
+     "tag": "final question"
+    }
    }
   ]
  }
