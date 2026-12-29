@@ -70,7 +70,7 @@
 .rr .blueprint .piece-art { width: min(calc((100vw - 140px) / 5), 40vh); height: auto; aspect-ratio: 1; display: block; }
 .rr .blueprint.small-print .piece-art { width: min(calc((100vw - 140px) / 5), 30vh); }
 .rr .slots { gap: 8px; margin: auto 0; }
-.rr .slot { width: min(calc((100vw - 140px) / 5), 36vh); aspect-ratio: 1; padding: 0; border: 4px solid #7a6a48; border-radius: 10px; background: none; overflow: hidden; }
+.rr .slot { width: min(calc((100vw - 140px) / 5), 36vh); aspect-ratio: 1; padding: 0; border: 4px solid #7a6a48; border-radius: 10px; background: none; overflow: hidden; box-shadow: inset 0 0 0 2px rgba(255, 240, 200, .35), 0 7px 9px -3px rgba(0, 0, 0, .7); }
 .rr .slot span, .rr .slot .piece-art { display: block; width: 100%; height: 100%; }
 .rr .slot.sel { border-color: #fff; box-shadow: 0 0 0 4px var(--gold); transform: translateY(-6px); }
 .rr .board-btns { display: flex; gap: 14px; justify-content: center; }
