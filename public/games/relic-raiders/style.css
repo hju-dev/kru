@@ -72,7 +72,6 @@
 .rr .slot.sel { border-color: #fff; box-shadow: 0 0 0 4px var(--gold); transform: translateY(-6px); }
 .rr .board.locked .slots { filter: grayscale(.8) brightness(.6); }
 .rr .board-btns { display: flex; gap: 14px; justify-content: center; }
-.rr .board-btns .btn.on { border-color: var(--gold); color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
 .rr .slot.flipping { animation: rr-flip .35s ease-out; }
 @keyframes rr-flip { from { transform: translateY(-6px) scaleX(-1); } 50% { transform: translateY(-6px) scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .rr .slot.flipping { animation: none; } }
