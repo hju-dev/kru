@@ -312,3 +312,19 @@ describe('Relic Raiders building', () => {
     expect(out.map((x) => [x.team, x.rank])).toEqual([[2, 1], [1, 2], [4, 2], [3, 4], [0, 5]])
   })
 })
+
+describe('Relic Raiders art', () => {
+  const win: { RelicArt?: { piece(r: { symbol: string; color: string }, i: number, n: number, back: boolean): string } } = {}
+  new Function('window', readFileSync('public/games/relic-raiders/art.js', 'utf8'))(win)
+  const relics = ['sun', 'serpent', 'moon', 'eagle', 'star'].map((symbol) => ({ symbol, color: '#123456' }))
+
+  it('every piece of every relic changes when flipped: the back is its mirror picture', () => {
+    for (let r = 0; r < 5; r++)
+      for (let n = 1; n <= 5; n++) {
+        const front = win.RelicArt!.piece(relics[r], r, n, false)
+        const back = win.RelicArt!.piece(relics[r], r, n, true)
+        expect(back).not.toBe(front)
+        expect(back).toContain('scale(-1 1)')
+      }
+  })
+})
