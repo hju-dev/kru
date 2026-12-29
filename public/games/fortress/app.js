@@ -11,7 +11,7 @@
    - Depot destroyed: question gold is halved, no healing, [Q] and [HQ] cost 1.6x.
    - HQ destroyed: use a repair kit (kept, or bought on the spot), or sacrifice another building; nothing left = out.
      An eliminated team joins one of the remaining teams (it shares that team's final points).
-   - Games last 6 rounds by default (2-15): then the strongest base (most HP) wins. Otherwise the last base standing.
+   - Games last 6 rounds by default (2-15): then the base with the highest % of its HP wins. Otherwise the last base standing.
    - Points: 5 / 3 / 2 / 1 by place. (A winner who beat an alliance gets bonus points in the grading, noted at the end.) */
 (function () {
   'use strict';
@@ -116,6 +116,8 @@
   function priceOf(id, key) { var it = ITEMS[key]; return Math.round(it.price * FtInit.price(T(id)) * (it.cls !== 'LQ' && !depotOk(id) ? NO_DEPOT_PRICE : 1)); }
   function kitPrice() { return KIT + KIT_RISE * (S.round - 1); }
   function totalHp(id) { return KEYS.reduce(function (n, k) { return n + Math.max(0, T(id).hp[k]); }, 0); }
+  /** How healthy a base is: HP left as a share of its own maximum (initiatives change the maximum). */
+  function hpShare(id) { return totalHp(id) / KEYS.reduce(function (n, k) { return n + maxHp(id, k); }, 0); }
 
   // ---------- sound ----------
   function unlockAudio() {
@@ -280,7 +282,7 @@
       KEYS.forEach(function (k) { var h = T(id).hp[k]; if (h > 0 && h < maxHp(id, k)) { T(id).hp[k] = Math.min(maxHp(id, k), h + healOf(id, ROUND_HEAL)); any = true; } });
       if (any) healed.push(tname(id));
     });
-    if (S.round >= (S.maxRounds || DEFAULT_ROUNDS)) { lastRoundDone(healed); return; } // the planned rounds are over: more, or the strongest base wins
+    if (S.round >= (S.maxRounds || DEFAULT_ROUNDS)) { lastRoundDone(healed); return; } // the planned rounds are over: more, or the healthiest base wins
     nextRound(healed);
   }
   /** Nov 26: when the planned rounds are over the teacher may add more rounds instead of ending the game. */
@@ -291,7 +293,7 @@
       options: [
         { html: '<b>➕ One more round</b><small>round ' + (S.round + 1) + ' of ' + (S.round + 1) + '</small>', fn: function () { closeChoice(); S.maxRounds = S.round + 1; nextRound(healed); } },
         { html: '<b>➕➕ Two more rounds</b><small>up to round ' + (S.round + 2) + '</small>', fn: function () { closeChoice(); S.maxRounds = S.round + 2; nextRound(healed); } },
-        { html: '<b>🏆 End the game</b><small>the strongest base wins</small>', fn: function () { closeChoice(); timesUp(); } },
+        { html: '<b>🏆 End the game</b><small>highest % of HP wins</small>', fn: function () { closeChoice(); timesUp(); } },
       ] });
   }
   function nextRound(healed) {
@@ -447,12 +449,12 @@
   }
   /** Nov 26 (Henry): a destroyed team that cannot rebuild is CAPTURED by the team that destroyed it (no choice any more;
    *  alliances only work while a base still stands). It shares the captor's points. If that team has fallen too, its own
-   *  captor takes over; with no attacker on record, the strongest base takes it. */
+   *  captor takes over; with no attacker on record, the healthiest base takes it. */
   function captorOf(id) {
     var c = S.hitBy[id], seen = {};
     while (c && !alive(c) && !seen[c]) { seen[c] = 1; c = S.joined[c] || S.hitBy[c]; }
     if (c && alive(c) && c !== id) return c;
-    return living().slice().sort(function (a, b) { return totalHp(b) - totalHp(a); })[0];
+    return living().slice().sort(function (a, b) { return hpShare(b) - hpShare(a); })[0];
   }
   function joinChoice(id, done) {
     var o = captorOf(id);
@@ -494,17 +496,17 @@
     finish(l[0], tname(l[0]) + ' WINS!', 'The last base standing!');
     return true;
   }
-  /** The planned rounds are over: the strongest base (most HP) wins. */
+  /** The planned rounds are over: the base with the highest % of its HP wins. */
   function timesUp() {
     S.byHp = true;
     var r = ranking(), winner = r[0] && r[0].id;
     if (!winner) { checkEnd(); return; }
-    var hpOf = function (x) { return totalHp(x.id); }, alive2 = r.filter(function (x) { return alive(x.id); });
+    var hpOf = function (x) { return hpShare(x.id); }, alive2 = r.filter(function (x) { return alive(x.id); });
     var nobody = alive2.length > 1 && alive2.every(function (x) { return hpOf(x) === hpOf(alive2[0]); }); // nobody landed a hit that lasted
     var sharedTop = alive2.filter(function (x) { return x.rank === 1; });
-    var sub = tname(winner) + ' has the strongest base and wins!';
+    var sub = tname(winner) + ' has ' + Math.round(hpShare(winner) * 100) + '% of its HP left and wins!';
     if (sharedTop.length > 1) sub = sharedTop.map(function (x) { return tname(x.id); }).join(' and ') + ' are tied for first and share the points!';
-    else if (alive2[1] && hpOf(alive2[0]) === hpOf(alive2[1])) sub = tname(winner) + ' wins the tie: the same health, but the most gold and weapons left.';
+    else if (alive2[1] && hpOf(alive2[0]) === hpOf(alive2[1])) sub = tname(winner) + ' wins the tie: the same % of HP, but the most gold and weapons left.';
     if (nobody) sub = 'Nobody won a fight! ' + sub;
     S.tieNote = nobody || sharedTop.length > 1 ? sub : '';
     finish(winner, "TIME'S UP!", sub);
@@ -513,8 +515,8 @@
   // ---------- ranking and points ----------
   function ranking() {
     var l = living();
-    // the strongest base first; the same health: the most gold left, then the most weapons left; still equal = a shared place
-    var key = function (id) { return [totalHp(id), T(id).gold, T(id).bombs.length]; };
+    // the highest % of HP first; the same %: the most gold left, then the most weapons left; still equal = a shared place
+    var key = function (id) { return [hpShare(id), T(id).gold, T(id).bombs.length]; };
     var cmp = function (a, b) { var x = key(a), y = key(b); for (var i = 0; i < 3; i++) if (x[i] !== y[i]) return y[i] - x[i]; return 0; };
     var survivors = l.slice().sort(cmp);
     var gone = S.elim.slice().reverse();
@@ -1238,7 +1240,7 @@
   function closeMenu() { $('menuBack').hidden = true; }
   function renderSecs() {
     KruMenu.timer($('secsRow'), S.secs, function (v) { S.secs = v; save(); });
-    // rounds in the game: 4 fit about 30 minutes (the strongest base wins at the end)
+    // rounds in the game: 4 fit about 30 minutes (the healthiest base, by % of HP, wins at the end)
     var n = S.maxRounds || DEFAULT_ROUNDS;
     $('roundsRow').classList.add('ktimer');
     $('roundsRow').innerHTML = '<button type="button" class="btn" data-r="-1"' + (n <= Math.max(2, S.round) ? ' disabled' : '') + ' aria-label="One round less">−</button><output>' + n + ' rounds</output><button type="button" class="btn" data-r="1"' + (n >= 30 ? ' disabled' : '') + ' aria-label="One round more">+</button>';

@@ -132,3 +132,12 @@ describe('RedPoint How to play clips and rules menu', () => {
     expect(js).toContain('seenRules: (S && S.seenRules) || {}')
   })
 })
+
+// Dec 30 (Henry): initiatives change the maximum HP, so time-up compares the share of HP left.
+describe('RedPoint time-up ranking', () => {
+  it('ranks by the percentage of each base’s own maximum HP', () => {
+    const src = readFileSync(new URL('../public/games/fortress/app.js', import.meta.url), 'utf8')
+    expect(src).toContain('function hpShare(id) { return totalHp(id) / KEYS.reduce(function (n, k) { return n + maxHp(id, k); }, 0); }')
+    expect(src).toContain('var key = function (id) { return [hpShare(id), T(id).gold, T(id).bombs.length]; };')
+  })
+})

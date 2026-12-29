@@ -208,7 +208,7 @@
    "title": "🏆 Winning",
    "text": [
     "Be the last base standing,",
-    "or the strongest at the end."
+    "or have the highest % of HP at the end."
    ],
    "clip": "demos/win.mp4",
    "later": "win"
@@ -227,7 +227,7 @@
      ],
      [
       "Winning",
-      "last base, or the strongest after the rounds"
+      "last base, or highest % of HP after the rounds"
      ]
     ]
    }
