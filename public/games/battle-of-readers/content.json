@@ -79,6 +79,17 @@
     "big": "4 + 1 = 5",
     "tag": "right + bonus"
    }
+  },
+  {
+   "title": "The final question",
+   "text": [
+    "After the last round: ONE very hard question.",
+    "No bonuses. A right answer is worth 5 points!"
+   ],
+   "example": {
+    "big": "+5",
+    "tag": "final question"
+   }
   }
  ],
  "hidden": [

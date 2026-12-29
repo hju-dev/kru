@@ -1,10 +1,10 @@
 {
  "intro": [
-    { "title": "Answer, then pick", "text": ["Say your answer. The teacher says right or wrong.", "Right? Call a letter and a number."], "example": { "chips": ["A1", "C4", "E2"] } },
-  { "title": "Watch out for traps", "text": ["A Shield stops one trap or one Steal."], "example": { "rows": [["[[typhoon]] Typhoon", "lose points"], ["[[lightning]] Lightning", "lose 20"], ["[[freeze]] Freeze", "skip a turn"]] } },
-  { "title": "Wild squares", "text": ["Some squares move points between teams."], "example": { "rows": [["[[steal]] Steal", "take points"], ["[[swap]] Swap", "trade scores"], ["[[double]] Double", "up to +100"]] } },
-  { "title": "Lucky squares", "text": ["Good luck is hiding too."], "example": { "rows": [["[[treasure]] Treasure", "+60"], ["[[goagain]] Go again", "pick another"], ["[[recharge]] Recharge", "power-up back"]] } },
-  { "title": "Power-ups", "text": ["Each team has one of each, once a game.", "50/50, +20 s, Free Play and Risk it."], "example": { "rows": [["[[fifty]] 50/50", "hide two answers"], ["[[free]] Free Play", "counts as right"], ["[[risk]] Risk it", "double or lose 30"]] } },
-  { "title": "Most points wins", "text": ["The game ends when every square is open.", "Teams with the same score share the place."] }
+   { "title": "Answer, then pick", "text": ["Say your answer. Right? Call a letter and a number.", "Most points wins when every square is open."], "example": { "chips": ["A1", "C4", "E2"] } },
+   { "title": "Watch out for traps", "text": ["A Shield stops one trap or one Steal."], "example": { "rows": [["[[typhoon]] Typhoon", "lose points"], ["[[lightning]] Lightning", "lose 20"], ["[[freeze]] Freeze", "skip a turn"]] } },
+   { "title": "Wild squares", "text": ["Some squares move points between teams."], "example": { "rows": [["[[steal]] Steal", "take points"], ["[[swap]] Swap", "trade scores"], ["[[double]] Double", "up to +100"]] } },
+   { "title": "Lucky squares", "text": ["Good luck is hiding too."], "example": { "rows": [["[[shield]] Shield", "blocks a trap or a Steal"], ["[[treasure]] Treasure", "+60"], ["[[goagain]] Go again", "pick another"]] } },
+   { "title": "Big board only (6 × 6)", "text": ["The big board hides three more squares."], "example": { "rows": [["[[bonus]] Bonus", "extra question: +50"], ["[[gift]] Gift", "give a team +30"], ["[[recharge]] Recharge", "power-up back, or +30"]] } },
+   { "title": "Power-ups", "text": ["Each team has one of each, once a game.", "50/50, +20 s, Free Play and Risk it."], "example": { "rows": [["[[fifty]] 50/50", "hide two answers"], ["[[free]] Free Play", "counts as right"], ["[[risk]] Risk it", "double or lose 30"]] } }
  ]
 }

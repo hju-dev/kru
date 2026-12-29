@@ -227,8 +227,8 @@
   {
    "title": "Power-ups",
    "text": [
-    "Each team can use each power-up ONCE per game.",
-    "50/50, +20 seconds, Free Play, or Risk it!"
+    "One of each per team. Finish a Challenge to win more!",
+    "Risk it on Impossible? Right = 3 Golden Dice!"
    ],
    "example": {
     "rows": [
@@ -250,7 +250,7 @@
   {
    "title": "Special squares",
    "text": [
-    "★ reindeer boost · ⚠ slip back · 🎲 roll again · ? chance · 🎄 challenge.",
+    "★ boost · ⚠ slip back · 🎲 roll again · ? chance · ⇄ switch · 🎄 challenge.",
     "Some squares hide secret snow traps and ski slopes…"
    ],
    "example": {
@@ -262,6 +262,10 @@
      [
       "⚠ −2",
       "Back 2"
+     ],
+     [
+      "⇄",
+      "Switch places with any team"
      ],
      [
       "🎄",

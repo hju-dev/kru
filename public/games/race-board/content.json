@@ -47,7 +47,7 @@
    "title": "Power-ups",
    "text": [
     "Each team can use each power-up ONCE per game.",
-    "50/50, +20 seconds, Free Play, or Risk it!"
+    "Risk it on Impossible? Right = 3 Golden Dice!"
    ],
    "example": {
     "rows": [
@@ -69,7 +69,7 @@
   {
    "title": "Special squares",
    "text": [
-    "★ turbo forward · ⚠ oil slick back · 🎲 roll again · ? chance card.",
+    "★ turbo forward · ⚠ oil slick back · 🎲 roll again · ? chance · ⇄ switch.",
     "Some squares are secret road blocks and shortcuts…"
    ],
    "example": {
@@ -85,6 +85,10 @@
      [
       "?",
       "Chance card: anything can happen!"
+     ],
+     [
+      "⇄",
+      "Switch places with any team"
      ]
     ]
    }

@@ -5394,21 +5394,21 @@
    "title": "Hidden bonuses!",
    "text": [
     "Before you count, 2 secret bonuses are revealed.",
-    "A long word? A full sentence? Extra points!"
+    "They are about your team. True for you? Extra points!"
    ],
    "example": {
     "rows": [
      [
-      "🌟 Golden Question",
+      "🦄 Only child on your team",
       "+1"
      ],
      [
-      "📏 Long Word",
+      "🎂 A lucky birthday date",
       "+1"
      ],
      [
-      "💯 Perfect Round",
-      "+3"
+      "🐶 3 or more pets",
+      "+1"
      ]
     ]
    }
@@ -5422,6 +5422,17 @@
    "example": {
     "big": "3 + 2 = 5",
     "tag": "right + bonus"
+   }
+  },
+  {
+   "title": "The final question",
+   "text": [
+    "After the last round: ONE very hard task.",
+    "No bonuses. A right answer is worth 5 points!"
+   ],
+   "example": {
+    "big": "+5",
+    "tag": "final question"
    }
   }
  ],
