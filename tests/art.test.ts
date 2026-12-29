@@ -3,16 +3,18 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const GAMES = join(__dirname, '..', 'public', 'games')
-const pages = readdirSync(GAMES)
-  .map((slug) => join(GAMES, slug, 'index.html'))
-  .filter((file) => existsSync(file))
-  .map((file) => readFileSync(file, 'utf8'))
-const scripted = pages.filter((html) => html.includes('data-scene='))
+const scripted = readdirSync(GAMES)
+  .filter((slug) => existsSync(join(GAMES, slug, 'index.html')))
+  .map((slug) => ({ slug, html: readFileSync(join(GAMES, slug, 'index.html'), 'utf8') }))
+  .filter((page) => page.html.includes('data-scene='))
 
 describe('art layer', () => {
   it('a page that asks for a scene loads both files, after its own styles', () => {
     expect(scripted.length).toBeGreaterThan(0)
-    for (const html of scripted) {
+    for (const { slug, html } of scripted) {
+      expect(existsSync(join(GAMES, slug, 'scene.js'))).toBe(true)
+      expect(html.indexOf('src="scene.js"')).toBeGreaterThan(-1)
+      expect(html.indexOf('src="scene.js"')).toBeLessThan(html.indexOf('kru-art.js'))
       expect(html).toContain('/games/shared/kru-art.js')
       expect(html.indexOf('kru-art.css')).toBeGreaterThan(html.indexOf('href="style.css"'))
     }
