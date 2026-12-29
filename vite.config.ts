@@ -2,9 +2,15 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import pkg from './package.json' with { type: 'json' }
 
 const BG = '#17151F'
+
+// A saved page keeps the headers (the security rules) it was downloaded with. Stamping the
+// header settings into every page's version makes phones download the pages again when they change.
+const HEADERS = createHash('md5').update(readFileSync(new URL('./vercel.json', import.meta.url))).digest('hex').slice(0, 8)
 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
@@ -38,6 +44,12 @@ export default defineConfig({
         // games and the SDK are their own pages, never the app shell
         navigateFallbackDenylist: [/^\/games\//, /^\/sdk\//],
         cleanupOutdatedCaches: true,
+        manifestTransforms: [
+          (entries) => ({
+            manifest: entries.map((e) => (e.url.endsWith('.html') && e.revision ? { ...e, revision: `${e.revision}-${HEADERS}` } : e)),
+            warnings: [],
+          }),
+        ],
       },
     }),
   ],
