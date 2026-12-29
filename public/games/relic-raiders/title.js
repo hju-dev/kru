@@ -9,6 +9,7 @@
       return '<span class="rrt-relic" style="--tc:' + r.color + ';--d:' + (0.3 + i * 0.14).toFixed(2) + 's">' + art.symbol(r) + '</span>';
     }).join('');
     var scene =
+      art.scene() +
       '<i class="rrt-glow" aria-hidden="true"></i>' +
       '<div class="kt-head"><h1 class="kt-title">Relic <b>Raiders</b></h1><p class="kt-tag">Dig it up. Trade for it. Put it together.</p></div>' +
       '<div class="rrt-relics" aria-hidden="true">' + stones + '</div>' +

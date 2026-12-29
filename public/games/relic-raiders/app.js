@@ -337,6 +337,8 @@
 
   Kru.onFinishRequest(function () { Kru.finish([], '', S && S.game.stats); });
 
+  document.querySelector('.rr').insertAdjacentHTML('afterbegin', A.scene());
+
   Kru.ready(function (session) {
     // practice mode starts with 6 teams: this game takes 3 to 5
     players = Kru.mock ? session.teams.slice(0, L.MAX_TEAMS) : session.teams;

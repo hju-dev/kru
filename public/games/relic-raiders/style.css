@@ -110,3 +110,13 @@
 @keyframes rr-rise { from { transform: translateY(60px) scale(.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rr .art { animation: none !important; } }
 .rr .board.locked .now span { color: #fff; }
+
+/* depth: the scene sits behind everything, and lights (chest, prize, blueprint, active team) glow onto it */
+.rr { position: relative; z-index: 0; }
+.rr-scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.rr .head, .rr .hint, .rr .say, .rr .phase, .rr .logo, .rr .chest b, .rr .prize div, .rr .student strong { text-shadow: 0 2px 4px rgba(0, 0, 0, .85); }
+.rr .chest, .rr .prize { position: relative; z-index: 0; }
+.rr .chest::before, .rr .prize::before { content: ''; position: absolute; inset: -10% 0; z-index: -1; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255, 190, 70, .45), rgba(255, 150, 40, .14) 55%, transparent); }
+.rr .blueprint { box-shadow: 0 0 26px 6px rgba(255, 201, 74, .4); }
+.rr .rr-team.on { box-shadow: 0 0 16px 2px color-mix(in srgb, var(--tc) 70%, transparent); }
+.rr .who-team { box-shadow: 0 0 22px -2px color-mix(in srgb, var(--tc) 60%, transparent); }
