@@ -42,7 +42,7 @@
   var COIN = '<span class="coin">' + ART.coin() + '</span>'; // a drawn gold coin (the 🪙 emoji isn't gold everywhere)
   KruQuiz.shortHint = 'Short answer: say it out loud'; // Henry: every answer in Quiz Island is spoken
 
-  var DECKS = [], POOL = {}, teams = [], players = [], INTRO = [];
+  var DECKS = [], POOL = {}, teams = [], players = [], INTRO = [], INTRO_ALL = [];
   var S = null;
   var host = null; // Mini Games (games/shared/kru-mini.js); the saved part is S.mini
   // gold for a match, a cleared board and a duel; a die scores one gold for every four dots, 8 gold at most
@@ -407,12 +407,16 @@
     var cl = S.claim, step = cl && cl.steps[0];
     if (!step || fxOn) return;
     if (stepCells(cl.id, step).indexOf(c) < 0) {
-      if (locked(c)) toast('🔒 That island was just stolen: it is safe for one round.');
+      if (locked(c)) teach('lock', function () { toast('🔒 That island was just stolen: it is safe for one round.'); });
       return;
     }
     unlockAudio();
-    if (step.m === 'claim') claimEmpty(cl.id, c, step);
-    else if (step.m === 'sink') sink(cl.id, c);
+    if (step.m === 'claim') {
+      var key = secretKey(c), claim = function () { claimEmpty(cl.id, c, step); stepDone(); };
+      if (key) teach(key, claim); else claim();
+      return;
+    }
+    if (step.m === 'sink') sink(cl.id, c);
     else steal(cl.id, c);
     stepDone();
   }
@@ -422,6 +426,22 @@
     { title: 'THE KRAKEN RETURNS!', say: '"You again?! I have been HUNTING you!"' },
     { title: 'THE KRAKEN IS FURIOUS!', say: '"The last of the hunt! No more hiding, little sailors!"' },
   ];
+  /** Which "first time it happens" rule an empty island is about to show (null: a plain island). */
+  function secretKey(c) {
+    var m = S.map;
+    if (has(m.volcano, c) || has(m.hurricane, c) || has(m.tsunami, c)) return 'storm';
+    var found = [['pirate', 'pirates'], ['seaMonster', 'kraken'], ['beard', 'beard'], ['kidd', 'beard'], ['raid', 'raidisle'], ['chest', 'chest'], ['treasure', 'gem']]
+      .filter(function (k) { return has(m[k[0]], c); })[0];
+    return found ? found[1] : null;
+  }
+  /** A rule that is not in the opening slides (content.json "later"): shown the first time it happens, then `then`. */
+  function teach(key, then) {
+    var slide = INTRO_ALL.filter(function (s) { return s.later === key; })[0];
+    S.seenRules = S.seenRules || {};
+    if (!slide || S.seenRules[key]) return then();
+    S.seenRules[key] = true; save(); hideTurn();
+    KruIntro.show([slide], { title: 'Quiz Island', done: 'Got it ▶' }).then(then);
+  }
   function claimEmpty(id, c, step) {
     var t = tname(id), m = S.map;
     var nat = ['volcano', 'hurricane', 'tsunami'].filter(function (n) { return has(m[n], c); })[0];
@@ -588,7 +608,9 @@
       if (advance()) return;
       beginTurn(); return;
     }
-    afterBanners(showTurn);
+    afterBanners(function () {
+      if (S.bottled) { S.bottled = false; teach('bottle', showTurn); } else showTurn();
+    });
   }
   // ---------- the turn pop-up (the Question button lives here) ----------
   function hideTurn() { $('upBack').hidden = true; }
@@ -620,6 +642,7 @@
     if (players.length < 2 || min === max) return;
     var last = players.filter(function (t) { return gold(t.id) === min; });
     last.forEach(function (t) { addPts(t.id, BOTTLE, 'message in a bottle'); });
+    S.bottled = true; // its rule is shown before this team's turn, the first time
     banner({ art: ART.bottle(), title: 'MESSAGE IN A BOTTLE!', sub: last.map(function (t) { return t.name; }).join(' & ') + ' (last place) finds a map to hidden gold!', gold: BOTTLE, mood: 'magic' });
   }
 
@@ -644,7 +667,7 @@
     var turnsLeft = S.lastEnd - S.turn;
     save(); render();
     banner({ art: ART.flag(), title: 'LAST ROUND!', sub: turnsLeft === n ? 'Every team gets one more turn. Make it count!' : turnsLeft + ' more turn' + (turnsLeft === 1 ? '' : 's') + ' so every team gets the same number!', mood: 'magic', sound: 'fanfare' });
-    afterBanners(showTurn);
+    afterBanners(function () { teach('end', showTurn); });
   }
 
   // ---------- decks and questions ----------
@@ -894,7 +917,7 @@
   $('skip').addEventListener('click', function () { closeMenu(); hideTurn(); nextTurn(); });
   $('undoMove').addEventListener('click', function () { closeMenu(); if (undo()) toast('Back to before the last question.'); });
   $('lastRound').addEventListener('click', function () { closeMenu(); unlockAudio(); lastRound(); });
-  $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.show(INTRO, { title: 'Quiz Island' }); });
+  $('howTo').addEventListener('click', function () { closeMenu(); (INTRO_ALL.length > INTRO.length ? KruIntro.menu : KruIntro.show)(INTRO_ALL, { title: 'Quiz Island' }); });
   function renderTiers() {
     var counts = {}; ORDER.forEach(function (t) { counts[t] = (POOL[t] || []).length; });
     KruQuiz.tierRow($('tierRow'), S.tiersOff, counts, function (off) { S.tiersOff = off; save(); });
@@ -935,7 +958,7 @@
   // ---------- start ----------
   function fresh(deck) {
     S = { v: 3, level: S ? S.level : '', deck: deck || '', map: newMap(), pts: {}, turn: 0, skip: {}, powers: {}, stats: { t: {}, m: {} }, mpicked: {}, who: S ? !!S.who : true, mini: KruMini.fresh(S && S.mini, MINI),
-      secs: S ? S.secs : 30, hist: [], claim: null, choice: null, phase: 'play', lastEnd: 0, reveal: false, introDone: S ? S.introDone : false, order: {}, qi: {} };
+      secs: S ? S.secs : 30, hist: [], claim: null, choice: null, phase: 'play', lastEnd: 0, reveal: false, introDone: S ? S.introDone : false, order: {}, qi: {}, seenRules: (S && S.seenRules) || {} };
     shownGold = {};
     buildPool();
   }
@@ -987,7 +1010,9 @@
       S.tiersOff = S.tiersOff || {};
       S.secs = KruMenu.snap(S.secs); S.hist = S.hist || []; S.skip = S.skip || {}; S.powers = S.powers || {}; S.mpicked = S.mpicked || {}; S.phase = S.phase || 'play';
       players.forEach(function (t) { shownGold[t.id] = gold(t.id); });
-      INTRO = KruIntro.forLevel(mine, QZ.level);
+      INTRO_ALL = KruIntro.forLevel(mine, QZ.level);
+      INTRO = INTRO_ALL.filter(function (s) { return !s.later; }); // the walk-through before the game
+      S.seenRules = S.seenRules || {};
       render();
       var afterIntro = function () {
         S.introDone = true; save();

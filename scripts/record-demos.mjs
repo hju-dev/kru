@@ -38,7 +38,8 @@ const XMAS = 'christmas-race-board'
 
 /** A Grand Prix page stopped on team 1's turn pop-up, past the title screen, slides and vehicle reveal.
     pos = where the teams start; secret = hidden squares for this clip; who = the student picker. */
-async function grandPrix(browser, slug, { pos = [5, 2, 3], secret = {}, who = false, deck } = {}) {
+/** A page whose game runs in slow motion, with placeholder questions of one difficulty in the Grand Prix bank. */
+async function newPage(browser, slug, bankUrl, tier = 'easy') {
   const page = await browser.newPage({ viewport: SIZE, deviceScaleFactor: 1.5 })
   await page.addInitScript(() => {
     const random = Math.random
@@ -56,15 +57,27 @@ async function grandPrix(browser, slug, { pos = [5, 2, 3], secret = {}, who = fa
     performance.now = () => perf() / slow
     window.setTimeout = (fn, ms, ...args) => timeout(fn, (ms || 0) * slow, ...args)
     window.setInterval = (fn, ms, ...args) => interval(fn, (ms || 0) * slow, ...args)
-    window.requestAnimationFrame = (fn) => frame((t) => fn(t / slow))
+    window.requestAnimationFrame = (fn) => frame(() => fn(performance.now())) // the frame's own time stamp follows the slowed animations, not this clock
   }, SLOW)
-  await page.route(`**/games/${slug}/content.json`, async (route) => {
+  await page.route(bankUrl, async (route) => {
     const content = await (await route.fetch()).json()
-    const bank = Array.from({ length: 8 }, () => DEMO_QUESTION)
+    const bank = Array.from({ length: 8 }, () => ({ ...DEMO_QUESTION, tier }))
     content.questions = slug === XMAS ? { all: bank } : { 'M.2': bank }
     content.shares = { easy: 100, regular: 0, hard: 0, impossible: 0 }
     await route.fulfill({ json: content })
   })
+  return page
+}
+
+/** Animations run slowed too (after the last reload). */
+async function slowAnimations(page) {
+  const devtools = await page.context().newCDPSession(page)
+  await devtools.send('Animation.enable')
+  await devtools.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW })
+}
+
+async function grandPrix(browser, slug, { pos = [5, 2, 3], secret = {}, who = false, deck } = {}) {
+  const page = await newPage(browser, slug, `**/games/${slug}/content.json`)
   const url = `${base}/games/${slug}/index.html?mock=1&teams=3&teacher=0`
   const key = `kru-mock-state:/games/${slug}/index.html`
   await page.goto(url)
@@ -80,15 +93,13 @@ async function grandPrix(browser, slug, { pos = [5, 2, 3], secret = {}, who = fa
     Object.assign(S, { introDone: true, who, up: null, rides: { t1: 1, t2: 5, t3: 6 }, rideSet: window.KruRacing.SET, pos: { t1: pos[0], t2: pos[1], t3: pos[2] } })
     S.secret = { ...S.secret, trap: -1, slide: -1, ...secret } // no surprises unless the clip is about one
     S.seenRules = { star: true, oil: true, again: true, chance: true, swap: true, trap: true, slide: true } // no rule slides inside a clip
-    if (S.mini) S.mini.on = false
+    if (S.mini) S.mini.set.on = false // no Mini Game at the end of a round
     // North Pole: put the wanted Challenge / Forfeit card on top of its deck
     for (const [kind, first] of Object.entries(deck || {})) S.xdeck[kind] = { order: [first, ...S.xdeck[kind].order.filter((n) => n !== first)], i: 0 }
     sessionStorage.setItem(k, JSON.stringify(S))
   }, [key, pos, secret, who, deck])
   await page.reload()
-  const devtools = await page.context().newCDPSession(page)
-  await devtools.send('Animation.enable')
-  await devtools.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW })
+  await slowAnimations(page)
   await page.locator('#upGo:not([disabled])').waitFor()
   await wait(page, 300)
   return page
@@ -128,7 +139,7 @@ async function tap(page, selector) {
     ring.animate([{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.4 }, { transform: 'scale(.8)', opacity: 0 }], { duration: 900 }).onfinish = () => ring.remove()
   }, [box.x + box.width / 2, box.y + box.height / 2])
   await wait(page, 450)
-  await target.click()
+  await target.click({ force: selector.startsWith('[data-c') }) // the islands bob, so they never count as still
 }
 
 /** Each demo: `board` = where things start; `run(page, cam)` plays it, and cam.on() starts filming. */
@@ -301,11 +312,233 @@ const XMAS_DEMOS = {
   },
 }
 
-const GAMES = { 'race-board': DEMOS, [XMAS]: { ...DEMOS, ...XMAS_DEMOS } }
+// ---------- Quiz Island ----------
+/** Islands on the 6 x 5 map (cell numbers, row by row). ISLE is the one the clips claim. */
+const ISLE = 14
+const MINE = { t1: [7, 8], t2: [15, 21], t3: [23] }
+const GEMS = [4, 11, 18, 27]
+
+/** A Quiz Island page stopped on a turn pop-up with a prepared map. secret = { chest: [14] } hides things;
+    hard = big-answer questions; locked = islands that were just stolen. */
+async function island(browser, { turn = 0, pts = [20, 14, 9], secret = {}, hard = false, who = false, locked = [], lastEnd = 0 } = {}) {
+  const slug = 'quiz-island'
+  const page = await newPage(browser, slug, '**/games/race-board/content.json', hard ? 'hard' : 'easy')
+  const key = `kru-mock-state:/games/${slug}/index.html`
+  await page.goto(`${base}/games/${slug}/index.html?mock=1&teams=3&teacher=0`)
+  await page.waitForFunction((k) => {
+    document.querySelector('.kt')?.click()
+    return !!document.querySelector('.kt, .kr, #deckBack:not([hidden]), #upBack:not([hidden])') || !!sessionStorage.getItem(k)
+  }, key)
+  await page.evaluate(([k, o, MINE, GEMS]) => {
+    document.getElementById('more').click() // one save from the game itself gives the right shape
+    document.getElementById('whoOn').click()
+    const S = JSON.parse(sessionStorage.getItem(k))
+    const map = { own: Array(30).fill(null), worth: Array(30).fill(0), ash: [], pirated: [], monster: [], order: {}, lock: {}, fort: [], treasure: GEMS, volcano: [], hurricane: [], tsunami: [], pirate: [], chest: [], seaMonster: [], beard: [], kidd: [], raid: [], krakenFound: 0, nature: {}, ...o.secret }
+    for (const [id, cells] of Object.entries(MINE)) for (const c of cells) { map.own[c] = id; map.worth[c] = 2; (map.order[id] ||= []).push(c) }
+    for (const c of o.locked) map.lock[c] = 999
+    const seen = Object.fromEntries(['chest', 'beard', 'raidisle', 'pirates', 'kraken', 'storm', 'gem', 'lock', 'bottle', 'end'].map((r) => [r, true])) // no rule slides inside a clip
+    Object.assign(S, { introDone: true, who: o.who, deck: 'bank', map, pts: { t1: o.pts[0], t2: o.pts[1], t3: o.pts[2] }, turn: o.turn, lastEnd: o.lastEnd, crew: { t1: 0, t2: 2, t3: 4 }, crewV: 2, seenRules: seen, order: {}, qi: {}, claim: null, choice: null, fullAsked: true })
+    if (S.mini) S.mini.set.on = false // no Mini Game at the end of a round
+    sessionStorage.setItem(k, JSON.stringify(S))
+  }, [key, { turn, pts, secret, who, locked, lastEnd }, MINE, GEMS])
+  await page.reload()
+  await slowAnimations(page)
+  await page.locator('#upBack:not([hidden])').waitFor()
+  await wait(page, 300)
+  return page
+}
+
+/** Wait until the big pop-ups have gone. */
+const calm = async (p) => { await p.waitForFunction(() => document.getElementById('fx').hidden, null, { timeout: 90000 }); await wait(p, 300) }
+const isle = (c) => `[data-c="${c}"]`
+/** Turn pop-up -> question -> Reveal (optionally with a power-up first) -> the mark. */
+async function answer(p, mark = '#right', power) {
+  await tap(p, '#ask')
+  await p.locator('#qBack:not([hidden])').waitFor()
+  await wait(p, 500)
+  if (power) { await tap(p, `[data-pw="${power}"]`); await wait(p, 2200) }
+  await tap(p, '#reveal')
+  await wait(p, 800)
+  await tap(p, mark)
+}
+/** End the clip before the next team's pop-up. */
+async function claim(p, c = ISLE) { await calm(p); await tap(p, isle(c)) }
+
+/** A secret: answer off camera, then film the claim of the island that hides it. */
+const found = (secret, board = {}, after) => ({
+  board: { secret, ...board },
+  run: async (p, cam) => {
+    await answer(p)
+    await calm(p)
+    cam.on()
+    await wait(p, 500)
+    await tap(p, isle(ISLE))
+    await noNextTurn(p)
+    await wait(p, after ? 3000 : 6500)
+    if (after) await after(p)
+  },
+})
+/** A big-answer reward: film from the island claim through the reward menu. */
+const reward = (pick, targets) => ({
+  board: { hard: true },
+  run: async (p, cam) => {
+    await answer(p)
+    await calm(p)
+    cam.on()
+    await claim(p)
+    await noNextTurn(p)
+    await p.locator('#choiceBack:not([hidden])').waitFor({ timeout: 90000 })
+    await wait(p, 2200)
+    await tap(p, `[data-ch="${pick}"]`)
+    for (const c of targets) await claim(p, c)
+    await wait(p, 4500)
+  },
+})
+const raid = (pick, targets) => ({
+  run: async (p, cam) => {
+    cam.on()
+    await answer(p, '#right', 'raid')
+    await noNextTurn(p)
+    await p.locator('#choiceBack:not([hidden])').waitFor({ timeout: 90000 })
+    await wait(p, 2500)
+    await tap(p, `[data-ch="${pick}"]`)
+    for (const c of targets) await claim(p, c)
+    await wait(p, 4500)
+  },
+})
+/** A power-up on the question card. */
+const power = (id, before, after) => ({
+  run: async (p, cam) => {
+    await tap(p, '#ask')
+    await p.locator('#qBack:not([hidden])').waitFor()
+    await wait(p, 500)
+    cam.on()
+    await wait(p, before)
+    await tap(p, `[data-pw="${id}"]`)
+    await wait(p, after)
+  },
+})
+
+const ISLAND_DEMOS = {
+  turn: {
+    board: { who: true },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 1200)
+      await tap(p, '#ask')
+      await tap(p, '.kpk [data-k="ok"]')
+      await p.locator('#qBack:not([hidden])').waitFor()
+      await wait(p, 900)
+      await tap(p, '#reveal')
+      await wait(p, 900)
+      await tap(p, '#right')
+      await noNextTurn(p)
+      await claim(p)
+      await wait(p, 4500)
+    },
+  },
+  // team 1 answers wrong; then team 2 gives no answer at all
+  wrong: {
+    run: async (p, cam) => {
+      cam.on()
+      await answer(p, '#wrong')
+      await p.locator('#upBack:not([hidden])').waitFor({ timeout: 90000 })
+      await wait(p, 600)
+      await answer(p, '#noAnswer')
+      await noNextTurn(p)
+      await wait(p, 5000)
+    },
+  },
+  fifty: power('fifty', 900, 4000),
+  time: power('time', 1500, 4000),
+  free: {
+    run: async (p, cam) => {
+      await tap(p, '#ask')
+      await p.locator('#qBack:not([hidden])').waitFor()
+      cam.on()
+      await wait(p, 700)
+      await tap(p, '[data-pw="free"]')
+      await noNextTurn(p)
+      await claim(p)
+      await wait(p, 4500)
+    },
+  },
+  'raid-sink': raid('sink', [15]),
+  'raid-steal': raid('steal', [15]),
+  'raid-two': raid('two', [ISLE, 20]),
+  'raid-wrong': {
+    run: async (p, cam) => {
+      cam.on()
+      await answer(p, '#wrong', 'raid')
+      await noNextTurn(p)
+      await wait(p, 8000)
+    },
+  },
+  cannon: reward('cannon', [15]),
+  extra: reward('extra', [20]),
+  plunder: reward('plunder', [15]),
+  chest: found({ chest: [ISLE] }),
+  beard: found({ beard: [ISLE] }),
+  'raid-island': found({ raid: [ISLE] }, {}, async (p) => {
+    await p.locator('#choiceBack:not([hidden])').waitFor({ timeout: 90000 })
+    await wait(p, 2000)
+    await tap(p, '[data-ch="sink"]')
+    await claim(p, 15)
+    await wait(p, 4500)
+  }),
+  pirates: found({ pirate: [ISLE] }),
+  kraken: found({ seaMonster: [ISLE] }),
+  storm: found({ volcano: [ISLE] }),
+  gem: found({ treasure: [...GEMS, ISLE] }),
+  // a reward steal: the locked island says no, the other one can be taken
+  lock: {
+    board: { hard: true, locked: [15] },
+    run: async (p, cam) => {
+      await answer(p)
+      await claim(p)
+      await p.locator('#choiceBack:not([hidden])').waitFor({ timeout: 90000 })
+      await tap(p, '[data-ch="plunder"]')
+      await calm(p)
+      cam.on()
+      await noNextTurn(p)
+      await wait(p, 600)
+      await tap(p, isle(15))
+      await wait(p, 3000)
+      await tap(p, isle(21))
+      await wait(p, 4500)
+    },
+  },
+  // the last team of the round misses: the next round brings the bottle to the team in last place
+  bottle: {
+    board: { turn: 2, pts: [20, 14, 9] },
+    run: async (p, cam) => {
+      cam.on()
+      await answer(p, '#wrong')
+      await noNextTurn(p)
+      await wait(p, 8000)
+    },
+  },
+  end: {
+    board: { turn: 2, lastEnd: 3, secret: { pirate: [0, 12], chest: [5, 19], seaMonster: [25], volcano: [29], beard: [3] } },
+    run: async (p, cam) => {
+      await answer(p, '#wrong')
+      cam.on()
+      await noNextTurn(p)
+      await calm(p) // the treasure map, then the empire bonus
+      await wait(p, 2500)
+    },
+  },
+}
+
+const GAMES = {
+  'race-board': { demos: DEMOS, open: (browser, board) => grandPrix(browser, 'race-board', board) },
+  [XMAS]: { demos: { ...DEMOS, ...XMAS_DEMOS }, open: (browser, board) => grandPrix(browser, XMAS, board) },
+  'quiz-island': { demos: ISLAND_DEMOS, open: island },
+}
 
 async function record(browser, slug, name) {
-  const demo = GAMES[slug][name]
-  const page = await grandPrix(browser, slug, demo.board)
+  const demo = GAMES[slug].demos[name]
+  const page = await GAMES[slug].open(browser, demo.board)
   const frames = mkdtempSync(join(tmpdir(), 'kru-demo-'))
   const shots = []
   let filming = true, rolling = false
@@ -327,7 +560,16 @@ async function record(browser, slug, name) {
       await new Promise((ok) => setTimeout(ok, Math.max(0, (SLOW * 1000) / FPS - (performance.now() - at))))
     }
   })()
-  await demo.run(page, cam)
+  film.catch(() => {}) // if the scenario fails, its own error is the one to show
+  try {
+    await demo.run(page, cam)
+  } catch (e) {
+    const shot = join(tmpdir(), `kru-demo-fail-${name}.png`)
+    filming = false
+    await page.screenshot({ path: shot }).catch(() => {})
+    console.error(`${slug}/${name} failed (screen: ${shot})`)
+    throw e
+  }
   filming = false
   await film
   await page.close()
@@ -339,7 +581,7 @@ async function record(browser, slug, name) {
   const out = join(ROOT, 'games', slug, 'demos')
   mkdirSync(out, { recursive: true })
   const file = join(out, `${name}.mp4`)
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(frames, 'list.txt'), '-vf', `fps=${FPS},scale=1020:-2:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-movflags', '+faststart', '-an', file])
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(frames, 'list.txt'), '-vf', `fps=${FPS},scale=1020:-2:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', slug === 'quiz-island' ? '31' : '24', /* its moving sea doubles the size; 31 still reads sharply */ '-movflags', '+faststart', '-an', file])
   if (!process.env.KRU_KEEP_FRAMES) rmSync(frames, { recursive: true, force: true })
   const gaps = shots.slice(1).map((s, i) => (s.at - shots[i].at) / SLOW).sort((x, y) => x - y)
   console.log(`${slug}/${name}: ${shots.length} frames, typical gap ${Math.round(gaps[gaps.length >> 1])} ms, 95% under ${Math.round(gaps[Math.floor(gaps.length * 0.95)])} ms, ${Math.round(statSync(file).size / 1024)} KB${process.env.KRU_KEEP_FRAMES ? ` (frames in ${frames})` : ''}`)
@@ -348,7 +590,7 @@ async function record(browser, slug, name) {
 const browser = await chromium.launch(process.env.KRU_CHROME ? { executablePath: process.env.KRU_CHROME } : { channel: 'msedge' })
 const wanted = process.argv.slice(2)
 try {
-  for (const [slug, demos] of Object.entries(GAMES)) {
+  for (const [slug, { demos }] of Object.entries(GAMES)) {
     for (const name of Object.keys(demos)) if (!wanted.length || [name, slug, `${slug}/${name}`].some((w) => wanted.includes(w))) await record(browser, slug, name)
   }
 } finally {

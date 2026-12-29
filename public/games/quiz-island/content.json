@@ -29,131 +29,177 @@
    }
   },
   {
-   "title": "Big answers, big rewards",
+   "title": "Your turn",
    "text": [
-    "Hard or Impossible right? First claim your island,",
-    "then your team picks one reward:"
+    "Answer right: tap an empty island.",
+    "It is yours, with its gold!"
    ],
-   "example": {
-    "rows": [
-     [
-      "[[boom]] Cannon Fire",
-      "sink an enemy island"
-     ],
-     [
-      "[[double]] Extra Claim",
-      "claim one more island"
-     ],
-     [
-      "[[steal]] Plunder",
-      "steal an enemy island"
-     ]
-    ]
-   }
+   "clip": "demos/turn.mp4"
   },
   {
-   "title": "Secret islands",
+   "title": "Wrong or no answer",
    "text": [
-    "Some islands hide a secret. Good or bad?",
-    "You find out when you land on one!"
+    "Wrong: no gold lost.",
+    "No answer: −3 gold. Always guess!"
    ],
-   "example": {
-    "rows": [
-     [
-      "[[chest]] Treasure",
-      "+10"
-     ],
-     [
-      "[[pirate]] Blackbeard & Kidd",
-      "+30"
-     ],
-     [
-      "🏴‍☠️ Pirate Raid",
-      "free Pirate Raid"
-     ],
-     [
-      "☠ Pirates: miss a turn",
-      "[[kraken]] Kraken: lose half your gold"
-     ],
-     [
-      "🌋🌀🌊 Forces of Nature",
-      "lose your newest island"
-     ]
-    ]
-   }
+   "clip": "demos/wrong.mp4"
   },
   {
-   "title": "💎 Treasure islands",
+   "title": "✂ 50/50",
    "text": [
-    "Treasure islands are worth extra gold. A stolen island is safe for one round.",
-    "In last place? A Message in a Bottle may bring you gold!"
+    "Two wrong answers sink.",
+    "Each team has each power-up once."
    ],
-   "example": {
-    "rows": [
-     [
-      "💎 Treasure island",
-      "+5"
-     ],
-     [
-      "🔒 Stolen island",
-      "safe for one round"
-     ],
-     [
-      "🍾 Last place, new round",
-      "+3"
-     ]
-    ]
-   }
+   "clip": "demos/fifty.mp4"
   },
   {
-   "title": "🏴‍☠️ Pirate Raid",
+   "title": "⏳ +20 s",
    "text": [
-    "Once per game. Right answer: pick one!",
-    "Wrong answer: you lose your 2 newest islands."
+    "20 more seconds."
    ],
-   "example": {
-    "rows": [
-     [
-      "[[boom]] Sink",
-      "blast an enemy island"
-     ],
-     [
-      "[[steal]] Steal",
-      "take an enemy island"
-     ],
-     [
-      "[[double]] +2 Islands",
-      "claim 2 new islands"
-     ]
-    ],
-    "aside": {
-     "title": "Additional power-ups:",
-     "items": [
-      "50/50",
-      "+20 s",
-      "Free Play"
-     ]
-    }
-   }
+   "clip": "demos/time.mp4"
   },
   {
-   "title": "Always guess!",
+   "title": "🎟 Free Play",
    "text": [
-    "Wrong answer: no gold lost. No answer: −3 gold!",
-    "The game ends after the last round, or when the map is full."
+    "It counts as a right answer.",
+    "Claim an island!"
    ],
-   "example": {
-    "rows": [
-     [
-      "No answer",
-      "−3 [[coin]]"
-     ],
-     [
-      "At the end: biggest island group",
-      "+10 [[coin]]"
-     ]
-    ]
-   }
+   "clip": "demos/free.mp4"
+  },
+  {
+   "title": "🏴‍☠️ Raid: sink",
+   "text": [
+    "Arm the Pirate Raid, then answer right.",
+    "Sink an enemy island."
+   ],
+   "clip": "demos/raid-sink.mp4"
+  },
+  {
+   "title": "🏴‍☠️ Raid: steal",
+   "text": [
+    "…or take an enemy island for your team."
+   ],
+   "clip": "demos/raid-steal.mp4"
+  },
+  {
+   "title": "🏴‍☠️ Raid: +2 islands",
+   "text": [
+    "…or claim two new islands."
+   ],
+   "clip": "demos/raid-two.mp4"
+  },
+  {
+   "title": "🏴‍☠️ Raid: wrong",
+   "text": [
+    "Lose your 2 newest islands!"
+   ],
+   "clip": "demos/raid-wrong.mp4"
+  },
+  {
+   "title": "💣 Cannon Fire",
+   "text": [
+    "Hard or Impossible right: claim,",
+    "then pick a reward. Sink an enemy island."
+   ],
+   "clip": "demos/cannon.mp4"
+  },
+  {
+   "title": "🏝 Extra Claim",
+   "text": [
+    "Reward: claim one more island."
+   ],
+   "clip": "demos/extra.mp4"
+  },
+  {
+   "title": "⚔ Plunder",
+   "text": [
+    "Reward: steal an enemy island."
+   ],
+   "clip": "demos/plunder.mp4"
+  },
+  {
+   "title": "🧰 Treasure chest",
+   "text": [
+    "A hidden chest: +10 gold!"
+   ],
+   "clip": "demos/chest.mp4",
+   "later": "chest"
+  },
+  {
+   "title": "🏴 Blackbeard & Kidd",
+   "text": [
+    "Hidden pirate gold: +30!"
+   ],
+   "clip": "demos/beard.mp4",
+   "later": "beard"
+  },
+  {
+   "title": "🏴‍☠️ Raid island",
+   "text": [
+    "A free Pirate Raid on another team!"
+   ],
+   "clip": "demos/raid-island.mp4",
+   "later": "raidisle"
+  },
+  {
+   "title": "☠ Pirates",
+   "text": [
+    "You are captured!",
+    "Miss your next turn."
+   ],
+   "clip": "demos/pirates.mp4",
+   "later": "pirates"
+  },
+  {
+   "title": "🐙 The Kraken",
+   "text": [
+    "It takes half your gold!"
+   ],
+   "clip": "demos/kraken.mp4",
+   "later": "kraken"
+  },
+  {
+   "title": "🌋 Forces of Nature",
+   "text": [
+    "Volcano, hurricane or tsunami:",
+    "lose your newest island."
+   ],
+   "clip": "demos/storm.mp4",
+   "later": "storm"
+  },
+  {
+   "title": "💎 Treasure island",
+   "text": [
+    "Worth 5 extra gold."
+   ],
+   "clip": "demos/gem.mp4",
+   "later": "gem"
+  },
+  {
+   "title": "🔒 Stolen island",
+   "text": [
+    "Just stolen? It is safe for one round."
+   ],
+   "clip": "demos/lock.mp4",
+   "later": "lock"
+  },
+  {
+   "title": "🍾 Message in a Bottle",
+   "text": [
+    "A new round: last place finds +3 gold."
+   ],
+   "clip": "demos/bottle.mp4",
+   "later": "bottle"
+  },
+  {
+   "title": "🏁 The end",
+   "text": [
+    "Every team gets the same number of turns.",
+    "Biggest group of islands: +10!"
+   ],
+   "clip": "demos/end.mp4",
+   "later": "end"
   }
  ]
 }
