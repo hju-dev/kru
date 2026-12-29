@@ -11,6 +11,15 @@
   var ROUNDS = ['Riddles', 'Rebus', 'Puzzles', 'Wager'];
   function vault() { window.KruTitle.play([['square', 110, 55, 0, 0.25, 0.2], ['sine', 330, 990, 0.25, 0.6, 0.2], ['sine', 1320, 1320, 0.8, 0.3, 0.15]]); }
 
+  // ---------- the How to play slides: this game's characters and a backdrop from its world ----------
+  function many(n, fn) { var h = ''; for (var i = 0; i < n; i++) h += fn(i); return h; }
+  function bare(s) { return String(s).replace(/(<svg[^>]*?) class="[^"]*"/, '$1'); }
+  window.KruSlideArt = {
+    heroes: function () { return [BRAIN]; },
+    scene: many(30, function (i) { return '<circle cx="' + (i * 97 % 812) + '" cy="' + (i * 61 % 375) + '" r="' + (4 + i % 5 * 4) + '" fill="none" stroke="#7fd4ff" stroke-width="2" opacity=".4"/>'; }) +
+      '<path d="M0 362h812v13H0z" fill="#3b566e"/>' + many(11, function (i) { return '<circle cx="' + (i * 78 + 16) + '" cy="368" r="4" fill="#a8c4d8"/>'; })
+  };
+
   window.KruTitleTT = function () {
     var bubbles = '';
     for (var i = 0; i < 12; i++) bubbles += '<i style="left:' + (6 + i * 37 % 86) + '%;animation-delay:-' + (i * 0.37 % 2.4).toFixed(2) + 's"></i>';

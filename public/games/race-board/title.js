@@ -16,6 +16,16 @@
   /** A rising engine rev. */
   function rev() { window.KruTitle.play([['sawtooth', 70, 320, 0, 0.8, 0.3]]); }
 
+  // ---------- the How to play slides: this game's characters and a backdrop from its world ----------
+  function many(n, fn) { var h = ''; for (var i = 0; i < n; i++) h += fn(i); return h; }
+  function bare(s) { return String(s).replace(/(<svg[^>]*?) class="[^"]*"/, '$1'); }
+  window.KruSlideArt = {
+    heroes: function () { var R = window.KruRacing; return [1, 2, 5, 6, 8].map(function (n) { return bare(R.vehicle(n, R.palette[n])); }); },
+    scene: '<path d="M0 300q140-60 300-10t512-30v115H0z" fill="#3c7a4e" opacity=".5"/><path d="M0 342h812v33H0z" fill="#3a3d47"/>' +
+      many(12, function (i) { return '<rect x="' + (i * 72 + 8) + '" y="357" width="38" height="5" fill="#f6f3ec" opacity=".6"/>'; }) +
+      many(51, function (i) { return '<rect x="' + (i * 16) + '" y="' + (334 + (i % 2) * 8) + '" width="16" height="8" fill="#f6f3ec" opacity=".75"/>'; })
+  };
+
   window.KruTitleGP = function () {
     var R = window.KruRacing;
     var rides = R.CHOICES[0].pool.slice();

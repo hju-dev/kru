@@ -79,6 +79,20 @@
     });
   }
 
+  // A game with its own artwork may put it on the slides: window.KruSlideArt = { scene: svg, heroes: () => [svg, …] }.
+  // One character per slide, in turn. A slide with a clip has no room for one.
+  function decorate(box, i, hasClip) {
+    var art = window.KruSlideArt;
+    box.classList.toggle('ki-art', !!art);
+    box.classList.toggle('ki-art-clip', !!art && hasClip);
+    if (!art) return;
+    if (!box.querySelector('.ki-hero')) {
+      box.insertAdjacentHTML('afterbegin', '<div class="ki-scene" aria-hidden="true"><svg viewBox="0 0 812 375" preserveAspectRatio="xMidYMax slice">' + (art.scene || '') + '</svg></div><div class="ki-hero" aria-hidden="true"></div>');
+    }
+    var list = art.heroes ? art.heroes() : [];
+    box.querySelector('.ki-hero').innerHTML = list.length ? list[i % list.length] : '';
+  }
+
   function show(slides, opts) {
     opts = opts || {};
     return new Promise(function (resolve) {
@@ -115,6 +129,15 @@
           body.style.fontSize = size + '%';
         }
       }
+      // the character gives its room back on a slide whose text would not fit beside it
+      function layout() {
+        box.classList.remove('ki-art-tight');
+        fit();
+        if (box.classList.contains('ki-art') && body.scrollHeight > body.clientHeight + 1) {
+          box.classList.add('ki-art-tight');
+          fit();
+        }
+      }
       function render() {
         var s = slides[i];
         var lines = Array.isArray(s.text) ? s.text : s.text ? [s.text] : [];
@@ -124,17 +147,18 @@
         box.querySelector('.ki-card').classList.toggle('has-clip', !!s.clip);
         clip.hidden = !s.clip;
         showClip(clip, s.clip);
+        decorate(box, i, !!s.clip);
         box.querySelector('.ki-dots').innerHTML = slides.map(function (_, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('');
         box.querySelector('.ki-back').disabled = i === 0;
         var last = i === slides.length - 1;
         var next = box.querySelector('.ki-next');
         next.textContent = last ? (opts.done || "Let's play! ▶") : 'Next ▶';
         next.classList.toggle('go', last);
-        fit();
+        layout();
       }
       function close() {
         document.removeEventListener('keydown', onKey, true);
-        window.removeEventListener('resize', fit);
+        window.removeEventListener('resize', layout);
         if (box) box.remove();
         box = null;
         resolve();
@@ -153,7 +177,7 @@
       box.querySelector('.ki-back').addEventListener('click', function () { go(-1); });
       box.querySelector('.ki-skip').addEventListener('click', close);
       document.addEventListener('keydown', onKey, true);
-      window.addEventListener('resize', fit);
+      window.addEventListener('resize', layout);
       render();
     });
   }

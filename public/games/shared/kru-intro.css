@@ -307,3 +307,26 @@
 .ki-menu.many .ki-rule {
   font-size: 16px;
 }
+
+/* a game's own artwork on its slides (window.KruSlideArt). The :where rules let a game's own slide colors win. */
+.ki-scene { position: absolute; inset: 0; pointer-events: none; }
+.ki-scene svg { width: 100%; height: 100%; }
+.ki-art .ki-card { position: relative; }
+:where(.ki-art) .ki-body { background-color: color-mix(in srgb, var(--stage, #221f2e) 80%, transparent); }
+.ki-art:not(.ki-art-clip) .ki-body { padding-inline: 96px; }
+.ki-hero {
+  position: absolute; z-index: 1; width: 86px; height: 140px; pointer-events: none; display: flex; align-items: flex-end; justify-content: center;
+  left: calc(max(env(safe-area-inset-left), 12px) + 6px);
+  bottom: calc(max(env(safe-area-inset-bottom), 8px) + 62px);
+}
+.ki-hero svg { width: 100%; height: auto; max-height: 100%; }
+.ki-art-clip .ki-hero, .ki-art-tight .ki-hero { display: none; }
+.ki.ki-art.ki-art-tight .ki-body { padding-inline: 20px; }
+@media (max-width: 760px) {
+  .ki-art:not(.ki-art-clip) .ki-body { padding-inline: 56px; }
+  .ki-hero { width: 48px; height: 90px; left: calc(max(env(safe-area-inset-left), 12px) + 4px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ki-hero svg { animation: ki-bob 2.8s ease-in-out infinite; }
+}
+@keyframes ki-bob { 50% { translate: 0 -4px; } }

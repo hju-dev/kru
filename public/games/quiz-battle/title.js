@@ -10,6 +10,15 @@
   var FOX = svg('<path d="M22 46L16 4l32 22h24l32-22-6 42q4 30-38 50-42-20-38-50z" fill="#ff8a1f"/><path d="M34 62q26 4 52 0-4 22-26 32-22-10-26-32z" fill="#fff" stroke="none"/>' + eyes(48) + '<circle cx="60" cy="70" r="6" fill="' + INK + '"/>' + board('NO!'));
   function clash() { window.KruTitle.play([['square', 660, 220, 0, 0.2, 0.15], ['square', 880, 880, 0.25, 0.15, 0.12], ['triangle', 1175, 1175, 0.45, 0.5, 0.25]]); }
 
+  // ---------- the How to play slides: this game's characters and a backdrop from its world ----------
+  function many(n, fn) { var h = ''; for (var i = 0; i < n; i++) h += fn(i); return h; }
+  function bare(s) { return String(s).replace(/(<svg[^>]*?) class="[^"]*"/, '$1'); }
+  window.KruSlideArt = {
+    heroes: function () { return [OWL, FOX]; },
+    scene: '<path d="M60 0h90l150 375H-40z" fill="#4cc9f0" opacity=".16"/><path d="M662 0h90l100 375H512z" fill="#ff8a1f" opacity=".16"/>' +
+      many(21, function (i) { return '<circle cx="' + (i * 40 + 6) + '" cy="366" r="6" fill="' + (i % 2 ? '#ffb703' : '#f6f3ec') + '" opacity=".6"/>'; })
+  };
+
   window.KruTitleBW = function () {
     var scene =
       '<i class="bwt-beam" aria-hidden="true"></i><i class="bwt-beam two" aria-hidden="true"></i>' +

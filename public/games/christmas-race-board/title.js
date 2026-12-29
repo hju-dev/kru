@@ -63,6 +63,16 @@
     }));
   }
 
+  // ---------- the How to play slides: this game's characters and a backdrop from its world ----------
+  function many(n, fn) { var h = ''; for (var i = 0; i < n; i++) h += fn(i); return h; }
+  function bare(s) { return String(s).replace(/(<svg[^>]*?) class="[^"]*"/, '$1'); }
+  window.KruSlideArt = {
+    heroes: function () { var R = window.KruRacing; return many(R.count, function (i) { return bare(R.vehicle(i, R.palette[i % R.palette.length])) + '|'; }).split('|').slice(0, -1); },
+    scene: '<path d="M0 330q200-60 406-8t406-20v73H0z" fill="#e9f2f8" opacity=".55"/>' +
+      [30, 96, 706, 776].map(function (x, i) { var h = 90 + i % 2 * 40; return '<path d="M' + x + ' ' + (330 - h) + 'l34 ' + h + 'h-68z" fill="#2f7d4c"/><path d="M' + x + ' ' + (330 - h) + 'l12 28q-12 10-24 0z" fill="#fff"/>'; }).join('') +
+      many(40, function (i) { return '<circle cx="' + (i * 89 % 812) + '" cy="' + (i * 53 % 290) + '" r="' + (i % 3 + 1) + '" fill="#fff" opacity=".6"/>'; })
+  };
+
   window.KruTitleNP = function () {
     var R = window.KruRacing, rides = [];
     for (var i = 0; i < R.count; i++) rides.push(i);

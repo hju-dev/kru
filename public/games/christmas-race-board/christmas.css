@@ -428,3 +428,12 @@ body {
 /* the back dice asks "Are you sure?" first */
 .xs-btn.ghost.sure { background: #c1121f; border-color: #fff; color: #fff; }
 .xs-live .xs-btns { flex-wrap: wrap; justify-content: center; }
+
+/* How to play: the rides are long and low, so they get a wider spot than other games' characters */
+.ki.ki-art:not(.ki-art-clip) .ki-body { padding-inline: 132px; }
+.ki.ki-art .ki-hero { width: 122px; }
+.ki.ki-art.ki-art-tight .ki-body { padding-inline: 20px; }
+@media (max-width: 760px) {
+  .ki.ki-art:not(.ki-art-clip):not(.ki-art-tight) .ki-body { padding-inline: 92px; }
+  .ki.ki-art .ki-hero { width: 84px; }
+}
