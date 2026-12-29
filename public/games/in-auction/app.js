@@ -198,14 +198,18 @@
   // ---------- drawing ----------
   function segments() { var n = players.length; return n * Math.max(2, Math.ceil(12 / n)); }
   function drawWheel() {
-    var seg = segments(), size = 360 / seg, h = '<svg viewBox="-100 -100 200 200"><circle r="99" fill="#2a1408"/><circle r="96" fill="#ffd23f"/><circle r="92" fill="#3b1f10"/>';
+    var seg = segments(), size = 360 / seg, h = '<svg viewBox="-100 -100 200 200">' + window.AuctionSet.rim();
     var pt = function (deg, r) { var a = (deg - 90) * Math.PI / 180; return (Math.cos(a) * r).toFixed(2) + ' ' + (Math.sin(a) * r).toFixed(2); };
+    var arc = function (from, to, out, inn) { return 'M' + pt(from, out) + 'A' + out + ' ' + out + ' 0 0 1 ' + pt(to, out) + 'L' + pt(to, inn) + 'A' + inn + ' ' + inn + ' 0 0 0 ' + pt(from, inn) + 'Z'; };
     for (var i = 0; i < seg; i++) {
       var id = ids()[i % players.length], from = i * size, to = from + size;
-      h += '<path d="M' + pt(from, 88) + 'A88 88 0 0 1 ' + pt(to, 88) + 'L' + pt(to, 58) + 'A58 58 0 0 0 ' + pt(from, 58) + 'Z" fill="' + color(id) + '" stroke="#f6f3ec" stroke-width="1"/>';
-      h += '<text transform="rotate(' + (from + size / 2) + ')" y="-68" text-anchor="middle" font-size="15" font-weight="800" fill="#111">' + esc(Kru.teamNo(team(id))) + '</text>';
+      h += '<path d="' + arc(from, to, 88, 58) + '" fill="' + color(id) + '" stroke="#2a1408" stroke-width="1.5"/>';
+      // a lit outer edge and a shaded inner edge on each wedge, then a peg where two wedges meet
+      h += '<path d="' + arc(from, to, 87, 81) + '" fill="#fff" opacity=".3"/><path d="' + arc(from, to, 64, 58) + '" fill="#000" opacity=".22"/>';
+      h += '<text transform="rotate(' + (from + size / 2) + ')" y="-68" text-anchor="middle" font-size="15" font-weight="800" fill="#111" stroke="#fff" stroke-width="3" stroke-opacity=".55" paint-order="stroke">' + esc(Kru.teamNo(team(id))) + '</text>';
+      h += '<circle cx="' + pt(from, 88).replace(' ', '" cy="') + '" r="2.6" fill="#f6f3ec" stroke="#2a1408" stroke-width="1"/>';
     }
-    $('wheel').innerHTML = h + '<circle r="56" fill="#5a2a14" stroke="#ffd23f" stroke-width="2"/></svg>';
+    $('wheel').innerHTML = h + window.AuctionSet.hub() + '</svg>';
     fitWheel();
   }
   function fitWheel() {

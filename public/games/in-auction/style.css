@@ -128,6 +128,112 @@ html, body { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .au-item.in, .au-sold .stamp { animation: none; } .au-wheel { transition: none !important; } }
 
+/* ---------- Henry's three-pass art plan (Dec 30): scene.js draws, fx.js moves. Nothing here moves a button. ---------- */
+
+/* pass 2: three layers behind the stage (hall, bidders, boards), muted so the item and buttons stand forward */
+.au-stage { isolation: isolate; box-shadow: inset 0 0 0 2px #7a4a2a; }
+.aus-back { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.aus { position: absolute; left: -14px; bottom: 0; width: calc(100% + 28px); height: 100%; }
+.aus-far { opacity: 0.95; }
+.aus-mid { opacity: 0.92; bottom: -4px; }
+.au-rays { z-index: -1; opacity: 0.55; }
+.aus-haze { position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgb(255 190 140 / 0.12) 72%, transparent 92%); }
+.aus-beam { position: absolute; top: -30px; width: 36%; height: 112%; opacity: 0.5; mix-blend-mode: screen; transform-origin: 50% 0; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); background: linear-gradient(rgb(255 232 170 / 0.55), rgb(255 210 63 / 0.04)); }
+.aus-beam.left { left: 6%; transform: rotate(-24deg); }
+.aus-beam.right { right: 6%; transform: rotate(24deg); }
+.aus-glow { position: absolute; left: 50%; bottom: 4%; width: 62%; height: 74%; margin-left: -31%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgb(255 214 120 / 0.5), transparent); }
+.aus-vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; background: radial-gradient(ellipse at 50% 55%, transparent 52%, rgb(10 2 5 / 0.55)); }
+.au-clock { box-shadow: 0 0 0 2px #c99b2a, 0 0 18px rgb(255 210 63 / 0.35); }
+.au-clock b { color: #fff6dc; text-shadow: 0 0 10px rgb(255 214 120 / 0.55); }
+.au-clock.hot b { color: var(--coral); text-shadow: 0 0 12px rgb(255 90 80 / 0.8); }
+.au-price { box-shadow: 0 0 14px rgb(255 210 63 / 0.3); }
+
+/* pass 1: the pedestal, the auctioneer, the lot tag, the team cards */
+.au-podium { left: -2%; right: -2%; bottom: -14px; height: 52px; border-radius: 0; background: none; box-shadow: none; }
+.au-podium svg { display: block; width: 100%; height: 100%; }
+.aus-man { position: absolute; right: 4px; bottom: 56px; z-index: 2; width: 84px; height: min(126px, calc(100% - 116px)); pointer-events: none; }
+.aus-man svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.au-stage.spinning .aus-man { opacity: 0.9; }
+.au-pointer { filter: drop-shadow(0 0 1px #1c0d10) drop-shadow(0 3px 3px rgb(0 0 0 / 0.7)); border-top-color: #fff6dc; }
+.au-card { position: relative; background: linear-gradient(165deg, #2c141d, #14080b 55%); border-color: #c99b2a; box-shadow: inset 0 0 0 4px #14080b, inset 0 0 0 5px #6b4a1c, 0 6px 10px -4px #000; padding: 12px 14px; }
+.au-card::before { content: ''; position: absolute; right: -16px; top: -16px; width: 32px; height: 32px; transform: rotate(45deg); background: #c99b2a; }
+.au-card h1 { text-shadow: 0 2px 0 #000; }
+.au-team { padding: 0 7px; gap: 4px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 24%, #14080b), #14080b 55%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -4px 0 rgb(0 0 0 / 0.35), 0 4px 6px -3px #000; }
+.au-team.holds { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 16px var(--c); }
+.au-team .kteam { flex: none; box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.6), inset 0 3px 3px rgb(255 255 255 / 0.45), inset 0 -3px 3px rgb(0 0 0 / 0.25); }
+/* a coin before each team's gold; the number never spills out of its card */
+.au-team b { display: flex; align-items: center; gap: 4px; font-size: 24px; flex: none; text-shadow: 0 2px 0 #000; }
+.au-team b::before { content: ''; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3b0, #ffc21f 55%, #a87400); box-shadow: 0 0 0 1.5px #5a3a00; }
+.au-team .won { min-width: 0; white-space: normal; line-height: 1.1; }
+.au-team.holds .flag { font-size: 10px; padding: 4px 3px; }
+.au-controls .btn:not(:disabled) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -4px 0 rgb(0 0 0 / 0.22), 0 5px 7px -3px #000; }
+
+/* the full-screen layers: curtains at the sides, a lit floor */
+.au-over { background:
+  repeating-linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 5px, transparent 5px 13px, rgb(255 255 255 / 0.05) 13px 17px, transparent 17px 24px) left / 34px 100% no-repeat,
+  repeating-linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 5px, transparent 5px 13px, rgb(255 255 255 / 0.05) 13px 17px, transparent 17px 24px) right / 34px 100% no-repeat,
+  linear-gradient(90deg, #6b2536 34px, transparent 34px, transparent calc(100% - 34px), #6b2536 calc(100% - 34px)),
+  radial-gradient(ellipse at 50% 30%, #4a2230, #1c0d12 70%); }
+.au-over { padding-left: max(env(safe-area-inset-left), 44px); padding-right: max(env(safe-area-inset-right), 44px); }
+.au-sold .stamp { text-shadow: 0 4px 0 #6b2536, 0 0 24px rgb(255 210 63 / 0.55); }
+.au-sold .art { filter: drop-shadow(0 0 16px rgb(255 214 120 / 0.55)); }
+.au-opts div { box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.14), 0 4px 6px -3px #000; }
+
+/* pass 3: movement. Idle breathing, landing squash, a flicking pointer, the gavel, a jolt at the hammer */
+.au-item.in { animation: au-drop 0.7s cubic-bezier(0.3, 0.7, 0.4, 1); transform-origin: 50% 100%; }
+.au-item:not(.in) svg, .au-item.in svg { transform-origin: 50% 92%; animation: au-idle 3s ease-in-out 0.7s infinite; }
+.au-glint { transform-box: fill-box; transform-origin: center; animation: au-glint 2.6s ease-in-out infinite; }
+.aus-body { transform-origin: 50px 140px; animation: au-idle 3.4s ease-in-out infinite; }
+.aus-head { transform-origin: 50px 76px; animation: au-nod 5s ease-in-out infinite; }
+.aus-eyes { transform-origin: 50px 47px; animation: au-blink 4.2s infinite; }
+.aus-gavel { transform-origin: 72px 88px; }
+.aus-man.bang .aus-gavel { animation: au-bang 0.55s cubic-bezier(0.5, 0, 0.8, 0.4); }
+.aus-man.cheer { animation: au-hop 0.6s ease-out; transform-origin: 50% 100%; }
+.au-stage.spinning .au-pointer { transform-origin: 50% 0; animation: au-flick 0.14s linear infinite; }
+.au-stage.spinning .aus-mouth, .aus-man.cheer .aus-mouth { transform-box: fill-box; transform-origin: top; transform: scale(1.4, 2); }
+.aus-bidder { animation: au-sway 6s ease-in-out var(--d) infinite; }
+.aus-beam.left { animation: au-sweep-l 9s ease-in-out infinite; }
+.aus-beam.right { animation: au-sweep-r 9s ease-in-out infinite; }
+.aus-lamp { animation: au-lamp 1.6s ease-in-out var(--d) infinite; }
+.aus-bulb { animation: au-lamp 1s steps(1) infinite; }
+.aus-bulb.odd { animation-delay: -0.5s; }
+.au-stage.spinning .aus-bulb { animation-duration: 0.3s; }
+.au-stage.spinning .aus-bulb.odd { animation-delay: -0.15s; }
+.aux-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 24; pointer-events: none; }
+.aux-shake { animation: au-shake 0.36s linear; }
+.au-team b.aux-pop { animation: au-pop 0.45s ease-out; }
+.au-controls .btn, .au-foot .btn { transition: translate 0.08s, scale 0.08s; }
+.au-controls .btn:not(:disabled):active, .au-foot .btn:active { translate: 0 2px; scale: 1.03 0.93; }
+
+@keyframes au-drop { 0% { transform: translateY(-90px) scale(0.9, 1.1); opacity: 0; } 55% { transform: translateY(0) scale(0.92, 1.1); opacity: 1; } 68% { transform: scale(1.16, 0.82); } 84% { transform: scale(0.95, 1.06); } 100% { transform: none; } }
+@keyframes au-idle { 50% { transform: scale(1.025, 0.975); } }
+@keyframes au-nod { 50% { transform: rotate(3deg); } }
+@keyframes au-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes au-glint { 0%, 100% { transform: scale(0.2); opacity: 0; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes au-bang { 45% { transform: rotate(-42deg); } 72%, 80% { transform: rotate(38deg); } }
+@keyframes au-hop { 20% { transform: scale(1.1, 0.9); } 55% { transform: translateY(-14px) scale(0.94, 1.08); } 80% { transform: scale(1.07, 0.93); } }
+@keyframes au-flick { 50% { transform: rotate(-16deg); } }
+@keyframes au-sway { 50% { transform: translate(3px, -3px); } }
+@keyframes au-sweep-l { 50% { transform: rotate(-12deg); } }
+@keyframes au-sweep-r { 50% { transform: rotate(12deg); } }
+@keyframes au-lamp { 50% { opacity: 0.3; } }
+/* the flat frame at 30-44% is the hit-stop */
+@keyframes au-shake { 0% { translate: 0 9px; } 30%, 44% { translate: 0 9px; } 58% { translate: -5px -5px; } 72% { translate: 4px 3px; } 86% { translate: -2px -1px; } 100% { translate: 0 0; } }
+@keyframes au-pop { 40% { scale: 1.25; } }
+
+/* the small phone width: the number matters most, so the small words step aside (the glow still marks the holder) */
+@media (max-width: 760px) {
+  .au-team { padding: 0 5px; }
+  .au-team b { font-size: 22px; }
+  .au-team .won, .au-team.holds .flag { display: none; }
+}
+@media (max-height: 340px) { .au-card { padding: 8px 12px; } .aus-man { width: 70px; } }
+@media (prefers-reduced-motion: reduce) {
+  .au-stage *, .au-over *, .au-teams * { animation: none !important; }
+  .aux-fx { display: none; }
+}
+
+
 /* Rules (How to play): Back and Next filled so they can be seen (Henry, Dec 29) */
 .ki .ki-nav .ki-btn { background: #ffd23f; border: 3px solid #fff; color: #000; }
 .ki .ki-nav .ki-btn:disabled { opacity: 0.55; }
