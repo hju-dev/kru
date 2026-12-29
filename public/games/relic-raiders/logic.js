@@ -223,7 +223,8 @@
     return step(g, { pieces: pieces });
   }
   function rotate(g, i) { return change(g, i, function (p) { return { n: p.n, turn: (p.turn + 1) % 4, back: p.back }; }); }
-  function flip(g, i) { return change(g, i, function (p) { return { n: p.n, turn: p.turn, back: !p.back }; }); }
+  // left to right as the class sees it: mirroring a turned picture also reverses the turn
+  function flip(g, i) { return change(g, i, function (p) { return { n: p.n, turn: (4 - p.turn) % 4, back: !p.back }; }); }
   function swap(g, i, j) {
     if (!playing(g) || i === j || !g.build.pieces[i] || !g.build.pieces[j]) return g;
     var pieces = g.build.pieces.slice(), x = pieces[i];
