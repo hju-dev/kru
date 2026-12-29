@@ -1,7 +1,7 @@
 /* Relic Raiders: the screens for the Dig rounds. The rules are in logic.js. */
 (function () {
   'use strict';
-  var L = window.RelicLogic, A = window.RelicArt;
+  var L = window.RelicLogic, A = window.RelicArt, FX = window.RelicFx;
   var $ = function (id) { return document.getElementById(id); };
   var AGAIN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l8 10h6M3 17h4l2-2.5M13 9.5 15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>';
   var PHASES = { dig1: 'Dig 1', market1: 'Market 1', dig2: 'Dig 2', lastdig: 'Last Dig', market2: 'Market 2', build: 'Build', end: 'Results' };
@@ -197,13 +197,31 @@
     $('undo').disabled = !g.history.length;
     renderTeams(v);
   }
+  function one(sel) { return document.querySelector(sel); }
+  function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  /** Pieces that just landed: they squash, and kick up a little dust. */
+  function landed(places) {
+    var slots = all('.rr .slot');
+    places.forEach(function (i) { if (slots[i]) { FX.pop(slots[i].querySelector('.piece-art')); FX.burst(slots[i], 'dust'); } });
+  }
+  /** The whole relic is in place. */
+  function complete() {
+    FX.jolt($('stage'));
+    all('.rr .slot').forEach(function (s) { FX.burst(s, 'gold'); });
+  }
+  var shown = []; // the counts on the team tiles last time, so a change can be seen
   function renderTeams(v) {
     var g = S.game, on = v === 'message' || v === 'build' ? -1 : g.step === 'open' || g.step === 'shown' ? g.opener : L.answering(g);
     $('teams').innerHTML = players.map(function (t, i) {
       var c = L.counts(g, i), r = relic(i);
       return '<button class="rr-team' + (i === on ? ' on' : '') + '" style="--tc:' + r.color + '" data-team="' + i + '" aria-label="' + esc(t.name) + ': ' + c.tiles + ' pieces, ' + c.coins + ' coins, ' + c.powers + ' power-ups">' +
-        '<span class="id">' + Kru.badge(t, r.color) + A.symbol(r) + '</span><span class="nums"><span>' + A.tileIcon() + c.tiles + '</span><span>' + A.coin('ic') + c.coins + '</span><span>' + A.powerIcon() + c.powers + '</span></span></button>';
+        '<span class="id">' + Kru.badge(t, r.color) + A.symbol(r) + '</span><span class="nums">' +
+        [[A.tileIcon(), 'tiles'], [A.coin('ic'), 'coins'], [A.powerIcon(), 'powers']].map(function (k) {
+          var was = shown[i] ? shown[i][k[1]] : c[k[1]];
+          return '<span' + (c[k[1]] === was ? '' : ' class="' + (c[k[1]] > was ? 'up' : 'down') + '"') + '>' + k[0] + c[k[1]] + '</span>';
+        }).join('') + '</span></button>';
     }).join('');
+    shown = players.map(function (_, i) { return L.counts(g, i); });
   }
 
   // ---------- taps ----------
@@ -218,6 +236,8 @@
     next.stats = box.stats;
     if (m) { KruPicker.took(KEEP.went, uid(m)); Kru.saveKeep(KEEP); }
     tones(correct ? [523, 659, 784] : [220, 165]);
+    if (correct) FX.burst(one('.judge .yes'), 'gold');
+    else { FX.burst(one('.judge .no'), 'red'); FX.shake($('stage')); }
     move(next);
   }
   $('stage').addEventListener('click', function (e) {
@@ -227,7 +247,11 @@
     var act = b.dataset.act;
     if (act === 'right') judge(true);
     else if (act === 'wrong') judge(false);
-    else if (act === 'open') { move(L.open(S.game)); tones(S.game.item ? [392, 523, 784, 1047] : [196]); }
+    else if (act === 'open') {
+      move(L.open(S.game)); tones(S.game.item ? [392, 523, 784, 1047] : [196]);
+      FX.jolt($('stage'));
+      FX.burst(one('.prize > .art'), S.game.item ? 'gold' : 'dust');
+    }
     else if (act === 'next') move(L.next(S.game));
     else if (act === 'whip') move(L.whip(S.game, Number(b.dataset.team)));
     else if (act === 'again' && S.pick) {
@@ -246,21 +270,23 @@
     } else if (act === 'slot') {
       var i = Number(b.dataset.i);
       if (S.game.build.lock || !tool) return;
-      if (tool === 'rotate') { tones([520]); move(L.rotate(S.game, i)); }
-      else if (tool === 'mirror') { flipped = i; tones([600]); move(L.flip(S.game, i)); flipped = null; }
+      if (tool === 'rotate') { tones([520]); move(L.rotate(S.game, i)); landed([i]); }
+      else if (tool === 'mirror') { flipped = i; tones([600]); move(L.flip(S.game, i)); flipped = null; landed([i]); }
       else if ((S.game.build.locked || []).indexOf(i) > -1) return;
       else if (first === null || first === i) { first = first === i ? null : i; render(); }
-      else { var other = first; first = null; tones([440, 660]); move(L.swap(S.game, other, i)); }
+      else { var other = first; first = null; tones([440, 660]); move(L.swap(S.game, other, i)); landed([other, i]); }
     }
     else if (act === 'check') {
       first = null;
       move(L.check(S.game));
       tones(S.game.build.stage === 'done' ? [523, 659, 784, 1047] : [220, 165]);
+      if (S.game.build.stage === 'done') complete();
+      else FX.shake(one('.rr .slots'));
     } else if (act === 'reveal') {
       var res = S.game.build.results.filter(function (x) { return x.team === S.game.build.team; })[0];
       reveal = { steps: L.fix(res.pieces), at: 0 };
       lastTick = Date.now(); owed = 0; tones([440]); render();
-    } else if (act === 'nextteam') { reveal = null; first = null; tool = null; move(L.nextTeam(S.game)); }
+    } else if (act === 'nextteam') { reveal = null; first = null; tool = null; move(L.nextTeam(S.game)); if (S.game.phase === 'end') FX.burst(one('.ranks li'), 'gold'); }
   });
   // ---------- the clock (stands still while the settings or the title screen are up) ----------
   function paused() { return !$('menuBack').hidden || KruTitle.isOpen() || !!document.querySelector('.ki'); }
@@ -275,6 +301,8 @@
       owed = 0; reveal.at += 1;
       tones(reveal.at === reveal.steps.length ? [523, 659, 784, 1047] : [520]);
       render();
+      if (reveal.at === reveal.steps.length) complete();
+      else landed(all('.rr .slot').map(function (s, i) { return s.classList.contains('moving') ? i : -1; }).filter(function (i) { return i > -1; }));
       return;
     }
     if (b.stage !== 'look' && b.stage !== 'build') return;
@@ -286,7 +314,12 @@
     if (b.stage === 'look' && !n.left) { S.game = L.begin(next); first = null; tool = null; save(); render(); return; }
     var second = clock(n.left) !== clock(b.left);
     S.game = next;
-    if (n.stage !== b.stage) { tones([330, 247, 165]); save(); render(); return; }
+    if (n.stage !== b.stage) {
+      tones([330, 247, 165]); save(); render();
+      if (S.game.build.results.some(function (r) { return r.team === n.team && r.done; })) complete();
+      else { FX.jolt($('stage')); FX.burst(one('.rr .slots'), 'dust'); }
+      return;
+    }
     if (b.lock && !n.lock) { render(); }
     else {
       if ($('timer')) { $('timer').textContent = clock(n.left); $('timer').classList.toggle('low', n.left <= 100); }
