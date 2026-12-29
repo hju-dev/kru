@@ -132,7 +132,7 @@
     return t && window.KruRacing ? KruRacing.vehicle(rideIdx(t), color(t)) : '';
   }
 
-  var POOL = {}, MATHSCI = [], teams = [], racers = [], INTRO = [];
+  var POOL = {}, MATHSCI = [], teams = [], racers = [], INTRO = [], INTRO_ALL = [];
   // Christmas Race Board: questions already asked to any group, kept on the phone across games (Kru.saveKeep).
   // A question comes back only after every question in the bank has been asked once (Henry, Nov 18).
   var MEMORY = false, USED = {}, BANK = [];
@@ -402,6 +402,13 @@
       setTimeout(step, 200);
     })();
   }
+  /** A rule that is not in the opening slides (content.json "later"): shown the first time it happens, then `then`. */
+  function teach(key, then) {
+    var slide = INTRO_ALL.filter(function (s) { return s.later === key; })[0];
+    if (!slide || S.seenRules[key]) return then();
+    S.seenRules[key] = true; save(); hideTurn();
+    KruIntro.show([slide], { title: GAME_TITLE, done: 'Got it ▶' }).then(then);
+  }
   function landed(id) {
     var t = racer(id), p = pos(id), sp = SPECIAL[p], sec = S.secret;
     if (p === FINISH) {
@@ -415,14 +422,20 @@
       return;
     }
     // the secret squares: only the first team to land there
-    if (p === sec.trap && !sec.trapUsed) {
+    if (p === sec.trap && !sec.trapUsed) return teach('trap', function () {
       sec.trapUsed = true; S.skip[id] = (S.skip[id] || 0) + 1; (S.skipWhy = S.skipWhy || {})[id] = RACING ? KruRacing.WHY.trap : 'a secret trap'; save();
       return card(RACING ? KruRacing.SECRET.trap[0] : '🪤 Secret trap!', RACING ? fill(KruRacing.SECRET.trap[1], { t: t.name }) : t.name + ' skips the next turn.', function () { busy = false; nextTurn(); }, 'bad');
-    }
-    if (p === sec.slide && !sec.slideUsed) {
+    });
+    if (p === sec.slide && !sec.slideUsed) return teach('slide', function () {
       sec.slideUsed = true; save();
       return card(RACING ? KruRacing.SECRET.slide[0] : '🛝 Secret slide!', RACING ? fill(KruRacing.SECRET.slide[1], { t: t.name, n: SLIDE }) : t.name + ' slides forward ' + SLIDE + ' squares!', function () { move(id, SLIDE, function () { arrived(id); }, { boost: true }); }, 'good');
-    }
+    });
+    var rule = sp && { go: 'star', back: 'oil', again: 'again', chance: 'chance', swap: 'swap' }[sp.t];
+    if (rule) teach(rule, function () { squareEffect(id, sp); });
+    else squareEffect(id, sp);
+  }
+  function squareEffect(id, sp) {
+    var t = racer(id);
     if (sp && sp.t === 'go') { fx('go', { t: t.name, n: sp.n }, function () { move(id, sp.n, function () { arrived(id); }, { boost: true }); }); return; }
     if (sp && sp.t === 'back') { fx('back', { t: t.name, n: sp.n }, function () { move(id, -sp.n, function () { arrived(id); }); }); return; }
     if (sp && sp.t === 'again') { fx('again', { t: t.name }, function () { roll(id, { n: 1, quiet: true }); }); return; }
@@ -941,7 +954,7 @@
     S.up = L.up || null;
     save(); closeMenu(); renderTrack(); showTurn();
   });
-  $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.show(INTRO, { title: GAME_TITLE }); });
+  $('howTo').addEventListener('click', function () { closeMenu(); (INTRO_ALL.length > INTRO.length ? KruIntro.menu : KruIntro.show)(INTRO_ALL, { title: GAME_TITLE }); });
   $('restart').addEventListener('click', function () {
     var btn = this;
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to confirm'; setTimeout(disarm, 3500); return; }
@@ -1052,7 +1065,9 @@
         if (!d || d.order.length !== XMAS[k].length) S.xdeck[k] = { order: shuffle(range(XMAS[k].length)), i: 0 };
       });
       renderTrack();
-      INTRO = KruIntro.forLevel(c, QZ.level);
+      INTRO_ALL = KruIntro.forLevel(c, QZ.level);
+      INTRO = INTRO_ALL.filter(function (s) { return !s.later; }); // the walk-through before the game
+      S.seenRules = S.seenRules || {};
       var begin = function () { startReveal(function () { renderTrack(); turnStart(); }); }; // show(): closed before or during a Mini Game
       // each Grand Prix opens on its own title screen (slides behind RULES)
       var opening = function () { var title = window.KruTitleGP || window.KruTitleNP; return title ? KruTitle.run(Object.assign(title(), { slides: INTRO })) : KruIntro.show(INTRO, { title: GAME_TITLE }); };

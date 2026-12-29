@@ -33,8 +33,9 @@ const DEMO_QUESTION = { q: 'What color is the sky on a sunny day?', choices: ['G
 /** Wait in the game's own (slowed) time. */
 const wait = (page, ms) => page.waitForTimeout(ms * SLOW)
 
-/** A Grand Prix page stopped on team 1's question card, past the title screen, slides and vehicle reveal. */
-async function grandPrix(browser, square = 5) {
+/** A Grand Prix page stopped on team 1's turn pop-up, past the title screen, slides and vehicle reveal.
+    pos = where the teams start; secret = hidden squares for this clip; who = the student picker. */
+async function grandPrix(browser, { pos = [5, 2, 3], secret = {}, who = false } = {}) {
   const page = await browser.newPage({ viewport: SIZE, deviceScaleFactor: 1.5 })
   await page.addInitScript(() => {
     const random = Math.random
@@ -68,24 +69,43 @@ async function grandPrix(browser, square = 5) {
     document.querySelector('.kt')?.click()
     return !!document.querySelector('.kt, #upBack:not([hidden]), .kr') || !!sessionStorage.getItem(k)
   }, key)
-  await page.evaluate(([k, square]) => {
+  await page.evaluate(([k, pos, secret, who]) => {
     // one save from the game itself gives the right shape; then set the board up
     document.getElementById('more').click()
     document.getElementById('whoOn').click()
     const S = JSON.parse(sessionStorage.getItem(k))
-    Object.assign(S, { introDone: true, who: false, up: null, rides: { t1: 1, t2: 5, t3: 6 }, rideSet: window.KruRacing.SET, pos: { t1: square, t2: 2, t3: 3 } })
-    S.secret = { ...S.secret, trap: -1, slide: -1 } // no surprises in a demo
+    Object.assign(S, { introDone: true, who, up: null, rides: { t1: 1, t2: 5, t3: 6 }, rideSet: window.KruRacing.SET, pos: { t1: pos[0], t2: pos[1], t3: pos[2] } })
+    S.secret = { ...S.secret, trap: -1, slide: -1, ...secret } // no surprises unless the clip is about one
+    S.seenRules = { star: true, oil: true, again: true, chance: true, swap: true, trap: true, slide: true } // no rule slides inside a clip
     if (S.mini) S.mini.on = false
     sessionStorage.setItem(k, JSON.stringify(S))
-  }, [key, square])
+  }, [key, pos, secret, who])
   await page.reload()
   const devtools = await page.context().newCDPSession(page)
   await devtools.send('Animation.enable')
   await devtools.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW })
-  await page.locator('#upGo').click()
+  await page.locator('#upGo:not([disabled])').waitFor()
+  await wait(page, 300)
+  return page
+}
+
+/** Turn pop-up -> question card. */
+async function ask(page) {
+  await tap(page, '#upGo:not([disabled])')
   await page.locator('#qBack:not([hidden])').waitFor()
   await wait(page, 400)
-  return page
+}
+const roll = (page, value) => page.evaluate((v) => { window.__random = v }, value)
+
+/** Answer off camera, then film from the dice on: for rules that are about a square. */
+async function drive(page, cam, random) {
+  await ask(page)
+  await tap(page, '#reveal')
+  await noNextTurn(page)
+  await roll(page, random)
+  await tap(page, '#right')
+  await page.locator('#diceBack:not([hidden])').waitFor()
+  cam.on()
 }
 
 /** End the clip on the board: the next team's pop-up is not part of the rule. */
@@ -106,65 +126,149 @@ async function tap(page, selector) {
   await target.click()
 }
 
+/** Each demo: `board` = where things start; `run(page, cam)` plays it, and cam.on() starts filming. */
+const onQuestion = (play, board) => ({ board, run: async (p, cam) => { await ask(p); cam.on(); await play(p) } })
 const DEMOS = {
-  fifty: async (p) => {
+  fifty: onQuestion(async (p) => {
     await wait(p, 900)
     await tap(p, '[data-pw="fifty"]')
     await wait(p, 3600)
-  },
-  time: async (p) => {
+  }),
+  time: onQuestion(async (p) => {
     await wait(p, 1500)
     await tap(p, '[data-pw="time"]')
     await wait(p, 3600)
-  },
-  free: async (p) => {
+  }),
+  free: onQuestion(async (p) => {
     await wait(p, 700)
     await noNextTurn(p)
-    await p.evaluate(() => { window.__random = 0.5 })
+    await roll(p, 0.5)
     await tap(p, '[data-pw="free"]')
     await wait(p, 6500)
-  },
-  risk: async (p) => {
+  }),
+  risk: onQuestion(async (p) => {
     await wait(p, 500)
     await tap(p, '[data-pw="risk"]')
     await wait(p, 2300)
     await tap(p, '#reveal')
     await wait(p, 600)
     await noNextTurn(p)
-    await p.evaluate(() => { window.__random = 0.5 })
+    await roll(p, 0.5)
     await tap(p, '#right')
     await wait(p, 6500)
-  },
-  'risk-wrong': async (p) => {
+  }),
+  'risk-wrong': onQuestion(async (p) => {
     await wait(p, 500)
     await tap(p, '[data-pw="risk"]')
     await wait(p, 2300)
     await tap(p, '#reveal')
     await wait(p, 600)
     await noNextTurn(p)
-    await p.evaluate(() => { window.__random = 0.3 })
+    await roll(p, 0.3)
     await tap(p, '#wrong')
     await wait(p, 8500)
+  }, { pos: [30, 2, 3] }),
+  turn: {
+    board: { who: true },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 1500)
+      await ask(p)
+      await wait(p, 1000)
+      await tap(p, '#reveal')
+      await wait(p, 900)
+      await noNextTurn(p)
+      await roll(p, 0.5)
+      await tap(p, '#right')
+      await wait(p, 6500)
+    },
+  },
+  wrong: onQuestion(async (p) => {
+    await wait(p, 600)
+    await tap(p, '#reveal')
+    await wait(p, 900)
+    await noNextTurn(p)
+    await roll(p, 0.5)
+    await tap(p, '#wrong')
+    await wait(p, 7500)
+  }, { pos: [14, 2, 3] }),
+  // team 1 rolls too many and bounces back; team 2, on the same square, rolls just enough
+  finish: {
+    board: { pos: [57, 57, 3] },
+    run: async (p, cam) => {
+      await drive(p, cam, 0.7)
+      await wait(p, 6500)
+      await p.evaluate(() => { document.querySelectorAll('style').forEach((s) => { if (s.textContent.startsWith('#upBack')) s.remove() }) })
+      cam.off()
+      await drive(p, cam, 0.1)
+      await wait(p, 5500)
+    },
+  },
+  star: { board: { pos: [5, 2, 3] }, run: async (p, cam) => { await drive(p, cam, 0.2); await wait(p, 7000) } },
+  oil: { board: { pos: [12, 2, 3] }, run: async (p, cam) => { await drive(p, cam, 0.2); await wait(p, 7500) } },
+  again: { board: { pos: [19, 2, 3] }, run: async (p, cam) => { await drive(p, cam, 0.2); await wait(p, 12000) } },
+  chance: {
+    board: { pos: [9, 2, 3] },
+    run: async (p, cam) => {
+      await drive(p, cam, 0.12) // a 2, then the "move ahead 3" card
+      await wait(p, 3200)
+      await tap(p, '#cardOk')
+      await wait(p, 2500)
+    },
+  },
+  swap: {
+    board: { pos: [30, 48, 3] },
+    run: async (p, cam) => {
+      await drive(p, cam, 0.2)
+      await wait(p, 3200)
+      await tap(p, '[data-swap="t2"]')
+      await wait(p, 4600)
+    },
+  },
+  trap: {
+    board: { pos: [6, 2, 3], secret: { trap: 9 } },
+    run: async (p, cam) => {
+      await drive(p, cam, 0.2)
+      await wait(p, 4200)
+      await tap(p, '#cardOk')
+      await wait(p, 900)
+    },
+  },
+  slide: {
+    board: { pos: [6, 2, 3], secret: { slide: 9 } },
+    run: async (p, cam) => {
+      await drive(p, cam, 0.2)
+      await wait(p, 4200)
+      await tap(p, '#cardOk')
+      await wait(p, 3200)
+    },
   },
 }
-/** Where team 1 starts, when the usual square 5 will not do. */
-const START = { 'risk-wrong': 30 }
 
 async function record(browser, name) {
-  const page = await grandPrix(browser, START[name])
+  const page = await grandPrix(browser, DEMOS[name].board)
   const frames = mkdtempSync(join(tmpdir(), 'kru-demo-'))
   const shots = []
-  let filming = true
+  let filming = true, rolling = false
+  // cam.on() starts (or restarts) the camera, cam.off() pauses it; paused time is left out of the clip
+  let paused = 0, pausedAt = null
+  const cam = {
+    on: () => { if (pausedAt !== null) paused += performance.now() - pausedAt; pausedAt = null; rolling = true },
+    off: () => { if (rolling) pausedAt = performance.now(); rolling = false },
+  }
   const film = (async () => {
     while (filming) {
       const at = performance.now()
-      const file = join(frames, `${String(shots.length).padStart(4, '0')}.jpg`)
-      await page.screenshot({ path: file, type: 'jpeg', quality: 95 })
-      shots.push({ file, at })
+      if (rolling) {
+        const file = join(frames, `${String(shots.length).padStart(4, '0')}.jpg`)
+        const gone = paused
+        await page.screenshot({ path: file, type: 'jpeg', quality: 95 })
+        shots.push({ file, at: at - gone })
+      }
       await new Promise((ok) => setTimeout(ok, Math.max(0, (SLOW * 1000) / FPS - (performance.now() - at))))
     }
   })()
-  await DEMOS[name](page)
+  await DEMOS[name].run(page, cam)
   filming = false
   await film
   await page.close()

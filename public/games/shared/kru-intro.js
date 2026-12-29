@@ -17,6 +17,11 @@
  * A slide with "clip": "demos/fifty.mp4" (recorded by `npm run demos`) shows real gameplay on the left and the
  * title, text and buttons on the right.
  *
+ * A slide with "later": "<key>" is not part of the walk-through before the game: it is in the rules menu, and the
+ * game may show it the first time the rule happens.
+ *
+ * KruIntro.menu(slides) lists the slides that have a clip; tapping one replays it.
+ *
  * Pictures: "[[coin]]" in any text is replaced by window.KruIntroIcons.coin (an SVG string a game provides).
  *
  * Use:  KruIntro.show(slides).then(start)      KruIntro.forLevel(content, level) -> slides
@@ -94,6 +99,7 @@
         '<span class="ki-dots"></span>' +
         '<button class="ki-btn ki-next" type="button">Next ▶</button>' +
         '</div></div>';
+      box.classList.toggle('one', slides.length === 1); // a single rule: no Back, Skip or dots
       document.body.appendChild(box);
       var body = box.querySelector('.ki-body');
       var clip = box.querySelector('.ki-clip');
@@ -152,11 +158,30 @@
     });
   }
 
+  function menu(slides, opts) {
+    opts = opts || {};
+    var rules = (slides || []).filter(function (s) { return s.clip; });
+    if (box) box.remove();
+    box = document.createElement('div');
+    box.className = 'ki ki-menu';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Rules');
+    box.innerHTML = '<div class="ki-card"><div class="ki-top"><span class="ki-game">Tap a rule to watch it</span><button class="ki-skip" type="button">Close</button></div>' +
+      '<div class="ki-list">' + rules.map(function (s, k) { return '<button class="ki-rule" type="button" data-rule="' + k + '">' + esc(s.title) + '</button>'; }).join('') + '</div></div>';
+    document.body.appendChild(box);
+    box.querySelector('.ki-skip').addEventListener('click', function () { box.remove(); box = null; });
+    box.querySelector('.ki-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rule]');
+      if (!b) return;
+      show([rules[+b.dataset.rule]], { title: opts.title, done: 'Back to rules' }).then(function () { menu(slides, opts); });
+    });
+  }
+
   function forLevel(content, level) {
     if (!content) return [];
     var sec = content[level];
     return (sec && sec.intro) || content.intro || [];
   }
 
-  window.KruIntro = { show: show, forLevel: forLevel, isOpen: function () { return !!box; } };
+  window.KruIntro = { show: show, menu: menu, forLevel: forLevel, isOpen: function () { return !!box; } };
 })();
