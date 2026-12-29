@@ -492,6 +492,27 @@
     "units": true
   },
   {
+    "slug": "in-auction",
+    "title": "InAuction",
+    "file": "public/games/in-auction/index.html",
+    "description": "A fast auction: the wheel picks a team, a right answer bids. Win the item and find out if it is treasure or a sock. Add your own items.",
+    "levels": [],
+    "type": "team quiz",
+    "minutes": 20,
+    "phoneLandscape": true,
+    "modes": [
+      "group"
+    ],
+    "teamChoices": [
+      2,
+      3,
+      4
+    ],
+    "status": "ready",
+    "section": "quizzes",
+    "units": true
+  },
+  {
     "slug": "message-relay",
     "title": "Message Relay",
     "file": "public/games/message-relay/index.html",

@@ -17,7 +17,8 @@
         "quiz-battle",
         "quiz-island",
         "race-board",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ]
     },
     {
@@ -30,7 +31,8 @@
         "quiz-battle",
         "quiz-island",
         "race-board",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ]
     },
     {
@@ -49,7 +51,8 @@
         "quiz-battle",
         "quiz-island",
         "race-board",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ]
     },
     {
@@ -71,7 +74,8 @@
       "title": "Unit 8 L1: Regret & Forgiveness",
       "games": [
         "quiz-battle",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ],
       "classes": [
         "M.3/2",
@@ -85,7 +89,8 @@
       "title": "Unit 8 L2: I wish / If only",
       "games": [
         "quiz-battle",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ],
       "classes": [
         "M.3/2",
@@ -112,7 +117,8 @@
       "title": "Unit 8 Review: Lessons 1 to 4",
       "games": [
         "quiz-battle",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ],
       "classes": [
         "M.3/2",
@@ -128,7 +134,8 @@
         "quiz-battle",
         "race-board",
         "quiz-island",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ]
     },
     {
@@ -141,7 +148,8 @@
         "quiz-battle",
         "quiz-island",
         "race-board",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ]
     },
     {
@@ -154,7 +162,8 @@
         "race-board",
         "quiz-island",
         "fortress",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ]
     },
     {
@@ -167,7 +176,8 @@
         "race-board",
         "quiz-island",
         "fortress",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ]
     },
     {
@@ -180,7 +190,8 @@
         "race-board",
         "quiz-island",
         "fortress",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ]
     },
     {
@@ -193,7 +204,8 @@
         "race-board",
         "quiz-island",
         "fortress",
-        "typhoon"
+        "typhoon",
+        "in-auction"
       ]
     },
     {
@@ -216,6 +228,7 @@
       "title": "English: Term 2 Midterm Practice (reported speech and B1 grammar)",
       "games": [
         "typhoon",
+        "in-auction",
         "quiz-island",
         "race-board"
       ],

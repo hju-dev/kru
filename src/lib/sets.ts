@@ -36,7 +36,7 @@ export interface SetOption {
 }
 
 /** Quiz Island and Point 1-4 pick a "deck"; the Battle games pick a "set". Both are listed here. */
-export const SET_GAMES = ['quiz-island', 'fortress', 'quiz-battle', 'battle-of-readers', 'typhoon', 'message-relay']
+export const SET_GAMES = ['quiz-island', 'fortress', 'quiz-battle', 'battle-of-readers', 'typhoon', 'message-relay', 'in-auction']
 
 const cache = new Map<string, Promise<unknown>>()
 function getJson<T>(url: string): Promise<T> {
@@ -148,7 +148,7 @@ export async function loadSets(slug: string, level: Level, className: string, sh
     return out
   }
 
-  // Quiz Island and Point 1-4: decks
+  // Quiz Island, RedPoint, Typhoon and InAuction: decks
   const bankContent = await getJson<{ questions?: Record<string, unknown[]> }>('/games/race-board/content.json')
   const bank = bankContent.questions?.[bankContent.questions[lv] ? lv : 'M.2'] ?? []
   const out: SetOption[] = []
