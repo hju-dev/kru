@@ -1,0 +1,187 @@
+{
+ "about": "InAuction starter items. Made-up owners only. value = what the winner receives.",
+ "items": [
+  {
+   "id": "m1co62e4",
+   "name": "The Box",
+   "desc": "A plain box. Thousands are looking for this exact box. Nobody knows why.",
+   "value": 1500,
+   "art": "box"
+  },
+  {
+   "id": "m17pntp6",
+   "name": "The Emperor’s Underwear",
+   "desc": "Worn once by an emperor who was never named. Washed? The records do not say.",
+   "value": 10000,
+   "art": "shorts"
+  },
+  {
+   "id": "m1930idf",
+   "name": "One Lonely Sock",
+   "desc": "Its partner left in 2019. It still waits by the washing machine.",
+   "value": 0,
+   "art": "sock"
+  },
+  {
+   "id": "m1yybdsi",
+   "name": "Golden Rubber Duck",
+   "desc": "It floats. It squeaks. It may or may not be real gold.",
+   "value": 4200,
+   "art": "duck"
+  },
+  {
+   "id": "mlo6v6o",
+   "name": "Paper Burger Crown",
+   "desc": "Ruler of one fast food table for eleven minutes.",
+   "value": 100,
+   "art": "crown"
+  },
+  {
+   "id": "m1bt0auc",
+   "name": "Crown of the Lost King",
+   "desc": "Found under a mattress in a hotel. The king has not asked for it back.",
+   "value": 8500,
+   "art": "crown"
+  },
+  {
+   "id": "m1eljrwo",
+   "name": "Dragon Slayer Sword",
+   "desc": "Used on one dragon. The dragon was very small.",
+   "value": 3000,
+   "art": "sword"
+  },
+  {
+   "id": "m11x412f",
+   "name": "Plastic Ninja Sword",
+   "desc": "Makes a great noise. Cuts nothing at all.",
+   "value": 150,
+   "art": "sword"
+  },
+  {
+   "id": "mghpiib",
+   "name": "Portrait of a Cat",
+   "desc": "Painted by a mysterious artist who only painted on Tuesdays.",
+   "value": 6000,
+   "art": "painting"
+  },
+  {
+   "id": "m1gc785f",
+   "name": "Fridge Drawing",
+   "desc": "A horse, probably. Drawn with love and one orange crayon.",
+   "value": 250,
+   "art": "painting"
+  },
+  {
+   "id": "mlwuj40",
+   "name": "Very Old Vase",
+   "desc": "Very old or very new. The sticker on the bottom is hard to read.",
+   "value": 5500,
+   "art": "vase"
+  },
+  {
+   "id": "milf02j",
+   "name": "Cracked Flower Vase",
+   "desc": "Holds flowers. Does not hold water.",
+   "value": 50,
+   "art": "vase"
+  },
+  {
+   "id": "myqk65i",
+   "name": "Locked Treasure Chest",
+   "desc": "It rattles when you shake it. There is no key.",
+   "value": 7000,
+   "art": "chest"
+  },
+  {
+   "id": "mkhtsg6",
+   "name": "Grandpa’s Snack Chest",
+   "desc": "Smells strongly of dried squid. For collectors only.",
+   "value": 300,
+   "art": "chest"
+  },
+  {
+   "id": "mblx60t",
+   "name": "Signed Sneaker",
+   "desc": "Signed by somebody famous. The signature is a very fast scribble.",
+   "value": 4800,
+   "art": "shoe"
+  },
+  {
+   "id": "mrugr50",
+   "name": "Left Shoe",
+   "desc": "A fine left shoe for a person with two left feet.",
+   "value": 80,
+   "art": "shoe"
+  },
+  {
+   "id": "mswjuqv",
+   "name": "Cracked Phone",
+   "desc": "Battery at 1%. The last message says: do not sell me.",
+   "value": 400,
+   "art": "phone"
+  },
+  {
+   "id": "m1vv1r67",
+   "name": "The First Phone",
+   "desc": "So old that it only calls people who are already in the room.",
+   "value": 3600,
+   "art": "phone"
+  },
+  {
+   "id": "m1b8trfu",
+   "name": "Nap Champion Cup",
+   "desc": "Awarded for sleeping 19 hours during an important test.",
+   "value": 2200,
+   "art": "trophy"
+  },
+  {
+   "id": "m11643qn",
+   "name": "Participation Trophy",
+   "desc": "Everyone got one. This is one of them.",
+   "value": 20,
+   "art": "trophy"
+  },
+  {
+   "id": "m14jsev",
+   "name": "Last Slice of Pizza",
+   "desc": "Cold, lonely and wanted by everyone at the table.",
+   "value": 900,
+   "art": "pizza"
+  },
+  {
+   "id": "mvjocm8",
+   "name": "Pizza From Last Week",
+   "desc": "A science project now. Please do not open the box.",
+   "value": 0,
+   "art": "pizza"
+  },
+  {
+   "id": "m70cszq",
+   "name": "Pet Rock",
+   "desc": "Very loyal. Has never run away. Not even once.",
+   "value": 1200,
+   "art": "rock"
+  },
+  {
+   "id": "m1oabin8",
+   "name": "Moon Rock",
+   "desc": "From the moon, says the man who sold it from the back of a truck.",
+   "value": 9500,
+   "art": "rock"
+  },
+  {
+   "id": "ml7bc37",
+   "name": "Magician’s Top Hat",
+   "desc": "The rabbit is not included. The rabbit has its own lawyer.",
+   "value": 2600,
+   "art": "hat"
+  },
+  {
+   "id": "myk24zb",
+   "name": "Sweaty Cap",
+   "desc": "Worn through 40 hot seasons without a single wash.",
+   "value": 30,
+   "art": "hat"
+  }
+ ]
+}

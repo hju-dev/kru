@@ -8,6 +8,7 @@
  *   Kru.score(teamId, delta, reason)      // optional live log
  *   Kru.saveDay(data)                     // memory for this class today; comes back as session.day
  *   Kru.saveKeep(data)                    // memory for this class across lessons; comes back as session.keep
+ *   Kru.saveShared(data)                  // kept on the phone for every class; comes back as session.shared
  *   Kru.onFinishRequest(function () { Kru.finish([{ teamId, points }], notes) })
  *   Kru.saveTeams()                       // Henry changed the students on the teams (kru-roster.js): Kru rewrites session.teams
  *   Kru.onTeams(function (teams) { ... }) // a game that shows names redraws them after such a change
@@ -24,6 +25,7 @@
   var mockKey = 'kru-mock-state:' + location.pathname;
   var mockDayKey = 'kru-mock-day:' + location.pathname;
   var mockKeepKey = 'kru-mock-keep:' + location.pathname;
+  var mockSharedKey = 'kru-mock-shared:' + location.pathname;
   var mockTeamsKey = 'kru-mock-teams:' + location.pathname;
   var teamCallbacks = [];
 
@@ -72,6 +74,8 @@
     try { day = JSON.parse(sessionStorage.getItem(mockDayKey) || 'null'); } catch (e) {}
     var keep = null;
     try { keep = JSON.parse(sessionStorage.getItem(mockKeepKey) || 'null'); } catch (e) {}
+    var shared = null;
+    try { shared = JSON.parse(sessionStorage.getItem(mockSharedKey) || 'null'); } catch (e) {}
     return {
       id: 'mock',
       class: 'M.' + level.slice(2) + '/1',
@@ -84,6 +88,7 @@
       resume: resume,
       day: day,
       keep: keep,
+      shared: shared,
     };
   }
 
@@ -156,6 +161,13 @@
       if (mock) {
         try { sessionStorage.setItem(mockKeepKey, JSON.stringify(data)); } catch (e) {}
       } else post({ type: 'kru:keep', data: data });
+    },
+
+    /** Remember something on this phone for every class (InAuction: the items Henry adds). */
+    saveShared: function (data) {
+      if (mock) {
+        try { sessionStorage.setItem(mockSharedKey, JSON.stringify(data)); } catch (e) {}
+      } else post({ type: 'kru:shared', data: data });
     },
 
     /** Students of this class who are on no team (absent today, or taken off a team during the game). */

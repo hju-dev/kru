@@ -119,9 +119,10 @@ function PlayFrame({ session }: { session: Session }) {
             storage.getDayState(current.game, ck, todayKey()).catch(() => undefined),
             storage.getKeepState(findGame(current.game)?.keepAs ?? current.game, ck).catch(() => undefined),
             findGame(current.game)?.sharedCounts ? storage.getOtherKeepStates(current.game, ck).catch(() => []) : [],
-          ]).then(([day, keep, others]) => {
+            storage.getSharedState(current.game).catch(() => undefined),
+          ]).then(([day, keep, others, shared]) => {
               const msg = initMessage(current, benchFor(current, useApp.getState().data?.rosters[current.class]))
-              const extra: Record<string, unknown> = { day: day ?? null, keep: keep ?? null, others }
+              const extra: Record<string, unknown> = { day: day ?? null, keep: keep ?? null, others, shared: shared ?? null }
               if (findGame(current.game)?.sheetQuestions) {
                 // Quiz Battle: the Questions tab sets for this level (from the last Sync)
                 const data = useApp.getState().data
@@ -138,6 +139,9 @@ function PlayFrame({ session }: { session: Session }) {
           break
         case 'kru:keep':
           void storage.setKeepState(findGame(current.game)?.keepAs ?? current.game, classKeyOf(current.class), (d as { data?: unknown }).data).catch(() => undefined)
+          break
+        case 'kru:shared':
+          void storage.setSharedState(current.game, (d as { data?: unknown }).data).catch(() => undefined)
           break
         case 'kru:day':
           void storage.setDayState(current.game, classKeyOf(current.class), todayKey(), (d as { data?: unknown }).data).catch(() => undefined)

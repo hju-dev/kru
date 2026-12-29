@@ -32,6 +32,9 @@ export const storage = {
   getDayState: (game: string, cls: string, day: string) => get<unknown>(`day:${game}:${cls}:${day}`, store),
   setDayState: (game: string, cls: string, day: string, data: unknown) => set(`day:${game}:${cls}:${day}`, data, store),
   /** A game's long-term memory for one class (e.g. Class Order: who has had a turn), kept across lessons. */
+  /** A game's own things for every class on this phone (InAuction's items). */
+  getSharedState: (game: string) => get<unknown>(`shared:${game}`, store),
+  setSharedState: (game: string, data: unknown) => set(`shared:${game}`, data, store),
   getKeepState: (game: string, cls: string) => get<unknown>(`keep:${game}:${cls}`, store),
   setKeepState: (game: string, cls: string, data: unknown) => set(`keep:${game}:${cls}`, data, store),
   /** The same memory for every OTHER class (Chainlink's "all classes" play counts). */
