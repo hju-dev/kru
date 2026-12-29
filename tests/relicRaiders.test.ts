@@ -281,7 +281,8 @@ describe('Relic Raiders building', () => {
     let g = solve(building())
     g = B.check(B.tick(g, 250))
     expect(g.build.stage).toBe('done')
-    expect(g.build.results).toEqual([{ team: 0, done: true, time: 250, limit: 600, correct: 5 }])
+    expect(g.build.results).toHaveLength(1)
+    expect(g.build.results[0]).toMatchObject({ team: 0, go: 1, done: true, time: 250, limit: 600, correct: 5 })
   })
 
   it('a wrong Check locks the board for 10 s while the clock runs', () => {
@@ -306,13 +307,33 @@ describe('Relic Raiders building', () => {
 
   it('out of time counts the pieces in place, then the next team, then the end', () => {
     let g = B.tick(solve(building()), 600)
-    expect(g.build.results[0]).toMatchObject({ done: false, correct: 5 })
+    expect(g.build.results[0]).toMatchObject({ done: true, correct: 5 }) // built but not checked
     for (let t = 1; t < 3; t++) {
       g = B.nextTeam(g)
       expect(g.build).toMatchObject({ team: t, stage: 'ready' })
       g = B.tick(B.begin(B.look(g), B.rng(t)), 9999)
     }
-    expect(B.nextTeam(g).phase).toBe('end')
+    expect(B.nextTeam(g).build).toMatchObject({ go: 2, team: 1, stage: 'ready' })
+  })
+
+  it('a second go keeps the pieces and locks the right ones; then the game ends', () => {
+    let g = solve(building())
+    g = B.swap(g, 0, 1) // two wrong, three right
+    g = B.tick(g, 600)
+    expect(g.build.results[0]).toMatchObject({ done: false, correct: 3, go: 1 })
+    const left = g.build.pieces
+    for (let t = 1; t < 3; t++) g = B.check(solve(B.begin(B.look(B.nextTeam(g)), B.rng(t))))
+    g = B.begin(B.look(B.nextTeam(g)), B.rng(9))
+    expect(g.build).toMatchObject({ go: 2, team: 0, locked: [2, 3, 4] })
+    expect(g.build.pieces).toEqual(left)
+    expect(B.rotate(g, 2)).toBe(g)
+    expect(B.flip(g, 3)).toBe(g)
+    expect(B.swap(g, 0, 4)).toBe(g)
+    g = B.check(B.swap(g, 0, 1))
+    expect(g.build.results).toHaveLength(3)
+    expect(g.build.results.find((r) => r.team === 0)).toMatchObject({ done: true, go: 2 })
+    expect(B.nextTeam(g).phase).toBe('end') // only one second go
+    expect(B.ranking(g.build.results).map((r) => r.team)).toEqual([1, 2, 0])
   })
 
   it('ranks by the share of the time used, then by pieces in place, with shared places', () => {

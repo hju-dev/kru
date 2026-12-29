@@ -87,6 +87,7 @@
       '<div class="judge"><button class="btn go" data-act="next">Next ▶</button></div></div>';
   }
   // ---------- building the relic ----------
+  var PADLOCK = '<svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#1b140a" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="#ffd54a" stroke="#1b140a" stroke-width="2"/></svg>';
   // the three actions: [button, what to do now]. Each has its own colour (style.css), which the pieces take on.
   var TOOLS = {
     swap: ['⇄ Swap Places', 'SWAP: tap two pieces.'],
@@ -98,9 +99,10 @@
   function builder() {
     var b = S.game.build, members = players[b.team].members;
     if (!members.length) return null; // every team gets a builder, whatever "Who answers?" says
-    var found = S.pick && S.pick.turn === 'build:' + b.team && members.filter(function (m) { return uid(m) === S.pick.id; })[0];
+    var key = 'build:' + b.team + ':' + (b.go || 1);
+    var found = S.pick && S.pick.turn === key && members.filter(function (m) { return uid(m) === S.pick.id; })[0];
     if (found) return found;
-    S.pick = { turn: 'build:' + b.team, id: KruPicker.rotate(KEEP.went, members.map(uid)) };
+    S.pick = { turn: key, id: KruPicker.rotate(KEEP.went, members.map(uid)) };
     save();
     return members.filter(function (m) { return uid(m) === S.pick.id; })[0] || null;
   }
@@ -111,9 +113,10 @@
       if (L.lookTime(g, t) > 150) extra.push('Compass: ' + clock(L.lookTime(g, t)) + ' s to look');
       if (L.buildTime(g, t) !== 600) extra.push(clock(L.buildTime(g, t)) + ' s to build');
       var others = m && players[t].members.some(function (x) { return x !== m && !KEEP.went[uid(x)]; });
-      return teamCard(t) + '<div class="main"><div class="head">' + esc(players[t].name) + ' builds the ' + r.name + ' relic</div>' +
+      var again = (b.go || 1) > 1, kept = again ? b.results.filter(function (x) { return x.team === t; })[0].correct : 0;
+      return teamCard(t) + '<div class="main"><div class="head">' + esc(players[t].name) + (again ? ': second go!' : ' builds the ' + r.name + ' relic') + '</div>' +
         (m ? '<div class="student"><strong>' + esc(m.nick) + '</strong>' + (others ? '<button class="again" data-act="again" aria-label="Pick another student">' + AGAIN + '</button>' : '') + '</div>' : '') +
-        '<div class="hint">Look at the blueprint. Then build it.</div>' + (extra.length ? '<div class="hint gold">' + extra.join(' · ') + '</div>' : '') +
+        '<div class="hint">' + (again ? (kept ? 'Your gold ' + (kept === 1 ? 'piece stays' : 'pieces stay') + ' locked in place.' : 'Look again, then keep building.') : 'Look at the blueprint. Then build it.') + '</div>' + (extra.length ? '<div class="hint gold">' + extra.join(' · ') + '</div>' : '') +
         '<div class="judge"><button class="btn go" data-act="look">Show the blueprint ▶</button></div></div>';
     }
     if (b.stage === 'look') {
@@ -125,8 +128,9 @@
     if (b.stage === 'build') {
       var name = builder();
       var pieces = b.pieces.map(function (p, i) {
-        return '<button class="slot' + (first === i ? ' sel' : '') + (flipped === i ? ' flipping' : '') + '" data-act="slot" data-i="' + i + '" aria-label="Place ' + (i + 1) + '" aria-pressed="' + (first === i) + '">' +
-          '<span style="transform:rotate(' + p.turn * 90 + 'deg)">' + A.piece(r, t, p.n, p.back) + '</span></button>';
+        var gold = (b.locked || []).indexOf(i) > -1;
+        return '<button class="slot' + (first === i ? ' sel' : '') + (flipped === i ? ' flipping' : '') + (gold ? ' gold' : '') + '" data-act="slot" data-i="' + i + '" aria-label="Place ' + (i + 1) + (gold ? ', locked' : '') + '" aria-pressed="' + (first === i) + '">' +
+          '<span style="transform:rotate(' + p.turn * 90 + 'deg)">' + A.piece(r, t, p.n, p.back) + '</span>' + (gold ? PADLOCK : '') + '</button>';
       }).join('');
       var buttons = Object.keys(TOOLS).map(function (k) {
         return '<button class="btn tool t-' + k + (tool === k ? ' on' : '') + '" data-act="tool" data-tool="' + k + '" aria-pressed="' + (tool === k) + '"' + (b.lock ? ' disabled' : '') + '>' + TOOLS[k][0] + '</button>';
@@ -139,15 +143,21 @@
         '<div class="board-btns">' + buttons +
         '<button class="btn tool t-check" data-act="check" id="checkBtn"' + (b.lock ? ' disabled' : '') + '>' + (b.lock ? 'Locked ' + clock(b.lock) : '✓ Check') + '</button></div></div>';
     }
-    var res = b.results[b.results.length - 1], last = t === g.teams - 1;
-    return '<div class="board">' + row('blueprint small-print', b.pieces.map(function (p) { return A.piece(r, t, p.n, p.back); }).join('')) +
+    var res = b.results.filter(function (x) { return x.team === t; })[0];
+    var after = L.nextTeam(g), label = after.phase === 'end' ? 'See the ranking ▶' : (after.build.go || 1) > (b.go || 1) ? 'Second go ▶' : 'Next team ▶';
+    var shown = b.pieces.map(function (p, i) {
+      var right = p.n === i + 1 && p.turn === 0 && !p.back;
+      return '<div class="slot ' + (right ? 'gold' : 'wrong') + '"><span style="transform:rotate(' + p.turn * 90 + 'deg)">' + A.piece(r, t, p.n, p.back) + '</span></div>';
+    }).join('');
+    return '<div class="board">' + row('slots review', shown) +
       '<div class="head">' + (res.done ? 'Relic complete in ' + clock(res.time) + ' s!' : 'Time! ' + res.correct + ' of 5 pieces correct') + '</div>' +
-      '<div class="board-btns"><button class="btn go" data-act="nextteam">' + (last ? 'See the ranking ▶' : 'Next team ▶') + '</button></div></div>';
+      (!res.done && res.correct ? '<div class="hint gold">Gold pieces are in the right place.</div>' : '') +
+      '<div class="board-btns"><button class="btn go" data-act="nextteam">' + label + '</button></div></div>';
   }
   function rankingHtml() {
     var rows = L.ranking((S.game.build && S.game.build.results) || []).map(function (r) {
       return '<li style="--tc:' + relic(r.team).color + '"><b>' + r.rank + '</b>' + A.symbol(relic(r.team)) + '<span>' + esc(players[r.team].name) + '</span><em>' +
-        (r.done ? clock(r.time) + ' s of ' + clock(r.limit) : r.correct + ' of 5 pieces') + '</em></li>';
+        (r.done ? clock(r.time) + ' s of ' + clock(r.limit) + (r.go > 1 ? ' · 2nd go' : '') : r.correct + ' of 5 pieces') + '</em></li>';
     }).join('');
     return '<div class="wide-msg"><div class="head">The fastest builders</div><ol class="ranks">' + rows + '</ol></div>';
   }
@@ -169,7 +179,7 @@
     if (v !== 'build') choose();
     $('stage').innerHTML = v === 'build' ? buildHtml() : v === 'message' ? messageHtml() : v === 'open' ? openHtml() : v === 'prize' ? prizeHtml() : askHtml();
     var dig = g.phase === 'dig1' || g.phase === 'dig2';
-    $('phase').textContent = PHASES[g.phase] + (dig ? ' · turn ' + (g.turn + 1) + '/' + g.turnsPer * g.teams : v === 'build' ? ' · team ' + (g.build.team + 1) + '/' + g.teams : '');
+    $('phase').textContent = PHASES[g.phase] + (dig ? ' · turn ' + (g.turn + 1) + '/' + g.turnsPer * g.teams : v === 'build' ? ((g.build.go || 1) > 1 ? ' · second go · team ' + (g.build.team + 1) : ' · team ' + (g.build.team + 1) + '/' + g.teams) : '');
     $('teams').hidden = v === 'build' || g.phase === 'end';
     $('undo').disabled = !g.history.length;
     renderTeams(v);
@@ -225,6 +235,7 @@
       if (S.game.build.lock || !tool) return;
       if (tool === 'rotate') { tones([520]); move(L.rotate(S.game, i)); }
       else if (tool === 'mirror') { flipped = i; tones([600]); move(L.flip(S.game, i)); flipped = null; }
+      else if ((S.game.build.locked || []).indexOf(i) > -1) return;
       else if (first === null || first === i) { first = first === i ? null : i; render(); }
       else { var other = first; first = null; tones([440, 660]); move(L.swap(S.game, other, i)); }
     }

@@ -76,6 +76,11 @@
 .rr .board.locked .slots { filter: grayscale(.8) brightness(.6); }
 .rr .board-btns { display: flex; gap: 14px; justify-content: center; }
 .rr .slot.flipping { animation: rr-flip .35s ease-out; }
+/* gold plate: this piece is in the right place and stays there */
+.rr .slot { position: relative; }
+.rr .board .slots .slot.gold { border: 7px solid transparent; background: linear-gradient(135deg, #fff3b0, #e0a81e 30%, #fff0a0 50%, #b97e0b 75%, #ffe27a) border-box; box-shadow: 0 0 14px 3px rgba(255, 204, 60, .75); }
+.rr .slot .padlock { position: absolute; right: 2px; bottom: 2px; width: 30px; height: 30px; }
+.rr .slots.review .slot.wrong { opacity: .45; }
 @keyframes rr-flip { from { transform: translateY(-6px) scaleX(-1); } 50% { transform: translateY(-6px) scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .rr .slot.flipping { animation: none; } }
 .rr .board-btns .btn { min-width: 140px; min-height: 50px; font-size: 20px; font-weight: 800; }
