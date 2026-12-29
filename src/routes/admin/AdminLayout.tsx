@@ -1,4 +1,5 @@
 import { NavLink, Outlet, Link } from 'react-router'
+import { GameArt } from '../../components/AppArt'
 import { SyncPill } from '../../components/SyncPill'
 import { useApp } from '../../store/app'
 import './Admin.css'
@@ -36,6 +37,7 @@ export function AdminLayout() {
     <div className="admin">
       <nav className="admin-nav" aria-label="Dashboard">
         <Link to="/" className="admin-brand">
+          <GameArt slug="owl" className="admin-owl" />
           <span className="logo">
             K<span>ru</span>
           </span>

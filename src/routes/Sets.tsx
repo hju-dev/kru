@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
+import { GameArt } from '../components/AppArt'
 import { BackButton } from '../components/BackButton'
 import { findGame } from '../lib/games'
 import { SetPreviewSheet } from '../components/SetPreviewSheet'
@@ -79,7 +80,10 @@ export function Sets() {
         <BackButton fallback={`/class/${slug}`} />
         <span className="step-count">Step 2 of 3</span>
       </header>
-      <h1 className="step-title">{game.title}</h1>
+      <div className="step-hero">
+        <GameArt slug={game.slug} className="step-art lively" />
+        <h1 className="step-title">{game.title}</h1>
+      </div>
       <p className="muted step-sub">{cls.name} · choose the question set</p>
 
       {game.levels.length > 0 && (

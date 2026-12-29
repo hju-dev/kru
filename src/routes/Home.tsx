@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { GameArt, SECTION_ART } from '../components/AppArt'
 import { SyncPill } from '../components/SyncPill'
-import { SectionIcon } from '../components/SectionIcon'
 import { findGame, gameTitle, librarySections, SECTIONS, type GameInfo, type SectionId } from '../lib/games'
 import { useLibrary } from '../store/library'
 import { useApp } from '../store/app'
@@ -48,8 +48,11 @@ export function Home() {
   return (
     <main className="screen home">
       <header className="topbar">
-        <div className="logo">
-          K<span>ru</span>
+        <div className="brand">
+          <GameArt slug="owl" className="brand-owl lively" />
+          <div className="logo">
+            K<span>ru</span>
+          </div>
         </div>
         <div className="topbar-right">
           <SyncPill />
@@ -103,9 +106,7 @@ export function Home() {
       <nav className="cat-grid" aria-label="Game types">
         {cats.map((c) => (
           <button key={c.id} className="cat-btn" style={{ '--sec': c.color } as React.CSSProperties} onClick={() => navigate(`/library/${c.id}`)}>
-            <span className="cat-ico">
-              <SectionIcon id={c.id} />
-            </span>
+            <GameArt slug={SECTION_ART[c.id]} className="cat-art" />
             <span className="cat-title">{c.title}</span>
             <span className="cat-count">{c.count} {c.count === 1 ? 'game' : 'games'}</span>
           </button>
@@ -119,6 +120,7 @@ export function GameCard({ game: g, fav, onPick, onTry }: { game: GameInfo; fav:
   return (
     <div className="game-card-wrap" style={{ '--sec': SECTIONS.find((x) => x.id === g.section)?.color } as React.CSSProperties}>
       <button className={`game-card${g.status === 'ready' ? '' : ' soon'}`} onClick={() => onPick(g)} disabled={g.status !== 'ready'}>
+        <GameArt slug={g.slug} className="card-art" />
         <span className="game-title">{g.title}</span>
         <span className="game-meta">
           {g.modes.includes('group') && <span className="tag">Group</span>}

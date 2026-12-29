@@ -1,0 +1,68 @@
+/* Art for Kru's own screens (not the games): a backdrop behind everything and each game's character. Paint only. */
+/* without this, the page's own color paints over anything behind the screens */
+#root {
+  isolation: isolate;
+}
+.backdrop-art {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.backdrop-art .glow {
+  position: absolute;
+  width: 90vmax;
+  height: 90vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--art) 20%, transparent), transparent);
+}
+.backdrop-art .glow.one {
+  top: -48vmax;
+  left: -30vmax;
+}
+.backdrop-art .glow.two {
+  bottom: -55vmax;
+  right: -35vmax;
+}
+.backdrop-art .float {
+  position: absolute;
+  font: 800 54px/1 var(--display);
+  color: color-mix(in srgb, var(--art) 16%, transparent);
+}
+.backdrop-art .a { left: 6%; top: 24%; rotate: -14deg; }
+.backdrop-art .b { right: 8%; top: 18%; rotate: 12deg; font-size: 80px; }
+.backdrop-art .c { left: 16%; top: 62%; rotate: 9deg; font-size: 68px; }
+.backdrop-art .d { right: 20%; top: 52%; rotate: -10deg; }
+.backdrop-art .e { left: 48%; top: 80%; rotate: 16deg; font-size: 46px; }
+.backdrop-art .corner {
+  position: absolute;
+  bottom: var(--sa-bottom);
+  width: clamp(96px, 16vmin, 220px);
+  height: auto;
+  opacity: 0.55;
+}
+.backdrop-art .corner.left { left: var(--sa-left); }
+.backdrop-art .corner.right { right: var(--sa-right); }
+/* the dashboard is for reading tables: the art steps well back */
+.backdrop-art.quiet { opacity: 0.5; }
+.backdrop-art.plain .corner,
+.backdrop-art:has(~ .signin) .corner { display: none; }
+
+.game-art {
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .backdrop-art .float { animation: art-float 9s ease-in-out infinite; }
+  .backdrop-art .b { animation-delay: -2s; }
+  .backdrop-art .c { animation-delay: -4s; }
+  .backdrop-art .d { animation-delay: -6s; }
+  .game-art.lively { animation: art-bob 2.8s ease-in-out infinite; }
+}
+@keyframes art-float { 50% { translate: 0 -14px; } }
+@keyframes art-bob { 50% { translate: 0 -4px; } }

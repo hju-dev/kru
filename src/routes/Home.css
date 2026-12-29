@@ -245,8 +245,7 @@
   min-height: 112px; padding: 12px 8px; border-radius: var(--radius);
   border: 2px solid color-mix(in srgb, var(--sec) 55%, var(--line)); background: color-mix(in srgb, var(--sec) 14%, var(--surface)); color: var(--fg);
 }
-.cat-ico { color: var(--sec); }
-.cat-ico svg { width: 34px; height: 34px; }
+.cat-art { width: 72px; height: 72px; }
 .cat-title { font: 800 20px var(--display); }
 .cat-count { font-size: 14px; color: var(--muted); }
 .inprogress { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
@@ -278,3 +277,25 @@
 .set-group-title { margin: 10px 0 6px; font: 800 15px var(--display); color: var(--muted); text-transform: none; }
 .set-opt small { color: var(--muted); font-size: 14px; }
 .set-opt.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface)); }
+
+/* art (Dec 29): the owl by the logo, a character on every game card and above each step */
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand-owl { width: 44px; height: 44px; }
+.card-art { width: 58px; height: 58px; object-position: left bottom; }
+.game-card.soon .card-art { filter: grayscale(1); }
+.step-hero { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.step-hero .step-title { margin: 0; }
+.step-art { width: 68px; height: 68px; flex: none; }
+/* a sideways phone is short: smaller characters, so the buttons stay on the first screen */
+@media (max-height: 430px) {
+  .cat-art { width: 52px; height: 52px; }
+  .step-art { width: 46px; height: 46px; }
+  .step-hero { margin-top: 0; }
+}
+
+/* a laptop has the room: the game types are big doors, not small buttons */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .cat-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 8vh; }
+  .cat-btn { min-height: 250px; }
+  .cat-art { width: 120px; height: 120px; }
+}

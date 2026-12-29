@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
+import { GameArt } from '../components/AppArt'
 import { BackButton } from '../components/BackButton'
 import { Sheet } from '../components/Sheet'
 import { findGame } from '../lib/games'
@@ -66,7 +67,10 @@ export function ChooseClass() {
         <BackButton fallback={`/library/${game.section}`} />
         <span className="step-count">Step 1 of {needsSets ? 3 : 2}</span>
       </header>
-      <h1 className="step-title">{game.title}</h1>
+      <div className="step-hero">
+        <GameArt slug={game.slug} className="step-art lively" />
+        <h1 className="step-title">{game.title}</h1>
+      </div>
       <p className="muted step-sub">Which class is playing?</p>
 
       {game.mixed && (
