@@ -23,25 +23,18 @@
   {
    "title": "Your turn",
    "text": [
-    "Answer one question. Harder questions = more dice!",
-    "Wrong? Hit the brakes: roll the same dice backwards."
+    "Answer right: roll the dice and drive.",
+    "Hard: 2 dice. Impossible: 2 Golden Dice (8+)."
    ],
-   "example": {
-    "rows": [
-     [
-      "Easy or Regular",
-      "1 die"
-     ],
-     [
-      "Hard",
-      "2 dice"
-     ],
-     [
-      "Impossible",
-      "2 Golden Dice (8+)"
-     ]
-    ]
-   }
+   "clip": "demos/turn.mp4"
+  },
+  {
+   "title": "Wrong answer",
+   "text": [
+    "Hit the brakes!",
+    "Roll the same dice backwards."
+   ],
+   "clip": "demos/wrong.mp4"
   },
   {
    "title": "✂ 50/50",
@@ -83,50 +76,72 @@
    "clip": "demos/risk-wrong.mp4"
   },
   {
-   "title": "Special squares",
-   "text": [
-    "★ turbo forward · ⚠ oil slick back · 🎲 roll again · ? chance · ⇄ switch.",
-    "Some squares are secret road blocks and shortcuts…"
-   ],
-   "example": {
-    "rows": [
-     [
-      "★ +2",
-      "Turbo boost: forward 2"
-     ],
-     [
-      "⚠ −2",
-      "Oil slick: back 2"
-     ],
-     [
-      "?",
-      "Chance card: anything can happen!"
-     ],
-     [
-      "⇄",
-      "Switch places with any team"
-     ]
-    ]
-   }
-  },
-  {
    "title": "Exact finish",
    "text": [
-    "You need the exact number to land on FINISH.",
-    "Too many? Bounce back the extra squares."
+    "Land exactly on FINISH to win.",
+    "Too many? Bounce back."
    ],
-   "example": {
-    "rows": [
-     [
-      "2 squares to go, roll 2",
-      "Win!"
-     ],
-     [
-      "2 squares to go, roll 5",
-      "Back 3"
-     ]
-    ]
-   }
+   "clip": "demos/finish.mp4"
+  },
+  {
+   "title": "★ Turbo boost",
+   "text": [
+    "Land on ★: drive forward."
+   ],
+   "clip": "demos/star.mp4",
+   "later": "star"
+  },
+  {
+   "title": "⚠ Oil slick",
+   "text": [
+    "Land on ⚠: slide back."
+   ],
+   "clip": "demos/oil.mp4",
+   "later": "oil"
+  },
+  {
+   "title": "🎲 Roll again",
+   "text": [
+    "Land on 🎲: roll one more die."
+   ],
+   "clip": "demos/again.mp4",
+   "later": "again"
+  },
+  {
+   "title": "? Chance card",
+   "text": [
+    "Land on ?: draw a card.",
+    "Anything can happen!"
+   ],
+   "clip": "demos/chance.mp4",
+   "later": "chance"
+  },
+  {
+   "title": "⇄ Switch places",
+   "text": [
+    "Land on ⇄: pick a team.",
+    "You trade squares."
+   ],
+   "clip": "demos/swap.mp4",
+   "later": "swap"
+  },
+  {
+   "title": "🚧 Road block",
+   "text": [
+    "A secret square!",
+    "Miss your next turn."
+   ],
+   "clip": "demos/trap.mp4",
+   "later": "trap"
+  },
+  {
+   "title": "🚀 Shortcut",
+   "text": [
+    "A secret square!",
+    "Zoom 8 squares forward."
+   ],
+   "clip": "demos/slide.mp4",
+   "later": "slide"
   }
  ],
  "questions": {
