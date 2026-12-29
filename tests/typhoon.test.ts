@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import games from '../games.json'
 
@@ -473,5 +473,21 @@ describe('Typhoon: answer cards and point prizes', () => {
   })
   it('gives a cooler prize for more points', () => {
     expect([10, 20, 30, 40, 50, 60, 100, 200].map(X.prizeTier)).toEqual([1, 2, 3, 3, 4, 4, 5, 6])
+  })
+})
+
+describe('Typhoon How to play clips and rules menu', () => {
+  const read = (p: string) => readFileSync(new URL(`../public/games/typhoon/${p}`, import.meta.url), 'utf8')
+  const intro = (JSON.parse(read('content.json')) as { intro: { title: string; clip: string; later?: string }[] }).intro
+  it('every rule has a recorded clip', () => {
+    for (const s of intro) expect(existsSync(new URL(`../public/games/typhoon/${s.clip}`, import.meta.url)), s.title).toBe(true)
+  })
+  it('lucky squares and the 6 x 6 ones wait until they are first opened; the rest play before the game', () => {
+    expect(intro.filter((s) => s.later).map((s) => s.later)).toEqual(['treasure', 'goagain', 'recharge', 'bonus', 'gift'])
+    expect(intro.filter((s) => !s.later)).toHaveLength(13)
+    const js = read('app.js')
+    expect(js).toContain('teach(under[c]')
+    expect(js).toContain('KruIntro.menu : KruIntro.show)(INTRO_ALL')
+    expect(js).toContain('seenRules: o.seenRules || {}')
   })
 })

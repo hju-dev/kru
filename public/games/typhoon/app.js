@@ -35,7 +35,7 @@
   var TRAPS = { typhoon: 1, lightning: 1, freeze: 1 }, LUCKY = { treasure: 1, goagain: 1, recharge: 1 };
 
   window.KruIntroIcons = ICON;
-  var CFG = null, BANKS = [], SCHEMA = null, QUESTIONS = [], BYID = {}, INTRO = [];
+  var CFG = null, BANKS = [], SCHEMA = null, QUESTIONS = [], BYID = {}, INTRO = [], INTRO_ALL = [];
   var S = null, players = [], under = {};
   var waiting = false, holdAsk = false, pendingAsk = false, clockHeld = false, who = '', skipNotes = [];
   var said = {}; // the pop-up lines used so far, one memory per list
@@ -239,9 +239,17 @@
       mood: tier < 3 ? 'good' : 'magic', sound: tier < 4 ? 'good' : 'fanfare', wait: 2400 + tier * 200,
     };
   }
+  /** A rule that is not in the walk-through shows the first time its square is opened. */
+  function teach(key, then) {
+    var slide = INTRO_ALL.filter(function (s) { return s.later === key; })[0];
+    if (!slide || S.seenRules[key]) return then();
+    S.seenRules[key] = true;
+    KruIntro.show([slide], { title: 'Typhoon', done: 'Got it ▶' }).then(then);
+  }
   function pickSquare(c) {
-    if (S.step !== 'pick' || S.opened[c] || !under[c]) return;
+    if (S.step !== 'pick' || S.opened[c] || !under[c] || KruIntro.isOpen()) return;
     unlockAudio();
+    if (!S.seenRules[under[c]] && INTRO_ALL.some(function (s) { return s.later === under[c]; })) { pickEnd = 0; teach(under[c], function () { pickSquare(c); }); return; }
     pickEnd = 0;
     var tile = under[c];
     S.opened[c] = tile;
@@ -627,7 +635,7 @@
   $('ruleRow').addEventListener('click', function (e) {
     var b = e.target.closest('[data-r]');
     if (!b) return;
-    if (b.dataset.r === 'how') { closeMenu(); KruIntro.show(INTRO, { title: 'Typhoon' }); return; }
+    if (b.dataset.r === 'how') { closeMenu(); (INTRO_ALL.length > INTRO.length ? KruIntro.menu : KruIntro.show)(INTRO_ALL, { title: 'Typhoon' }); return; }
     ruleOpen = b.dataset.r; renderInfo(); $('infoBack').hidden = false;
   });
   $('infoChoices').addEventListener('click', function (e) {
@@ -718,7 +726,7 @@
       answerSecs: o.answerSecs === undefined ? d.answerSecs : o.answerSecs, pickSecs: o.pickSecs === undefined ? d.pickSecs : o.pickSecs, minutes: o.minutes === undefined ? d.minutes : o.minutes,
       gameLeft: 0, timeUp: false, scores: {}, shields: {}, opened: {}, used: [], q: null, bonusQ: null, pending: null,
       shown: false, rot: 0, turn: 0, passed: false, history: [], introDone: false, stats: { t: {}, m: {} }, ans: null,
-      rounds: 0, mini: KruMini.fresh(o.mini, CFG.mini),
+      rounds: 0, mini: KruMini.fresh(o.mini, CFG.mini), seenRules: o.seenRules || {},
     };
   }
   function getJson(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }); }
@@ -764,7 +772,7 @@
   Kru.ready(function (session) {
     SESSION = session;
     loading.then(function (got) {
-      CFG = got[0]; BANKS = got[1]; SCHEMA = got[2]; INTRO = got[3].intro;
+      CFG = got[0]; BANKS = got[1]; SCHEMA = got[2]; INTRO_ALL = got[3].intro; INTRO = INTRO_ALL.filter(function (s) { return !s.later; });
       players = Kru.allTeams().filter(function (t) { return !t.teacher; }).slice(0, CFG.teams.max);
       var saved = session.resume;
       S = saved && saved.v === 2 && CFG.grids[saved.grid] ? saved : fresh();
@@ -772,6 +780,7 @@
       S.mini = KruMini.fix(S.mini, CFG.mini); S.rounds = S.rounds || 0; // a game saved before Mini Games
       if (S.wild) S.mini.due = true; // an older game's surprise one that was waiting
       delete S.wild; delete S.wildUsed;
+      S.seenRules = S.seenRules || {};
       var minis = KruMini.load(session.level || 'M.2', session.unit).then(function (c) { MINI = c; }).catch(function () {}); // never blocks the game
       return Promise.all([loadQuestions(session), minis]).then(function () {
         if (S.started) under = L.layout(grid(), S.opened, Math.random);

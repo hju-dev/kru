@@ -8,7 +8,7 @@
  * Needs Microsoft Edge (or set KRU_CHROME to a Chromium .exe) and ffmpeg on the PATH.
  */
 import { execFileSync } from 'node:child_process'
-import { createReadStream, existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { extname, join, normalize, resolve } from 'node:path'
@@ -530,10 +530,200 @@ const ISLAND_DEMOS = {
   },
 }
 
+// ---------- Typhoon ----------
+/** A game's rules file, run here to know where it puts things. */
+function loadGameModule(path) {
+  const module = { exports: {} }
+  new Function('module', readFileSync(join(ROOT, path), 'utf8'))(module)
+  return module.exports
+}
+const TY = loadGameModule('games/typhoon/logic.js')
+/** Squares already open, so the board looks like a game in progress. */
+const TY_OPENED = { B1: 'p20', E1: 'p10', D2: 'p30', A3: 'p10', E4: 'p20', B5: 'p50' }
+
+/** A Typhoon page stopped on team 1's question, with a board that hides what the clip is about.
+    tiles = what the closed squares hold (all the same unless the clip needs two kinds). */
+async function typhoon(browser, { tiles = { p30: 25 }, state = {} } = {}) {
+  const slug = 'typhoon'
+  const page = await newPage(browser, slug, '**/games/race-board/content.json')
+  await page.route('**/games/typhoon/config.json', async (route) => {
+    const config = await (await route.fetch()).json()
+    config.grids['5x5'] = { size: 5, points: {}, specials: tiles }
+    await route.fulfill({ json: config })
+  })
+  await page.route('**/games/typhoon/banks/unit7.json', async (route) => {
+    const questions = Array.from({ length: 60 }, (_, i) => ({ id: `demo-${i}`, type: 'mc', skill: 'grammar', lesson: 'L1', difficulty: 'easy', prompt: DEMO_QUESTION.q, options: DEMO_QUESTION.choices, answer: 'Blue', answer_letter: 'B' }))
+    await route.fulfill({ json: { unit: 'Demo', count: questions.length, questions } })
+  })
+  const key = `kru-mock-state:/games/${slug}/index.html`
+  await page.goto(`${base}/games/${slug}/index.html?mock=1&teams=3&teacher=0`)
+  await page.waitForFunction(() => !!document.querySelector('.kt, .kr, #stage .ty-msg'))
+  await page.evaluate(([k, opened, state]) => {
+    // one save from the game itself gives the right shape
+    document.getElementById('more').click()
+    document.querySelector('[data-r="who"]').click()
+    document.querySelector('#infoChoices [data-v=""]').click()
+    const S = JSON.parse(sessionStorage.getItem(k))
+    Object.assign(S, { introDone: true, started: true, step: 'question', tiersOn: { easy: true }, q: 'demo-0', used: ['demo-0'], rot: 1, opened, scores: { t1: 80, t2: 120, t3: 60 }, seenRules: { treasure: true, goagain: true, recharge: true, bonus: true, gift: true }, ...state })
+    S.mini.set.on = false // no Mini Game at the end of a round
+    sessionStorage.setItem(k, JSON.stringify(S))
+  }, [key, TY_OPENED, state])
+  await page.addInitScript(() => { window.__random = 0 }) // the same shuffle every time, so the clip knows what is where
+  await page.reload()
+  await page.locator('#stage [data-act="reveal"]').waitFor()
+  await roll(page, undefined)
+  await slowAnimations(page)
+  await wait(page, 300)
+  return page
+}
+
+/** The first closed square that hides `name` with the fixed shuffle. */
+function square(tiles, name) {
+  const under = TY.layout({ size: 5, points: {}, specials: tiles }, TY_OPENED, () => 0)
+  return Object.keys(under).find((c) => under[c] === name)
+}
+/** Wait until Typhoon's big banners have gone. */
+const settled = async (p) => { await p.waitForFunction(() => !document.querySelector('.kfx:not([hidden])'), null, { timeout: 90000 }); await wait(p, 300) }
+const rightAnswer = async (p) => {
+  await tap(p, '#stage [data-act="reveal"]')
+  await wait(p, 700)
+  await tap(p, '#stage [data-act="yes"]')
+}
+const hideNext = (p) => p.addStyleTag({ content: '.stage.v-question > * { visibility: hidden }' }) // the next team's question is not part of the rule
+/** After a square has played: its banner, then a look at the board and the scores. */
+async function result(p, look = 2000) {
+  await hideNext(p)
+  await wait(p, 1300)
+  // the board goes back up behind the banner, so no empty screen follows it
+  await p.evaluate(() => { const b = document.getElementById('peek'); if (!b.hidden && b.getAttribute('aria-pressed') !== 'true') b.click() })
+  await settled(p)
+  await wait(p, look)
+}
+/** A square: answer off camera, then film the pick. */
+const tile = (name, extra = {}, after) => {
+  const tiles = extra.tiles || { [name]: 25 }
+  return {
+    board: { tiles, state: extra.state },
+    run: async (p, cam) => {
+      await rightAnswer(p)
+      await settled(p)
+      cam.on()
+      await wait(p, 600)
+      await tap(p, `[data-c="${square(tiles, name)}"]`)
+      if (after) await after(p)
+      else await result(p)
+    },
+  }
+}
+/** A square that asks which team. */
+const chooses = (name) => tile(name, {}, async (p) => {
+  await p.locator('[data-to="t2"]').waitFor({ timeout: 90000 })
+  await wait(p, 1800)
+  await tap(p, '[data-to="t2"]')
+  await result(p)
+})
+const spell = (id, state, after) => ({
+  board: { state },
+  run: async (p, cam) => {
+    cam.on()
+    await wait(p, 600)
+    await tap(p, '#stage [data-act="power"]')
+    await wait(p, 1500)
+    await tap(p, `[data-pw="${id}"]`)
+    await after(p)
+  },
+})
+const pickAfter = async (p) => {
+  await settled(p)
+  await tap(p, `[data-c="${square({ p30: 25 }, 'p30')}"]`)
+  await result(p)
+}
+const SHIELD = { typhoon: 5, shield: 1, lightning: 19 } // the shuffle moves every tile up one place, so the wanted ones must not be first
+
+const TYPHOON_DEMOS = {
+  turn: {
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 900)
+      await rightAnswer(p)
+      await pickAfter(p)
+    },
+  },
+  typhoon: tile('typhoon'),
+  lightning: tile('lightning'),
+  freeze: tile('freeze'),
+  // team 1 opens the Shield, then on its next turn opens a Typhoon and is safe
+  shield: {
+    board: { tiles: SHIELD },
+    run: async (p, cam) => {
+      await rightAnswer(p)
+      await settled(p)
+      cam.on()
+      await wait(p, 500)
+      await tap(p, `[data-c="${square(SHIELD, 'shield')}"]`)
+      const hidden = await hideNext(p)
+      await wait(p, 1300)
+      await settled(p)
+      cam.off()
+      // on to team 1's next turn (the other teams answer wrong), off camera
+      await hidden.evaluate((el) => el.remove())
+      for (let i = 0; i < 2; i++) {
+        await p.locator('#stage [data-act="reveal"]').click()
+        await p.locator('#stage [data-act="no"]').click()
+        await wait(p, 500)
+        await settled(p)
+      }
+      await rightAnswer(p)
+      await settled(p)
+      cam.on()
+      await wait(p, 600)
+      await tap(p, `[data-c="${square(SHIELD, 'typhoon')}"]`)
+      await result(p)
+    },
+  },
+  steal: chooses('steal'),
+  swap: chooses('swap'),
+  double: tile('double'),
+  fifty: spell('fifty', {}, (p) => wait(p, 4000)),
+  time: spell('time', { answerSecs: 30 }, (p) => wait(p, 4000)),
+  free: spell('free', {}, pickAfter),
+  risk: spell('risk', {}, async (p) => {
+    await settled(p)
+    await rightAnswer(p)
+    await pickAfter(p)
+  }),
+  'risk-wrong': spell('risk', {}, async (p) => {
+    await settled(p)
+    await tap(p, '#stage [data-act="reveal"]')
+    await wait(p, 700)
+    await tap(p, '#stage [data-act="no"]')
+    await result(p)
+  }),
+  treasure: tile('treasure'),
+  goagain: tile('goagain', {}, async (p) => {
+    await wait(p, 1300)
+    await settled(p)
+    await wait(p, 2000)
+  }),
+  recharge: tile('recharge', { state: { powers: { t1: { fifty: true } } } }),
+  bonus: tile('bonus', { tiles: { treasure: 3, bonus: 1, goagain: 21 } }, async (p) => {
+    await p.locator('#stage [data-act="reveal"]').waitFor({ timeout: 90000 })
+    await settled(p)
+    await wait(p, 900)
+    await rightAnswer(p)
+    await result(p)
+  }),
+  gift: chooses('gift'),
+}
+
+/** Smaller files where 24 is bigger than it needs to be (Quiz Island's moving sea doubles the size). */
+const CRF = { 'quiz-island': '31', typhoon: '29' }
+
 const GAMES = {
   'race-board': { demos: DEMOS, open: (browser, board) => grandPrix(browser, 'race-board', board) },
   [XMAS]: { demos: { ...DEMOS, ...XMAS_DEMOS }, open: (browser, board) => grandPrix(browser, XMAS, board) },
   'quiz-island': { demos: ISLAND_DEMOS, open: island },
+  typhoon: { demos: TYPHOON_DEMOS, open: typhoon },
 }
 
 async function record(browser, slug, name) {
@@ -581,7 +771,7 @@ async function record(browser, slug, name) {
   const out = join(ROOT, 'games', slug, 'demos')
   mkdirSync(out, { recursive: true })
   const file = join(out, `${name}.mp4`)
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(frames, 'list.txt'), '-vf', `fps=${FPS},scale=1020:-2:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', slug === 'quiz-island' ? '31' : '24', /* its moving sea doubles the size; 31 still reads sharply */ '-movflags', '+faststart', '-an', file])
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(frames, 'list.txt'), '-vf', `fps=${FPS},scale=1020:-2:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', CRF[slug] || '24', '-movflags', '+faststart', '-an', file])
   if (!process.env.KRU_KEEP_FRAMES) rmSync(frames, { recursive: true, force: true })
   const gaps = shots.slice(1).map((s, i) => (s.at - shots[i].at) / SLOW).sort((x, y) => x - y)
   console.log(`${slug}/${name}: ${shots.length} frames, typical gap ${Math.round(gaps[gaps.length >> 1])} ms, 95% under ${Math.round(gaps[Math.floor(gaps.length * 0.95)])} ms, ${Math.round(statSync(file).size / 1024)} KB${process.env.KRU_KEEP_FRAMES ? ` (frames in ${frames})` : ''}`)
