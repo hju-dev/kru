@@ -482,3 +482,7 @@ body {
 
 /* the settings menu has to fit a small phone with the Mini Games button in it */
 #roundsRow output { white-space: nowrap; }
+
+/* Rules (How to play): Back and Next filled so they can be seen (Henry, Dec 29): black */
+.ki .ki-nav .ki-btn { background: #000; border: 3px solid #fff; color: #fff; }
+.ki .ki-nav .ki-btn:disabled { opacity: 0.55; }

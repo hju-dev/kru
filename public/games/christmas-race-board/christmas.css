@@ -437,3 +437,7 @@ body {
   .ki.ki-art:not(.ki-art-clip):not(.ki-art-tight) .ki-body { padding-inline: 92px; }
   .ki.ki-art .ki-hero { width: 84px; }
 }
+
+/* Rules (How to play): Back and Next filled so they can be seen (Henry, Dec 29): the same teal as Quiz Grand Prix */
+.ki .ki-nav .ki-btn { background: #2ec4b6; border: 3px solid #fff; color: #fff; }
+.ki .ki-nav .ki-btn:disabled { opacity: 0.55; }

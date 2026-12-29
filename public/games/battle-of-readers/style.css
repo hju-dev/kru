@@ -54,3 +54,7 @@
 .p3 .kp-step { margin: 0 0 0 6px; }
 .kp-step span { padding: 0 12px; border-radius: 10px; background: rgb(20 10 4 / 0.8); color: #ffe9b3; }
 .kp-who { background: rgb(20 10 4 / 0.78); border-radius: 12px; padding: 3px 12px; }
+
+/* Rules (How to play): Back and Next filled so they can be seen (Henry, Dec 29): the yellow of the heading */
+.ki .ki-nav .ki-btn { background: #f2c14e; border: 3px solid #000; color: #000; }
+.ki .ki-nav .ki-btn:disabled { opacity: 0.55; }

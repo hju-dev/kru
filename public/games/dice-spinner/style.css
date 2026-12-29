@@ -73,7 +73,7 @@ textarea { min-height: 110px; border-radius: 10px; border: 2px solid var(--line)
 .pick-tap { color: var(--muted); font-size: 14px; }
 @keyframes pop { from { transform: scale(0.3) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .pick-card { animation: none; } .wheel-wrap.spinning, .wheel-wrap.spinning .pointer { filter: none; animation: none; } }
-/* the coin: the Kru owl on heads, the Kru logo on tails */
+/* the coin: a star on heads, the Kru logo on tails */
 .coin .heads { background: radial-gradient(circle at 35% 30%, #ffe08a, #e09b00); }
 .coin .face svg { width: 74%; height: 74%; }
 .coin .face img { width: 70%; height: 70%; border-radius: 22%; box-shadow: 0 0 0 4px rgb(0 0 0 / 0.2); }

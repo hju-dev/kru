@@ -278,9 +278,7 @@
 .set-opt small { color: var(--muted); font-size: 14px; }
 .set-opt.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface)); }
 
-/* art (Dec 29): the owl by the logo, a character on every game card and above each step */
-.brand { display: flex; align-items: center; gap: 8px; }
-.brand-owl { width: 44px; height: 44px; }
+/* art (Dec 29): a character on every game card and above each step */
 .card-art { width: 58px; height: 58px; object-position: left bottom; }
 .game-card.soon .card-art { filter: grayscale(1); }
 .step-hero { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
@@ -299,3 +297,16 @@
   .cat-btn { min-height: 250px; }
   .cat-art { width: 120px; height: 120px; }
 }
+
+/* Choose a class on a sideways phone: every choice on one screen (Henry, Dec 29) */
+@media (orientation: landscape) and (max-height: 430px) {
+  .choose.screen { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 6px 10px; }
+  .choose > * { grid-column: 1 / -1; }
+  .choose .step-sub { margin: 0; }
+  .choose .step-btn { margin: 0; min-height: 52px; font-size: 18px; white-space: normal; }
+  .choose .class-pick { margin: 0; min-height: 56px; font-size: 19px; }
+  /* 1-on-1 or Mixed group sits beside "Choose a class", not above it */
+  .choose .alt-btn, .choose:has(.alt-btn) .class-pick { grid-column: auto; }
+}
+
+.alt-btn { white-space: normal; }
