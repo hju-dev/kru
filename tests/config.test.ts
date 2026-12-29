@@ -33,3 +33,11 @@ describe('microphone (Noise light tool)', () => {
     expect(readFileSync(new URL('../src/routes/Tool.tsx', import.meta.url), 'utf8')).toContain('allow="screen-wake-lock; microphone"')
   })
 })
+
+describe('saved pages and security rules', () => {
+  it('a change in vercel.json makes phones download the saved pages again', () => {
+    const vite = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8')
+    expect(vite).toContain("readFileSync(new URL('./vercel.json', import.meta.url))")
+    expect(vite).toContain("e.url.endsWith('.html')")
+  })
+})
