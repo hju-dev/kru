@@ -36,9 +36,11 @@
     },
     serpent: function (c) {
       var lo = tone(c, -0.45), hi = tone(c, 0.55), body = 'M14 54 C4 40 26 38 34 36 C48 33 46 22 34 22 C22 22 20 10 34 9';
-      return stroke(body, INK, 15) + stroke(body, lo, 10) + stroke(body, c, 7) +
+      var head = 'M31 9 C33 0 50 0 54 9 C55 14 49 19 41 18 C34 18 30 14 31 9 Z';
+      // the head's outline goes under the body, so no line cuts them apart
+      return stroke(body, INK, 15) + path(head, c, line) + stroke(body, lo, 10) + stroke(body, c, 7) +
         stroke(body, lo, 7, ' stroke-dasharray="1.6 4.4"') + stroke(body, hi, 2, ' transform="translate(0 -2)"') +
-        path('M31 9 C33 0 50 0 54 9 C55 14 49 19 41 18 C34 18 30 14 31 9 Z', c, line) + stroke('M36 6 Q42 2 49 6', hi, 2) + stroke('M36 14 Q43 17 49 13', lo, 2) +
+        path(head, c) + stroke('M36 6 Q42 2 49 6', hi, 2) + stroke('M36 14 Q43 17 49 13', lo, 2) +
         circle(45, 9, 3.6, '#ffe27a', ' stroke="' + INK + '" stroke-width="1.6"') + '<ellipse cx="45" cy="9" rx="1.1" ry="2.6" fill="' + INK + '"/>' +
         circle(52, 10, 0.9, INK) + stroke('M54 12 L60 15 L64 13 M60 15 L62 19', '#ff6b5e', 2.2);
     },
@@ -200,7 +202,7 @@
     var own = i === (r + 2) % 5, y = (a + b) / 2 < 50 ? 68 : 26;
     var mark = own
       ? '<g transform="translate(-18 -18) scale(.57)">' + SYMBOLS[relic.symbol](c) + '</g>'
-      : '<g transform="translate(-16 -16)"><g transform="translate(0 2.4)" opacity=".85">' + GLYPHS[(i + r) % 5].split(INK).join('#fbf3da') + '</g>' + GLYPHS[(i + r) % 5] + '</g>';
+      : '<g transform="translate(-16 -16)">' + GLYPHS[(i + r) % 5] + '</g>';
     var joints = [14 + (i * 7) % 11, 43 + (i * 5) % 9, 72 + (i * 3) % 13];
     var face = '<rect width="100" height="100" fill="#d8c9a6"/><rect width="100" height="10" fill="#e6dab9"/>' + speckles(r * 5 + n) +
       // the carved floor: what shows which way is up
@@ -209,7 +211,7 @@
       // the inlaid band: a cut channel, enamel, a lit edge and gold studs
       stroke(band, '#8f7c58', 22) + stroke(band, INK, 17) + stroke(band, tone(c, -0.35), 12) + stroke(band, c, 9, ' transform="translate(0 -1)"') +
       stroke(band, tone(c, 0.6), 2.4, ' transform="translate(0 -3.6)"') + stroke(band, '#fff3b0', 2.6, ' stroke-dasharray="0.1 14"') +
-      '<g transform="translate(50 ' + y + ')">' + shadow(0, own ? 16 : 17, 17, 3) + mark + '</g>' +
+      '<g transform="translate(50 ' + y + ')">' + mark + '</g>' + // carved into the stone: no shadow under it
       gem(g[0], g[1]);
     return svg('0 0 100 100', back ? '<g transform="translate(100 0) scale(-1 1)">' + face + '</g>' : face, 'art piece-art');
   }

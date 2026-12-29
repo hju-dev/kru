@@ -206,7 +206,7 @@ describe('Relic Raiders dig rounds', () => {
 
 interface Piece { n: number; turn: number; back: boolean }
 interface Result { team: number; done: boolean; time: number; limit: number; correct: number; rank?: number }
-interface Build { team: number; stage: string; pieces: Piece[]; left: number; lock: number; limit: number; results: Result[] }
+interface Build { team: number; stage: string; pieces: Piece[]; left: number; limit: number; results: Result[] }
 type BG = Game & { build: Build; lost?: number[] }
 const B = mod.exports as unknown as {
   rng: Api['rng']
@@ -287,15 +287,19 @@ describe('Relic Raiders building', () => {
     expect(g.build.results[0]).toMatchObject({ team: 0, go: 1, done: true, time: 250, limit: 600, correct: 5 })
   })
 
-  it('a wrong Check locks the board for 10 s while the clock runs', () => {
-    let g = B.check(building())
-    expect(g.build.lock).toBe(100)
-    expect(B.rotate(g, 0)).toBe(g)
-    expect(B.swap(g, 0, 1)).toBe(g)
-    expect(B.check(g)).toBe(g)
-    g = B.tick(g, 100)
-    expect(g.build).toMatchObject({ lock: 0, left: 500 })
-    expect(B.rotate(g, 0)).not.toBe(g)
+  it('a wrong Check takes 5 s off the clock and the team keeps building', () => {
+    let g = B.swap(solve(building()), 0, 1)
+    g = B.check(B.tick(g, 100))
+    expect(g.build).toMatchObject({ stage: 'build', left: 450 })
+    g = B.check(B.swap(g, 0, 1))
+    expect(g.build.results[0]).toMatchObject({ done: true, time: 150 })
+  })
+
+  it('a wrong Check with under 5 s left ends the turn', () => {
+    let g = B.swap(solve(building()), 0, 1)
+    g = B.check(B.tick(g, 570))
+    expect(g.build).toMatchObject({ stage: 'done', left: 0 })
+    expect(g.build.results[0]).toMatchObject({ done: false, correct: 3, time: 600 })
   })
 
   it('Mirror flips left to right as seen: a turned piece turns the other way', () => {
