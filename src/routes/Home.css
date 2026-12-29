@@ -278,7 +278,9 @@
 .set-opt small { color: var(--muted); font-size: 14px; }
 .set-opt.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface)); }
 
-/* art (Dec 29): a character on every game card and above each step */
+/* art (Dec 29): the red panda by the logo, a character on every game card and above each step */
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand-mascot { width: 44px; height: 48px; }
 .card-art { width: 58px; height: 58px; object-position: left bottom; }
 .game-card.soon .card-art { filter: grayscale(1); }
 .step-hero { display: flex; align-items: center; gap: 14px; margin-top: 10px; }

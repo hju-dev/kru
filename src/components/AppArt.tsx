@@ -4,8 +4,7 @@ import './AppArt.css'
 
 /**
  * The art behind and on Kru's own screens (Henry, Dec 29). Paint only: nothing here takes a tap.
- * The characters are the games' own, saved as pictures in public/art/<slug>.svg (plus favorites.svg, a star). No app mascot yet: Henry
- * said no to an owl (Dec 29).
+ * The characters are the games' own, saved as pictures in public/art/<slug>.svg (plus panda.svg, the red panda mascot).
  */
 
 /** A game's character. Decorative: the game's name is always written next to it. */
@@ -20,7 +19,7 @@ export const SECTION_ART: Record<SectionId | 'favorites' | 'recent', string> = {
   speaking: 'tag-team',
   writing: 'category-grid',
   tools: 'dice-spinner',
-  favorites: 'favorites',
+  favorites: 'panda',
   recent: 'talk-timer',
 }
 
