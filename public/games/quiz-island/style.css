@@ -436,3 +436,7 @@ body {
 .fx.go .fx-crew { animation: fx-crew-up 0.55s 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 @keyframes fx-crew-up { from { transform: translateY(40px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fx.go .fx-crew { animation: none; } }
+
+/* Rules (How to play): Back and Next filled so they can be seen (Henry, Dec 29): the yellow of the game's own buttons */
+.ki .ki-nav .ki-btn { background: #ffd23f; border: 3px solid #b8860b; color: #2c1608; }
+.ki .ki-nav .ki-btn:disabled { opacity: 0.55; }

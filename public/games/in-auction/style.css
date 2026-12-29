@@ -127,3 +127,7 @@ html, body { overflow: hidden; }
   .menu.menu { gap: 4px; padding-top: 6px; padding-bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .au-item.in, .au-sold .stamp { animation: none; } .au-wheel { transition: none !important; } }
+
+/* Rules (How to play): Back and Next filled so they can be seen (Henry, Dec 29) */
+.ki .ki-nav .ki-btn { background: #ffd23f; border: 3px solid #fff; color: #000; }
+.ki .ki-nav .ki-btn:disabled { opacity: 0.55; }

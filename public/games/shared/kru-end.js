@@ -104,8 +104,6 @@
         more.parentNode.insertBefore(t, more);
         t.addEventListener('click', function () { window.KruEnd.show(); });
       }
-      // Kru's home → Finish: the podium first, then the scores are sent
-      if (window.Kru && Kru.beforeFinish) Kru.beforeFinish(function () { window.KruEnd.show(); });
     },
     show: function (o) {
       opts = o || {};

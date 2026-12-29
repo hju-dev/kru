@@ -62,7 +62,7 @@ export function ChooseClass() {
   }
 
   return (
-    <main className="screen home step">
+    <main className="screen home step choose">
       <header className="topbar">
         <BackButton fallback={`/library/${game.section}`} />
         <span className="step-count">Step 1 of {needsSets ? 3 : 2}</span>
@@ -74,13 +74,13 @@ export function ChooseClass() {
       <p className="muted step-sub">Which class is playing?</p>
 
       {game.mixed && (
-        <button className="btn primary step-btn" onClick={mixed}>
+        <button className="btn primary step-btn alt-btn" onClick={mixed}>
           🎄 Mixed group (pick from every class)
         </button>
       )}
       {game.duel && (
         <button
-          className="btn step-btn"
+          className="btn step-btn alt-btn"
           onClick={() => {
             useLibrary.getState().played(game.slug)
             navigate(`/tool/${game.slug}`)
