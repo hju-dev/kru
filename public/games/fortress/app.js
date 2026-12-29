@@ -186,6 +186,14 @@
   function afterBanners(f) { if (fxOn) fxDone = chain(fxDone, f); else f(); }
   $('fx').addEventListener('click', function () { clearTimeout(fxTimer); nextBanner(); });
 
+  // ---------- rules that show the first time they happen ----------
+  function unseen(key) { return !(S.seenRules && S.seenRules[key]) && introSlides().some(function (s) { return s.later === key; }); }
+  function teach(key, then) {
+    if (!unseen(key)) return then();
+    S.seenRules[key] = true; save();
+    KruIntro.show(introSlides().filter(function (s) { return s.later === key; }), { title: 'RedPoint', done: 'Got it ▶' }).then(then);
+  }
+
   // ---------- undo: a snapshot before every action ----------
   function snap() {
     var h = S.hist; S.hist = [];
@@ -196,8 +204,8 @@
     var h = S.hist.pop();
     if (!h) return false;
     var hist = S.hist;
-    var mini = S.mini; // Undo never rewinds the Mini Games: their settings and turns stay
-    S = JSON.parse(h); S.hist = hist; S.mini = mini;
+    var mini = S.mini, seen = S.seenRules; // Undo never rewinds the Mini Games: their settings and turns stay
+    S = JSON.parse(h); S.hist = hist; S.mini = mini; S.seenRules = seen;
     if (host) host.undone();
     S.aim = null; fxQueue = []; fxOn = false; $('fx').hidden = true; clearTimeout(fxTimer);
     closeChoice(); closeShop(); closeQuestion(); save(); render();
@@ -215,7 +223,7 @@
   function fresh(deck) {
     S = { v: 4, rules: 'lm2', started: false, level: S ? S.level : '', deck: deck || '', t: newTeams(), phase: 'turn', round: 1, queue: [], cur: 0, skip: {}, elim: [], over: false,
       maxRounds: S ? S.maxRounds : DEFAULT_ROUNDS, joined: {}, hitBy: {}, allyLog: [], stats: { t: {}, m: {} }, byHp: false, bonusNote: '', tieNote: '',
-      aim: null, mini: KruMini.fresh(S && S.mini, MINI), secs: S ? S.secs : 30, hist: [], introDone: S ? S.introDone : false, order: {}, qi: {}, drafted: false, asked: false, tyrant: '' };
+      aim: null, mini: KruMini.fresh(S && S.mini, MINI), secs: S ? S.secs : 30, hist: [], introDone: S ? S.introDone : false, order: {}, qi: {}, drafted: false, asked: false, tyrant: '', seenRules: (S && S.seenRules) || {} };
     S.queue = living();
     buildPool();
   }
@@ -293,7 +301,9 @@
     var more = healed.length ? healed.join(', ') + ' healed a little.' : 'A new round begins.';
     banner({ art: ART.sc('shield', ART.shield()), title: 'ROUND ' + S.round + ' OF ' + (S.maxRounds || DEFAULT_ROUNDS) + '!', sub: more, mood: 'good', wait: 1500 });
     save(); render();
-    if (host) host.show();
+    var mini = function () { if (host) host.show(); };
+    if (S.round === (S.maxRounds || DEFAULT_ROUNDS)) afterBanners(function () { teach('win', mini); });
+    else mini();
   }
 
   // ---------- damage, destruction, elimination ----------
@@ -336,13 +346,13 @@
       banner({ art: ART.sc('shield', ART.shield()), title: 'SHOT DOWN!', sub: "A tower shot down " + tname(from) + "'s " + it.name + '!', mood: 'good', sound: 'magic', wait: 1500 });
       afterBanners(continueFire); save(); return;
     }
-    var destroyed = 0, total = 0, soaked = {};
+    var destroyed = 0, total = 0, soaked = {}, depotLost = false;
     landed.forEach(function (h) {
       var dmg = Math.round(it.dmg * boost * (1 - resist(h.t, h.b)));
       var was = T(h.t).hp[h.b];
       if (was > 0) dmg -= redirect(h.t, h.b, Math.min(was, dmg), soaked);
       setHp(h.t, h.b, was - dmg); total += Math.min(was, dmg);
-      if (was > 0 && T(h.t).hp[h.b] <= 0) destroyed++; // the second head on a building that just fell does not count again
+      if (was > 0 && T(h.t).hp[h.b] <= 0) { destroyed++; if (h.b === 'depot') depotLost = true; } // the second head on a building that just fell does not count again
     });
     if (it.curse) landedTeams.forEach(function (t) { T(t).curse = true; });
     var where = landedTeams.map(tname).join(' & ');
@@ -352,7 +362,10 @@
       (shot.length ? ' Shot down at ' + shot.map(tname).join(' & ') + '.' : '') + (it.curse ? ' Their next bomb is cursed!' : '');
     banner({ art: ART.sc('weapon', ART.weapon(bomb.k)), title: it.name.toUpperCase() + '!', sub: sub, mood: 'boom', wait: 1800 });
     save();
-    afterBanners(function () { processFalls(landedTeams, continueFire); });
+    afterBanners(function () {
+      var falls = function () { processFalls(landedTeams, continueFire); };
+      if (depotLost) teach('depot', falls); else falls();
+    });
   }
   /** An allied Vanguard takes part of the hit on the same building (or its HQ), never below 1 HP. */
   function redirect(t, b, dmg, soaked) {
@@ -382,7 +395,7 @@
     var kp = kitPrice(), haveKit = !patriot && d.kits > 0, canBuy = !patriot && !haveKit && d.gold >= kp;
     if (!rest.length && !haveKit && !canBuy) { if (FtInit.canRevive(d)) revive(id, next); else eliminate(id, next); return; }
     banner({ art: ART.sc('ruins', ART.ruins()), title: 'HQ DESTROYED!', sub: tname(id) + ' is on the brink! It can still fight on.', mood: 'bad', wait: 1500 });
-    afterBanners(function () {
+    var choices = function () {
       var opts = [];
       if (haveKit || canBuy) opts.push({ html: '<b>🧰 ' + (haveKit ? 'Use a repair kit' : 'Buy and use a repair kit (' + money(kp) + ' gold)') + '</b><small>the HQ comes back with ' + money(healOf(id, KIT_HP)) + ' HP' + (haveKit ? ' · you have ' + d.kits : '') + '</small>', fn: function () {
         if (haveKit) d.kits--; else d.gold -= kp;
@@ -397,7 +410,8 @@
       } }); });
       opts.push({ html: '<b>Surrender</b><small>' + esc(tname(id)) + ' is out and joins another team</small>', fn: function () { closeChoice(); eliminate(id, next); } });
       choose({ art: ART.sc('hq', ART.hq(color(id))), title: tname(id) + ': the HQ fell. What now?', options: opts });
-    });
+    };
+    afterBanners(function () { teach('hq', choices); });
   }
   /** The Vanguard's one comeback, when nothing else can save the HQ. */
   function revive(id, next) {
@@ -444,7 +458,7 @@
     var o = captorOf(id);
     S.joined[id] = o; save();
     banner({ art: ART.sc('captured', ART.captured(color(o))), title: 'CAPTURED!', sub: tname(o) + ' captures ' + tname(id) + '! They share ' + tname(o) + "'s points now.", mood: 'boom', sound: 'boom', wait: 2200 });
-    afterBanners(done);
+    afterBanners(function () { teach('captured', done); });
   }
   /** Two bases left: every alliance ends. */
   function dissolveAlliances() {
@@ -637,7 +651,8 @@
     var b = e.target.closest('[data-k]');
     if (b) {
       if (b.dataset.k === 'jammer' && S.jamUsed && S.jamUsed[curId()] === S.round) { toast(tname(curId()) + ' already used a Signal Jammer this round.'); return; }
-      S.aim = S.aim && S.aim.k === b.dataset.k ? null : { k: b.dataset.k, picks: [] }; render(); return;
+      var k = b.dataset.k;
+      teach(k, function () { S.aim = S.aim && S.aim.k === k ? null : { k: k, picks: [] }; render(); }); return;
     }
     if (e.target.closest('#fireDone')) { snap(); advance(); }
   });
@@ -1173,6 +1188,7 @@
   }
   function openAlly() {
     if (!canAlly() || fxOn) return;
+    if (unseen('alliance')) { teach('alliance', openAlly); return; }
     var id = curId();
     var others = living().filter(function (o) { return o !== id && !allyOf(o) && !used(o, 'ally'); });
     reopen = function () {};
@@ -1201,6 +1217,7 @@
   }
   function openBetray() {
     if (!canBetray() || fxOn) return;
+    if (unseen('betray')) { teach('betray', openBetray); return; }
     var id = curId(), o = allyOf(id);
     reopen = function () {};
     choose({ art: ART.sc('boom', ART.betray()), title: tname(id) + ': betray ' + tname(o) + '?',
@@ -1244,7 +1261,8 @@
   $('undoMove').addEventListener('click', function () { closeMenu(); if (undo()) toast('Back one step.'); });
   var MINE = {};
   function introSlides() { return KruIntro.forLevel(MINE, S.level); }
-  $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.show(introSlides(), { title: 'RedPoint' }); });
+  function walkSlides() { return introSlides().filter(function (s) { return !s.later; }); }
+  $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.menu(introSlides(), { title: 'RedPoint' }); });
   function disarm() { $('newGame').classList.remove('armed'); $('newGame').textContent = 'New Game'; }
   $('newGame').addEventListener('click', function () {
     var btn = this;
@@ -1287,6 +1305,7 @@
       skipDead();
       MINE = mine;
       S.mini = KruMini.fix(S.mini, MINI);
+      S.seenRules = S.seenRules || {};
       host = KruMini.host({
         store: function () { return S.mini; }, save: save, defaults: MINI, session: session, level: session.level || QZ.level, unit: session.unit,
         teams: function () { return players.filter(function (t) { return alive(t.id); }); }, color: color, wait: afterBanners,
@@ -1312,7 +1331,7 @@
       render = function () { baseRender(); ally.hidden = !canAlly(); traitor.hidden = !canBetray(); };
       render();
       var afterIntro = function () { S.introDone = true; save(); if (!S.deck) openDecks(); else if (!S.drafted) { draft(); return; } else if (S.phase === 'shop') openShop(); else if (S.phase === 'repair') openRepair(); host.show(); }; // show(): closed before or during a Mini Game
-      var startFlow = function () { if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleRP(), { slides: introSlides() })).then(afterIntro); else afterIntro(); };
+      var startFlow = function () { if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleRP(), { slides: walkSlides() })).then(afterIntro); else afterIntro(); };
       startFlow();
     }).catch(function (err) {
       $('board').textContent = 'Could not load the questions. Close the game and open it again.';
