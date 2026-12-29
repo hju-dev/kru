@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import games from '../games.json'
 import { unitsFor } from '../src/lib/units'
@@ -105,9 +105,10 @@ describe('Quiz Island', () => {
   })
   it('How to play comes from Quiz Island itself, not Race Board', () => {
     expect(js).toContain("fetch('content.json')")
-    expect(js).toContain('INTRO = KruIntro.forLevel(mine, QZ.level);')
-    const c = JSON.parse(read(`${dir}/content.json`)) as { intro: { title: string }[] }
-    expect(c.intro.map((s) => s.title)).toEqual(['Quiz Island', 'Big answers, big rewards', 'Secret islands', '💎 Treasure islands', '🏴‍☠️ Pirate Raid', 'Always guess!'])
+    expect(js).toContain('INTRO_ALL = KruIntro.forLevel(mine, QZ.level);')
+    const c = JSON.parse(read(`${dir}/content.json`)) as { intro: { title: string; later?: string }[] }
+    expect(c.intro.filter((s) => !s.later).map((s) => s.title)).toEqual(['Quiz Island', 'Your turn', 'Wrong or no answer', '✂ 50/50', '⏳ +20 s', '🎟 Free Play', '🏴‍☠️ Raid: sink', '🏴‍☠️ Raid: steal', '🏴‍☠️ Raid: +2 islands', '🏴‍☠️ Raid: wrong', '💣 Cannon Fire', '🏝 Extra Claim', '⚔ Plunder'])
+    expect(c.intro.filter((s) => s.later).map((s) => s.later)).toEqual(['chest', 'beard', 'raidisle', 'pirates', 'kraken', 'storm', 'gem', 'lock', 'bottle', 'end'])
   })
   it('the optional Who answers spinner is still wired in', () => {
     expect(js).toContain('KruPicker.member({')
@@ -119,10 +120,9 @@ describe('Quiz Island', () => {
     expect(js).toContain('S.claim = { id: id, steps: steps };')
     expect(js).toContain('saved.v === 3')
   })
-  it('How to play: 2 to 6 short slides', () => {
-    const c = JSON.parse(read(`${dir}/content.json`)) as { intro: { title: string; text: string[] }[] }
-    expect(c.intro.length).toBeGreaterThanOrEqual(2)
-    expect(c.intro.length).toBeLessThanOrEqual(6)
+  it('How to play: short slides, a clip for every rule after the first', () => {
+    const c = JSON.parse(read(`${dir}/content.json`)) as { intro: { title: string; text: string[]; clip?: string }[] }
+    for (const s of c.intro.slice(1)) expect(existsSync(new URL(`../${dir}/${s.clip}`, import.meta.url)), s.title).toBe(true)
     for (const s of c.intro) { expect(s.title.length).toBeLessThanOrEqual(30); for (const l of s.text) expect(l.length, l).toBeLessThanOrEqual(90) }
   })
 })

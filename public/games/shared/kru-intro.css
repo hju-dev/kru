@@ -292,6 +292,9 @@
   grid-auto-rows: minmax(44px, 1fr);
   gap: 6px;
 }
+.ki-menu.many .ki-list {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
 .ki-rule {
   border-radius: 12px;
   border: 2px solid var(--line, #3e3950);
@@ -300,4 +303,7 @@
   color: var(--fg, #f6f3ec);
   font: 800 18px/1.1 var(--display, sans-serif);
   padding: 2px 6px;
+}
+.ki-menu.many .ki-rule {
+  font-size: 16px;
 }

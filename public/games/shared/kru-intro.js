@@ -168,6 +168,7 @@
     box.setAttribute('aria-label', 'Rules');
     box.innerHTML = '<div class="ki-card"><div class="ki-top"><span class="ki-game">Tap a rule to watch it</span><button class="ki-skip" type="button">Close</button></div>' +
       '<div class="ki-list">' + rules.map(function (s, k) { return '<button class="ki-rule" type="button" data-rule="' + k + '">' + esc(s.title) + '</button>'; }).join('') + '</div></div>';
+    if (rules.length > 20) box.classList.add('many'); // a long list: one more column so it fits without scrolling
     document.body.appendChild(box);
     box.querySelector('.ki-skip').addEventListener('click', function () { box.remove(); box = null; });
     box.querySelector('.ki-list').addEventListener('click', function (e) {

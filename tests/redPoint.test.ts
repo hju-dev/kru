@@ -76,7 +76,7 @@ describe('Nov 26 round 3', () => {
   })
   it('Quiz Island: slide wording, and a Pirate Raid that cannot use all three attacks can be kept', () => {
     const qi = read('public/games/quiz-island/content.json'), app = read('public/games/quiz-island/app.js')
-    for (const w of ['Forces of Nature', '🏴‍☠️ Pirate Raid', '☠ Pirates: miss a turn', 'Kraken: lose half your gold']) expect(qi).toContain(w)
+    for (const w of ['Forces of Nature', 'Pirate Raid', 'Miss your next turn.', 'It takes half your gold!']) expect(qi).toContain(w)
     expect(qi).not.toContain('Storm')
     expect(app).toContain("if (ch.banked || (ch.kind === 'raid' && !enemy)) opts.push({ k: 'keep'")
     expect(app).toContain('rew: !!tier.reward')
