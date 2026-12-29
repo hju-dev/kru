@@ -45,13 +45,7 @@ describe('no "Steal" bonus or rule in any game', () => {
   }
 })
 
-describe('podium first, then the scores are sent (every scored game)', () => {
-  it('Kru → Finish asks the game first; the game says "wait" while the podium shows', () => {
-    const sdk = read('public/sdk/kru.js')
-    expect(sdk).toContain("post({ type: 'kru:finish-wait' }); beforeFinish();")
-    expect(read('src/routes/Play.tsx')).toContain("case 'kru:finish-wait':")
-    expect(read('public/games/shared/kru-end.js')).toContain('Kru.beforeFinish(function () { window.KruEnd.show(); })')
-  })
+describe('the podium and the final scores (every scored game)', () => {
   it('a 🏆 button in the top bar, and Save scores & finish right on the podium', () => {
     const end = read('public/games/shared/kru-end.js')
     expect(end).toContain("t.textContent = '🏆'")
@@ -65,8 +59,8 @@ describe('podium first, then the scores are sent (every scored game)', () => {
       expect(read(`public/games/${f}`), f).toMatch(/KruEnd\.show\(/)
     }
   })
-  it('Kru waits (no 2-second timeout) when the game is showing its podium', () => {
-    // the end screen in a mock window: Finish from Kru → podium, not straight to the scores
+  it('Kru → Finish goes straight to the scores, even with a game that has a podium (Henry, Dec 29)', () => {
+    // Finish from Kru in a mock window: the game is asked for its scores at once
     const posted: unknown[] = []
     const listeners: ((e: { data: unknown; origin: string; source: unknown }) => void)[] = []
     const parent = { postMessage: (m: unknown) => posted.push(m) }
@@ -76,13 +70,13 @@ describe('podium first, then the scores are sent (every scored game)', () => {
     }
     win.window = win
     runInNewContext(read('public/sdk/kru.js'), { window: win, location: win.location, sessionStorage: { getItem: () => null }, setTimeout, URLSearchParams })
-    const Kru = win.Kru as { beforeFinish: (f: () => void) => void; onFinishRequest: (f: () => void) => void }
-    let podium = 0, finished = 0
+    const Kru = win.Kru as { beforeFinish?: unknown; onFinishRequest: (f: () => void) => void }
+    let finished = 0
     Kru.onFinishRequest(() => finished++)
-    Kru.beforeFinish(() => podium++)
     listeners.forEach((fn) => fn({ data: { type: 'kru:finish-request' }, origin: 'https://kru.test', source: parent }))
-    expect([podium, finished]).toEqual([1, 0])
-    expect(posted).toContainEqual({ type: 'kru:finish-wait' })
+    expect(finished).toBe(1)
+    expect(Kru.beforeFinish).toBeUndefined()
+    expect(posted).not.toContainEqual({ type: 'kru:finish-wait' })
   })
 })
 

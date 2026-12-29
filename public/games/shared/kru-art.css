@@ -114,6 +114,8 @@ body[data-scene='group-maker'].kart .bar .logo::after, body[data-scene='let-me-e
 /* ---------- How to play: the game steps out of the way so its scene shows, and its character stands by the rule ---------- */
 body.kart:has(> .ki) > :not(.ki):not(.ka-scene) { visibility: hidden; }
 body.kart > .ki { background: transparent; }
+/* the title screen's buttons set their own visibility, so take the whole screen away behind the slides */
+body.kart:has(> .ki) > .kt { display: none; }
 body.kart .ki-card:not(.has-clip) .ki-body {
   position: relative; padding-inline: 92px;
   background-color: color-mix(in srgb, var(--stage) 72%, transparent);

@@ -48,12 +48,9 @@ export function Home() {
   return (
     <main className="screen home">
       <header className="topbar">
-        <div className="brand">
-          <GameArt slug="owl" className="brand-owl lively" />
           <div className="logo">
             K<span>ru</span>
           </div>
-        </div>
         <div className="topbar-right">
           <SyncPill />
           <Link className="btn small" to="/admin">

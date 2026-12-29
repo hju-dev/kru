@@ -393,7 +393,8 @@
       if (S.phase === 'key') S.phase = 'gate';
       render();
     }
-    if (!S.introDone) KruIntro.show(INTRO, { title: 'Chainlink' }).then(function () { S.introDone = true; save(); });
+    // the main screen: START or RULES (Henry, Dec 29)
+    if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleCL(), { slides: INTRO })).then(function () { S.introDone = true; save(); });
   }
 
   var files = Promise.all(['chains.json', 'content.json'].map(function (f) { return fetch(f).then(function (r) { return r.json(); }); }));

@@ -8,8 +8,8 @@ describe('app art', () => {
   const games = ('games' in registry ? registry.games : registry) as { slug: string; status: string }[]
   const dir = join(__dirname, '..', 'public', 'art')
 
-  it('has a picture for every ready game, plus the owl', () => {
-    const missing = [...games.filter((g) => g.status === 'ready').map((g) => g.slug), 'owl'].filter((s) => !existsSync(join(dir, `${s}.svg`)))
+  it('has a picture for every ready game, plus the Favorites star', () => {
+    const missing = [...games.filter((g) => g.status === 'ready').map((g) => g.slug), 'favorites'].filter((s) => !existsSync(join(dir, `${s}.svg`)))
     expect(missing).toEqual([])
   })
 

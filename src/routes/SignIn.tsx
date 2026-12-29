@@ -1,4 +1,3 @@
-import { GameArt } from '../components/AppArt'
 import { useState, type FormEvent } from 'react'
 import { ApiError, checkScriptUrl } from '../lib/api'
 import { DEMO_URL } from '../lib/demo'
@@ -36,7 +35,6 @@ export function SignIn() {
   return (
     <main className="screen signin">
       <section className="signin-intro">
-        <GameArt slug="owl" className="signin-owl lively" />
         <div className="logo">
           K<span>ru</span>
         </div>

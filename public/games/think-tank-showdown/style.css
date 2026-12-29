@@ -515,3 +515,7 @@ button:focus-visible {
 @keyframes door-r-out { from { transform: none; } to { transform: translateX(100%); } }
 @keyframes dq-in { from { opacity: 0; transform: translate(-50%, -50%) scale(0.2); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 @keyframes dq-out { from { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
+
+/* Rules (How to play): Back and Next filled so they can be seen (Henry, Dec 29): the teal of the heading */
+.ki .ki-nav .ki-btn { background: #5fe0b0; border: 3px solid #fff; color: #000; }
+.ki .ki-nav .ki-btn:disabled { opacity: 0.55; }

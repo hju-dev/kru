@@ -33,7 +33,7 @@ describe('Dice, Spinner, Coin (Nov 25)', () => {
     expect(js).toContain("$('spin').disabled = n < 1 || spinning;")
     expect(js).toContain('Last one! You can still spin it.')
   })
-  it('the coin: the Kru owl on heads, the Kru logo on tails', () => {
+  it('the coin: a star on heads, the Kru logo on tails', () => {
     expect(html).toContain('class="face heads"')
     expect(html).toContain('src="/kru-logo.svg"')
   })
