@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import games from '../games.json'
 
@@ -60,5 +60,19 @@ describe('Hidden bonus cards fit (Henry, Nov 24)', () => {
     expect(engine).toContain('f.scrollHeight > f.clientHeight + 1')
     expect(css).toContain('.kbt-card .front { font-size: 17px; overflow: hidden;')
     expect(css).toContain('.kbt-card .front em { font: 900 1.6em/1')
+  })
+})
+
+describe('Battle games: How to play clips (Henry, Dec 30)', () => {
+  const games = ['quiz-battle', 'battle-of-readers']
+  it('every rule after the title has a recorded clip, and Settings lists them', () => {
+    for (const g of games) {
+      const at = (p: string) => new URL(`../public/games/${g}/${p}`, import.meta.url)
+      const intro = (JSON.parse(readFileSync(at('content.json'), 'utf8')) as { intro: { title: string; clip?: string }[] }).intro
+      for (const s of intro.slice(1)) expect(existsSync(at(s.clip ?? 'missing')), `${g} ${s.title}`).toBe(true)
+    }
+    const graphs = JSON.parse(readFileSync(new URL('../public/games/battle-of-readers/graphs.json', import.meta.url), 'utf8')) as Record<string, { intro: { clip?: string }[] }>
+    expect(graphs['M.3'].intro[0].clip).toBe('demos/graph.mp4')
+    expect(readFileSync(new URL('../public/games/shared/kru-battle.js', import.meta.url), 'utf8')).toContain('KruIntro.menu : KruIntro.show')
   })
 })

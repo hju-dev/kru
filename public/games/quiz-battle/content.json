@@ -5366,74 +5366,42 @@
   {
    "title": "Be quick!",
    "text": [
-    "Each question has a timer.",
-    "When it ends, the next question comes by itself."
+    "At 0:00 the next question",
+    "comes by itself."
    ],
-   "example": {
-    "big": "30 s",
-    "tag": "per question"
-   }
+   "clip": "demos/round.mp4"
   },
   {
    "title": "Check together",
    "text": [
-    "After 5 questions, we check every answer together.",
-    "Mark each answer on your board: ✓ or ✗."
+    "Mark each answer",
+    "on your board: ✓ or ✗."
    ],
-   "example": {
-    "chips": [
-     "✓",
-     "✗",
-     "✓",
-     "✓",
-     "✗"
-    ]
-   }
+   "clip": "demos/check.mp4"
   },
   {
    "title": "Hidden bonuses!",
    "text": [
-    "Before you count, 2 secret bonuses are revealed.",
-    "They are about your team. True for you? Extra points!"
+    "True for your team?",
+    "Extra points!"
    ],
-   "example": {
-    "rows": [
-     [
-      "🦄 Only child on your team",
-      "+1"
-     ],
-     [
-      "🎂 A lucky birthday date",
-      "+1"
-     ],
-     [
-      "🐶 3 or more pets",
-      "+1"
-     ]
-    ]
-   }
+   "clip": "demos/bonus.mp4"
   },
   {
    "title": "Count your points",
    "text": [
-    "1 point for each right answer, plus your bonuses.",
-    "Tell your teacher your team’s total."
+    "Right answers + bonuses.",
+    "Tell your teacher the total."
    ],
-   "example": {
-    "big": "3 + 2 = 5",
-    "tag": "right + bonus"
-   }
+   "clip": "demos/score.mp4"
   },
   {
    "title": "The final question",
    "text": [
-    "After the last round: ONE very hard task.",
-    "No bonuses. A right answer is worth 5 points!"
+    "One very hard task.",
+    "A right answer: +5 points!"
    ],
-   "example": {
-    "big": "+5",
-    "tag": "final question"
-   }
+   "clip": "demos/final.mp4"
   }
  ],
  "hidden": [

@@ -486,21 +486,10 @@
    {
     "title": "Read the graph",
     "text": [
-     "Each round has one graph and 5 questions.",
-     "The graph stays on the screen."
+     "The graph stays",
+     "on the screen."
     ],
-    "example": {
-     "rows": [
-      [
-       "📊 Look",
-       "title, numbers, source"
-      ],
-      [
-       "✍ Answer",
-       "one question at a time"
-      ]
-     ]
-    }
+    "clip": "demos/graph.mp4"
    },
    {
     "title": "Think deeper",
@@ -531,13 +520,10 @@
    {
     "title": "The final question",
     "text": [
-     "After the last round: ONE very hard question.",
-     "No bonuses. A right answer is worth 5 points!"
+     "One very hard task.",
+     "A right answer: +5 points!"
     ],
-    "example": {
-     "big": "+5",
-     "tag": "final question"
-    }
+    "clip": "demos/final.mp4"
    }
   ]
  }

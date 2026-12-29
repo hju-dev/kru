@@ -964,8 +964,205 @@ const REDPOINT_DEMOS = {
 }
 
 
+// ---------- Battle of Wits and Battle of Readers ----------
+const q4 = (q, choices, answer, why) => ({ q, choices, answer, why })
+const BATTLE_QS = [
+  q4('What color is the sky on a sunny day?', ['Green', 'Blue', 'Red', 'Black'], 1, 'On a sunny day the sky looks blue.'),
+  q4('How many days are in one week?', ['Five', 'Six', 'Seven', 'Eight'], 2, 'Monday to Sunday is seven days.'),
+  q4('Which animal says "meow"?', ['A dog', 'A cat', 'A cow', 'A duck'], 1, 'Cats say meow.'),
+  { q: 'What is the past of "go"?', answer: 'went', why: '"Go" is irregular: go, went.' },
+  { q: 'What is the opposite of "hot"?', answer: 'cold', why: 'Hot and cold are opposites.' },
+]
+const BATTLE_FINAL = { q: 'Write one sentence about your weekend with "because".', answer: 'I was happy because I played football.', why: '"Because" gives the reason.' }
+const demoStory = (title) => ({
+  title,
+  sentences: ['Mali has a small white dog called Bobo.', 'Every morning they walk to the park.', 'Bobo likes to chase a red ball.', 'One day the ball fell into the pond.', 'Bobo jumped in and swam to get it.', 'Mali laughed and dried him with her jacket.'],
+  tf: [{ s: 'Mali has a black cat.', a: false, fix: 'Mali has a white dog.' }, { s: 'Bobo likes a red ball.', a: true }],
+  questions: [{ q: 'Where do they walk every morning?', a: 'To the park.' }, { q: 'Where did the ball fall?', a: 'Into the pond.' }],
+  mistakes: [{ i: 1, right: 'park', wrong: 'school' }],
+})
+const DEMO_GRAPH = {
+  chart: { type: 'line', title: 'Ice creams sold at one shop', source: 'Source: made up for practice', unit: '', x: [2023, 2024, 2025, 2026], max: 100, series: [{ name: 'Ice creams', values: [20, 35, 60, 90] }] },
+  questions: [
+    { q: 'How many ice creams were sold in 2026?', hint: 'Write a number', answer: '90', why: 'Read the line above 2026.' },
+    { q: 'Describe the trend.', hint: 'Write one sentence', answer: 'Sales rose from 2023 to 2026.', why: 'The line goes up.' },
+  ],
+}
+const BATTLE_BONUS = [
+  { id: 'only', icon: '🦄', name: 'Only child', text: 'Someone on your team is an only child.', points: 1 },
+  { id: 'pets', icon: '🐶', name: 'Pet lovers', text: 'Your team has 3 or more pets.', points: 2 },
+]
+
+/** A Battle page stopped at the wanted moment. set = which question set; state = what differs from a fresh round 1. */
+async function battle(browser, slug, { set, ...state } = {}) {
+  const page = await newPage(browser, slug, '**/__no-bank__')
+  const json = (path, change) => page.route(`**${path}`, async (route) => {
+    const data = await (await route.fetch()).json()
+    await route.fulfill({ json: change(data) })
+  })
+  await json('/games/quiz-battle/content.json', (c) => {
+    c['M.2'].sets = [{ name: 'Demo questions', questions: [...BATTLE_QS, ...BATTLE_QS, ...BATTLE_QS, ...BATTLE_QS] }]
+    c.final = { 'M.2': [BATTLE_FINAL] }
+    c.writingFinal = {}
+    return c
+  })
+  await json('/games/battle-of-readers/content.json', (c) => ({ ...c, final: { 'M.2': [BATTLE_FINAL] } }))
+  await json('/games/shared/stories.json', (s) => ({ ...s, 'M.2': ['Bobo and the ball', 'Bobo at the park', 'Bobo swims'].map(demoStory) }))
+  await json('/games/battle-of-readers/graphs.json', (g) => ({ 'M.2': { ...g['M.3'], rounds: [DEMO_GRAPH], final: [BATTLE_FINAL] } }))
+  const wits = slug === 'quiz-battle'
+  const key = set || (wits ? 'b:0' : 'lv')
+  const rounds = key === 'graphs' ? 1 : 3
+  const save = {
+    v: 2, level: 'M.2', setKey: key, setName: wits ? 'Demo questions' : key === 'graphs' ? null : 'Stories (M.2)',
+    order: Array.from({ length: wits ? 20 : rounds }, (_, i) => i), round: 0, phase: 'start', qi: 0, rev: 0, flipped: [], bonus: BATTLE_BONUS, tally: {}, roundPts: {}, pts: {},
+    secs: 30, running: false, left: 30, total: 30, endAt: 0, maxRounds: rounds, finalSecs: 60, introDone: true, ...state,
+  }
+  const url = `${base}/games/${slug}/index.html?mock=1&teams=3&teacher=0`
+  await page.goto(url)
+  await page.waitForFunction(() => !!document.querySelector('.kt, .ki, .kbt-big'))
+  await page.evaluate(async ([k, save]) => {
+    if (save.phase === 'ask') Object.assign(save, { running: true, endAt: Date.now() + save.secs * 1000 }) // the clock is running
+    if (save.setName === null) save.setName = (await (await fetch('/games/battle-of-readers/graphs.json')).json())['M.2'].name
+    sessionStorage.setItem(k, JSON.stringify(save))
+  }, [`kru-mock-state:/games/${slug}/index.html`, save])
+  await page.reload()
+  await slowAnimations(page)
+  await page.locator('#kbtStage > *').first().waitFor()
+  await wait(page, 700)
+  return page
+}
+
+const act = (name) => `[data-do="${name}"]`
+/** Big event banners gone again. */
+async function quiet(p) {
+  await wait(p, 400)
+  await p.waitForFunction(() => !document.querySelector('.kfx:not([hidden])'), null, { timeout: 90000 })
+}
+const BATTLE_DEMOS = {
+  // the clock runs out, "next question in 3", and the next one is there
+  round: {
+    board: { secs: 10 },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 600)
+      await tap(p, act('go'))
+      await quiet(p)
+      await wait(p, 16500)
+    },
+  },
+  check: {
+    board: { phase: 'pens' },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 1200)
+      await tap(p, act('review'))
+      await wait(p, 2600)
+      await tap(p, act('fwd'))
+      await wait(p, 2600)
+    },
+  },
+  bonus: {
+    board: { phase: 'bonus' },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 900)
+      await tap(p, '[data-flip="0"]')
+      await wait(p, 2600)
+      await tap(p, '[data-flip="1"]')
+      await wait(p, 3200)
+    },
+  },
+  score: {
+    board: { phase: 'tally' },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 600)
+      for (const [team, points] of [['t1', 3], ['t2', 2], ['t3', 1]]) {
+        for (let i = 0; i < points; i++) await tap(p, `.kbt-trow[data-t="${team}"] [data-d="1"]`)
+      }
+      await wait(p, 500)
+      await tap(p, act('add'))
+      await quiet(p)
+      await wait(p, 2500)
+    },
+  },
+  final: {
+    board: { phase: 'result', round: 2, pts: { t1: 9, t2: 8, t3: 6 }, roundPts: { 2: { t1: 3, t2: 2, t3: 1 } } },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 800)
+      await tap(p, act('whatnext'))
+      await wait(p, 1800)
+      await tap(p, '#nextFinal')
+      await quiet(p)
+      await wait(p, 1500)
+      await tap(p, act('fgo'))
+      await wait(p, 2600)
+      await tap(p, act('fskip'))
+      await quiet(p)
+      await wait(p, 2200)
+      await tap(p, '[data-ft="t2"]')
+      await wait(p, 700)
+      await tap(p, act('faward'))
+      await wait(p, 1700) // end on the banner, before the podium
+    },
+  },
+}
+const READER_DEMOS = {
+  read: {
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 500)
+      await tap(p, act('go'))
+      await quiet(p)
+      await wait(p, 3500)
+      await tap(p, act('readdone'))
+      await wait(p, 3000)
+    },
+  },
+  story: {
+    board: { phase: 'ask' },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 1800)
+      await tap(p, act('peek'))
+      await wait(p, 3200)
+      await tap(p, act('peek'))
+      await wait(p, 2000)
+    },
+  },
+  kinds: {
+    board: { phase: 'ask' },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 2200)
+      for (let i = 0; i < 4; i++) {
+        await tap(p, act('skip'))
+        await tap(p, act('skip'))
+        await wait(p, 2200)
+      }
+    },
+  },
+  check: BATTLE_DEMOS.check,
+  bonus: BATTLE_DEMOS.bonus,
+  score: BATTLE_DEMOS.score,
+  final: BATTLE_DEMOS.final,
+  graph: {
+    board: { set: 'graphs', phase: 'ask' },
+    run: async (p, cam) => {
+      await p.addStyleTag({ content: '.kbt.has-graph .kbt-controls .digits { font-size: 17px !important } .kbt.has-graph .kbt-controls .btn { padding: 0 5px !important; font-size: 14px !important }' }) // the filming window is narrow
+      cam.on()
+      await wait(p, 3500)
+      await tap(p, act('skip'))
+      await tap(p, act('skip'))
+      await wait(p, 3500)
+    },
+  },
+}
+
+
 /** Smaller files where 24 is bigger than it needs to be (Quiz Island's moving sea doubles the size). */
-const CRF = { 'quiz-island': '31', typhoon: '29', fortress: '29' }
+const CRF = { 'quiz-island': '31', typhoon: '29', fortress: '29', 'quiz-battle': '29', 'battle-of-readers': '29' }
 
 const GAMES = {
   'race-board': { demos: DEMOS, open: (browser, board) => grandPrix(browser, 'race-board', board) },
@@ -973,6 +1170,8 @@ const GAMES = {
   'quiz-island': { demos: ISLAND_DEMOS, open: island },
   typhoon: { demos: TYPHOON_DEMOS, open: typhoon },
   fortress: { demos: REDPOINT_DEMOS, open: redPoint },
+  'quiz-battle': { demos: BATTLE_DEMOS, open: (browser, board) => battle(browser, 'quiz-battle', board) },
+  'battle-of-readers': { demos: READER_DEMOS, open: (browser, board) => battle(browser, 'battle-of-readers', board) },
 }
 
 async function record(browser, slug, name) {
