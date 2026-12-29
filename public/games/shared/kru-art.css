@@ -9,7 +9,7 @@
 
 /* ---------- panels let a little of the scene through, lit from the top left ---------- */
 body.kart .stage, body.kart .team {
-  background-color: color-mix(in srgb, var(--stage) 84%, transparent);
+  background-color: color-mix(in srgb, var(--stage) 68%, transparent);
   background-image: linear-gradient(155deg, rgb(255 255 255 / 0.09), transparent 42%, rgb(0 0 0 / 0.2));
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -4px 0 rgb(0 0 0 / 0.2), 0 7px 10px -5px rgb(0 0 0 / 0.65);
 }
@@ -44,10 +44,31 @@ body.kart .letter {
 body[data-scene='blocks'].kart .cg { padding-right: 84px; position: relative; }
 body[data-scene='blocks'].kart .cg::after {
   content: ''; position: absolute; right: 2px; top: 50%; width: 80px; height: 134px; margin-top: -67px; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2090%20150%22%3E%3Cellipse%20cx%3D%2245%22%20cy%3D%22142%22%20rx%3D%2227%22%20ry%3D%225%22%20fill%3D%22%23000%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M24%2034%20H66%20V112%20L45%20138%20L24%20112%20Z%22%20fill%3D%22%23ffc53d%22%20stroke%3D%22%23111%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M27%2037%20H36%20V111%20H27%20Z%22%20fill%3D%22%23ffe08a%22/%3E%3Cpath%20d%3D%22M55%2037%20H63%20V111%20H55%20Z%22%20fill%3D%22%23c98a10%22/%3E%3Cpath%20d%3D%22M24%20112%20L45%20138%20L66%20112%20Q59%20119%2052%20112%20Q45%20119%2038%20112%20Q31%20119%2024%20112%20Z%22%20fill%3D%22%23f0d3a4%22%20stroke%3D%22%23111%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M37%20128%20L45%20138%20L53%20128%20Q45%20132%2037%20128%20Z%22%20fill%3D%22%23222%22/%3E%3Cpath%20d%3D%22M24%2034%20V22%20Q24%208%2045%208%20Q66%208%2066%2022%20V34%20Z%22%20fill%3D%22%23ff8fa3%22%20stroke%3D%22%23111%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M30%2020%20Q34%2012%2046%2012%22%20stroke%3D%22%23ffc7d0%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M22%2032%20H68%20V46%20H22%20Z%22%20fill%3D%22%23c9ced8%22%20stroke%3D%22%23111%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M25%2036%20H65%20M25%2042%20H65%22%20stroke%3D%22%237d8494%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2266%22%20r%3D%229%22%20fill%3D%22%23fff%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2266%22%20r%3D%229%22%20fill%3D%22%23fff%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%2267%22%20r%3D%224.5%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2257%22%20cy%3D%2267%22%20r%3D%224.5%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2239.5%22%20cy%3D%2265%22%20r%3D%221.6%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2258.5%22%20cy%3D%2265%22%20r%3D%221.6%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M35%2083%20Q45%2096%2056%2083%20Z%22%20fill%3D%22%237a2430%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2282%22%20r%3D%224%22%20fill%3D%22%23ff8a70%22%20opacity%3D%22.8%22/%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2282%22%20r%3D%224%22%20fill%3D%22%23ff8a70%22%20opacity%3D%22.8%22/%3E%3C/svg%3E") center / contain no-repeat;
+  background: var(--ka-hero) center / contain no-repeat;
 }
 
+/* a character inside each game's card. The card makes room by padding its contents; no button moves. */
+body[data-scene='board-race'].kart .stage, body[data-scene='hot-seat-vocab'].kart .stage,
+body[data-scene='twenty-questions'].kart .stage, body[data-scene='would-you-rather'].kart .stage { position: relative; }
+body[data-scene='board-race'].kart .stage::after, body[data-scene='hot-seat-vocab'].kart .stage::after,
+body[data-scene='twenty-questions'].kart .stage::after, body[data-scene='would-you-rather'].kart .stage::after {
+  content: ''; position: absolute; width: 68px; height: min(120px, calc(100% - 28px)); bottom: 2px; left: 6px; pointer-events: none;
+  background: var(--ka-hero) center bottom / contain no-repeat;
+}
+body[data-scene='board-race'].kart .stage { padding-right: 90px; }
+body[data-scene='board-race'].kart .stage::after { left: auto; right: 8px; }
+body[data-scene='hot-seat-vocab'].kart .stage { padding-left: 74px; padding-right: 74px; }
+@media (max-height: 340px) {
+  body[data-scene='hot-seat-vocab'].kart .stage { padding-left: 52px; padding-right: 52px; }
+  body[data-scene='hot-seat-vocab'].kart .stage::after { width: 46px; }
+}
+body[data-scene='would-you-rather'].kart .stage { padding-left: 84px; }
+body[data-scene='twenty-questions'].kart .stage::after { bottom: auto; top: 2px; width: 62px; height: 90px; left: 8px; }
+
 @media (prefers-reduced-motion: no-preference) {
+  body[data-scene='board-race'].kart .stage::after { animation: ka-run 0.9s ease-in-out infinite; }
+  body[data-scene='hot-seat-vocab'].kart .stage::after { animation: ka-sway 2.2s ease-in-out infinite; transform-origin: 50% 92%; }
+  body[data-scene='twenty-questions'].kart .stage::after, body[data-scene='would-you-rather'].kart .stage::after { animation: ka-bob 2.8s ease-in-out infinite; }
   body[data-scene='blocks'].kart .cg::after { animation: ka-sway 3.2s ease-in-out infinite; transform-origin: 50% 92%; }
   .ka-mid { animation: ka-drift 18s ease-in-out infinite alternate; }
   .ka-near { animation: ka-drift 11s ease-in-out infinite alternate-reverse; }
@@ -60,6 +81,8 @@ body[data-scene='blocks'].kart .cg::after {
 @media (prefers-reduced-motion: reduce) {
   body.kart button { transition: none !important; }
 }
+@keyframes ka-run { 50% { translate: 0 -4px; rotate: 4deg; } }
+@keyframes ka-bob { 50% { translate: 0 -4px; } }
 @keyframes ka-sway { 0%, 100% { rotate: -4deg; } 50% { rotate: 5deg; } }
 @keyframes ka-drift { from { transform: translateX(-8px); } to { transform: translateX(8px); } }
 @keyframes ka-twinkle { to { opacity: 0.1; } }
