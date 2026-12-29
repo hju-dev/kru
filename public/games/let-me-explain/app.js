@@ -386,7 +386,7 @@
 
   // =================================================================================================================
   function render() {
-    document.body.className = 'lme ph-' + S.phase;
+    document.body.className = 'lme ph-' + S.phase + (document.body.classList.contains('kart') ? ' kart' : ''); // keep the art layer
     $('setupBar').hidden = S.phase !== 'setup';
     $('lessonBar').hidden = S.phase !== 'lesson';
     if (S.phase === 'setup') renderSetup(); else renderLesson();

@@ -24,4 +24,11 @@ describe('art layer', () => {
     const buttons = css.split('}').filter((rule) => /button/.test(rule.split('{')[0]))
     for (const rule of buttons) expect(rule.split('{')[1] ?? '').not.toMatch(/(^|\s|;)(width|height|padding|margin|border(-width)?)\s*:/)
   })
+  it('no game replaces the body classes and drops the art layer', () => {
+    for (const { slug } of scripted) {
+      const file = join(GAMES, slug, 'app.js')
+      if (!existsSync(file)) continue
+      for (const line of readFileSync(file, 'utf8').split('\n').filter((l) => /body\.className\s*=/.test(l))) expect(line, slug).toContain("'kart'")
+    }
+  })
 })

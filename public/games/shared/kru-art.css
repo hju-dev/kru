@@ -111,7 +111,26 @@ body[data-scene='group-maker'].kart .bar .logo::after, body[data-scene='let-me-e
   background: var(--ka-hero) center bottom / contain no-repeat;
 }
 
+/* ---------- How to play: the game steps out of the way so its scene shows, and its character stands by the rule ---------- */
+body.kart:has(> .ki) > :not(.ki):not(.ka-scene) { visibility: hidden; }
+body.kart > .ki { background: transparent; }
+body.kart .ki-card:not(.has-clip) .ki-body {
+  position: relative; padding-inline: 92px;
+  background-color: color-mix(in srgb, var(--stage) 72%, transparent);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.14), 0 7px 10px -5px rgb(0 0 0 / 0.65);
+}
+body.kart .ki-card:not(.has-clip) .ki-body::after {
+  content: ''; position: absolute; width: 80px; height: min(136px, calc(100% - 8px)); bottom: 4px; left: 8px; pointer-events: none;
+  background: var(--ka-hero) center bottom / contain no-repeat;
+}
+/* narrow phones: a smaller character, so long rules keep their room */
+@media (max-width: 760px) {
+  body.kart .ki-card:not(.has-clip) .ki-body { padding-inline: 50px; }
+  body.kart .ki-card:not(.has-clip) .ki-body::after { width: 42px; left: 4px; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  body.kart .ki-card:not(.has-clip) .ki-body::after { animation: ka-bob 2.8s ease-in-out infinite; }
   body[data-scene='talk-timer'].kart .stage::after, body[data-scene='class-order'].kart .stage::after, body[data-scene='dice-spinner'].kart .stage:not(.spin-stage)::after, body[data-scene='noise-light'].kart .light::after, body[data-scene='message-relay'].kart .stage:is(.start, .finish, .note)::after, body[data-scene='forehead'].kart .cover::after, body[data-scene='off-limits'].kart .cover::after { animation: ka-bob 2.8s ease-in-out infinite; }
   body[data-scene='secret-message'].kart .cover::after, body[data-scene='chainlink'].kart .cover::after, body[data-scene='match-me'].kart .cover::after, body[data-scene='same-wavelength'].kart .cover::after, body[data-scene='category-blitz'].kart .cover::after { animation: ka-bob 2.8s ease-in-out infinite; }
   body[data-scene='tag-team'].kart .topicbox::after, body[data-scene='tag-team-debate'].kart .topicbox::after,
