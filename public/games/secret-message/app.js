@@ -275,7 +275,7 @@
     var LBL = { 'Pick': 'Pick the Messengers and Reporters', '🔒': 'The TV is dark: show the secret', '←': 'Back', '👀': 'Show the secret again', '||': 'Pause', '▶': 'Resume', 'Ready': 'The reporters are ready' };
     $('go').textContent = go; $('go').hidden = !go; $('go').setAttribute('aria-label', LBL[go] || go);
     $('alt').textContent = alt; $('alt').hidden = !alt; $('alt').setAttribute('aria-label', LBL[alt] || alt);
-    document.body.className = 'ph-' + phase;
+    document.body.className = 'ph-' + phase + (document.body.classList.contains('kart') ? ' kart' : ''); // keep the art layer
     paintClock(); renderTotals(); fit();
   }
   // Nov 26: tap a team's score -> its students (move, add or remove them)
