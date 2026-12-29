@@ -1,3 +1,4 @@
+import { GameArt } from '../components/AppArt'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { DEMO_URL } from '../lib/demo'
@@ -89,6 +90,7 @@ function ResultsView({ session: s }: { session: Session }) {
             ← Game
           </button>
         )}
+        <GameArt slug={s.game} className="results-art" />
         <h1>
           {gameTitle(s.game)} <span className="muted">· {s.class}{s.mix ? '' : ` · ${s.level}`}</span>
         </h1>

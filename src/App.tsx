@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router'
+import { Backdrop } from './components/AppArt'
 import { ErrorScreen } from './components/ErrorScreen'
 import { UpdateToast } from './components/UpdateToast'
 import { ChooseClass } from './routes/ChooseClass'
@@ -51,6 +52,7 @@ function Root() {
 
   return (
     <>
+      <Backdrop />
       {status === 'loading' ? null : status === 'signedOut' ? <SignIn /> : <Outlet />}
       <UpdateToast />
     </>
