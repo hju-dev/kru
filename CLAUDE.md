@@ -193,6 +193,8 @@ Demo mode: on the Sign-in screen, "Try demo" uses made-up students (S1…S30) wi
 
 - **Midterm Review** (Henry, Dec 16): a Battle of Wits set for M.3 (`quiz-battle/midterm.json`), first on the Sets screen: round 1 = one Battle of Readers graph (`graph` = its round, `swap` replaces a question), round 2 = two editorials (claim, apply a case, shared idea, answer to the worry, supporting evidence, opinion vs fact), round 3 = grammar (prepositions, past simple vs present perfect passive, passive, adverb and from/to, noun form); final = the opinion paragraph. Built from the Writing paper and the Reading paper (Drive Apps Script "m.3 R&W midterm"), with new sentences: never put real exam items in the repo (the site is public). Graph drawing and layout are shared: `games/shared/kru-graph.js` / `.css`.
 
+- **Relic Raiders** (`relic-raiders`, Henry Dec 29; trading speaking game, in progress, **not in games.json yet**): phase 1 = chest rules in `public/games/relic-raiders/logic.js` (`tests/relicRaiders.test.ts`). 3-5 teams in a circle; each chest = 3 own tiles + 1 from each of the next two teams, a 3-coin card, 2 power-ups; draw order fixed at the deal. Design and the classroom Market test are local in `docs/relic-raiders/`; the Market screens wait for Henry's test results.
+
 ## graphify
 
 If `graphify-out/graph.json` exists, use `graphify query` / `path` / `explain` for codebase questions, and run `graphify update .` after code changes.
