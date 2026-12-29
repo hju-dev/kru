@@ -283,7 +283,22 @@
     });
   }
 
+  /** The moves that solve a board, one tap at a time, each with the board it leaves. Pieces already right never move. */
+  function fix(pieces) {
+    var now = pieces.map(function (p) { return { n: p.n, turn: p.turn, back: p.back }; });
+    var game = function () { return { phase: 'build', build: { stage: 'build', lock: 0, locked: [], pieces: now } }; };
+    var steps = [];
+    var add = function (kind, after, i, j) { now = after.build.pieces; steps.push({ kind: kind, i: i, j: j, pieces: now }); };
+    now.forEach(function (_, i) {
+      var j = now.map(function (p) { return p.n; }).indexOf(i + 1);
+      if (j !== i) add('swap', swap(game(), i, j), i, j);
+      if (now[i].back) add('mirror', flip(game(), i), i);
+      while (now[i].turn) add('rotate', rotate(game(), i), i);
+    });
+    return steps;
+  }
   var api = {
+    fix: fix, inPlace: inPlace,
     startBuild: startBuild, skipToBuild: skipToBuild, lookTime: lookTime, buildTime: buildTime, look: look, begin: begin,
     scramble: scramble, solved: solved, correct: correct, rotate: rotate, flip: flip, swap: swap, check: check, tick: tick,
     nextTeam: nextTeam, ranking: ranking,

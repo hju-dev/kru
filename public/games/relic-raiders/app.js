@@ -94,6 +94,13 @@
     rotate: ['↻ Rotate', 'ROTATE: tap a piece to turn it.'],
     mirror: ['⇋ Mirror', 'MIRROR: tap a piece to mirror it.'],
   };
+  var reveal = null; // the answer being played: { steps, at }. Only on screen, never saved
+  var STEP = 1100; // ms per move
+  var ORDER = ['first', 'second', 'third', 'fourth', 'fifth'];
+  function stepText(s) {
+    if (s.kind === 'swap') return 'Swap the ' + ORDER[s.i] + ' and ' + ORDER[s.j] + '.';
+    return (s.kind === 'mirror' ? 'Mirror' : 'Turn') + ' the ' + ORDER[s.i] + ' one.';
+  }
   function clock(tenths) { return String(Math.ceil(tenths / 10)); }
   function row(cls, pieces) { return '<div class="' + cls + '">' + pieces + '</div>'; }
   function builder() {
@@ -129,13 +136,14 @@
       var name = builder();
       var pieces = b.pieces.map(function (p, i) {
         var gold = (b.locked || []).indexOf(i) > -1;
-        return '<button class="slot' + (first === i ? ' sel' : '') + (flipped === i ? ' flipping' : '') + (gold ? ' gold' : '') + '" data-act="slot" data-i="' + i + '" aria-label="Place ' + (i + 1) + (gold ? ', locked' : '') + '" aria-pressed="' + (first === i) + '">' +
+        var mark = b.lock ? (L.inPlace(p, i) ? ' gold' : ' wrong') : gold ? ' gold' : ''; // a wrong Check marks every piece until it unlocks
+        return '<button class="slot' + (first === i ? ' sel' : '') + (flipped === i ? ' flipping' : '') + mark + '" data-act="slot" data-i="' + i + '" aria-label="Place ' + (i + 1) + (gold ? ', locked' : '') + '" aria-pressed="' + (first === i) + '">' +
           '<span style="transform:rotate(' + p.turn * 90 + 'deg)">' + A.piece(r, t, p.n, p.back) + '</span>' + (gold ? PADLOCK : '') + '</button>';
       }).join('');
       var buttons = Object.keys(TOOLS).map(function (k) {
         return '<button class="btn tool t-' + k + (tool === k ? ' on' : '') + '" data-act="tool" data-tool="' + k + '" aria-pressed="' + (tool === k) + '"' + (b.lock ? ' disabled' : '') + '>' + TOOLS[k][0] + '</button>';
       }).join('');
-      var now = !tool ? 'Pick a color, then tap a piece.' : tool === 'swap' && first !== null ? 'SWAP: now tap the other piece.' : TOOLS[tool][1];
+      var now = b.lock ? 'Gold is right. Red is wrong.' : !tool ? 'Pick a color, then tap a piece.' : tool === 'swap' && first !== null ? 'SWAP: now tap the other piece.' : TOOLS[tool][1];
       return '<div class="board' + (b.lock ? ' locked' : '') + (tool ? ' use-' + tool : '') + '"><div class="board-top"><div class="say">' +
         '<div class="now">' + (name ? '<b>' + esc(name.nick) + '</b> · ' : '') + '<span>' + now + '</span></div>' +
         '<div class="phrases">Say: Turn the first one. · Swap the second and fourth. · Mirror it.</div></div>' +
@@ -145,14 +153,24 @@
     }
     var res = b.results.filter(function (x) { return x.team === t; })[0];
     var after = L.nextTeam(g), label = after.phase === 'end' ? 'See the ranking ▶' : (after.build.go || 1) > (b.go || 1) ? 'Second go ▶' : 'Next team ▶';
-    var shown = b.pieces.map(function (p, i) {
-      var right = p.n === i + 1 && p.turn === 0 && !p.back;
-      return '<div class="slot ' + (right ? 'gold' : 'wrong') + '"><span style="transform:rotate(' + p.turn * 90 + 'deg)">' + A.piece(r, t, p.n, p.back) + '</span></div>';
+    var step = reveal && reveal.at ? reveal.steps[reveal.at - 1] : null;
+    var over = reveal && reveal.at === reveal.steps.length;
+    var shown = (step ? step.pieces : b.pieces).map(function (p, i) {
+      var moving = step && !over && (step.i === i || step.j === i);
+      var cls = moving ? 'moving t-' + step.kind + (step.kind === 'mirror' ? ' flipping' : step.kind === 'rotate' ? ' turning' : '') : L.inPlace(p, i) ? 'gold' : 'wrong';
+      return '<div class="slot ' + cls + '"><span style="transform:rotate(' + p.turn * 90 + 'deg)">' + A.piece(r, t, p.n, p.back) + '</span></div>';
     }).join('');
+    var head = res.done ? 'Relic complete in ' + clock(res.time) + ' s!' : 'Time! ' + res.correct + ' of 5 pieces correct';
+    var hint = res.done ? '' : 'Gold is right. Red is wrong.';
+    if (reveal) {
+      head = over ? 'That is the ' + r.name + ' relic!' : step ? stepText(step) : 'Watch the moves.';
+      hint = over ? '' : 'Move ' + reveal.at + ' of ' + reveal.steps.length;
+    }
     return '<div class="board">' + row('slots review', shown) +
-      '<div class="head">' + (res.done ? 'Relic complete in ' + clock(res.time) + ' s!' : 'Time! ' + res.correct + ' of 5 pieces correct') + '</div>' +
-      (!res.done && res.correct ? '<div class="hint gold">Gold pieces are in the right place.</div>' : '') +
-      '<div class="board-btns"><button class="btn go" data-act="nextteam">' + label + '</button></div></div>';
+      '<div class="head' + (step && !over ? ' move t-' + step.kind : '') + '">' + head + '</div>' +
+      (hint ? '<div class="hint gold">' + hint + '</div>' : '') +
+      '<div class="board-btns">' + (res.done ? '' : '<button class="btn reveal" data-act="reveal">' + (over ? 'Reveal again' : 'Reveal') + '</button>') +
+      '<button class="btn go" data-act="nextteam">' + label + '</button></div></div>';
   }
   function rankingHtml() {
     var rows = L.ranking((S.game.build && S.game.build.results) || []).map(function (r) {
@@ -243,7 +261,11 @@
       first = null;
       move(L.check(S.game));
       tones(S.game.build.stage === 'done' ? [523, 659, 784, 1047] : [220, 165]);
-    } else if (act === 'nextteam') { first = null; tool = null; move(L.nextTeam(S.game)); }
+    } else if (act === 'reveal') {
+      var res = S.game.build.results.filter(function (x) { return x.team === S.game.build.team; })[0];
+      reveal = { steps: L.fix(res.pieces), at: 0 };
+      lastTick = Date.now(); owed = 0; tones([440]); render();
+    } else if (act === 'nextteam') { reveal = null; first = null; tool = null; move(L.nextTeam(S.game)); }
   });
   // ---------- the clock (stands still while the settings or the title screen are up) ----------
   function paused() { return !$('menuBack').hidden || KruTitle.isOpen() || !!document.querySelector('.ki'); }
@@ -252,6 +274,14 @@
     lastTick = now;
     if (!S || S.game.phase !== 'build' || paused()) return;
     var b = S.game.build;
+    if (b.stage === 'done' && reveal && reveal.at < reveal.steps.length) {
+      owed += passed;
+      if (owed < STEP) return;
+      owed = 0; reveal.at += 1;
+      tones(reveal.at === reveal.steps.length ? [523, 659, 784, 1047] : [520]);
+      render();
+      return;
+    }
     if (b.stage !== 'look' && b.stage !== 'build') return;
     owed += passed;
     var tenths = Math.floor(owed / 100);
@@ -280,7 +310,7 @@
       onChange: render,
     });
   });
-  $('undo').addEventListener('click', function () { move(L.undo(S.game)); });
+  $('undo').addEventListener('click', function () { reveal = null; move(L.undo(S.game)); });
 
   // ---------- settings ----------
   var armed = 0;
@@ -302,6 +332,7 @@
   $('newGame').addEventListener('click', function () {
     if (!armed) { this.textContent = 'Tap again'; armed = setTimeout(disarm, 3000); return; }
     var turns = S.game.turnsPer;
+    reveal = null;
     S.game = L.newGame(players.length, Date.now());
     S.game.turnsPer = turns;
     S.pick = null;

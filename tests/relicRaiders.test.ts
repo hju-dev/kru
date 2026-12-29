@@ -224,6 +224,8 @@ const B = mod.exports as unknown as {
   nextTeam(g: BG): BG
   lookTime(g: BG, team: number): number
   buildTime(g: BG, team: number): number
+  inPlace(p: BG['build']['pieces'][number], i: number): boolean
+  fix(pieces: BG['build']['pieces']): { kind: string; i: number; j?: number; pieces: BG['build']['pieces'] }[]
   ranking(r: Result[]): Result[]
 }
 /** A team at the building board, with no power-ups. */
@@ -314,6 +316,18 @@ describe('Relic Raiders building', () => {
       g = B.tick(B.begin(B.look(g), B.rng(t)), 9999)
     }
     expect(B.nextTeam(g).build).toMatchObject({ go: 2, team: 1, stage: 'ready' })
+  })
+
+  it('Reveal: the moves solve any board and leave right pieces alone', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const pieces = B.scramble(B.rng(seed))
+      const right = pieces.map((p, i) => (B.inPlace(p, i) ? i : -1)).filter((i) => i > -1)
+      const steps = B.fix(pieces)
+      expect(B.solved(steps[steps.length - 1].pieces)).toBe(true)
+      for (const s of steps) expect(right).not.toContain(s.i)
+      for (const s of steps) if (s.kind === 'swap') expect(right).not.toContain(s.j)
+    }
+    expect(B.fix([1, 2, 3, 4, 5].map((n) => ({ n, turn: 0, back: false })))).toEqual([])
   })
 
   it('a second go keeps the pieces and locks the right ones; then the game ends', () => {

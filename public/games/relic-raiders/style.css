@@ -73,16 +73,21 @@
 .rr .slot { width: min(calc((100vw - 140px) / 5), 36vh); aspect-ratio: 1; padding: 0; border: 4px solid #7a6a48; border-radius: 10px; background: none; overflow: hidden; }
 .rr .slot span, .rr .slot .piece-art { display: block; width: 100%; height: 100%; }
 .rr .slot.sel { border-color: #fff; box-shadow: 0 0 0 4px var(--gold); transform: translateY(-6px); }
-.rr .board.locked .slots { filter: grayscale(.8) brightness(.6); }
 .rr .board-btns { display: flex; gap: 14px; justify-content: center; }
 .rr .slot.flipping { animation: rr-flip .35s ease-out; }
 /* gold plate: this piece is in the right place and stays there */
 .rr .slot { position: relative; }
 .rr .board .slots .slot.gold { border: 7px solid transparent; background: linear-gradient(135deg, #fff3b0, #e0a81e 30%, #fff0a0 50%, #b97e0b 75%, #ffe27a) border-box; box-shadow: 0 0 14px 3px rgba(255, 204, 60, .75); }
 .rr .slot .padlock { position: absolute; right: 2px; bottom: 2px; width: 30px; height: 30px; }
-.rr .slots.review .slot.wrong { opacity: .45; }
+.rr .board .slots .slot.wrong { border: 7px solid #ff4d4d; box-shadow: 0 0 12px 2px rgba(255, 77, 77, .65); }
+/* Reveal: the piece being moved takes the color of its action */
+.rr .board .slots .slot.moving { border: 7px solid var(--tool); box-shadow: 0 0 0 4px #fff; }
+.rr .slot.turning .piece-art { animation: rr-turn .35s ease-out; }
+@keyframes rr-turn { from { transform: rotate(-90deg); } }
+.rr .head.move { color: var(--tool); }
+.rr .board-btns .btn.reveal { background: #fff; color: #10150c; }
 @keyframes rr-flip { from { transform: translateY(-6px) scaleX(-1); } 50% { transform: translateY(-6px) scaleX(0); } }
-@media (prefers-reduced-motion: reduce) { .rr .slot.flipping { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rr .slot.flipping, .rr .slot.turning .piece-art { animation: none; } }
 .rr .board-btns .btn { min-width: 140px; min-height: 50px; font-size: 20px; font-weight: 800; }
 /* one colour per action: the button, and the border of every piece while it is chosen */
 .rr .t-swap, .rr .use-swap { --tool: #4db2ff; }
@@ -105,3 +110,4 @@
 @keyframes rr-bob { 50% { transform: translateY(-6px) rotate(-1deg); } }
 @keyframes rr-rise { from { transform: translateY(60px) scale(.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rr .art { animation: none !important; } }
+.rr .board.locked .now span { color: #fff; }
