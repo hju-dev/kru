@@ -1,0 +1,57 @@
+/* Relic Raiders: iPhone landscape, 812 x 375 and the shorter 812 x 325, mirrored to the board. */
+.rr { height: var(--app-h, 100dvh); min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.rr .bar { display: flex; align-items: center; gap: 10px; padding-right: 60px; }
+.rr .logo { font: 800 20px var(--display); white-space: nowrap; }
+.rr .logo b { color: var(--gold); }
+.rr .phase { font: 700 18px var(--body); color: var(--muted); white-space: nowrap; }
+.rr .grow { flex: 1; }
+.rr .small { min-height: var(--tap); display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--line); background: var(--panel); border-radius: 12px; padding: 0 12px; font-weight: 700; }
+.rr .small:disabled { opacity: .4; }
+
+.rr .rr-stage { flex: 1; min-height: 0; display: flex; gap: 14px; }
+.rr .who-team { flex: 0 0 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--panel); border: 3px solid var(--tc); border-radius: 18px; min-height: 0; padding: 6px; text-align: center; }
+.rr .who-team .art { width: 100%; flex: 1; min-height: 0; }
+.rr .who-team b { font: 800 22px/1.1 var(--display); }
+.rr .who-team span { font-size: 18px; color: var(--muted); }
+.rr .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.rr .head { font: 800 26px/1.15 var(--display); }
+.rr .head.steal { color: var(--gold); }
+.rr .student { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; }
+.rr .student strong { font: 800 min(44px, 12vh)/1.1 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 440px; }
+.rr .again { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--panel); display: grid; place-items: center; padding: 0; }
+.rr .again svg { width: 24px; height: 24px; }
+.rr .whips { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 18px; }
+.rr .whips > .art { width: 32px; height: 32px; }
+.rr .whips .btn { flex: 0 0 56px; width: 56px; min-width: 56px; min-height: 48px; padding: 0; display: grid; place-items: center; }
+.rr .judge { align-self: flex-end; display: flex; gap: 28px; margin-top: auto; }
+.rr .judge .btn { width: 140px; min-height: 52px; font-size: 22px; font-weight: 800; }
+.rr .btn.no { background: #d9432f; border-color: #d9432f; color: #fff; }
+.rr .btn.yes, .rr .btn.go { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+.rr .btn.go { min-width: 180px; min-height: 52px; font-size: 20px; font-weight: 800; }
+
+.rr .chest { flex: 1; min-height: 0; width: 100%; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.rr .chest .art { flex: 1; min-height: 0; width: 100%; animation: rr-bob 1.6s ease-in-out infinite; }
+.rr .chest b { font: 800 22px var(--display); }
+.rr .prize { flex: 1 1 0; min-height: 0; overflow: hidden; width: 100%; display: flex; align-items: center; justify-content: center; gap: 22px; }
+.rr .prize > .art { height: 100%; min-height: 0; max-height: 220px; width: min(220px, 34vh); animation: rr-rise .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.rr .prize div { text-align: left; max-width: 300px; }
+.rr .prize strong { display: block; font: 800 34px/1.1 var(--display); color: var(--gold); }
+.rr .prize p { margin: 4px 0 0; font-size: 18px; }
+
+.rr .wide-msg { margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.rr .wide-msg .head { font-size: 34px; }
+.rr .wide-msg p { margin: 0; font-size: 20px; color: var(--muted); }
+
+.rr .rr-teams { display: flex; gap: 6px; }
+.rr .rr-team { flex: 1 1 0; min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--panel); border: 3px solid transparent; border-radius: 14px; padding: 2px 4px; }
+.rr .rr-team.on { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 22%, var(--panel)); }
+.rr .rr-team .id { display: flex; align-items: center; gap: 6px; }
+.rr .rr-team .id .art { width: 26px; height: 26px; }
+.rr .rr-team .kteam { min-width: 24px; height: 24px; font-size: 15px; }
+.rr .rr-team .nums { display: flex; gap: 8px; font: 700 16px/1.2 var(--mono); }
+.rr .rr-team .nums span { display: inline-flex; align-items: center; gap: 2px; }
+.rr .rr-team .nums .art, .rr .rr-team .nums .ic { width: 15px; height: 15px; }
+
+@keyframes rr-bob { 50% { transform: translateY(-6px) rotate(-1deg); } }
+@keyframes rr-rise { from { transform: translateY(60px) scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rr .art { animation: none !important; } }

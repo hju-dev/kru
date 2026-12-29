@@ -77,7 +77,108 @@
     return { item: chest[0], chests: next };
   }
 
+  // ---------- the Dig rounds (phase 2) ----------
+  // Phases: dig1 -> market1 -> dig2 -> lastdig -> market2 -> end. Steps inside a dig: ask -> (steal) -> open -> shown.
+  // Every function returns a new game and leaves the given one alone, so undo is just the earlier game.
+  var TURNS = 3, MIN_TURNS = 1, MAX_TURNS = 4, START_COINS = 5, HISTORY = 12;
+
+  function newGame(teams, seed) {
+    return {
+      v: 1, teams: teams, turnsPer: TURNS, phase: 'dig1', turn: 0, step: 'ask', opener: null, item: null, whipped: false,
+      chests: deal(teams, rng(seed)), bags: Array.from({ length: teams }, function () { return []; }), history: [],
+    };
+  }
+  function copy(g, changes) {
+    var n = {};
+    Object.keys(g).forEach(function (k) { n[k] = g[k]; });
+    Object.keys(changes).forEach(function (k) { n[k] = changes[k]; });
+    return n;
+  }
+  function digging(g) { return g.phase === 'dig1' || g.phase === 'dig2'; }
+  /** The team whose turn it is (team order = the order they sit in). */
+  function asker(g) { return g.turn % g.teams; }
+  /** The team that answers now: the asker, or the team stealing. */
+  function answering(g) { return g.step === 'steal' ? g.opener : asker(g); }
+  function remember(g, next) {
+    var before = copy(g, { history: [] });
+    return copy(next, { history: g.history.concat([before]).slice(-HISTORY) });
+  }
+  function undo(g) {
+    if (!g.history.length) return null;
+    var last = g.history[g.history.length - 1];
+    // the settings are not part of the move being undone
+    return copy(last, { turnsPer: g.turnsPer, history: g.history.slice(0, -1) });
+  }
+
+  function nextTurn(g) {
+    var turn = g.turn + 1, clear = { turn: turn, step: 'ask', opener: null, item: null, whipped: false };
+    if (turn >= g.turnsPer * g.teams) clear.phase = g.phase === 'dig1' ? 'market1' : 'lastdig';
+    var n = copy(g, clear);
+    return n.phase === 'lastdig' ? lastDig(n, 0) : n;
+  }
+  /** The Last Dig: teams take it in turn to open what is left, starting at `from`. */
+  function lastDig(g, from) {
+    for (var k = 0; k < g.teams; k++) {
+      var t = (from + k) % g.teams;
+      if (g.chests[t].length) return copy(g, { phase: 'lastdig', step: 'open', opener: t, item: null });
+    }
+    return copy(g, { phase: 'market2', step: 'ask', opener: null, item: null });
+  }
+
+  /** Correct or Wrong for the team answering now. */
+  function answer(g, correct) {
+    if (!digging(g) || (g.step !== 'ask' && g.step !== 'steal')) return g;
+    var next;
+    if (correct) next = copy(g, { step: 'open', opener: answering(g) });
+    else if (g.step === 'ask') next = copy(g, { step: 'steal', opener: (asker(g) + 1) % g.teams });
+    else next = nextTurn(g);
+    return remember(g, next);
+  }
+  function holds(g, team, kind) { return g.bags[team].some(function (i) { return i.type === 'power' && i.kind === kind; }); }
+  /** Teams that may use a Whip to take this steal. */
+  function whippers(g) {
+    if (g.step !== 'steal' || g.whipped) return [];
+    var out = [];
+    for (var t = 0; t < g.teams; t++) if (t !== asker(g) && t !== g.opener && holds(g, t, 'whip')) out.push(t);
+    return out;
+  }
+  function whip(g, team) {
+    if (whippers(g).indexOf(team) < 0) return g;
+    var bags = g.bags.slice(), bag = bags[team].slice();
+    for (var i = 0; i < bag.length; i++) if (bag[i].kind === 'whip') { bag.splice(i, 1); break; }
+    bags[team] = bag;
+    return remember(g, copy(g, { bags: bags, opener: team, whipped: true }));
+  }
+  /** Open the chest of the team that earned it. g.item is null when the chest is empty. */
+  function open(g) {
+    if (g.step !== 'open') return g;
+    var r = draw(g.chests, g.opener), bags = g.bags.slice();
+    if (r.item) bags[g.opener] = bags[g.opener].concat([r.item]);
+    return remember(g, copy(g, { chests: r.chests, bags: bags, item: r.item, step: 'shown' }));
+  }
+  /** Past the item on screen, or past a Market screen. Not undoable on its own: undo goes back to before the draw. */
+  function next(g) {
+    if (g.phase === 'market1') return copy(g, { phase: 'dig2', turn: 0, step: 'ask', opener: null, item: null, whipped: false });
+    if (g.phase === 'market2') return copy(g, { phase: 'end' });
+    if (g.step !== 'shown') return g;
+    return g.phase === 'lastdig' ? lastDig(g, g.opener + 1) : nextTurn(g);
+  }
+  function coins(g, team) {
+    return g.bags[team].reduce(function (sum, i) { return sum + (i.type === 'coins' ? i.n : 0); }, START_COINS);
+  }
+  function counts(g, team) {
+    var bag = g.bags[team];
+    return {
+      tiles: bag.filter(function (i) { return i.type === 'tile'; }).length,
+      powers: bag.filter(function (i) { return i.type === 'power'; }).length,
+      coins: coins(g, team),
+    };
+  }
+
   var api = {
+    TURNS: TURNS, MIN_TURNS: MIN_TURNS, MAX_TURNS: MAX_TURNS, START_COINS: START_COINS,
+    newGame: newGame, asker: asker, answering: answering, answer: answer, whippers: whippers, whip: whip, open: open, next: next,
+    undo: undo, coins: coins, counts: counts,
     RELICS: RELICS, POWERS: POWERS, TILES: TILES, MIN_TEAMS: MIN_TEAMS, MAX_TEAMS: MAX_TEAMS, COIN_CARD: COIN_CARD,
     rng: rng, shuffle: shuffle, deal: deal, draw: draw,
   };

@@ -8,6 +8,28 @@ interface Api {
   rng(seed: number): () => number
   deal(teams: number, random: () => number): Item[][]
   draw(chests: Item[][], team: number): { item: Item | null; chests: Item[][] }
+  newGame(teams: number, seed: number): Game
+  asker(g: Game): number
+  answer(g: Game, correct: boolean): Game
+  whippers(g: Game): number[]
+  whip(g: Game, team: number): Game
+  open(g: Game): Game
+  next(g: Game): Game
+  undo(g: Game): Game | null
+  coins(g: Game, team: number): number
+  counts(g: Game, team: number): { tiles: number; powers: number; coins: number }
+}
+interface Game {
+  teams: number
+  turnsPer: number
+  phase: string
+  turn: number
+  step: string
+  opener: number | null
+  item: Item | null
+  chests: Item[][]
+  bags: Item[][]
+  history: unknown[]
 }
 const mod = { exports: {} as unknown as Api }
 new Function('module', readFileSync(new URL('../public/games/relic-raiders/logic.js', import.meta.url), 'utf8'))(mod)
@@ -90,5 +112,94 @@ describe('Relic Raiders setup', () => {
     expect(R.RELICS.map((r) => r.name)).toEqual(['Sun', 'Serpent', 'Moon', 'Eagle', 'Star'])
     expect(new Set(R.RELICS.map((r) => r.color)).size).toBe(5)
     expect(new Set(R.RELICS.map((r) => r.symbol)).size).toBe(5)
+  })
+})
+
+/** Plays one turn: right answer, open, next. */
+const win = (g: Game) => R.next(R.open(R.answer(g, true)))
+const phase = (g: Game, name: string) => {
+  while (g.phase === name) g = win(g)
+  return g
+}
+
+describe('Relic Raiders dig rounds', () => {
+  it('a right answer opens the asking team\'s own chest', () => {
+    const g = R.newGame(4, 1)
+    const o = R.open(R.answer(g, true))
+    expect(o.step).toBe('shown')
+    expect(o.item).toEqual(g.chests[0][0])
+    expect(o.bags[0]).toEqual([g.chests[0][0]])
+    expect(R.next(o)).toMatchObject({ turn: 1, step: 'ask' })
+  })
+
+  it('a wrong answer gives the next team one steal, from its own chest', () => {
+    const g = R.newGame(3, 2)
+    const steal = R.answer(g, false)
+    expect(steal).toMatchObject({ step: 'steal', opener: 1, turn: 0 })
+    expect(R.open(R.answer(steal, true)).bags[1]).toEqual([g.chests[1][0]])
+    // a wrong steal ends the turn: no third team
+    expect(R.answer(steal, false)).toMatchObject({ step: 'ask', turn: 1 })
+  })
+
+  it('goes dig 1, market 1, dig 2, last dig, market 2, end, and every item comes out', () => {
+    for (const n of [3, 4, 5]) {
+      let g = R.newGame(n, n)
+      let turns = 0
+      while (g.phase === 'dig1') {
+        expect(R.asker(g)).toBe(turns % n)
+        g = R.answer(R.answer(g, false), false) // a wrong steal moves straight on
+        turns++
+      }
+      expect(turns).toBe(3 * n)
+      expect(g.phase).toBe('market1')
+      g = R.next(g)
+      expect(g).toMatchObject({ phase: 'dig2', turn: 0 })
+      g = phase(g, 'dig2')
+      expect(g.phase).toBe('lastdig')
+      while (g.phase === 'lastdig') g = R.next(R.open(g))
+      expect(g.phase).toBe('market2')
+      expect(g.chests.flat()).toEqual([])
+      expect(g.bags.flat()).toHaveLength(n * 8)
+      expect(R.next(g).phase).toBe('end')
+    }
+  })
+
+  it('a Whip takes the steal and is used up', () => {
+    const g = R.newGame(4, 5)
+    g.bags[3] = [{ type: 'power', kind: 'whip' }]
+    g.bags[1] = [{ type: 'power', kind: 'whip' }] // the team already stealing has no use for one
+    const steal = R.answer(g, false)
+    expect(R.whippers(steal)).toEqual([3])
+    const used = R.whip(steal, 3)
+    expect(used).toMatchObject({ step: 'steal', opener: 3 })
+    expect(used.bags[3]).toEqual([])
+    expect(R.whippers(used)).toEqual([])
+    expect(R.undo(used)!.bags[3]).toHaveLength(1)
+  })
+
+  it('undo takes back a draw or an answer, and the same item comes out again', () => {
+    const g = R.newGame(3, 9)
+    const shown = R.open(R.answer(g, true))
+    const back = R.undo(R.next(shown))!
+    expect(back).toMatchObject({ step: 'open', turn: 0 })
+    expect(back.bags[0]).toEqual([])
+    expect(R.open(back).item).toEqual(shown.item)
+    expect(R.undo(back)).toMatchObject({ step: 'ask', turn: 0 })
+    expect(R.undo(R.undo(back)!)).toBeNull()
+  })
+
+  it('a right answer with an empty chest wins nothing', () => {
+    const g = R.newGame(3, 4)
+    g.chests[0] = []
+    const o = R.open(R.answer(g, true))
+    expect(o).toMatchObject({ step: 'shown', item: null })
+    expect(R.next(o).turn).toBe(1)
+  })
+
+  it('counts 5 starting coins plus the coin card', () => {
+    const g = R.newGame(3, 1)
+    expect(R.coins(g, 0)).toBe(5)
+    g.bags[0] = [{ type: 'coins', n: 3 }, { type: 'power', kind: 'shield' }]
+    expect(R.counts(g, 0)).toEqual({ tiles: 0, powers: 1, coins: 8 })
   })
 })
