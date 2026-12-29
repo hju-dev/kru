@@ -2,7 +2,8 @@
 /**
  * Records the How to play demo clips from the real games: `npm run demos` (all) or `npm run demos -- risk` (one).
  * The game runs in ?mock=1 practice mode with placeholder students, very easy demo questions and a prepared board,
- * so a clip can be made again after a game changes. Output: public/games/<slug>/demos/<name>.mp4 (30 fps,
+ * so a clip can be made again after a game changes. Quiz Grand Prix and North Pole Grand Prix share an engine and most scenarios (`npm run demos -- christmas-race-board`, or
+ * `christmas-race-board/forfeit` for one). Output: public/games/<slug>/demos/<name>.mp4 (30 fps,
  * H.264). The game runs in slow motion while it is filmed, so every frame has time to be captured.
  * Needs Microsoft Edge (or set KRU_CHROME to a Chromium .exe) and ffmpeg on the PATH.
  */
@@ -33,9 +34,11 @@ const DEMO_QUESTION = { q: 'What color is the sky on a sunny day?', choices: ['G
 /** Wait in the game's own (slowed) time. */
 const wait = (page, ms) => page.waitForTimeout(ms * SLOW)
 
+const XMAS = 'christmas-race-board'
+
 /** A Grand Prix page stopped on team 1's turn pop-up, past the title screen, slides and vehicle reveal.
     pos = where the teams start; secret = hidden squares for this clip; who = the student picker. */
-async function grandPrix(browser, { pos = [5, 2, 3], secret = {}, who = false } = {}) {
+async function grandPrix(browser, slug, { pos = [5, 2, 3], secret = {}, who = false, deck } = {}) {
   const page = await browser.newPage({ viewport: SIZE, deviceScaleFactor: 1.5 })
   await page.addInitScript(() => {
     const random = Math.random
@@ -55,21 +58,21 @@ async function grandPrix(browser, { pos = [5, 2, 3], secret = {}, who = false } 
     window.setInterval = (fn, ms, ...args) => interval(fn, (ms || 0) * slow, ...args)
     window.requestAnimationFrame = (fn) => frame((t) => fn(t / slow))
   }, SLOW)
-  await page.route('**/games/race-board/content.json', async (route) => {
+  await page.route(`**/games/${slug}/content.json`, async (route) => {
     const content = await (await route.fetch()).json()
     const bank = Array.from({ length: 8 }, () => DEMO_QUESTION)
-    content.questions = { 'M.2': bank }
+    content.questions = slug === XMAS ? { all: bank } : { 'M.2': bank }
     content.shares = { easy: 100, regular: 0, hard: 0, impossible: 0 }
     await route.fulfill({ json: content })
   })
-  const url = `${base}/games/race-board/index.html?mock=1&teams=3&teacher=0`
-  const key = 'kru-mock-state:/games/race-board/index.html'
+  const url = `${base}/games/${slug}/index.html?mock=1&teams=3&teacher=0`
+  const key = `kru-mock-state:/games/${slug}/index.html`
   await page.goto(url)
   await page.waitForFunction((k) => {
     document.querySelector('.kt')?.click()
     return !!document.querySelector('.kt, #upBack:not([hidden]), .kr') || !!sessionStorage.getItem(k)
   }, key)
-  await page.evaluate(([k, pos, secret, who]) => {
+  await page.evaluate(([k, pos, secret, who, deck]) => {
     // one save from the game itself gives the right shape; then set the board up
     document.getElementById('more').click()
     document.getElementById('whoOn').click()
@@ -78,8 +81,10 @@ async function grandPrix(browser, { pos = [5, 2, 3], secret = {}, who = false } 
     S.secret = { ...S.secret, trap: -1, slide: -1, ...secret } // no surprises unless the clip is about one
     S.seenRules = { star: true, oil: true, again: true, chance: true, swap: true, trap: true, slide: true } // no rule slides inside a clip
     if (S.mini) S.mini.on = false
+    // North Pole: put the wanted Challenge / Forfeit card on top of its deck
+    for (const [kind, first] of Object.entries(deck || {})) S.xdeck[kind] = { order: [first, ...S.xdeck[kind].order.filter((n) => n !== first)], i: 0 }
     sessionStorage.setItem(k, JSON.stringify(S))
-  }, [key, pos, secret, who])
+  }, [key, pos, secret, who, deck])
   await page.reload()
   const devtools = await page.context().newCDPSession(page)
   await devtools.send('Animation.enable')
@@ -245,8 +250,62 @@ const DEMOS = {
   },
 }
 
-async function record(browser, name) {
-  const page = await grandPrix(browser, DEMOS[name].board)
+/** North Pole only: the Forfeit and Challenge screens, and the wrong answer that offers a Forfeit first. */
+const XMAS_DEMOS = {
+  wrong: onQuestion(async (p) => {
+    await wait(p, 600)
+    await tap(p, '#reveal')
+    await wait(p, 900)
+    await noNextTurn(p)
+    await roll(p, 0.5)
+    await tap(p, '#wrong')
+    await wait(p, 4200)
+    await tap(p, '[data-fo="roll"]')
+    await wait(p, 6000)
+  }, { pos: [14, 2, 3] }),
+  forfeit: {
+    board: { pos: [14, 2, 3], deck: { forfeit: 1 } },
+    run: async (p, cam) => {
+      await ask(p)
+      await tap(p, '#reveal')
+      await noNextTurn(p)
+      cam.on()
+      await wait(p, 600)
+      await tap(p, '#wrong')
+      await wait(p, 4200)
+      await tap(p, '[data-fo="draw"]')
+      await wait(p, 1500)
+      await tap(p, '[data-x="pick"]')
+      await wait(p, 2600)
+      await tap(p, '[data-x="go"]')
+      await wait(p, 2200)
+      await tap(p, '[data-x="done"]')
+      await wait(p, 2000)
+    },
+  },
+  challenge: {
+    board: { pos: [4, 2, 3], deck: { challenge: 3 } },
+    run: async (p, cam) => {
+      await drive(p, cam, 0.12) // a 2: onto the Challenge square
+      await p.locator('.xstage').waitFor()
+      await wait(p, 1500)
+      await tap(p, '[data-x="pick"]')
+      await wait(p, 2600)
+      await tap(p, '[data-x="go"]')
+      await wait(p, 2200)
+      await tap(p, '[data-x="done"]')
+      await wait(p, 1500)
+      await tap(p, '[data-gain="fifty"]')
+      await wait(p, 1800)
+    },
+  },
+}
+
+const GAMES = { 'race-board': DEMOS, [XMAS]: { ...DEMOS, ...XMAS_DEMOS } }
+
+async function record(browser, slug, name) {
+  const demo = GAMES[slug][name]
+  const page = await grandPrix(browser, slug, demo.board)
   const frames = mkdtempSync(join(tmpdir(), 'kru-demo-'))
   const shots = []
   let filming = true, rolling = false
@@ -268,7 +327,7 @@ async function record(browser, name) {
       await new Promise((ok) => setTimeout(ok, Math.max(0, (SLOW * 1000) / FPS - (performance.now() - at))))
     }
   })()
-  await DEMOS[name].run(page, cam)
+  await demo.run(page, cam)
   filming = false
   await film
   await page.close()
@@ -277,19 +336,21 @@ async function record(browser, name) {
   const list = shots.map((s, i) => `file '${s.file.replaceAll('\\', '/')}'\nduration ${(((shots[i + 1]?.at ?? s.at + 1200 * SLOW) - s.at) / SLOW / 1000).toFixed(4)}`)
   list.push(`file '${shots.at(-1).file.replaceAll('\\', '/')}'`)
   writeFileSync(join(frames, 'list.txt'), list.join('\n'))
-  const out = join(ROOT, 'games', 'race-board', 'demos')
+  const out = join(ROOT, 'games', slug, 'demos')
   mkdirSync(out, { recursive: true })
   const file = join(out, `${name}.mp4`)
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(frames, 'list.txt'), '-vf', `fps=${FPS},scale=1020:-2:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-movflags', '+faststart', '-an', file])
   if (!process.env.KRU_KEEP_FRAMES) rmSync(frames, { recursive: true, force: true })
   const gaps = shots.slice(1).map((s, i) => (s.at - shots[i].at) / SLOW).sort((x, y) => x - y)
-  console.log(`${name}: ${shots.length} frames, typical gap ${Math.round(gaps[gaps.length >> 1])} ms, 95% under ${Math.round(gaps[Math.floor(gaps.length * 0.95)])} ms, ${Math.round(statSync(file).size / 1024)} KB${process.env.KRU_KEEP_FRAMES ? ` (frames in ${frames})` : ''}`)
+  console.log(`${slug}/${name}: ${shots.length} frames, typical gap ${Math.round(gaps[gaps.length >> 1])} ms, 95% under ${Math.round(gaps[Math.floor(gaps.length * 0.95)])} ms, ${Math.round(statSync(file).size / 1024)} KB${process.env.KRU_KEEP_FRAMES ? ` (frames in ${frames})` : ''}`)
 }
 
 const browser = await chromium.launch(process.env.KRU_CHROME ? { executablePath: process.env.KRU_CHROME } : { channel: 'msedge' })
 const wanted = process.argv.slice(2)
 try {
-  for (const name of Object.keys(DEMOS)) if (!wanted.length || wanted.includes(name)) await record(browser, name)
+  for (const [slug, demos] of Object.entries(GAMES)) {
+    for (const name of Object.keys(demos)) if (!wanted.length || [name, slug, `${slug}/${name}`].some((w) => wanted.includes(w))) await record(browser, slug, name)
+  }
 } finally {
   await browser.close()
   server.close()
