@@ -2,7 +2,8 @@
 /**
  * Records the How to play demo clips from the real games: `npm run demos` (all) or `npm run demos -- risk` (one).
  * The game runs in ?mock=1 practice mode with placeholder students, very easy demo questions and a prepared board,
- * so a clip can be made again after a game changes. Output: public/games/<slug>/demos/<name>.webp (animated).
+ * so a clip can be made again after a game changes. Output: public/games/<slug>/demos/<name>.mp4 (30 fps,
+ * H.264). The game runs in slow motion while it is filmed, so every frame has time to be captured.
  * Needs Microsoft Edge (or set KRU_CHROME to a Chromium .exe) and ffmpeg on the PATH.
  */
 import { execFileSync } from 'node:child_process'
@@ -14,6 +15,8 @@ import { chromium } from 'playwright'
 
 const ROOT = resolve(import.meta.dirname, '..', 'public')
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' }
+const SLOW = 6 // the game's clock runs this many times slower while filming (a screenshot takes about 100 ms)
+const FPS = 30
 const SIZE = { width: 680, height: 450 } // close to the shape of the clip space on a slide, so the game is drawn large
 
 const server = createServer((req, res) => {
@@ -27,6 +30,9 @@ const base = `http://127.0.0.1:${server.address().port}`
 
 const DEMO_QUESTION = { q: 'What color is the sky on a sunny day?', choices: ['Green', 'Blue', 'Red', 'Black'], answer: 1, tier: 'easy', cat: 'general' }
 
+/** Wait in the game's own (slowed) time. */
+const wait = (page, ms) => page.waitForTimeout(ms * SLOW)
+
 /** A Grand Prix page stopped on team 1's question card, past the title screen, slides and vehicle reveal. */
 async function grandPrix(browser, square = 5) {
   const page = await browser.newPage({ viewport: SIZE, deviceScaleFactor: 1.5 })
@@ -34,6 +40,20 @@ async function grandPrix(browser, square = 5) {
     const random = Math.random
     Math.random = () => window.__random ?? random() // fixed dice: set just before the roll
   })
+  // slow motion: timers, clocks and animation frames (CSS animations are slowed through the browser below)
+  await page.addInitScript((slow) => {
+    const started = Date.now()
+    const now = Date.now.bind(Date)
+    const perf = performance.now.bind(performance)
+    const timeout = window.setTimeout.bind(window)
+    const interval = window.setInterval.bind(window)
+    const frame = window.requestAnimationFrame.bind(window)
+    Date.now = () => Math.round(started + (now() - started) / slow)
+    performance.now = () => perf() / slow
+    window.setTimeout = (fn, ms, ...args) => timeout(fn, (ms || 0) * slow, ...args)
+    window.setInterval = (fn, ms, ...args) => interval(fn, (ms || 0) * slow, ...args)
+    window.requestAnimationFrame = (fn) => frame((t) => fn(t / slow))
+  }, SLOW)
   await page.route('**/games/race-board/content.json', async (route) => {
     const content = await (await route.fetch()).json()
     const bank = Array.from({ length: 8 }, () => DEMO_QUESTION)
@@ -59,9 +79,12 @@ async function grandPrix(browser, square = 5) {
     sessionStorage.setItem(k, JSON.stringify(S))
   }, [key, square])
   await page.reload()
+  const devtools = await page.context().newCDPSession(page)
+  await devtools.send('Animation.enable')
+  await devtools.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW })
   await page.locator('#upGo').click()
   await page.locator('#qBack:not([hidden])').waitFor()
-  await page.waitForTimeout(400)
+  await wait(page, 400)
   return page
 }
 
@@ -79,49 +102,49 @@ async function tap(page, selector) {
     document.body.appendChild(ring)
     ring.animate([{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.4 }, { transform: 'scale(.8)', opacity: 0 }], { duration: 900 }).onfinish = () => ring.remove()
   }, [box.x + box.width / 2, box.y + box.height / 2])
-  await page.waitForTimeout(450)
+  await wait(page, 450)
   await target.click()
 }
 
 const DEMOS = {
   fifty: async (p) => {
-    await p.waitForTimeout(900)
+    await wait(p, 900)
     await tap(p, '[data-pw="fifty"]')
-    await p.waitForTimeout(3600)
+    await wait(p, 3600)
   },
   time: async (p) => {
-    await p.waitForTimeout(1500)
+    await wait(p, 1500)
     await tap(p, '[data-pw="time"]')
-    await p.waitForTimeout(3600)
+    await wait(p, 3600)
   },
   free: async (p) => {
-    await p.waitForTimeout(700)
+    await wait(p, 700)
     await noNextTurn(p)
     await p.evaluate(() => { window.__random = 0.5 })
     await tap(p, '[data-pw="free"]')
-    await p.waitForTimeout(6500)
+    await wait(p, 6500)
   },
   risk: async (p) => {
-    await p.waitForTimeout(500)
+    await wait(p, 500)
     await tap(p, '[data-pw="risk"]')
-    await p.waitForTimeout(2300)
+    await wait(p, 2300)
     await tap(p, '#reveal')
-    await p.waitForTimeout(600)
+    await wait(p, 600)
     await noNextTurn(p)
     await p.evaluate(() => { window.__random = 0.5 })
     await tap(p, '#right')
-    await p.waitForTimeout(6500)
+    await wait(p, 6500)
   },
   'risk-wrong': async (p) => {
-    await p.waitForTimeout(500)
+    await wait(p, 500)
     await tap(p, '[data-pw="risk"]')
-    await p.waitForTimeout(2300)
+    await wait(p, 2300)
     await tap(p, '#reveal')
-    await p.waitForTimeout(600)
+    await wait(p, 600)
     await noNextTurn(p)
     await p.evaluate(() => { window.__random = 0.3 })
     await tap(p, '#wrong')
-    await p.waitForTimeout(8500)
+    await wait(p, 8500)
   },
 }
 /** Where team 1 starts, when the usual square 5 will not do. */
@@ -135,10 +158,10 @@ async function record(browser, name) {
   const film = (async () => {
     while (filming) {
       const at = performance.now()
-      const file = join(frames, `${String(shots.length).padStart(4, '0')}.png`)
-      await page.screenshot({ path: file })
+      const file = join(frames, `${String(shots.length).padStart(4, '0')}.jpg`)
+      await page.screenshot({ path: file, type: 'jpeg', quality: 95 })
       shots.push({ file, at })
-      await new Promise((ok) => setTimeout(ok, Math.max(0, 90 - (performance.now() - at))))
+      await new Promise((ok) => setTimeout(ok, Math.max(0, (SLOW * 1000) / FPS - (performance.now() - at))))
     }
   })()
   await DEMOS[name](page)
@@ -147,15 +170,16 @@ async function record(browser, name) {
   await page.close()
 
   // each frame lasts until the next one was taken; the last is held so the loop has a pause
-  const list = shots.map((s, i) => `file '${s.file.replaceAll('\\', '/')}'\nduration ${(((shots[i + 1]?.at ?? s.at + 1500) - s.at) / 1000).toFixed(3)}`)
+  const list = shots.map((s, i) => `file '${s.file.replaceAll('\\', '/')}'\nduration ${(((shots[i + 1]?.at ?? s.at + 1200 * SLOW) - s.at) / SLOW / 1000).toFixed(4)}`)
   list.push(`file '${shots.at(-1).file.replaceAll('\\', '/')}'`)
   writeFileSync(join(frames, 'list.txt'), list.join('\n'))
   const out = join(ROOT, 'games', 'race-board', 'demos')
   mkdirSync(out, { recursive: true })
-  const file = join(out, `${name}.webp`)
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(frames, 'list.txt'), '-vf', 'scale=720:-1:flags=lanczos', '-fps_mode', 'vfr', '-c:v', 'libwebp_anim', '-quality', '62', '-compression_level', '6', '-loop', '0', file])
+  const file = join(out, `${name}.mp4`)
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(frames, 'list.txt'), '-vf', `fps=${FPS},scale=1020:-2:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-movflags', '+faststart', '-an', file])
   if (!process.env.KRU_KEEP_FRAMES) rmSync(frames, { recursive: true, force: true })
-  console.log(`${name}: ${shots.length} frames, ${Math.round(statSync(file).size / 1024)} KB${process.env.KRU_KEEP_FRAMES ? ` (frames in ${frames})` : ''}`)
+  const gaps = shots.slice(1).map((s, i) => (s.at - shots[i].at) / SLOW).sort((x, y) => x - y)
+  console.log(`${name}: ${shots.length} frames, typical gap ${Math.round(gaps[gaps.length >> 1])} ms, 95% under ${Math.round(gaps[Math.floor(gaps.length * 0.95)])} ms, ${Math.round(statSync(file).size / 1024)} KB${process.env.KRU_KEEP_FRAMES ? ` (frames in ${frames})` : ''}`)
 }
 
 const browser = await chromium.launch(process.env.KRU_CHROME ? { executablePath: process.env.KRU_CHROME } : { channel: 'msedge' })

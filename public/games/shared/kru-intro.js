@@ -14,7 +14,7 @@
  *   note:   "small grey line"
  *   aside:  { title: "Additional power-ups:", items: ["50/50", "+20 s"] } -> a small list on the right
  *
- * A slide with "clip": "demos/fifty.webp" (recorded by `npm run demos`) shows real gameplay on the left and the
+ * A slide with "clip": "demos/fifty.mp4" (recorded by `npm run demos`) shows real gameplay on the left and the
  * title, text and buttons on the right.
  *
  * Pictures: "[[coin]]" in any text is replaced by window.KruIntroIcons.coin (an SVG string a game provides).
@@ -52,6 +52,28 @@
 
   var box = null;
 
+  // A clip is fetched whole and played from memory: Safari asks for videos in pieces, which the offline cache cannot give.
+  var files = {};
+  function showClip(video, src) {
+    video.dataset.clip = src || '';
+    video.controls = false;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    if (!src) return;
+    files[src] = files[src] || fetch(src).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.blob();
+    }).then(function (b) { return URL.createObjectURL(b); }).catch(function () { delete files[src]; return src; });
+    files[src].then(function (url) {
+      if (video.dataset.clip !== src) return; // another slide by now
+      video.src = url;
+      var playing = video.play();
+      // Low Power Mode blocks autoplay: show the play button instead
+      if (playing) playing.catch(function () { if (video.dataset.clip === src) video.controls = true; });
+    });
+  }
+
   function show(slides, opts) {
     opts = opts || {};
     return new Promise(function (resolve) {
@@ -65,7 +87,7 @@
       box.innerHTML =
         '<div class="ki-card">' +
         '<div class="ki-top"><span class="ki-game"></span><button class="ki-skip" type="button">Skip</button></div>' +
-        '<img class="ki-clip" alt="" hidden />' +
+        '<video class="ki-clip" muted autoplay loop playsinline disableremoteplayback x-webkit-airplay="deny" aria-hidden="true" hidden></video>' +
         '<div class="ki-body" aria-live="polite"></div>' +
         '<div class="ki-nav">' +
         '<button class="ki-btn ki-back" type="button">◀ Back</button>' +
@@ -75,6 +97,7 @@
       document.body.appendChild(box);
       var body = box.querySelector('.ki-body');
       var clip = box.querySelector('.ki-clip');
+      clip.muted = true; // iOS only autoplays a video that is muted as a property too
       box.querySelector('.ki-game').textContent = opts.title || 'How to play';
 
       function fit() {
@@ -94,8 +117,7 @@
           exampleHtml(s.example);
         box.querySelector('.ki-card').classList.toggle('has-clip', !!s.clip);
         clip.hidden = !s.clip;
-        if (s.clip) clip.src = s.clip;
-        else clip.removeAttribute('src');
+        showClip(clip, s.clip);
         box.querySelector('.ki-dots').innerHTML = slides.map(function (_, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('');
         box.querySelector('.ki-back').disabled = i === 0;
         var last = i === slides.length - 1;

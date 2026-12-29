@@ -17,6 +17,7 @@ describe('vercel.json', () => {
     const headers = cfg.headers[0].headers as { key: string; value: string }[]
     const csp = headers.find((h) => h.key === 'Content-Security-Policy')!.value
     expect(csp).toContain("frame-ancestors 'self'")
+    expect(csp).toContain("media-src 'self' blob:") // the How to play clips play from memory
     expect(csp).toContain('https://script.google.com')
     expect(csp).toContain('https://script.googleusercontent.com')
     expect(headers.find((h) => h.key === 'X-Frame-Options')!.value).toBe('SAMEORIGIN')

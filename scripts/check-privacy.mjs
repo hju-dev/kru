@@ -44,6 +44,8 @@ const BLOCKED_FILES = [
   [/\.zip$/i, 'zip archive (contents can’t be checked)'],
 ]
 const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|otf|mp3|wav|ogg|pdf)$/i
+// The How to play clips are generated video (mock mode, placeholder students): their bytes are not text to scan.
+const DEMO_CLIP = /^public\/games\/[a-z0-9-]+\/demos\/[a-z0-9-]+\.mp4$/
 
 const findings = []
 const report = (file, line, why, text) => findings.push({ file, line, why, text: text.trim().slice(0, 120) })
@@ -54,7 +56,7 @@ for (const file of files) {
     report(file, 0, blocked[1], '')
     continue
   }
-  if (BINARY.test(file) || file.startsWith('node_modules/')) continue
+  if (BINARY.test(file) || DEMO_CLIP.test(file) || file.startsWith('node_modules/')) continue
 
   let content
   try {
