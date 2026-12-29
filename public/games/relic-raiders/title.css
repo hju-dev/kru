@@ -1,0 +1,17 @@
+/* Relic Raiders title screen (title.js). */
+.kt-rr { background: radial-gradient(ellipse at 50% 105%, #5a4416 0%, #24311a 45%, #0d1209 80%); }
+.kt-rr .kt-title b { color: #ffc94a; }
+.kt-rr .kt-scene { position: relative; align-items: center; }
+.rrt-glow { position: absolute; left: 50%; bottom: -130px; width: 420px; height: 260px; margin-left: -210px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 201 74 / 0.55), transparent); animation: rrt-glow 0.5s ease-out 1.5s backwards; }
+.rrt-relics { display: flex; justify-content: center; gap: 22px; margin-top: 6px; }
+.rrt-relic { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; background: #131a0f; border: 3px solid var(--tc); box-shadow: 0 0 14px var(--tc); animation: rrt-drop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) var(--d) backwards; }
+.rrt-relic .art { width: 36px; height: 36px; }
+.rrt-chest { position: relative; flex: 1; min-height: 0; width: 220px; margin-top: 4px; z-index: 1; }
+.rrt-chest span { position: absolute; inset: 0; }
+.rrt-chest .art { width: 100%; height: 100%; }
+.rrt-shut { opacity: 0; animation: rrt-shut 1.5s linear backwards; }
+.rrt-open { animation: rrt-open 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) 1.5s backwards; }
+@keyframes rrt-drop { from { transform: translateY(-160px) rotate(-200deg); opacity: 0; } }
+@keyframes rrt-glow { from { opacity: 0; transform: scale(0.3); } }
+@keyframes rrt-shut { 0%, 99% { opacity: 1; } 55%, 75%, 95% { opacity: 1; transform: rotate(-3deg); } 65%, 85% { opacity: 1; transform: rotate(3deg); } 100% { opacity: 0; } }
+@keyframes rrt-open { from { opacity: 0; transform: scale(0.8); } }
