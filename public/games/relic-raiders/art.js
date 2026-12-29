@@ -222,7 +222,7 @@
       return '<path d="M0 0 Q26 -14 56 6 Q30 2 0 8 Z" fill="' + MID + '" transform="rotate(' + (a + 90) + ')"/>' +
         '<path d="M0 0 Q26 -14 56 6 Q30 2 0 8 Z" fill="' + MID + '" transform="scale(-1 1) rotate(' + (a + 90) + ')"/>';
     }).join('');
-    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + stroke('M0 0 Q9 60 2 150', MID, 9) + leaves + '</g>';
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + stroke('M0 0 Q9 60 2 150', MID, 9) + '<g class="sc-sway">' + leaves + '</g></g>';
   }
   function temple(x, base, w) { // a stepped pyramid with a lit doorway
     var steps = times(5, function (i) {
@@ -233,22 +233,24 @@
       path('M' + (x - 8) + ' ' + (base - 130) + ' V' + (base - 148) + ' Q' + x + ' ' + (base - 158) + ' ' + (x + 8) + ' ' + (base - 148) + ' V' + (base - 130) + ' Z', '#8a5a1e');
   }
   function torch(x, y) {
-    return '<circle cx="' + x + '" cy="' + (y - 8) + '" r="92" fill="url(#rr-fire)" style="mix-blend-mode:screen"/>' +
+    return '<circle class="sc-glow" cx="' + x + '" cy="' + (y - 8) + '" r="92" fill="url(#rr-fire)" style="mix-blend-mode:screen"/>' +
       path('M' + (x - 16) + ' ' + (y + 30) + ' H' + (x + 16) + ' L' + (x + 20) + ' 380 H' + (x - 20) + ' Z', NEAR) +
       path('M' + (x - 20) + ' ' + (y + 22) + ' H' + (x + 20) + ' V' + (y + 32) + ' H' + (x - 20) + ' Z', EDGE) +
       stroke('M' + (x - 8) + ' ' + (y + 60) + ' l8 14 -5 16 M' + (x + 9) + ' ' + (y + 96) + ' l-6 12', NIGHT, 2) +
       path('M' + (x - 8) + ' ' + (y + 8) + ' H' + (x + 8) + ' L' + (x + 4) + ' ' + (y + 24) + ' H' + (x - 4) + ' Z', '#6b4a24', ' stroke="' + INK + '" stroke-width="2"') +
-      path('M' + x + ' ' + (y - 30) + ' C' + (x + 17) + ' ' + (y - 12) + ' ' + (x + 13) + ' ' + (y + 10) + ' ' + x + ' ' + (y + 10) + ' C' + (x - 13) + ' ' + (y + 10) + ' ' + (x - 17) + ' ' + (y - 12) + ' ' + x + ' ' + (y - 30) + ' Z', '#ff8a2a') +
+      '<g class="sc-flame">' + path('M' + x + ' ' + (y - 30) + ' C' + (x + 17) + ' ' + (y - 12) + ' ' + (x + 13) + ' ' + (y + 10) + ' ' + x + ' ' + (y + 10) + ' C' + (x - 13) + ' ' + (y + 10) + ' ' + (x - 17) + ' ' + (y - 12) + ' ' + x + ' ' + (y - 30) + ' Z', '#ff8a2a') +
       path('M' + x + ' ' + (y - 17) + ' C' + (x + 9) + ' ' + (y - 4) + ' ' + (x + 7) + ' ' + (y + 9) + ' ' + x + ' ' + (y + 9) + ' C' + (x - 7) + ' ' + (y + 9) + ' ' + (x - 9) + ' ' + (y - 4) + ' ' + x + ' ' + (y - 17) + ' Z', '#ffd45a') +
-      circle(x, y + 2, 4, '#fff6cf') + circle(x + 9, y - 34, 1.6, '#ffc94a') + circle(x - 11, y - 46, 1.2, '#ff8a2a');
+      circle(x, y + 2, 4, '#fff6cf') + '</g>' +
+      '<circle class="sc-ember" cx="' + (x + 6) + '" cy="' + (y - 30) + '" r="1.8" fill="#ffc94a"/>' +
+      '<circle class="sc-ember late" cx="' + (x - 7) + '" cy="' + (y - 34) + '" r="1.3" fill="#ff8a2a"/>';
   }
   function scene() {
-    var stars = times(46, function (i) { return circle((i * 131) % 812, (i * 67) % 170, i % 7 ? 0.9 : 1.7, '#cfe0d0', ' opacity="' + (i % 3 ? 0.35 : 0.6) + '"'); });
+    var stars = times(46, function (i) { return circle((i * 131) % 812, (i * 67) % 170, i % 7 ? 0.9 : 1.7, '#cfe0d0', ' opacity="' + (i % 3 ? 0.35 : 0.6) + '"' + (i % 7 ? '' : ' class="sc-twinkle"')); });
     var blocks = times(12, function (i) { var x = i * 72 - 20; return path('M' + x + ' 344 h70 v34 h-70 Z', NEAR) + stroke('M' + x + ' 344 h70', EDGE, 3) + stroke('M' + (x + 20 + (i * 13) % 28) + ' 347 l6 9 -4 8', NIGHT, 1.6); });
     var ferns = [[58, 346, 1], [754, 346, -1], [250, 366, 1], [590, 366, -1]].map(function (f) {
-      return '<g transform="translate(' + f[0] + ' ' + f[1] + ') scale(' + f[2] + ' 1)">' + [0, 1, 2, 3, 4].map(function (i) {
+      return '<g transform="translate(' + f[0] + ' ' + f[1] + ') scale(' + f[2] + ' 1)"><g class="sc-sway">' + [0, 1, 2, 3, 4].map(function (i) {
         return '<path d="M0 0 Q14 -16 40 -8 Q18 -8 0 6 Z" fill="' + (i % 2 ? '#2c4a26' : '#1f3820') + '" transform="rotate(' + (i * 34 - 150) + ')"/>';
-      }).join('') + '</g>';
+      }).join('') + '</g></g>';
     }).join('');
     return '<svg class="rr-scene" viewBox="0 0 812 375" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<defs><radialGradient id="rr-fire"><stop offset="0" stop-color="#ffab3d" stop-opacity=".7"/><stop offset=".4" stop-color="#c8641a" stop-opacity=".28"/><stop offset="1" stop-color="#c8641a" stop-opacity="0"/></radialGradient>' +
@@ -259,7 +261,7 @@
       // far: sky, stars, a full moon and hills
       '<rect width="812" height="375" fill="url(#rr-sky)"/>' + stars +
       circle(688, 98, 62, 'url(#rr-moon)') + circle(688, 98, 21, '#9fb8c4', ' opacity=".55"') + circle(681, 92, 4.4, '#7f99a8', ' opacity=".55"') + circle(695, 105, 6, '#7f99a8', ' opacity=".55"') +
-      path('M0 262 L90 196 L170 244 L268 176 L372 252 L470 214 L560 250 L676 184 L748 232 L812 204 V375 H0 Z', FAR) +
+      '<g class="sc-drift">' + path('M-20 262 H0 L90 196 L170 244 L268 176 L372 252 L470 214 L560 250 L676 184 L748 232 L812 204 H832 V375 H-20 Z', FAR) + '</g>' +
       // middle: the temple and the jungle
       temple(406, 344, 380) + palm(132, 206, 1.1) + palm(198, 252, 0.75) + palm(690, 200, 1.2) + palm(618, 258, 0.7) +
       '<rect y="190" width="812" height="160" fill="url(#rr-haze)"/>' +
