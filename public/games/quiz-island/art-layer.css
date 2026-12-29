@@ -1,0 +1,36 @@
+/* Quiz Island art (Henry's three-pass art plan, Dec 30), on top of world.css and crew.css which draw the islands and
+   crew. This adds the sky over the header, depth and glints on the sea, layered cards and tiles. Paint only. */
+
+/* pass 2: a horizon behind the header; deeper water at the edges; sunlight drifting over it */
+.qi .bar { position: relative; isolation: isolate; }
+.qia-sky { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: 100%; border-radius: 10px 10px 0 0; pointer-events: none; }
+.qi .bar .logo, .qi .bar .turn:not(:empty) { background: rgb(6 45 82 / 0.72); box-shadow: 0 0 0 4px rgb(6 45 82 / 0.72); border-radius: 4px; text-shadow: 0 2px 2px #000; }
+.qi .map { position: relative; box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35), 0 8px 14px -8px #000; }
+.qi .map::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(ellipse 38% 30% at var(--sun, 30%) 18%, rgb(255 244 190 / 0.22), transparent),
+    radial-gradient(ellipse at 50% 45%, transparent 58%, rgb(1 26 60 / 0.5));
+  animation: qia-glint 11s ease-in-out infinite alternate;
+}
+
+/* pass 1: islands stand on the water, team plates and buttons are layered */
+.qi .isle::before { content: ''; position: absolute; left: 12%; right: 12%; bottom: 4%; height: 22%; border-radius: 50%; background: radial-gradient(closest-side, rgb(1 34 70 / 0.6), transparent); pointer-events: none; }
+.qi .isle.owned { filter: drop-shadow(0 0 5px var(--c)); }
+.qi .legend .lg { background: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(2 36 66 / 0.55)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -4px 0 rgb(0 0 0 / 0.3), 0 5px 8px -4px #000; }
+.qi .legend .lg.now { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -4px 0 rgb(0 0 0 / 0.3), 0 0 12px rgb(255 214 90 / 0.8); }
+.qi .legend .lg i { box-shadow: inset 0 3px 3px rgb(255 255 255 / 0.5), inset 0 -3px 3px rgb(0 0 0 / 0.25); }
+.qi .legend .lg.now svg { animation: qia-idle 1.5s ease-in-out infinite; }
+.qi .rb-q .stage, .rb-q .qpanel .stage, .qi .choice-box { box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.22), inset 0 -40px 50px -30px rgb(1 26 60 / 0.7), 0 12px 24px -10px #000; }
+.up-card { box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.25), 0 0 0 3px rgb(0 0 0 / 0.4), 0 16px 30px -10px #000, 0 0 30px -8px #ffd65a; }
+.qi .rb-q .btn:not(:disabled):active, .qi .bar .btn:active { translate: 0 2px; scale: 1.03 0.93; }
+
+/* pass 3: movement */
+.kj-shake { animation: kj-shake 0.36s linear; }
+@keyframes kj-shake { 0%, 34% { translate: 0 7px; } 52% { translate: -6px -4px; } 70% { translate: 4px 3px; } 86% { translate: -2px -1px; } 100% { translate: 0 0; } }
+@keyframes qia-glint { from { transform: translateX(-2%); opacity: 0.85; } to { transform: translateX(2%); opacity: 1; } }
+@keyframes qia-idle { 50% { transform: translateY(-2px) scale(1.03, 0.97); } }
+@media (prefers-reduced-motion: reduce) { .qi .map::after, .qi .legend .lg.now svg, .kj-shake { animation: none !important; } }
+
+/* long question-set names wrap inside their button */
+.decks .btn { white-space: normal; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }

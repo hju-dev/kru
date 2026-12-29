@@ -9,6 +9,8 @@
     snow: { n: 8, up: 70, spread: 80, g: 160, life: 0.6, size: 3.5, colors: ['#ffffff', '#cfeeff'] },
     fire: { n: 8, up: 50, spread: 50, g: -90, life: 0.45, size: 4.5, colors: ['#ffd23f', '#ff8a1f', '#ff4d3d'], glow: true },
     ice: { n: 8, up: 50, spread: 50, g: -60, life: 0.5, size: 4, colors: ['#ffffff', '#9be4ff', '#3aa0ff'], glow: true },
+    heal: { n: 16, up: 90, spread: 40, g: -40, life: 0.8, size: 3.5, colors: ['#b9ffcf', '#5fd38d', '#ffffff'], glow: true },
+    splash: { n: 20, up: 190, spread: 110, g: 560, life: 0.7, size: 3.5, colors: ['#ffffff', '#bfefff', '#4cc9f0'] },
     smoke: { n: 14, up: 60, spread: 90, g: -40, life: 0.9, size: 6, colors: ['#8d8a94', '#5f5c66'] },
     spark: { n: 22, up: 220, spread: 220, g: 600, life: 0.7, size: 3, colors: ['#fff3b0', '#ffd23f', '#ff8a1f'], glow: true },
     confetti: { n: 60, up: 330, spread: 340, g: 420, life: 1.5, size: 6, colors: ['#ff6b6b', '#4cc9f0', '#7ce07c', '#ffd23f', '#f6f3ec'] },
