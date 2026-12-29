@@ -139,7 +139,7 @@ async function tap(page, selector) {
     ring.animate([{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.4 }, { transform: 'scale(.8)', opacity: 0 }], { duration: 900 }).onfinish = () => ring.remove()
   }, [box.x + box.width / 2, box.y + box.height / 2])
   await wait(page, 450)
-  await target.click({ force: selector.startsWith('[data-c') }) // the islands bob, so they never count as still
+  await target.click({ force: selector.startsWith('[data-c') || selector.startsWith('.base') }) // bobbing islands and pulsing bases never count as still
 }
 
 /** Each demo: `board` = where things start; `run(page, cam)` plays it, and cam.on() starts filming. */
@@ -716,14 +716,263 @@ const TYPHOON_DEMOS = {
   gift: chooses('gift'),
 }
 
+// ---------- RedPoint ----------
+const FULL = { hq: 10000, depot: 6000, t1: 4000, t2: 4000 }
+/** A base: hp = buildings that are not at full strength. */
+const base4 = (over = {}) => ({ hp: { ...FULL, ...over.hp }, gold: over.gold ?? 1000, kits: over.kits ?? 0, bombs: (over.bombs || []).map((k) => ({ k })), alive: true, ally: over.ally ?? null, powers: {}, curse: false, streak: 0 })
+
+/** A RedPoint page on a prepared board. phase/cur = whose turn and what kind; teams = what differs for t1..t4. */
+async function redPoint(browser, { phase = 'turn', teams = {}, round = 2 } = {}) {
+  const slug = 'fortress'
+  const page = await newPage(browser, slug, '**/games/race-board/content.json')
+  await page.route('**/games/race-board/content.json', async (route) => {
+    const content = await (await route.fetch()).json()
+    content.questions = { 'M.2': ['easy', 'regular', 'hard', 'impossible'].flatMap((tier) => [0, 1].map(() => ({ ...DEMO_QUESTION, tier }))) }
+    await route.fulfill({ json: content })
+  })
+  const key = `kru-mock-state:/games/${slug}/index.html`
+  await page.goto(`${base}/games/${slug}/index.html?mock=1&teams=4&teacher=0`)
+  await page.waitForFunction(() => !!document.querySelector('.kt, .kr, .base'))
+  await page.waitForFunction(() => window.__ft?.()?.t)
+  const t = Object.fromEntries(['t1', 't2', 't3', 't4'].map((id) => [id, base4(teams[id])]))
+  await page.evaluate(([k, t, phase, round]) => {
+    const S = window.__ft()
+    Object.assign(S, { t, phase, round, maxRounds: 6, cur: 0, queue: ['t1', 't2', 't3', 't4'], deck: 'bank', started: true, introDone: true, hist: [] })
+    S.seenRules = Object.fromEntries(['depot', 'hq', 'captured', 'alliance', 'betray', 'scatter', 'dual', 'jammer', 'tos', 'sarmat', 'win'].map((r) => [r, true])) // no rule slides inside a clip
+    S.mini.set.on = false
+    sessionStorage.setItem(k, JSON.stringify(S))
+  }, [key, t, phase, round])
+  await page.reload()
+  await slowAnimations(page)
+  await page.locator('.base').first().waitFor()
+  await page.addStyleTag({ content: '.ft .bar .logo { display: none }' }) // the filming window is narrow: without this the team number is cut off
+  await wait(page, 500)
+  return page
+}
+
+/** Question ▶ -> the challenge cards -> the question. */
+async function challenge(p, tier = 'regular') {
+  await tap(p, '#act')
+  await p.locator('#tierPick:not([hidden])').waitFor()
+  await wait(p, 1200)
+  await tap(p, `[data-tier="${tier}"]`)
+  await p.locator('#qBack:not([hidden])').waitFor()
+  await wait(p, 700)
+}
+async function rewardUp(p) {
+  await tap(p, '#reveal')
+  await wait(p, 800)
+  await tap(p, '#right')
+  await p.locator('#choiceBack:not([hidden])').waitFor({ timeout: 90000 })
+  await wait(p, 1500)
+}
+const choice = (i) => `#choices [data-i="${i}"]`
+/** Tap a weapon, the team, then the building (or the whole-base button). */
+async function shoot(p, weapon, teamId, ...targets) {
+  await roll(p, 0.99) // nothing is shot down unless the towers are certain
+  await tap(p, `#tray [data-k="${weapon}"]`)
+  await wait(p, 600)
+  for (const k of targets) {
+    await tap(p, `.base.target[data-t="${Array.isArray(k) ? k[0] : teamId}"]`)
+    await p.locator('#aimBack:not([hidden])').waitFor()
+    await wait(p, 1400)
+    await tap(p, k === 'all' ? '#aimGrid [data-go]' : `#aimGrid [data-k="${Array.isArray(k) ? k[1] : k}"]`)
+    await wait(p, 500)
+  }
+  await p.waitForTimeout(400)
+}
+/** A shot filmed from the weapon tray to the damage. */
+const firing = (weapon, targets, teams = {}, after) => ({
+  board: { phase: 'fire', teams: { t1: { bombs: [weapon, 'crude'] }, ...teams } },
+  run: async (p, cam) => {
+    cam.on()
+    await wait(p, 800)
+    await shoot(p, weapon, 't2', ...targets)
+    if (after) await after(p)
+    else { await calm(p); await wait(p, 2000) }
+  },
+})
+/** A power-up on the question card. */
+const redPower = (after) => ({
+  run: async (p, cam) => {
+    await challenge(p, 'easy')
+    cam.on()
+    await wait(p, 600)
+    await after(p)
+  },
+})
+
+const REDPOINT_DEMOS = {
+  turn: {
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 900)
+      await challenge(p)
+      await rewardUp(p)
+      await roll(p, 0.5)
+      await tap(p, choice(0))
+      await calm(p)
+      await wait(p, 2000)
+    },
+  },
+  repair: {
+    board: { teams: { t1: { hp: { depot: 2000 } } } },
+    run: async (p, cam) => {
+      await challenge(p)
+      await rewardUp(p)
+      cam.on()
+      await wait(p, 500)
+      await tap(p, choice(1))
+      await wait(p, 1500)
+      await tap(p, choice(0))
+      await calm(p)
+      await wait(p, 2000)
+    },
+  },
+  gold: {
+    run: async (p, cam) => {
+      await challenge(p)
+      await rewardUp(p)
+      cam.on()
+      await wait(p, 500)
+      await tap(p, choice(2))
+      await calm(p)
+      await wait(p, 2000)
+    },
+  },
+  store: {
+    board: { phase: 'shop', teams: { t1: { gold: 8200 } } },
+    run: async (p, cam) => {
+      await p.locator('#shopBack:not([hidden])').waitFor()
+      cam.on()
+      await wait(p, 1200)
+      await tap(p, '#shopGrid [data-i="missile"]')
+      await wait(p, 900)
+      await tap(p, '#shopGrid [data-i="kit"]')
+      await wait(p, 2000)
+    },
+  },
+  fire: firing('missile', ['depot']),
+  shot: firing('crude', ['hq']),
+  'tower-down': {
+    board: { phase: 'fire', teams: { t1: { bombs: ['missile', 'crude'] }, t2: { hp: { t1: 1500 } } } },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 600)
+      await shoot(p, 'missile', 't2', 't1')
+      await calm(p)
+      await wait(p, 700)
+      await shoot(p, 'crude', 't2', 'hq')
+      await calm(p)
+      await wait(p, 2000)
+    },
+  },
+  // end of a round: the kit brings the destroyed Depot back
+  kit: {
+    board: { phase: 'repair', teams: { t1: { kits: 1, hp: { depot: 0 } } } },
+    run: async (p, cam) => {
+      await p.locator('#choiceBack:not([hidden])').waitFor()
+      cam.on()
+      await wait(p, 1800)
+      await tap(p, choice(0))
+      await calm(p)
+      await wait(p, 2500)
+    },
+  },
+  change: redPower(async (p) => {
+    await tap(p, '[data-pw="change"]')
+    await wait(p, 1500)
+    await tap(p, choice(0))
+    await calm(p)
+    await wait(p, 2000)
+  }),
+  free: redPower(async (p) => {
+    await tap(p, '[data-pw="free"]')
+    await p.locator('#choiceBack:not([hidden])').waitFor({ timeout: 90000 })
+    await wait(p, 3000)
+  }),
+  risk: redPower(async (p) => {
+    await tap(p, '[data-pw="risk"]')
+    await calm(p)
+    await rewardUp(p)
+    await tap(p, choice(2))
+    await calm(p)
+    await wait(p, 1800)
+  }),
+  'risk-wrong': redPower(async (p) => {
+    await tap(p, '[data-pw="risk"]')
+    await calm(p)
+    await tap(p, '#reveal')
+    await wait(p, 800)
+    await tap(p, '#wrong')
+    await calm(p)
+    await wait(p, 2500)
+  }),
+  depot: firing('missile', ['depot'], { t2: { hp: { depot: 1500 } } }),
+  hq: firing('missile', ['hq'], { t2: { hp: { hq: 1500 }, kits: 1 } }, async (p) => {
+    await p.locator('#choiceBack:not([hidden])').waitFor({ timeout: 90000 })
+    await wait(p, 2500)
+    await tap(p, choice(0))
+    await calm(p)
+    await wait(p, 1800)
+  }),
+  captured: firing('missile', ['hq'], { t2: { gold: 0, hp: { hq: 1500, depot: 0, t1: 0, t2: 0 } } }),
+  alliance: {
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 800)
+      await tap(p, '#ally')
+      await wait(p, 1200)
+      await tap(p, choice(0))
+      await wait(p, 1500)
+      await tap(p, choice(0))
+      await calm(p)
+      await wait(p, 1800)
+    },
+  },
+  betray: {
+    board: { teams: { t1: { ally: 't2' }, t2: { ally: 't1' } } },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 900)
+      await tap(p, '#betray')
+      await wait(p, 1500)
+      await tap(p, choice(0))
+      await calm(p)
+      await wait(p, 1800)
+    },
+  },
+  scatter: firing('scatter', ['hq'], { t2: { hp: { t1: 0 } } }),
+  dual: firing('dual', ['depot', ['t3', 'hq']]),
+  jammer: firing('jammer', ['all']),
+  tos: firing('tos', ['all']),
+  sarmat: firing('sarmat', ['all']),
+  // the last team of the last round is done: end the game, and the strongest base wins
+  win: {
+    board: { phase: 'fire', round: 6, teams: { t1: { bombs: ['crude'], hp: { depot: 5000 } }, t2: { hp: { hq: 6000 } }, t3: { hp: { hq: 4000, t1: 0 } }, t4: { hp: { hq: 2000, depot: 0 } } } },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 900)
+      await tap(p, '#fireDone')
+      await p.locator('#choiceBack:not([hidden])').waitFor({ timeout: 90000 })
+      await wait(p, 2000)
+      await tap(p, choice(2))
+      await calm(p)
+      await wait(p, 2000)
+    },
+  },
+}
+
+
 /** Smaller files where 24 is bigger than it needs to be (Quiz Island's moving sea doubles the size). */
-const CRF = { 'quiz-island': '31', typhoon: '29' }
+const CRF = { 'quiz-island': '31', typhoon: '29', fortress: '29' }
 
 const GAMES = {
   'race-board': { demos: DEMOS, open: (browser, board) => grandPrix(browser, 'race-board', board) },
   [XMAS]: { demos: { ...DEMOS, ...XMAS_DEMOS }, open: (browser, board) => grandPrix(browser, XMAS, board) },
   'quiz-island': { demos: ISLAND_DEMOS, open: island },
   typhoon: { demos: TYPHOON_DEMOS, open: typhoon },
+  fortress: { demos: REDPOINT_DEMOS, open: redPoint },
 }
 
 async function record(browser, slug, name) {

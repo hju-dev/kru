@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 // RedPoint (Henry, Nov 26): the new name of Point 1-4 (id fortress). Only SomeoneWithAJob's rules are left (SMASH removed),
@@ -98,7 +98,7 @@ describe('Nov 26 round 3', () => {
 describe('RedPoint, Dec 3: Dual Headed Missile and betrayal', () => {
   it('both heads may hit the same building, and a building that fell is counted once', () => {
     expect(js).toContain("(dead || !hit ? ' disabled' : '')")
-    expect(js).toContain('if (was > 0 && T(h.t).hp[h.b] <= 0) destroyed++;')
+    expect(js).toContain('if (was > 0 && T(h.t).hp[h.b] <= 0) { destroyed++;')
     expect(js).toContain("two hits, same or different targets")
   })
   it('an allied team can betray on its own turn or while firing; that alliance no longer counts for the bonus', () => {
@@ -114,5 +114,21 @@ describe('RedPoint, Dec 3: Dual Headed Missile and betrayal', () => {
     for (const g of ['christmas-race-board', 'fortress', 'quiz-island']) expect(read(`public/games/${g}/index.html`), g).toContain('/games/race-board/style.css')
     const qi = read('public/games/quiz-island/index.html')
     expect(qi.indexOf('id="noAnswer"')).toBeLessThan(qi.indexOf('id="wrong"'))
+  })
+})
+
+describe('RedPoint How to play clips and rules menu', () => {
+  const at = (p: string) => new URL(`../public/games/fortress/${p}`, import.meta.url)
+  const intro = (JSON.parse(readFileSync(at('content.json'), 'utf8')) as { intro: { title: string; clip?: string; later?: string }[] }).intro
+  it('every rule but the title and the credit has a recorded clip', () => {
+    for (const s of intro.slice(1, -1)) expect(existsSync(at(s.clip ?? 'missing')), s.title).toBe(true)
+  })
+  it('the rarer rules wait for the first time they happen', () => {
+    expect(intro.filter((s) => s.later).map((s) => s.later)).toEqual(['depot', 'hq', 'captured', 'alliance', 'betray', 'scatter', 'dual', 'jammer', 'tos', 'sarmat', 'win'])
+    const js = readFileSync(at('app.js'), 'utf8')
+    for (const k of ['depot', 'hq', 'captured', 'alliance', 'betray', 'win']) expect(js).toContain(`teach('${k}'`)
+    expect(js).toContain('teach(k, function')
+    expect(js).toContain('KruIntro.menu(introSlides()')
+    expect(js).toContain('seenRules: (S && S.seenRules) || {}')
   })
 })
