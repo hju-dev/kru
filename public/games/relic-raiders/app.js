@@ -95,12 +95,7 @@
     mirror: ['⇋ Mirror', 'MIRROR: tap a piece to mirror it.'],
   };
   var reveal = null; // the answer being played: { steps, at }. Only on screen, never saved
-  var STEP = 1100; // ms per move
-  var ORDER = ['first', 'second', 'third', 'fourth', 'fifth'];
-  function stepText(s) {
-    if (s.kind === 'swap') return 'Swap the ' + ORDER[s.i] + ' and ' + ORDER[s.j] + '.';
-    return (s.kind === 'mirror' ? 'Mirror' : 'Turn') + ' the ' + ORDER[s.i] + ' one.';
-  }
+  var STEP = 500; // ms per move
   function clock(tenths) { return String(Math.ceil(tenths / 10)); }
   function row(cls, pieces) { return '<div class="' + cls + '">' + pieces + '</div>'; }
   function builder() {
@@ -163,11 +158,11 @@
     var head = res.done ? 'Relic complete in ' + clock(res.time) + ' s!' : 'Time! ' + res.correct + ' of 5 pieces correct';
     var hint = res.done ? '' : 'Gold is right. Red is wrong.';
     if (reveal) {
-      head = over ? 'That is the ' + r.name + ' relic!' : step ? stepText(step) : 'Watch the moves.';
-      hint = over ? '' : 'Move ' + reveal.at + ' of ' + reveal.steps.length;
+      head = over ? 'That is the ' + r.name + ' relic!' : '&nbsp;'; // no captions: the class watches the pieces
+      hint = '&nbsp;';
     }
     return '<div class="board">' + row('slots review', shown) +
-      '<div class="head' + (step && !over ? ' move t-' + step.kind : '') + '">' + head + '</div>' +
+      '<div class="head">' + head + '</div>' +
       (hint ? '<div class="hint gold">' + hint + '</div>' : '') +
       '<div class="board-btns">' + (res.done ? '' : '<button class="btn reveal" data-act="reveal">' + (over ? 'Reveal again' : 'Reveal') + '</button>') +
       '<button class="btn go" data-act="nextteam">' + label + '</button></div></div>';

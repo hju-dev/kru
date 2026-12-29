@@ -84,7 +84,6 @@
 .rr .board .slots .slot.moving { border: 7px solid var(--tool); box-shadow: 0 0 0 4px #fff; }
 .rr .slot.turning .piece-art { animation: rr-turn .35s ease-out; }
 @keyframes rr-turn { from { transform: rotate(-90deg); } }
-.rr .head.move { color: var(--tool); }
 .rr .board-btns .btn.reveal { background: #fff; color: #10150c; }
 @keyframes rr-flip { from { transform: translateY(-6px) scaleX(-1); } 50% { transform: translateY(-6px) scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .rr .slot.flipping, .rr .slot.turning .piece-art { animation: none; } }
