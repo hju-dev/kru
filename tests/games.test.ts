@@ -53,7 +53,7 @@ describe('Talk Timer starting presets', () => {
 })
 
 describe('How to play slides', () => {
-  type Slide = { title?: string; text?: string | string[]; example?: Record<string, unknown> }
+  type Slide = { title?: string; clip?: string; text?: string | string[]; example?: Record<string, unknown> }
   for (const g of ready) {
     const html = read(`public/games/${g.slug}/index.html`)
     if (!html.includes('/games/shared/kru-intro.js') || g.slug === 'talk-timer') continue // Talk Timer: rules per timer, tested below
@@ -64,7 +64,8 @@ describe('How to play slides', () => {
       expect(decks.length).toBeGreaterThan(0)
       for (const deck of decks) {
         expect(deck.length).toBeGreaterThanOrEqual(2)
-        expect(deck.length).toBeLessThanOrEqual(6)
+        expect(deck.filter((s) => !s.clip).length).toBeLessThanOrEqual(6) // gameplay demos come on top
+        for (const s of deck) if (s.clip) expect(existsSync(`public/games/${g.slug}/${s.clip}`), s.clip).toBe(true)
         for (const s of deck) {
           expect(s.title, JSON.stringify(s)).toBeTruthy()
           expect(s.title!.length, s.title).toBeLessThanOrEqual(30)
