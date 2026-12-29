@@ -94,6 +94,7 @@
     rotate: ['↻ Rotate', 'ROTATE: tap a piece to turn it.'],
     mirror: ['⇋ Mirror', 'MIRROR: tap a piece to mirror it.'],
   };
+  var marked = false; // after a wrong Check: gold and red stay up until a piece is moved. Only on screen
   var reveal = null; // the answer being played: { steps, at }. Only on screen, never saved
   var STEP = 500; // ms per move
   function clock(tenths) { return String(Math.ceil(tenths / 10)); }
@@ -131,20 +132,20 @@
       var name = builder();
       var pieces = b.pieces.map(function (p, i) {
         var gold = (b.locked || []).indexOf(i) > -1;
-        var mark = b.lock ? (L.inPlace(p, i) ? ' gold' : ' wrong') : gold ? ' gold' : ''; // a wrong Check marks every piece until it unlocks
+        var mark = marked ? (L.inPlace(p, i) ? ' gold' : ' wrong') : gold ? ' gold' : ''; // a wrong Check marks every piece
         return '<button class="slot' + (first === i ? ' sel' : '') + (flipped === i ? ' flipping' : '') + mark + '" data-act="slot" data-i="' + i + '" aria-label="Place ' + (i + 1) + (gold ? ', locked' : '') + '" aria-pressed="' + (first === i) + '">' +
           '<span style="transform:rotate(' + p.turn * 90 + 'deg)">' + A.piece(r, t, p.n, p.back) + '</span>' + (gold ? PADLOCK : '') + '</button>';
       }).join('');
       var buttons = Object.keys(TOOLS).map(function (k) {
-        return '<button class="btn tool t-' + k + (tool === k ? ' on' : '') + '" data-act="tool" data-tool="' + k + '" aria-pressed="' + (tool === k) + '"' + (b.lock ? ' disabled' : '') + '>' + TOOLS[k][0] + '</button>';
+        return '<button class="btn tool t-' + k + (tool === k ? ' on' : '') + '" data-act="tool" data-tool="' + k + '" aria-pressed="' + (tool === k) + '">' + TOOLS[k][0] + '</button>';
       }).join('');
-      var now = b.lock ? 'Gold is right. Red is wrong.' : !tool ? 'Pick a color, then tap a piece.' : tool === 'swap' && first !== null ? 'SWAP: now tap the other piece.' : TOOLS[tool][1];
-      return '<div class="board' + (b.lock ? ' locked' : '') + (tool ? ' use-' + tool : '') + '"><div class="board-top"><div class="say">' +
+      var now = marked ? '−5 seconds. Gold is right. Red is wrong.' : !tool ? 'Pick a color, then tap a piece.' : tool === 'swap' && first !== null ? 'SWAP: now tap the other piece.' : TOOLS[tool][1];
+      return '<div class="board' + (marked ? ' marked' : '') + (tool ? ' use-' + tool : '') + '"><div class="board-top"><div class="say">' +
         '<div class="now">' + (name ? '<b>' + esc(name.nick) + '</b> · ' : '') + '<span>' + now + '</span></div>' +
         '<div class="phrases">Say: Turn the first one. · Swap the second and fourth. · Mirror it.</div></div>' +
         '<div class="timer" id="timer">' + clock(b.left) + '</div></div>' + row('slots', pieces) +
         '<div class="board-btns">' + buttons +
-        '<button class="btn tool t-check" data-act="check" id="checkBtn"' + (b.lock ? ' disabled' : '') + '>' + (b.lock ? 'Locked ' + clock(b.lock) : '✓ Check') + '</button></div></div>';
+        '<button class="btn tool t-check" data-act="check"' + (marked ? ' disabled' : '') + '>✓ Check</button></div></div>'; // nothing new to check until a piece moves
     }
     var res = b.results.filter(function (x) { return x.team === t; })[0];
     var after = L.nextTeam(g), label = after.phase === 'end' ? 'See the ranking ▶' : (after.build.go || 1) > (b.go || 1) ? 'Second go ▶' : 'Next team ▶';
@@ -263,30 +264,31 @@
     } else if (act === 'look') {
       var m = builder();
       if (m) { KruPicker.took(KEEP.went, uid(m)); Kru.saveKeep(KEEP); }
-      lastTick = Date.now(); owed = 0; first = null; tool = null;
+      lastTick = Date.now(); owed = 0; first = null; tool = null; marked = false;
       move(L.look(S.game));
     } else if (act === 'tool') {
       tool = b.dataset.tool; first = null; tones([440]); render();
     } else if (act === 'slot') {
       var i = Number(b.dataset.i);
-      if (S.game.build.lock || !tool) return;
-      if (tool === 'rotate') { tones([520]); move(L.rotate(S.game, i)); landed([i]); }
-      else if (tool === 'mirror') { flipped = i; tones([600]); move(L.flip(S.game, i)); flipped = null; landed([i]); }
+      if (!tool) return;
+      if (tool === 'rotate') { marked = false; tones([520]); move(L.rotate(S.game, i)); landed([i]); }
+      else if (tool === 'mirror') { marked = false; flipped = i; tones([600]); move(L.flip(S.game, i)); flipped = null; landed([i]); }
       else if ((S.game.build.locked || []).indexOf(i) > -1) return;
       else if (first === null || first === i) { first = first === i ? null : i; render(); }
-      else { var other = first; first = null; tones([440, 660]); move(L.swap(S.game, other, i)); landed([other, i]); }
+      else { var other = first; first = null; marked = false; tones([440, 660]); move(L.swap(S.game, other, i)); landed([other, i]); }
     }
     else if (act === 'check') {
       first = null;
+      marked = !L.solved(S.game.build.pieces);
       move(L.check(S.game));
       tones(S.game.build.stage === 'done' ? [523, 659, 784, 1047] : [220, 165]);
       if (S.game.build.stage === 'done') complete();
-      else FX.shake(one('.rr .slots'));
+      else { FX.shake(one('.rr .slots')); FX.pop($('timer')); }
     } else if (act === 'reveal') {
       var res = S.game.build.results.filter(function (x) { return x.team === S.game.build.team; })[0];
       reveal = { steps: L.fix(res.pieces), at: 0 };
       lastTick = Date.now(); owed = 0; tones([440]); render();
-    } else if (act === 'nextteam') { reveal = null; first = null; tool = null; move(L.nextTeam(S.game)); if (S.game.phase === 'end') FX.burst(one('.ranks li'), 'gold'); }
+    } else if (act === 'nextteam') { reveal = null; marked = false; first = null; tool = null; move(L.nextTeam(S.game)); if (S.game.phase === 'end') FX.burst(one('.ranks li'), 'gold'); }
   });
   // ---------- the clock (stands still while the settings or the title screen are up) ----------
   function paused() { return !$('menuBack').hidden || KruTitle.isOpen() || !!document.querySelector('.ki'); }
@@ -320,11 +322,7 @@
       else { FX.jolt($('stage')); FX.burst(one('.rr .slots'), 'dust'); }
       return;
     }
-    if (b.lock && !n.lock) { render(); }
-    else {
-      if ($('timer')) { $('timer').textContent = clock(n.left); $('timer').classList.toggle('low', n.left <= 100); }
-      if (n.lock && $('checkBtn')) $('checkBtn').textContent = 'Locked ' + clock(n.lock);
-    }
+    if ($('timer')) { $('timer').textContent = clock(n.left); $('timer').classList.toggle('low', n.left <= 100); }
     if (second) { save(); if (n.stage === 'build' && n.left <= 100) tones([880]); }
   }, 100);
 
@@ -360,7 +358,7 @@
   $('newGame').addEventListener('click', function () {
     if (!armed) { this.textContent = 'Tap again'; armed = setTimeout(disarm, 3000); return; }
     var turns = S.game.turnsPer;
-    reveal = null;
+    reveal = null; marked = false;
     S.game = L.newGame(players.length, Date.now());
     S.game.turnsPer = turns;
     S.pick = null;

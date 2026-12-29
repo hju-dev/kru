@@ -109,7 +109,7 @@
 @keyframes rr-bob { 50% { transform: translateY(-6px) rotate(-1deg); } }
 @keyframes rr-rise { from { transform: translateY(60px) scale(.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rr .art { animation: none !important; } }
-.rr .board.locked .now span { color: #fff; }
+.rr .board.marked .now span { color: #fff; }
 
 /* depth: the scene sits behind everything, and lights (chest, prize, blueprint, active team) glow onto it */
 .rr { position: relative; z-index: 0; }
