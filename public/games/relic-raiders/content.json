@@ -1,7 +1,124 @@
 {
   "intro": [
-    { "title": "Find your relic", "text": ["Every team has a relic in 5 pieces.", "Your chest does not have all of them."], "example": { "big": "Moon 2", "tag": "PIECE" } },
-    { "title": "Dig", "text": ["Answer right to open your chest once.", "Wrong: the next team can steal."], "example": { "rows": [["Chest", "5 pieces"], ["Also", "coins and power-ups"]] } },
-    { "title": "The Whip", "text": ["A team with a Whip can take the steal", "before the next team does."], "example": { "note": "It works once." } }
+    {
+      "title": "Your mission",
+      "text": [
+        "Rebuild your team's relic. It has 5 pieces.",
+        "Your chest has only 3 of them. Other teams have the rest."
+      ],
+      "example": {
+        "rows": [
+          [
+            "Teams",
+            "3 to 5, in a circle"
+          ],
+          [
+            "Each team starts with",
+            "5 coins"
+          ]
+        ]
+      }
+    },
+    {
+      "title": "Dig: answer and open",
+      "text": [
+        "One student answers for the team.",
+        "Right answer: open your chest once."
+      ],
+      "example": {
+        "rows": [
+          [
+            "1. Dig, then Market",
+            "trade"
+          ],
+          [
+            "2. Dig, then Last Dig",
+            "all chests empty"
+          ],
+          [
+            "3. Market, then Build",
+            "finish your relic"
+          ]
+        ]
+      }
+    },
+    {
+      "title": "Wrong answer? Steal!",
+      "text": [
+        "The next team can answer. Right: they open their chest.",
+        "A team with a Whip can take the steal instead."
+      ],
+      "example": {
+        "note": "Only one steal. A Whip works once."
+      }
+    },
+    {
+      "title": "Power-ups in your chest",
+      "text": [
+        "Chests also hold a 3-coin card and 2 power-ups."
+      ],
+      "example": {
+        "rows": [
+          [
+            "Idol Shield",
+            "block one duel"
+          ],
+          [
+            "Compass",
+            "+10 s to see the blueprint"
+          ],
+          [
+            "Hourglass",
+            "+15 s to build"
+          ],
+          [
+            "Whip",
+            "take a steal"
+          ]
+        ]
+      }
+    },
+    {
+      "title": "Market: trade in English",
+      "text": [
+        "Trade pieces and coins. Say your offer before you deal.",
+        "Keep their piece: you lose 3 points, they build 15 s shorter."
+      ],
+      "example": {
+        "rows": [
+          [
+            "Turn Token",
+            "take their next question"
+          ],
+          [
+            "Temple Duel (once)",
+            "win the piece or pay 3"
+          ]
+        ]
+      }
+    },
+    {
+      "title": "Build and score",
+      "text": [
+        "See the blueprint for 15 seconds. Build in 60 seconds.",
+        "Pieces turn and flip. The back side is a trick!"
+      ],
+      "example": {
+        "rows": [
+          [
+            "Finished, fastest first",
+            "10, 7, 5, 3, 3 points"
+          ],
+          [
+            "Not finished",
+            "1 per right piece"
+          ],
+          [
+            "Every 3 coins left",
+            "1 point"
+          ]
+        ]
+      }
+    }
   ]
 }

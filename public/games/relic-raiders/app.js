@@ -176,6 +176,7 @@
     S.game = L.newGame(players.length, Date.now());
     S.game.turnsPer = turns;
     S.pick = null;
+    KruTitle.close();
     closeMenu(); save(); render();
   });
 
@@ -198,7 +199,7 @@
     Kru.onTeams(render);
     fetch('content.json').then(function (r) { return r.json(); }).then(function (c) {
       INTRO = c.intro || [];
-      if (!S.introDone) KruIntro.show(INTRO, { title: 'Relic Raiders' }).then(function () { S.introDone = true; save(); });
+      if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleRR(A, L.RELICS), { slides: INTRO })).then(function () { S.introDone = true; save(); });
     });
   });
 })();
