@@ -176,13 +176,13 @@
   }
 
   // ---------- building the relic (phase 4) ----------
-  // g.build = { team, stage: 'ready' -> 'look' -> 'build' -> 'done', pieces, left, lock, limit, results }.
+  // g.build = { team, stage: 'ready' -> 'look' -> 'build' -> 'done', pieces, left, limit, results }.
   // pieces[i] = what lies in place i: { n: 1-5, turn: 0-3 quarter turns, back: false }. Times are whole tenths of a
   // second counting DOWN, so a reload carries on with what was left. g.lost[team] = seconds taken by the Curse.
-  var LOOK = 150, LOOK_MORE = 100, BUILD = 600, BUILD_MORE = 150, LOCK = 100, MIN_BUILD = 150;
+  var LOOK = 150, LOOK_MORE = 100, BUILD = 600, BUILD_MORE = 150, PENALTY = 50, MIN_BUILD = 150;
 
   function startBuild(g) {
-    return copy(g, { phase: 'build', step: 'ask', history: [], build: { team: 0, go: 1, stage: 'ready', pieces: [], locked: [], left: 0, lock: 0, limit: 0, results: [] } });
+    return copy(g, { phase: 'build', step: 'ask', history: [], build: { team: 0, go: 1, stage: 'ready', pieces: [], locked: [], left: 0, limit: 0, results: [] } });
   }
   /** Practice: every chest is emptied into its own team's bag and building starts. */
   function skipToBuild(g) {
@@ -220,9 +220,9 @@
     var kept = before && before.pieces && before.pieces.length ? before.pieces : null;
     var pieces = kept || scramble(random || Math.random);
     var locked = kept ? pieces.map(function (p, i) { return inPlace(p, i) ? i : -1; }).filter(function (i) { return i > -1; }) : [];
-    return step(g, { stage: 'build', pieces: pieces, locked: locked, left: limit, limit: limit, lock: 0 });
+    return step(g, { stage: 'build', pieces: pieces, locked: locked, left: limit, limit: limit });
   }
-  function playing(g) { return g.phase === 'build' && g.build.stage === 'build' && !g.build.lock; }
+  function playing(g) { return g.phase === 'build' && g.build.stage === 'build'; }
   function isLocked(g, i) { return (g.build.locked || []).indexOf(i) > -1; }
   function change(g, i, make) {
     if (!playing(g) || !g.build.pieces[i] || isLocked(g, i)) return g;
@@ -244,19 +244,21 @@
     var b = g.build;
     var result = { team: b.team, go: b.go || 1, done: done, time: b.limit - b.left, limit: b.limit, correct: correct(b.pieces), pieces: b.pieces };
     var others = b.results.filter(function (r) { return r.team !== b.team; });
-    return step(g, { stage: 'done', lock: 0, results: others.concat([result]) });
+    return step(g, { stage: 'done', results: others.concat([result]) });
   }
-  /** Check: right = finished; wrong = the board is locked, and nothing says which piece is wrong. */
+  /** Check: right = finished; wrong = 5 seconds off the clock, and the team keeps building. */
   function check(g) {
     if (!playing(g)) return g;
-    return solved(g.build.pieces) ? finish(g, true) : step(g, { lock: LOCK });
+    if (solved(g.build.pieces)) return finish(g, true);
+    var next = step(g, { left: Math.max(0, g.build.left - PENALTY) });
+    return next.build.left ? next : finish(next, false);
   }
   /** `tenths` of a second have passed. */
   function tick(g, tenths) {
     if (g.phase !== 'build' || tenths <= 0) return g;
     var b = g.build;
     if (b.stage !== 'look' && b.stage !== 'build') return g;
-    var next = step(g, { left: Math.max(0, b.left - tenths), lock: Math.max(0, b.lock - tenths) });
+    var next = step(g, { left: Math.max(0, b.left - tenths) });
     if (next.build.left) return next;
     return b.stage === 'look' ? next : finish(next, solved(next.build.pieces)); // built but not checked still counts
   }
@@ -286,7 +288,7 @@
   /** The moves that solve a board, one tap at a time, each with the board it leaves. Pieces already right never move. */
   function fix(pieces) {
     var now = pieces.map(function (p) { return { n: p.n, turn: p.turn, back: p.back }; });
-    var game = function () { return { phase: 'build', build: { stage: 'build', lock: 0, locked: [], pieces: now } }; };
+    var game = function () { return { phase: 'build', build: { stage: 'build', locked: [], pieces: now } }; };
     var steps = [];
     var add = function (kind, after, i, j) { now = after.build.pieces; steps.push({ kind: kind, i: i, j: j, pieces: now }); };
     now.forEach(function (_, i) {
