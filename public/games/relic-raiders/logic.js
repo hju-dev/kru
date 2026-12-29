@@ -78,7 +78,7 @@
   }
 
   // ---------- the Dig rounds (phase 2) ----------
-  // Phases: dig1 -> market1 -> dig2 -> lastdig -> market2 -> end. Steps inside a dig: ask -> (steal) -> open -> shown.
+  // Phases: dig1 -> market1 -> dig2 -> lastdig -> market2 -> build -> end. Steps inside a dig: ask -> (steal) -> open -> shown.
   // Every function returns a new game and leaves the given one alone, so undo is just the earlier game.
   var TURNS = 3, MIN_TURNS = 1, MAX_TURNS = 4, START_COINS = 5, HISTORY = 12;
 
@@ -159,7 +159,7 @@
   /** Past the item on screen, or past a Market screen. Not undoable on its own: undo goes back to before the draw. */
   function next(g) {
     if (g.phase === 'market1') return copy(g, { phase: 'dig2', turn: 0, step: 'ask', opener: null, item: null, whipped: false });
-    if (g.phase === 'market2') return copy(g, { phase: 'end' });
+    if (g.phase === 'market2') return startBuild(g);
     if (g.step !== 'shown') return g;
     return g.phase === 'lastdig' ? lastDig(g, g.opener + 1) : nextTurn(g);
   }
@@ -175,7 +175,102 @@
     };
   }
 
+  // ---------- building the relic (phase 4) ----------
+  // g.build = { team, stage: 'ready' -> 'look' -> 'build' -> 'done', pieces, left, lock, limit, results }.
+  // pieces[i] = what lies in place i: { n: 1-5, turn: 0-3 quarter turns, back: false }. Times are whole tenths of a
+  // second counting DOWN, so a reload carries on with what was left. g.lost[team] = seconds taken by the Curse.
+  var LOOK = 150, LOOK_MORE = 100, BUILD = 600, BUILD_MORE = 150, LOCK = 100, MIN_BUILD = 150;
+
+  function startBuild(g) {
+    return copy(g, { phase: 'build', step: 'ask', history: [], build: { team: 0, stage: 'ready', pieces: [], left: 0, lock: 0, limit: 0, results: [] } });
+  }
+  /** Practice: every chest is emptied into its own team's bag and building starts. */
+  function skipToBuild(g) {
+    return startBuild(copy(g, {
+      chests: g.chests.map(function () { return []; }),
+      bags: g.bags.map(function (bag, t) { return bag.concat(g.chests[t]); }),
+    }));
+  }
+  function step(g, changes) { return copy(g, { build: copy(g.build, changes) }); }
+  function lookTime(g, team) { return LOOK + (holds(g, team, 'compass') ? LOOK_MORE : 0); }
+  function buildTime(g, team) {
+    var lost = (g.lost && g.lost[team]) || 0;
+    return Math.max(MIN_BUILD, BUILD + (holds(g, team, 'hourglass') ? BUILD_MORE : 0) - lost * 10);
+  }
+  /** Show the blueprint. */
+  function look(g) {
+    if (g.phase !== 'build' || g.build.stage !== 'ready') return g;
+    return step(g, { stage: 'look', left: lookTime(g, g.build.team) });
+  }
+  function solved(pieces) { return correct(pieces) === TILES.length; }
+  function correct(pieces) { return pieces.filter(function (p, i) { return p.n === i + 1 && p.turn === 0 && !p.back; }).length; }
+  /** Hide the blueprint and lay the pieces out: shuffled, turned and on either face. */
+  function scramble(random) {
+    var pieces = shuffle(TILES, random).map(function (n) { return { n: n, turn: Math.floor(random() * 4), back: random() < 0.5 }; });
+    if (solved(pieces)) pieces.push(pieces.shift());
+    return pieces;
+  }
+  function begin(g, random) {
+    if (g.phase !== 'build' || g.build.stage !== 'look') return g;
+    var limit = buildTime(g, g.build.team);
+    return step(g, { stage: 'build', pieces: scramble(random || Math.random), left: limit, limit: limit, lock: 0 });
+  }
+  function playing(g) { return g.phase === 'build' && g.build.stage === 'build' && !g.build.lock; }
+  function change(g, i, make) {
+    if (!playing(g) || !g.build.pieces[i]) return g;
+    var pieces = g.build.pieces.slice();
+    pieces[i] = make(pieces[i]);
+    return step(g, { pieces: pieces });
+  }
+  function rotate(g, i) { return change(g, i, function (p) { return { n: p.n, turn: (p.turn + 1) % 4, back: p.back }; }); }
+  function flip(g, i) { return change(g, i, function (p) { return { n: p.n, turn: p.turn, back: !p.back }; }); }
+  function swap(g, i, j) {
+    if (!playing(g) || i === j || !g.build.pieces[i] || !g.build.pieces[j]) return g;
+    var pieces = g.build.pieces.slice(), x = pieces[i];
+    pieces[i] = pieces[j];
+    pieces[j] = x;
+    return step(g, { pieces: pieces });
+  }
+  function finish(g, done) {
+    var b = g.build;
+    var result = { team: b.team, done: done, time: b.limit - b.left, limit: b.limit, correct: correct(b.pieces) };
+    return step(g, { stage: 'done', lock: 0, results: b.results.concat([result]) });
+  }
+  /** Check: right = finished; wrong = the board is locked, and nothing says which piece is wrong. */
+  function check(g) {
+    if (!playing(g)) return g;
+    return solved(g.build.pieces) ? finish(g, true) : step(g, { lock: LOCK });
+  }
+  /** `tenths` of a second have passed. */
+  function tick(g, tenths) {
+    if (g.phase !== 'build' || tenths <= 0) return g;
+    var b = g.build;
+    if (b.stage !== 'look' && b.stage !== 'build') return g;
+    var next = step(g, { left: Math.max(0, b.left - tenths), lock: Math.max(0, b.lock - tenths) });
+    if (next.build.left) return next;
+    return b.stage === 'look' ? next : finish(next, false);
+  }
+  function nextTeam(g) {
+    if (g.phase !== 'build' || g.build.stage !== 'done') return g;
+    var team = g.build.team + 1;
+    if (team >= g.teams) return copy(g, { phase: 'end' });
+    return step(g, { team: team, stage: 'ready', pieces: [], left: 0, limit: 0 });
+  }
+  /** Finished teams first, by the share of their own time they used; then the others by pieces in place. */
+  function ranking(results) {
+    function score(r) { return r.done ? r.time / r.limit : 10 - r.correct; }
+    var order = results.slice().sort(function (a, b) { return score(a) - score(b); });
+    return order.map(function (r, i) {
+      var first = i;
+      while (first > 0 && score(order[first - 1]) === score(r)) first--;
+      return { team: r.team, done: r.done, time: r.time, limit: r.limit, correct: r.correct, rank: first + 1 };
+    });
+  }
+
   var api = {
+    startBuild: startBuild, skipToBuild: skipToBuild, lookTime: lookTime, buildTime: buildTime, look: look, begin: begin,
+    scramble: scramble, solved: solved, correct: correct, rotate: rotate, flip: flip, swap: swap, check: check, tick: tick,
+    nextTeam: nextTeam, ranking: ranking,
     TURNS: TURNS, MIN_TURNS: MIN_TURNS, MAX_TURNS: MAX_TURNS, START_COINS: START_COINS,
     newGame: newGame, asker: asker, answering: answering, answer: answer, whippers: whippers, whip: whip, open: open, next: next,
     undo: undo, coins: coins, counts: counts,

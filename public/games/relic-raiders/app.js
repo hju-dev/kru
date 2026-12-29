@@ -4,7 +4,7 @@
   var L = window.RelicLogic, A = window.RelicArt;
   var $ = function (id) { return document.getElementById(id); };
   var AGAIN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l8 10h6M3 17h4l2-2.5M13 9.5 15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>';
-  var PHASES = { dig1: 'Dig 1', market1: 'Market 1', dig2: 'Dig 2', lastdig: 'Last Dig', market2: 'Market 2', end: 'End' };
+  var PHASES = { dig1: 'Dig 1', market1: 'Market 1', dig2: 'Dig 2', lastdig: 'Last Dig', market2: 'Market 2', build: 'Build', end: 'Results' };
   var POWER = {
     shield: ['Idol Shield', 'Blocks one Temple Duel.'],
     compass: ['Compass', '10 more seconds to study your blueprint.'],
@@ -12,7 +12,7 @@
     whip: ['Whip', 'Take a steal before the next team does.'],
   };
 
-  var players = [], INTRO = [], S = null, KEEP = { went: {} }, audio = null;
+  var players = [], INTRO = [], S = null, KEEP = { went: {} }, audio = null, sel = null, lastTick = Date.now(), owed = 0;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function relic(i) { return L.RELICS[i]; }
   function save() { Kru.saveState(S); }
@@ -86,28 +86,83 @@
     return teamCard(g.opener) + '<div class="main"><div class="prize">' + art + '<div><strong>' + esc(name) + '</strong><p>' + esc(text) + '</p></div></div>' +
       '<div class="judge"><button class="btn go" data-act="next">Next ▶</button></div></div>';
   }
+  // ---------- building the relic ----------
+  function clock(tenths) { return String(Math.ceil(tenths / 10)); }
+  function row(cls, pieces) { return '<div class="' + cls + '">' + pieces + '</div>'; }
+  function builder() {
+    var b = S.game.build, members = players[b.team].members;
+    if (!S.who || !members.length) return null;
+    var found = S.pick && S.pick.turn === 'build:' + b.team && members.filter(function (m) { return uid(m) === S.pick.id; })[0];
+    if (found) return found;
+    S.pick = { turn: 'build:' + b.team, id: KruPicker.rotate(KEEP.went, members.map(uid)) };
+    save();
+    return members.filter(function (m) { return uid(m) === S.pick.id; })[0] || null;
+  }
+  function buildHtml() {
+    var g = S.game, b = g.build, t = b.team, r = relic(t);
+    if (b.stage === 'ready') {
+      var m = builder(), extra = [];
+      if (L.lookTime(g, t) > 150) extra.push('Compass: ' + clock(L.lookTime(g, t)) + ' s to look');
+      if (L.buildTime(g, t) !== 600) extra.push(clock(L.buildTime(g, t)) + ' s to build');
+      var others = m && players[t].members.some(function (x) { return x !== m && !KEEP.went[uid(x)]; });
+      return teamCard(t) + '<div class="main"><div class="head">' + esc(players[t].name) + ' builds the ' + r.name + ' relic</div>' +
+        (m ? '<div class="student"><strong>' + esc(m.nick) + '</strong>' + (others ? '<button class="again" data-act="again" aria-label="Pick another student">' + AGAIN + '</button>' : '') + '</div>' : '') +
+        '<div class="hint">Look at the blueprint. Then build it.</div>' + (extra.length ? '<div class="hint gold">' + extra.join(' · ') + '</div>' : '') +
+        '<div class="judge"><button class="btn go" data-act="look">Show the blueprint ▶</button></div></div>';
+    }
+    if (b.stage === 'look') {
+      var all = L.TILES.map(function (n) { return A.piece(r, t, n, false); }).join('');
+      return '<div class="board"><div class="board-top"><div class="head">Remember this!</div><div class="timer" id="timer">' + clock(b.left) + '</div></div>' +
+        row('blueprint', all) + '</div>';
+    }
+    if (b.stage === 'build') {
+      var pieces = b.pieces.map(function (p, i) {
+        return '<button class="slot' + (sel === i ? ' sel' : '') + '" data-act="slot" data-i="' + i + '" aria-label="Place ' + (i + 1) + '" aria-pressed="' + (sel === i) + '">' +
+          '<span style="transform:rotate(' + p.turn * 90 + 'deg)">' + A.piece(r, t, p.n, p.back) + '</span></button>';
+      }).join('');
+      var off = sel === null || b.lock ? ' disabled' : '';
+      return '<div class="board' + (b.lock ? ' locked' : '') + '"><div class="board-top"><div class="say"><b>Say:</b> Turn the first one. · Swap the second and fourth. · Flip it.</div>' +
+        '<div class="timer" id="timer">' + clock(b.left) + '</div></div>' + row('slots', pieces) +
+        '<div class="board-btns"><button class="btn" data-act="rotate"' + off + '>↻ Rotate</button><button class="btn" data-act="flip"' + off + '>⇋ Flip</button>' +
+        '<button class="btn gold-btn" data-act="check" id="checkBtn"' + (b.lock ? ' disabled' : '') + '>' + (b.lock ? 'Locked ' + clock(b.lock) : '✓ Check') + '</button></div></div>';
+    }
+    var res = b.results[b.results.length - 1], last = t === g.teams - 1;
+    return '<div class="board">' + row('blueprint small-print', b.pieces.map(function (p) { return A.piece(r, t, p.n, p.back); }).join('')) +
+      '<div class="head">' + (res.done ? 'Relic complete in ' + clock(res.time) + ' s!' : 'Time! ' + res.correct + ' of 5 pieces correct') + '</div>' +
+      '<div class="board-btns"><button class="btn go" data-act="nextteam">' + (last ? 'See the ranking ▶' : 'Next team ▶') + '</button></div></div>';
+  }
+  function rankingHtml() {
+    var rows = L.ranking((S.game.build && S.game.build.results) || []).map(function (r) {
+      return '<li style="--tc:' + relic(r.team).color + '"><b>' + r.rank + '</b>' + A.symbol(relic(r.team)) + '<span>' + esc(players[r.team].name) + '</span><em>' +
+        (r.done ? clock(r.time) + ' s of ' + clock(r.limit) : r.correct + ' of 5 pieces') + '</em></li>';
+    }).join('');
+    return '<div class="wide-msg"><div class="head">The fastest builders</div><ol class="ranks">' + rows + '</ol></div>';
+  }
+
   function messageHtml() {
     var p = S.game.phase;
-    if (p === 'end') return '<div class="wide-msg"><div class="head">The digging is over!</div><p>Trading, building and scores are coming next.</p></div>';
+    if (p === 'end') return rankingHtml();
     return '<div class="wide-msg"><div class="head">' + PHASES[p] + '</div><p>Trading on this screen is coming next. Teams can trade out loud now.</p>' +
       '<button class="btn go" data-act="next">Continue ▶</button></div>';
   }
   function view() {
     var g = S.game;
+    if (g.phase === 'build') return 'build';
     if (g.phase === 'market1' || g.phase === 'market2' || g.phase === 'end') return 'message';
     return g.step === 'open' ? 'open' : g.step === 'shown' ? 'prize' : 'ask';
   }
   function render() {
     var g = S.game, v = view();
-    choose();
-    $('stage').innerHTML = v === 'message' ? messageHtml() : v === 'open' ? openHtml() : v === 'prize' ? prizeHtml() : askHtml();
+    if (v !== 'build') choose();
+    $('stage').innerHTML = v === 'build' ? buildHtml() : v === 'message' ? messageHtml() : v === 'open' ? openHtml() : v === 'prize' ? prizeHtml() : askHtml();
     var dig = g.phase === 'dig1' || g.phase === 'dig2';
-    $('phase').textContent = PHASES[g.phase] + (dig ? ' · turn ' + (g.turn + 1) + '/' + g.turnsPer * g.teams : '');
+    $('phase').textContent = PHASES[g.phase] + (dig ? ' · turn ' + (g.turn + 1) + '/' + g.turnsPer * g.teams : v === 'build' ? ' · team ' + (g.build.team + 1) + '/' + g.teams : '');
+    $('teams').hidden = v === 'build' || g.phase === 'end';
     $('undo').disabled = !g.history.length;
     renderTeams(v);
   }
   function renderTeams(v) {
-    var g = S.game, on = v === 'message' ? -1 : g.step === 'open' || g.step === 'shown' ? g.opener : L.answering(g);
+    var g = S.game, on = v === 'message' || v === 'build' ? -1 : g.step === 'open' || g.step === 'shown' ? g.opener : L.answering(g);
     $('teams').innerHTML = players.map(function (t, i) {
       var c = L.counts(g, i), r = relic(i);
       return '<button class="rr-team' + (i === on ? ' on' : '') + '" style="--tc:' + r.color + '" data-team="' + i + '" aria-label="' + esc(t.name) + ': ' + c.tiles + ' pieces, ' + c.coins + ' coins, ' + c.powers + ' power-ups">' +
@@ -139,8 +194,55 @@
     else if (act === 'open') { move(L.open(S.game)); tones(S.game.item ? [392, 523, 784, 1047] : [196]); }
     else if (act === 'next') move(L.next(S.game));
     else if (act === 'whip') move(L.whip(S.game, Number(b.dataset.team)));
-    else if (act === 'again' && S.pick) { choose(S.pick.id); render(); }
+    else if (act === 'again' && S.pick) {
+      if (S.game.phase === 'build') {
+        S.pick.id = KruPicker.rotate(KEEP.went, players[S.game.build.team].members.map(uid), S.pick.id);
+        save();
+      } else choose(S.pick.id);
+      render();
+    } else if (act === 'look') {
+      var m = builder();
+      if (m) { KruPicker.took(KEEP.went, uid(m)); Kru.saveKeep(KEEP); }
+      lastTick = Date.now(); owed = 0; sel = null;
+      move(L.look(S.game));
+    } else if (act === 'slot') {
+      var i = Number(b.dataset.i);
+      if (S.game.build.lock) return;
+      if (sel === null || sel === i) { sel = sel === i ? null : i; render(); }
+      else { var from = sel; sel = null; tones([440]); move(L.swap(S.game, from, i)); }
+    } else if (act === 'rotate') { if (sel !== null) { tones([520]); move(L.rotate(S.game, sel)); } }
+    else if (act === 'flip') { if (sel !== null) { tones([600]); move(L.flip(S.game, sel)); } }
+    else if (act === 'check') {
+      sel = null;
+      move(L.check(S.game));
+      tones(S.game.build.stage === 'done' ? [523, 659, 784, 1047] : [220, 165]);
+    } else if (act === 'nextteam') { sel = null; move(L.nextTeam(S.game)); }
   });
+  // ---------- the clock (stands still while the settings or the title screen are up) ----------
+  function paused() { return !$('menuBack').hidden || KruTitle.isOpen() || !!document.querySelector('.ki'); }
+  setInterval(function () {
+    var now = Date.now(), passed = now - lastTick;
+    lastTick = now;
+    if (!S || S.game.phase !== 'build' || paused()) return;
+    var b = S.game.build;
+    if (b.stage !== 'look' && b.stage !== 'build') return;
+    owed += passed;
+    var tenths = Math.floor(owed / 100);
+    if (!tenths) return;
+    owed -= tenths * 100;
+    var next = L.tick(S.game, tenths), n = next.build;
+    if (b.stage === 'look' && !n.left) { S.game = L.begin(next); sel = null; save(); render(); return; }
+    var second = clock(n.left) !== clock(b.left);
+    S.game = next;
+    if (n.stage !== b.stage) { tones([330, 247, 165]); save(); render(); return; }
+    if (b.lock && !n.lock) { render(); }
+    else {
+      if ($('timer')) { $('timer').textContent = clock(n.left); $('timer').classList.toggle('low', n.left <= 100); }
+      if (n.lock && $('checkBtn')) $('checkBtn').textContent = 'Locked ' + clock(n.lock);
+    }
+    if (second) { save(); if (n.stage === 'build' && n.left <= 100) tones([880]); }
+  }, 100);
+
   // tap a team: its students (move one, add one, mark one absent)
   $('teams').addEventListener('click', function (e) {
     var b = e.target.closest('[data-team]');
@@ -195,6 +297,13 @@
     if (session.keep && session.keep.went) KEEP = session.keep;
     S = saved && saved.v === 1 && saved.game && saved.game.teams === players.length ? saved
       : { v: 1, game: L.newGame(players.length, Date.now()), who: true, pick: null, introDone: false };
+    // practice only: ?mock=1&build=1 jumps straight to building
+    if (Kru.mock && /[?&]build=1/.test(location.search) && S.game.phase !== 'build' && S.game.phase !== 'end') {
+      S.game = L.skipToBuild(S.game);
+      S.introDone = true;
+      save();
+    }
+    lastTick = Date.now();
     render();
     Kru.onTeams(render);
     fetch('content.json').then(function (r) { return r.json(); }).then(function (c) {
