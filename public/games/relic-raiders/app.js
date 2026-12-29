@@ -12,7 +12,7 @@
     whip: ['Whip', 'Take a steal before the next team does.'],
   };
 
-  var players = [], INTRO = [], S = null, KEEP = { went: {} }, audio = null, sel = [], flipped = null, lastTick = Date.now(), owed = 0;
+  var players = [], INTRO = [], S = null, KEEP = { went: {} }, audio = null, tool = null, first = null, flipped = null, lastTick = Date.now(), owed = 0;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function relic(i) { return L.RELICS[i]; }
   function save() { Kru.saveState(S); }
@@ -87,11 +87,17 @@
       '<div class="judge"><button class="btn go" data-act="next">Next ▶</button></div></div>';
   }
   // ---------- building the relic ----------
+  // the three actions: [button, what to do now]. Each has its own colour (style.css), which the pieces take on.
+  var TOOLS = {
+    swap: ['⇄ Swap Places', 'SWAP: tap two pieces.'],
+    rotate: ['↻ Rotate', 'ROTATE: tap a piece to turn it.'],
+    mirror: ['⇋ Mirror', 'MIRROR: tap a piece to mirror it.'],
+  };
   function clock(tenths) { return String(Math.ceil(tenths / 10)); }
   function row(cls, pieces) { return '<div class="' + cls + '">' + pieces + '</div>'; }
   function builder() {
     var b = S.game.build, members = players[b.team].members;
-    if (!S.who || !members.length) return null;
+    if (!members.length) return null; // every team gets a builder, whatever "Who answers?" says
     var found = S.pick && S.pick.turn === 'build:' + b.team && members.filter(function (m) { return uid(m) === S.pick.id; })[0];
     if (found) return found;
     S.pick = { turn: 'build:' + b.team, id: KruPicker.rotate(KEEP.went, members.map(uid)) };
@@ -112,19 +118,26 @@
     }
     if (b.stage === 'look') {
       var all = L.TILES.map(function (n) { return A.piece(r, t, n, false); }).join('');
-      return '<div class="board"><div class="board-top"><div class="head">Remember this!</div><div class="timer" id="timer">' + clock(b.left) + '</div></div>' +
+      var who = builder();
+      return '<div class="board"><div class="board-top"><div class="head">' + (who ? esc(who.nick) + ', remember this!' : 'Remember this!') + '</div><div class="timer" id="timer">' + clock(b.left) + '</div></div>' +
         row('blueprint', all) + '</div>';
     }
     if (b.stage === 'build') {
+      var name = builder();
       var pieces = b.pieces.map(function (p, i) {
-        return '<button class="slot' + (sel.indexOf(i) > -1 ? ' sel' : '') + (flipped === i ? ' flipping' : '') + '" data-act="slot" data-i="' + i + '" aria-label="Place ' + (i + 1) + '" aria-pressed="' + (sel.indexOf(i) > -1) + '">' +
+        return '<button class="slot' + (first === i ? ' sel' : '') + (flipped === i ? ' flipping' : '') + '" data-act="slot" data-i="' + i + '" aria-label="Place ' + (i + 1) + '" aria-pressed="' + (first === i) + '">' +
           '<span style="transform:rotate(' + p.turn * 90 + 'deg)">' + A.piece(r, t, p.n, p.back) + '</span></button>';
       }).join('');
-      var off = sel.length !== 1 || b.lock ? ' disabled' : '';
-      return '<div class="board' + (b.lock ? ' locked' : '') + '"><div class="board-top"><div class="say"><b>Say:</b> Turn the first one. · Swap the second and fourth. · Mirror it.</div>' +
+      var buttons = Object.keys(TOOLS).map(function (k) {
+        return '<button class="btn tool t-' + k + (tool === k ? ' on' : '') + '" data-act="tool" data-tool="' + k + '" aria-pressed="' + (tool === k) + '"' + (b.lock ? ' disabled' : '') + '>' + TOOLS[k][0] + '</button>';
+      }).join('');
+      var now = !tool ? 'Pick a color, then tap a piece.' : tool === 'swap' && first !== null ? 'SWAP: now tap the other piece.' : TOOLS[tool][1];
+      return '<div class="board' + (b.lock ? ' locked' : '') + (tool ? ' use-' + tool : '') + '"><div class="board-top"><div class="say">' +
+        '<div class="now">' + (name ? '<b>' + esc(name.nick) + '</b> · ' : '') + '<span>' + now + '</span></div>' +
+        '<div class="phrases">Say: Turn the first one. · Swap the second and fourth. · Mirror it.</div></div>' +
         '<div class="timer" id="timer">' + clock(b.left) + '</div></div>' + row('slots', pieces) +
-        '<div class="board-btns"><button class="btn" data-act="swap"' + (sel.length !== 2 || b.lock ? ' disabled' : '') + '>⇄ Swap Places</button><button class="btn" data-act="rotate"' + off + '>↻ Rotate</button><button class="btn" data-act="flip"' + off + '>⇋ Mirror</button>' +
-        '<button class="btn gold-btn" data-act="check" id="checkBtn"' + (b.lock ? ' disabled' : '') + '>' + (b.lock ? 'Locked ' + clock(b.lock) : '✓ Check') + '</button></div></div>';
+        '<div class="board-btns">' + buttons +
+        '<button class="btn tool t-check" data-act="check" id="checkBtn"' + (b.lock ? ' disabled' : '') + '>' + (b.lock ? 'Locked ' + clock(b.lock) : '✓ Check') + '</button></div></div>';
     }
     var res = b.results[b.results.length - 1], last = t === g.teams - 1;
     return '<div class="board">' + row('blueprint small-print', b.pieces.map(function (p) { return A.piece(r, t, p.n, p.back); }).join('')) +
@@ -203,26 +216,23 @@
     } else if (act === 'look') {
       var m = builder();
       if (m) { KruPicker.took(KEEP.went, uid(m)); Kru.saveKeep(KEEP); }
-      lastTick = Date.now(); owed = 0; sel = [];
+      lastTick = Date.now(); owed = 0; first = null; tool = null;
       move(L.look(S.game));
+    } else if (act === 'tool') {
+      tool = b.dataset.tool; first = null; tones([440]); render();
     } else if (act === 'slot') {
       var i = Number(b.dataset.i);
-      if (S.game.build.lock) return;
-      // tapping only chooses (up to two); nothing moves until a button is pressed
-      var at = sel.indexOf(i);
-      if (at > -1) sel.splice(at, 1);
-      else sel = sel.concat(i).slice(-2);
-      render();
-    } else if (act === 'swap') {
-      if (sel.length === 2) { var pair = sel; sel = []; tones([440]); move(L.swap(S.game, pair[0], pair[1])); }
+      if (S.game.build.lock || !tool) return;
+      if (tool === 'rotate') { tones([520]); move(L.rotate(S.game, i)); }
+      else if (tool === 'mirror') { flipped = i; tones([600]); move(L.flip(S.game, i)); flipped = null; }
+      else if (first === null || first === i) { first = first === i ? null : i; render(); }
+      else { var other = first; first = null; tones([440, 660]); move(L.swap(S.game, other, i)); }
     }
-    else if (act === 'rotate') { if (sel.length === 1) { tones([520]); move(L.rotate(S.game, sel[0])); } }
-    else if (act === 'flip') { if (sel.length === 1) { flipped = sel[0]; tones([600]); move(L.flip(S.game, sel[0])); flipped = null; } }
     else if (act === 'check') {
-      sel = [];
+      first = null;
       move(L.check(S.game));
       tones(S.game.build.stage === 'done' ? [523, 659, 784, 1047] : [220, 165]);
-    } else if (act === 'nextteam') { sel = []; move(L.nextTeam(S.game)); }
+    } else if (act === 'nextteam') { first = null; tool = null; move(L.nextTeam(S.game)); }
   });
   // ---------- the clock (stands still while the settings or the title screen are up) ----------
   function paused() { return !$('menuBack').hidden || KruTitle.isOpen() || !!document.querySelector('.ki'); }
@@ -237,7 +247,7 @@
     if (!tenths) return;
     owed -= tenths * 100;
     var next = L.tick(S.game, tenths), n = next.build;
-    if (b.stage === 'look' && !n.left) { S.game = L.begin(next); sel = []; save(); render(); return; }
+    if (b.stage === 'look' && !n.left) { S.game = L.begin(next); first = null; tool = null; save(); render(); return; }
     var second = clock(n.left) !== clock(b.left);
     S.game = next;
     if (n.stage !== b.stage) { tones([330, 247, 165]); save(); render(); return; }

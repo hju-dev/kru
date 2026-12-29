@@ -58,8 +58,11 @@
 .rr .hint.gold { color: var(--gold); font-weight: 700; }
 .rr .board { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; }
 .rr .board-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.rr .say { font-size: 18px; line-height: 1.25; }
-.rr .say b { color: var(--gold); }
+.rr .say { min-width: 0; font-size: 18px; line-height: 1.3; }
+.rr .now { font-size: 21px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rr .now b { color: var(--gold); }
+.rr .now span { color: var(--tool, inherit); }
+.rr .phrases { color: var(--muted); }
 .rr .timer { margin-left: auto; min-width: 2.6ch; text-align: center; font: 800 40px/1 var(--mono); color: var(--gold); }
 .rr .timer.low { color: #ff6b5e; }
 .rr .blueprint, .rr .slots { display: flex; justify-content: center; }
@@ -76,6 +79,16 @@
 @keyframes rr-flip { from { transform: translateY(-6px) scaleX(-1); } 50% { transform: translateY(-6px) scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .rr .slot.flipping { animation: none; } }
 .rr .board-btns .btn { min-width: 140px; min-height: 50px; font-size: 20px; font-weight: 800; }
+/* one colour per action: the button, and the border of every piece while it is chosen */
+.rr .t-swap, .rr .use-swap { --tool: #4db2ff; }
+.rr .t-rotate, .rr .use-rotate { --tool: #ff9f43; }
+.rr .t-mirror, .rr .use-mirror { --tool: #d38bff; }
+.rr .t-check { --tool: #4ddc7f; }
+.rr .board-btns .btn.tool { background: var(--tool); border: 4px solid var(--tool); color: #10150c; }
+.rr .board-btns .btn.tool.on { border-color: #fff; box-shadow: 0 0 0 4px var(--tool); }
+.rr .board[class*="use-"] .btn.tool:not(.on):not(.t-check) { opacity: .5; }
+.rr .board[class*="use-"] .slot { border-color: var(--tool); border-width: 6px; }
+.rr .board.use-swap .slot.sel { border-color: #fff; box-shadow: 0 0 0 5px var(--tool); }
 .rr .btn.gold-btn { background: var(--gold); border-color: var(--gold); color: var(--bg); }
 .rr .ranks { list-style: none; margin: 0; padding: 0; width: min(560px, 90vw); display: flex; flex-direction: column; gap: 4px; }
 .rr .ranks li { display: flex; align-items: center; gap: 10px; background: var(--panel); border-left: 6px solid var(--tc); border-radius: 10px; padding: 3px 12px; font-size: 18px; text-align: left; }

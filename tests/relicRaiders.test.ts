@@ -295,6 +295,15 @@ describe('Relic Raiders building', () => {
     expect(B.rotate(g, 0)).not.toBe(g)
   })
 
+  it('Mirror flips left to right as seen: a turned piece turns the other way', () => {
+    let g = building()
+    g = B.rotate(g, 0)
+    const was = g.build.pieces[0]
+    g = B.flip(g, 0)
+    expect(g.build.pieces[0]).toEqual({ n: was.n, turn: (4 - was.turn) % 4, back: !was.back })
+    expect(B.flip(g, 0).build.pieces[0]).toEqual(was)
+  })
+
   it('out of time counts the pieces in place, then the next team, then the end', () => {
     let g = B.tick(solve(building()), 600)
     expect(g.build.results[0]).toMatchObject({ done: false, correct: 5 })
