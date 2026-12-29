@@ -1,10 +1,22 @@
 {
  "intro": [
-   { "title": "Answer, then pick", "text": ["Say your answer. Right? Call a letter and a number.", "Most points wins when every square is open."], "example": { "chips": ["A1", "C4", "E2"] } },
-   { "title": "Watch out for traps", "text": ["A Shield stops one trap or one Steal."], "example": { "rows": [["[[typhoon]] Typhoon", "lose points"], ["[[lightning]] Lightning", "lose 20"], ["[[freeze]] Freeze", "skip a turn"]] } },
-   { "title": "Wild squares", "text": ["Some squares move points between teams."], "example": { "rows": [["[[steal]] Steal", "take points"], ["[[swap]] Swap", "trade scores"], ["[[double]] Double", "up to +100"]] } },
-   { "title": "Lucky squares", "text": ["Good luck is hiding too."], "example": { "rows": [["[[shield]] Shield", "blocks a trap or a Steal"], ["[[treasure]] Treasure", "+60"], ["[[goagain]] Go again", "pick another"]] } },
-   { "title": "Big board only (6 × 6)", "text": ["The big board hides three more squares."], "example": { "rows": [["[[bonus]] Bonus", "extra question: +50"], ["[[gift]] Gift", "give a team +30"], ["[[recharge]] Recharge", "power-up back, or +30"]] } },
-   { "title": "Power-ups", "text": ["Each team has one of each, once a game.", "50/50, +20 s, Free Play and Risk it."], "example": { "rows": [["[[fifty]] 50/50", "hide two answers"], ["[[free]] Free Play", "counts as right"], ["[[risk]] Risk it", "double or lose 30"]] } }
+   {"title": "Answer, then pick", "text": ["Right? Call a letter and a number.", "Most points wins."], "clip": "demos/turn.mp4"},
+   {"title": "[[typhoon]] Typhoon", "text": ["You lose points!"], "clip": "demos/typhoon.mp4"},
+   {"title": "[[lightning]] Lightning", "text": ["Lose 20 points."], "clip": "demos/lightning.mp4"},
+   {"title": "[[freeze]] Freeze", "text": ["Your team misses its next turn."], "clip": "demos/freeze.mp4"},
+   {"title": "[[shield]] Shield", "text": ["It blocks one trap", "or one Steal."], "clip": "demos/shield.mp4"},
+   {"title": "[[steal]] Steal", "text": ["Take 50 points from another team."], "clip": "demos/steal.mp4"},
+   {"title": "[[swap]] Swap", "text": ["Trade scores with another team,", "or keep yours."], "clip": "demos/swap.mp4"},
+   {"title": "[[double]] Double", "text": ["Double your points, up to +100."], "clip": "demos/double.mp4"},
+   {"title": "[[fifty]] 50/50", "text": ["Two wrong answers go away.", "Once a game."], "clip": "demos/fifty.mp4"},
+   {"title": "[[time]] +20 s", "text": ["20 more seconds.", "Needs the question timer."], "clip": "demos/time.mp4"},
+   {"title": "[[free]] Free Play", "text": ["Counts as right.", "Pick a square!"], "clip": "demos/free.mp4"},
+   {"title": "[[risk]] Risk it", "text": ["Right: a points square", "counts double!"], "clip": "demos/risk.mp4"},
+   {"title": "[[risk]] Missed risk", "text": ["Lose 30 points."], "clip": "demos/risk-wrong.mp4"},
+   {"title": "[[treasure]] Treasure", "text": ["+60 points!"], "clip": "demos/treasure.mp4", "later": "treasure"},
+   {"title": "[[goagain]] Go again", "text": ["Pick another square.", "No question!"], "clip": "demos/goagain.mp4", "later": "goagain"},
+   {"title": "[[recharge]] Recharge", "text": ["A used power-up comes back,", "or +30 points."], "clip": "demos/recharge.mp4", "later": "recharge"},
+   {"title": "[[bonus]] Bonus", "text": ["One more question:", "right = +50."], "clip": "demos/bonus.mp4", "later": "bonus"},
+   {"title": "[[gift]] Gift", "text": ["Give another team +30."], "clip": "demos/gift.mp4", "later": "gift"}
  ]
 }
