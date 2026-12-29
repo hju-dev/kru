@@ -564,7 +564,7 @@
       if (host) { host.stop(); S.mini = KruMini.fresh(S.mini, cfg.mini); }
       save(); closeMenu(); render();
     });
-    $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.show(INTRO, { title: cfg.title }); });
+    $('howTo').addEventListener('click', function () { closeMenu(); (INTRO.some(function (s) { return s.clip; }) ? KruIntro.menu : KruIntro.show)(INTRO, { title: cfg.title }); });
 
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tick(); });
     window.addEventListener('resize', fit);
