@@ -14,6 +14,9 @@
  *   note:   "small grey line"
  *   aside:  { title: "Additional power-ups:", items: ["50/50", "+20 s"] } -> a small list on the right
  *
+ * A slide with "clip": "demos/fifty.webp" (recorded by `npm run demos`) shows real gameplay on the left and the
+ * title, text and buttons on the right.
+ *
  * Pictures: "[[coin]]" in any text is replaced by window.KruIntroIcons.coin (an SVG string a game provides).
  *
  * Use:  KruIntro.show(slides).then(start)      KruIntro.forLevel(content, level) -> slides
@@ -62,6 +65,7 @@
       box.innerHTML =
         '<div class="ki-card">' +
         '<div class="ki-top"><span class="ki-game"></span><button class="ki-skip" type="button">Skip</button></div>' +
+        '<img class="ki-clip" alt="" hidden />' +
         '<div class="ki-body" aria-live="polite"></div>' +
         '<div class="ki-nav">' +
         '<button class="ki-btn ki-back" type="button">◀ Back</button>' +
@@ -70,6 +74,7 @@
         '</div></div>';
       document.body.appendChild(box);
       var body = box.querySelector('.ki-body');
+      var clip = box.querySelector('.ki-clip');
       box.querySelector('.ki-game').textContent = opts.title || 'How to play';
 
       function fit() {
@@ -87,6 +92,10 @@
         body.innerHTML = '<h2 class="ki-title">' + esc(s.title || '') + '</h2>' +
           lines.map(function (t) { return '<p class="ki-text">' + esc(t) + '</p>'; }).join('') +
           exampleHtml(s.example);
+        box.querySelector('.ki-card').classList.toggle('has-clip', !!s.clip);
+        clip.hidden = !s.clip;
+        if (s.clip) clip.src = s.clip;
+        else clip.removeAttribute('src');
         box.querySelector('.ki-dots').innerHTML = slides.map(function (_, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('');
         box.querySelector('.ki-back').disabled = i === 0;
         var last = i === slides.length - 1;

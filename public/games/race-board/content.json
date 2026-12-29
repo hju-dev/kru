@@ -44,27 +44,43 @@
    }
   },
   {
-   "title": "Power-ups",
+   "title": "✂ 50/50",
    "text": [
-    "Each team can use each power-up ONCE per game.",
-    "Risk it on Impossible? Right = 3 Golden Dice!"
+    "Two wrong answers disappear.",
+    "Each team has each power-up once."
    ],
-   "example": {
-    "rows": [
-     [
-      "50/50",
-      "2 wrong answers go"
-     ],
-     [
-      "Free Play",
-      "counts as right"
-     ],
-     [
-      "Risk it",
-      "right 2 Golden Dice, wrong 2 back"
-     ]
-    ]
-   }
+   "clip": "demos/fifty.webp"
+  },
+  {
+   "title": "⏳ +20 s",
+   "text": [
+    "20 more seconds.",
+    "It works even at 0:00."
+   ],
+   "clip": "demos/time.webp"
+  },
+  {
+   "title": "🎟 Free Play",
+   "text": [
+    "It counts as a right answer.",
+    "Roll the dice!"
+   ],
+   "clip": "demos/free.webp"
+  },
+  {
+   "title": "🎲 Risk it: right",
+   "text": [
+    "Tap it before the answer.",
+    "2 Golden Dice forward! (Impossible: 3)"
+   ],
+   "clip": "demos/risk.webp"
+  },
+  {
+   "title": "🎲 Risk it: wrong",
+   "text": [
+    "2 Golden Dice backwards."
+   ],
+   "clip": "demos/risk-wrong.webp"
   },
   {
    "title": "Special squares",

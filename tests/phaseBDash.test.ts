@@ -21,7 +21,8 @@ describe('Golden Dice (the big dice)', () => {
     expect(js).toContain("'Right: 2 Golden Dice. Wrong: 2 Golden Dice back!'")
     for (const [g, , json] of pages) {
       expect(json, g).toContain('"2 Golden Dice (8+)"')
-      expect(json, g).toContain('"right 2 Golden Dice, wrong 2 back"')
+      if (g === 'christmas-race-board') expect(json, g).toContain('"right 2 Golden Dice, wrong 2 back"')
+      else expect(json, g).toContain('2 Golden Dice forward')
       expect(json, g).not.toMatch(/big purple dice|2 big dice/)
     }
     expect(js).not.toMatch(/BIG dice|big purple/)
