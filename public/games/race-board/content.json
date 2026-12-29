@@ -49,7 +49,7 @@
     "Two wrong answers disappear.",
     "Each team has each power-up once."
    ],
-   "clip": "demos/fifty.webp"
+   "clip": "demos/fifty.mp4"
   },
   {
    "title": "⏳ +20 s",
@@ -57,7 +57,7 @@
     "20 more seconds.",
     "It works even at 0:00."
    ],
-   "clip": "demos/time.webp"
+   "clip": "demos/time.mp4"
   },
   {
    "title": "🎟 Free Play",
@@ -65,7 +65,7 @@
     "It counts as a right answer.",
     "Roll the dice!"
    ],
-   "clip": "demos/free.webp"
+   "clip": "demos/free.mp4"
   },
   {
    "title": "🎲 Risk it: right",
@@ -73,14 +73,14 @@
     "Tap it before the answer.",
     "2 Golden Dice forward! (Impossible: 3)"
    ],
-   "clip": "demos/risk.webp"
+   "clip": "demos/risk.mp4"
   },
   {
    "title": "🎲 Risk it: wrong",
    "text": [
     "2 Golden Dice backwards."
    ],
-   "clip": "demos/risk-wrong.webp"
+   "clip": "demos/risk-wrong.mp4"
   },
   {
    "title": "Special squares",
