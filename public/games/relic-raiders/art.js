@@ -214,5 +214,59 @@
     return svg('0 0 100 100', back ? '<g transform="translate(100 0) scale(-1 1)">' + face + '</g>' : face, 'art piece-art');
   }
 
-  window.RelicArt = { piece: piece, powerIcon: powerIcon, symbol: symbol, tile: tile, chest: chest, coin: coin, power: power, tileIcon: tileIcon };
+  // ---------- the scene behind the game: far sky, the temple in the middle distance, the floor in front ----------
+  // Muted on purpose: gold, the team colors and the pieces must stay the brightest things on the screen.
+  var NIGHT = '#0c140f', FAR = '#16251f', MID = '#101a11', NEAR = '#29321d', EDGE = '#48512f';
+  function palm(x, y, s) {
+    var leaves = [-160, -125, -90, -55, -20].map(function (a) {
+      return '<path d="M0 0 Q26 -14 56 6 Q30 2 0 8 Z" fill="' + MID + '" transform="rotate(' + (a + 90) + ')"/>' +
+        '<path d="M0 0 Q26 -14 56 6 Q30 2 0 8 Z" fill="' + MID + '" transform="scale(-1 1) rotate(' + (a + 90) + ')"/>';
+    }).join('');
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + stroke('M0 0 Q9 60 2 150', MID, 9) + leaves + '</g>';
+  }
+  function temple(x, base, w) { // a stepped pyramid with a lit doorway
+    var steps = times(5, function (i) {
+      var half = w / 2 - i * (w / 13), top = base - (i + 1) * 26;
+      return path('M' + (x - half) + ' ' + top + ' H' + (x + half) + ' V' + (top + 26) + ' H' + (x - half) + ' Z', MID) + stroke('M' + (x - half) + ' ' + top + ' H' + (x + half), '#1e3020', 2);
+    });
+    return steps + path('M' + (x - 24) + ' ' + (base - 130) + ' H' + (x + 24) + ' V' + (base - 158) + ' L' + x + ' ' + (base - 172) + ' L' + (x - 24) + ' ' + (base - 158) + ' Z', MID) +
+      path('M' + (x - 8) + ' ' + (base - 130) + ' V' + (base - 148) + ' Q' + x + ' ' + (base - 158) + ' ' + (x + 8) + ' ' + (base - 148) + ' V' + (base - 130) + ' Z', '#8a5a1e');
+  }
+  function torch(x, y) {
+    return '<circle cx="' + x + '" cy="' + (y - 8) + '" r="92" fill="url(#rr-fire)" style="mix-blend-mode:screen"/>' +
+      path('M' + (x - 16) + ' ' + (y + 30) + ' H' + (x + 16) + ' L' + (x + 20) + ' 380 H' + (x - 20) + ' Z', NEAR) +
+      path('M' + (x - 20) + ' ' + (y + 22) + ' H' + (x + 20) + ' V' + (y + 32) + ' H' + (x - 20) + ' Z', EDGE) +
+      stroke('M' + (x - 8) + ' ' + (y + 60) + ' l8 14 -5 16 M' + (x + 9) + ' ' + (y + 96) + ' l-6 12', NIGHT, 2) +
+      path('M' + (x - 8) + ' ' + (y + 8) + ' H' + (x + 8) + ' L' + (x + 4) + ' ' + (y + 24) + ' H' + (x - 4) + ' Z', '#6b4a24', ' stroke="' + INK + '" stroke-width="2"') +
+      path('M' + x + ' ' + (y - 30) + ' C' + (x + 17) + ' ' + (y - 12) + ' ' + (x + 13) + ' ' + (y + 10) + ' ' + x + ' ' + (y + 10) + ' C' + (x - 13) + ' ' + (y + 10) + ' ' + (x - 17) + ' ' + (y - 12) + ' ' + x + ' ' + (y - 30) + ' Z', '#ff8a2a') +
+      path('M' + x + ' ' + (y - 17) + ' C' + (x + 9) + ' ' + (y - 4) + ' ' + (x + 7) + ' ' + (y + 9) + ' ' + x + ' ' + (y + 9) + ' C' + (x - 7) + ' ' + (y + 9) + ' ' + (x - 9) + ' ' + (y - 4) + ' ' + x + ' ' + (y - 17) + ' Z', '#ffd45a') +
+      circle(x, y + 2, 4, '#fff6cf') + circle(x + 9, y - 34, 1.6, '#ffc94a') + circle(x - 11, y - 46, 1.2, '#ff8a2a');
+  }
+  function scene() {
+    var stars = times(46, function (i) { return circle((i * 131) % 812, (i * 67) % 170, i % 7 ? 0.9 : 1.7, '#cfe0d0', ' opacity="' + (i % 3 ? 0.35 : 0.6) + '"'); });
+    var blocks = times(12, function (i) { var x = i * 72 - 20; return path('M' + x + ' 344 h70 v34 h-70 Z', NEAR) + stroke('M' + x + ' 344 h70', EDGE, 3) + stroke('M' + (x + 20 + (i * 13) % 28) + ' 347 l6 9 -4 8', NIGHT, 1.6); });
+    var ferns = [[58, 346, 1], [754, 346, -1], [250, 366, 1], [590, 366, -1]].map(function (f) {
+      return '<g transform="translate(' + f[0] + ' ' + f[1] + ') scale(' + f[2] + ' 1)">' + [0, 1, 2, 3, 4].map(function (i) {
+        return '<path d="M0 0 Q14 -16 40 -8 Q18 -8 0 6 Z" fill="' + (i % 2 ? '#2c4a26' : '#1f3820') + '" transform="rotate(' + (i * 34 - 150) + ')"/>';
+      }).join('') + '</g>';
+    }).join('');
+    return '<svg class="rr-scene" viewBox="0 0 812 375" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><radialGradient id="rr-fire"><stop offset="0" stop-color="#ffab3d" stop-opacity=".7"/><stop offset=".4" stop-color="#c8641a" stop-opacity=".28"/><stop offset="1" stop-color="#c8641a" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="rr-moon"><stop offset="0" stop-color="#bcd6e6" stop-opacity=".35"/><stop offset="1" stop-color="#bcd6e6" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="rr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1116"/><stop offset=".75" stop-color="#1c3027"/><stop offset="1" stop-color="#2c3d24"/></linearGradient>' +
+      '<linearGradient id="rr-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc0a0" stop-opacity="0"/><stop offset=".6" stop-color="#9fc0a0" stop-opacity=".09"/><stop offset="1" stop-color="#9fc0a0" stop-opacity="0"/></linearGradient>' +
+      '<radialGradient id="rr-edge" cx=".5" cy=".48" r=".7"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient></defs>' +
+      // far: sky, stars, a full moon and hills
+      '<rect width="812" height="375" fill="url(#rr-sky)"/>' + stars +
+      circle(688, 98, 62, 'url(#rr-moon)') + circle(688, 98, 21, '#9fb8c4', ' opacity=".55"') + circle(681, 92, 4.4, '#7f99a8', ' opacity=".55"') + circle(695, 105, 6, '#7f99a8', ' opacity=".55"') +
+      path('M0 262 L90 196 L170 244 L268 176 L372 252 L470 214 L560 250 L676 184 L748 232 L812 204 V375 H0 Z', FAR) +
+      // middle: the temple and the jungle
+      temple(406, 344, 380) + palm(132, 206, 1.1) + palm(198, 252, 0.75) + palm(690, 200, 1.2) + palm(618, 258, 0.7) +
+      '<rect y="190" width="812" height="160" fill="url(#rr-haze)"/>' +
+      // near: the temple floor, torches and ferns, then the dark edges
+      blocks + torch(30, 196) + torch(782, 196) + ferns +
+      '<rect width="812" height="375" fill="url(#rr-edge)"/></svg>';
+  }
+
+  window.RelicArt = { scene: scene, piece: piece, powerIcon: powerIcon, symbol: symbol, tile: tile, chest: chest, coin: coin, power: power, tileIcon: tileIcon };
 })();
