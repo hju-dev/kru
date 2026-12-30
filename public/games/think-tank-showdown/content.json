@@ -1415,103 +1415,56 @@
    }
   },
   {
+   "title": "Be quick!",
+   "text": [
+    "When the doors close,",
+    "the next question comes."
+   ],
+   "clip": "demos/doors.mp4"
+  },
+  {
    "title": "Score cards",
    "text": [
-    "Write your answers on your score card.",
-    "Your teacher checks the cards. A secret bonus may wait!"
+    "Write your answers.",
+    "Then we check the answer key."
    ],
-   "example": {
-    "rows": [
-     [
-      "1",
-      "your answer"
-     ],
-     [
-      "2",
-      "your answer"
-     ],
-     [
-      "3",
-      "your answer"
-     ]
-    ]
-   }
+   "clip": "demos/score.mp4"
   },
   {
    "title": "Riddles",
    "text": [
-    "Solve the riddle. Write ONE answer.",
-    "When the doors close, the next question comes!"
+    "Solve the riddle.",
+    "Write ONE answer."
    ],
-   "example": {
-    "big": "What has to be broken before you can use it?",
-    "result": "An egg"
-   }
+   "clip": "demos/riddles.mp4",
+   "later": "answer"
   },
   {
    "title": "Rebus",
    "text": [
-    "Words and pictures hide a word or phrase.",
-    "Look at WHERE the words are, too!"
+    "Words and pictures hide",
+    "a word or phrase."
    ],
-   "example": {
-    "rows": [
-     [
-      "🌧️ + 🎀",
-      "Rainbow"
-     ],
-     [
-      "HEAD over HEELS",
-      "Head over heels"
-     ]
-    ]
-   }
+   "clip": "demos/rebus.mp4",
+   "later": "rebus"
   },
   {
    "title": "Puzzles",
    "text": [
-    "Read every clue with your team.",
+    "Read every clue.",
     "Find the ONE right answer."
    ],
-   "example": {
-    "rows": [
-     [
-      "Ann has the fish",
-      "clue"
-     ],
-     [
-      "Ben has no dog",
-      "clue"
-     ],
-     [
-      "Who has the dog?",
-      "Cat"
-     ]
-    ]
-   }
+   "clip": "demos/puzzles.mp4",
+   "later": "logic"
   },
   {
    "title": "Wager",
    "text": [
-    "Bet any of your points BEFORE you see the question.",
-    "Go ALL IN? Right: win your bet. Wrong: lose it!"
+    "Bet before you see the question.",
+    "Right: win it. Wrong: lose it!"
    ],
-   "example": {
-    "rows": [
-     [
-      "Bet 3 and right",
-      "+3"
-     ],
-     [
-      "Bet 3 and wrong",
-      "−3"
-     ],
-     [
-      "ALL IN (10) and right",
-      "+10"
-     ]
-    ]
-   }
+   "clip": "demos/wager.mp4",
+   "later": "wager"
   }
  ],
  "bonus": {

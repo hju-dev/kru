@@ -1,7 +1,8 @@
 {
   "intro": [
-    { "title": "Link the chain", "text": ["Each word joins the next one to make a word or phrase."], "example": { "chips": ["RAIN", "BOW", "TIE"], "result": "rainbow, bow tie" } },
-    { "title": "Say your guess", "text": ["You see the first letter. Say the word out loud."], "example": { "big": "B _ _ _" } },
-    { "title": "Points", "text": ["A miss shows one more letter and the word is worth less.", "In class, the next team goes after every guess, right or wrong."], "example": { "rows": [["First letter only", "3 points"], ["One more letter", "2 points"], ["Two or more", "1 point"], ["All letters shown", "0"]] } }
+    {"title": "Link the chain", "text": ["Each word joins the next one to make a word or phrase."], "example": {"chips": ["RAIN", "BOW", "TIE"], "result": "rainbow, bow tie"}},
+    {"title": "Say your guess", "text": ["Say the word out loud.", "Then the next team goes."], "clip": "demos/solve.mp4"},
+    {"title": "A miss", "text": ["One more letter shows.", "The word is worth less."], "clip": "demos/miss.mp4"},
+    {"title": "Points", "text": ["A miss shows one more letter and the word is worth less.", "In class, the next team goes after every guess, right or wrong."], "example": {"rows": [["First letter only", "3 points"], ["One more letter", "2 points"], ["Two or more", "1 point"], ["All letters shown", "0"]]}}
   ]
 }

@@ -1161,8 +1161,173 @@ const READER_DEMOS = {
 }
 
 
+// ---------- Think Tank Showdown ----------
+const TT_ROUNDS = {
+  answer: [{ q: 'What has to be broken before you can use it?', a: 'An egg', why: 'You crack an egg to cook it.' }, { q: 'What has hands but cannot clap?', a: 'A clock', why: 'A clock has hands that show the time.' }],
+  rebus: [{ q: '🌧️ + 🎀', show: ['🌧️ + 🎀'], a: 'Rainbow', why: 'rain + bow' }],
+  logic: [{ q: 'Ann and Ben each have one pet: a cat or a fish.\n• Ann does not have the cat.\nWho has the cat?', a: 'Ben', why: 'Ann has the fish, so Ben has the cat.' }],
+  wager: [{ q: 'How many legs do two cats have?', a: 'Eight', why: 'Four legs each.' }],
+}
+
+/** A Think Tank page at the start of a round. qi = which question; state = anything else that differs. */
+async function thinkTank(browser, { two = false, ...state } = {}) {
+  const slug = 'think-tank-showdown'
+  const page = await newPage(browser, slug, '**/__no-bank__')
+  await page.route(`**/games/${slug}/content.json`, async (route) => {
+    const content = await (await route.fetch()).json()
+    content['M.2'].rounds = content['M.2'].rounds.map((r) => {
+      const qs = r.kind === 'answer' && two ? TT_ROUNDS.answer : [TT_ROUNDS[r.kind][0]]
+      return { ...r, qs, play: qs.length, spares: 0 }
+    })
+    content.bonus.secret = [{ id: 'neat', name: 'Neat writers', text: 'Your score card is very neat.' }]
+    await route.fulfill({ json: content })
+  })
+  const r = state.r || 0
+  const save = {
+    v: 3, level: 'M.2', draw: [two ? [0, 1] : [0], [0], [0], [0]], r, qi: 0, shown: r !== 3, key: false, secs: { answer: 10, rebus: 30, logic: 30, wager: 30 },
+    seen: { [r]: [0] }, rbonus: {}, bused: [], pts: {}, wager: {}, marks: {}, settled: false, log: [], introDone: true,
+    seenRules: { answer: true, rebus: true, logic: true, wager: true }, ...state,
+  }
+  const url = `${base}/games/${slug}/index.html?mock=1&teams=3&teacher=0`
+  await page.goto(url)
+  await page.waitForFunction(() => !!document.querySelector('.kt, .ki, #strip .tile'))
+  await page.evaluate(([k, save]) => {
+    save.mini = { v: 3, set: { on: false } }
+    sessionStorage.setItem(k, JSON.stringify(save))
+  }, [`kru-mock-state:/games/${slug}/index.html`, save])
+  await page.reload()
+  await slowAnimations(page)
+  await page.locator('#strip .tile').first().waitFor()
+  await wait(page, 500)
+  return page
+}
+
+/** One solved example of a round: the question, then the answer key. */
+const solved = (r) => ({
+  board: { r },
+  run: async (p, cam) => {
+    cam.on()
+    await wait(p, 600)
+    await tap(p, '#go')
+    await wait(p, 3200)
+    await tap(p, '#next')
+    await wait(p, 4600)
+  },
+})
+const TT_DEMOS = {
+  doors: {
+    board: { two: true },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 600)
+      await tap(p, '#go')
+      await wait(p, 13500)
+    },
+  },
+  score: {
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 600)
+      await tap(p, '#next')
+      await wait(p, 4200)
+      await tap(p, '#bonus')
+      await quiet(p)
+      await wait(p, 1500)
+      await tap(p, '#strip [data-t="t1"]')
+      await wait(p, 700)
+      await tap(p, '#panelNormal [data-d="1"]')
+      await wait(p, 1000)
+      await tap(p, '#panelClose')
+      await wait(p, 2200)
+    },
+  },
+  riddles: solved(0),
+  rebus: solved(1),
+  puzzles: solved(2),
+  wager: {
+    board: { r: 3, pts: { t1: 6, t2: 5, t3: 4 } },
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 600)
+      await tap(p, '#bets')
+      await wait(p, 800)
+      await tap(p, '#betList [data-w="t1"] [data-bet="all"]')
+      await tap(p, '#betList [data-w="t2"] [data-bet="1"]')
+      await tap(p, '#betList [data-w="t2"] [data-bet="1"]')
+      await tap(p, '#betList [data-w="t3"] [data-bet="1"]')
+      await wait(p, 800)
+      await tap(p, '#betsDone')
+      await tap(p, '#show')
+      await wait(p, 1800)
+      await tap(p, '#next')
+      await wait(p, 2500)
+      await tap(p, '#mark')
+      await tap(p, '#markList [data-m="t1"] [data-mark="right"]')
+      await tap(p, '#markList [data-m="t2"] [data-mark="wrong"]')
+      await tap(p, '#markList [data-m="t3"] [data-mark="right"]')
+      await wait(p, 500)
+      await tap(p, '#markApply')
+      await wait(p, 4500)
+    },
+  },
+}
+
+// ---------- Chainlink ----------
+const DEMO_CHAIN = ['RAIN', 'BOW', 'TIE', 'DYE', 'HARD', 'HAT', 'TRICK', 'SHOT', 'PUT', 'ON']
+
+async function chainlink(browser) {
+  const slug = 'chainlink'
+  const page = await newPage(browser, slug, '**/__no-bank__')
+  await page.route(`**/games/${slug}/chains.json`, (route) => route.fulfill({ json: [{ id: 'M.2-01', level: 'M.2', words: DEMO_CHAIN }] }))
+  const url = `${base}/games/${slug}/index.html?mock=1&teams=3&teacher=0`
+  await page.goto(url)
+  await page.waitForFunction(() => !!document.querySelector('.kt, .ki, #stage > *'))
+  await page.evaluate(([k, words]) => {
+    sessionStorage.setItem(k, JSON.stringify({ v: 1, level: 'M.2', pts: {}, turn: 0, games: 1, played: [], mpicked: {}, hist: [], who: '', whoKey: '', introDone: true, id: 'M.2-01', board: window.KruChain.newBoard(words), phase: 'play' }))
+  }, [`kru-mock-state:/games/${slug}/index.html`, DEMO_CHAIN])
+  await page.reload()
+  await slowAnimations(page)
+  await page.locator('.board').waitFor()
+  await wait(page, 500)
+  return page
+}
+
+/** The name spinner lands, then OK. */
+async function picked(p) {
+  await p.locator('.kpk.member [data-k="ok"]').waitFor()
+  await wait(p, 1200)
+  await tap(p, '.kpk.member [data-k="ok"]')
+  await wait(p, 900)
+}
+const CHAIN_DEMOS = {
+  solve: {
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 600)
+      await tap(p, '#turn')
+      await picked(p)
+      await wait(p, 900)
+      await tap(p, '#right')
+      await picked(p)
+      await wait(p, 1200)
+    },
+  },
+  miss: {
+    run: async (p, cam) => {
+      cam.on()
+      await wait(p, 800)
+      await tap(p, '#wrong')
+      await picked(p)
+      await wait(p, 1200)
+      await tap(p, '#right')
+      await wait(p, 600)
+    },
+  },
+}
+
+
 /** Smaller files where 24 is bigger than it needs to be (Quiz Island's moving sea doubles the size). */
-const CRF = { 'quiz-island': '31', typhoon: '29', fortress: '29', 'quiz-battle': '29', 'battle-of-readers': '29' }
+const CRF = { 'quiz-island': '31', typhoon: '29', fortress: '29', 'quiz-battle': '29', 'battle-of-readers': '29', 'think-tank-showdown': '29' }
 
 const GAMES = {
   'race-board': { demos: DEMOS, open: (browser, board) => grandPrix(browser, 'race-board', board) },
@@ -1170,6 +1335,8 @@ const GAMES = {
   'quiz-island': { demos: ISLAND_DEMOS, open: island },
   typhoon: { demos: TYPHOON_DEMOS, open: typhoon },
   fortress: { demos: REDPOINT_DEMOS, open: redPoint },
+  'think-tank-showdown': { demos: TT_DEMOS, open: thinkTank },
+  chainlink: { demos: CHAIN_DEMOS, open: chainlink },
   'quiz-battle': { demos: BATTLE_DEMOS, open: (browser, board) => battle(browser, 'quiz-battle', board) },
   'battle-of-readers': { demos: READER_DEMOS, open: (browser, board) => battle(browser, 'battle-of-readers', board) },
 }
