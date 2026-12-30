@@ -1428,7 +1428,7 @@ const MINI_DEMOS = {
 }
 
 
-// ---------- Relic Raiders: digging, stealing, the Whip and building (the Market is not built yet) ----------
+// ---------- Relic Raiders: digging, stealing, the Whip, the Market and building ----------
 const RELIC_URL = '/games/relic-raiders/index.html?mock=1&teams=3&teacher=0'
 const RELIC_KEY = 'kru-mock-state:/games/relic-raiders/index.html'
 const rr = (act, more = '') => `.rr [data-act="${act}"]${more}`
@@ -1437,7 +1437,10 @@ async function relicSet(page, at, board) {
   await page.evaluate(([key, at, board]) => {
     const L = window.RelicLogic
     let game = L.newGame(3, 7)
-    if (at === 'dig' || at === 'whip') {
+    if (at === 'market') {
+      const tile = (relic, n) => ({ type: 'tile', relic, n })
+      game = { ...game, phase: 'market1', chests: [[], [], []], bags: [[tile(0, 1), tile(0, 3), tile(1, 2)], [tile(1, 1), tile(0, 2), tile(1, 4)], [tile(2, 1)]] }
+    } else if (at === 'dig' || at === 'whip') {
       // the first item out of each chest is a good one to look at
       game.chests = game.chests.map((chest, t) => [...chest].sort((a, b) => Number(b.type === 'tile' && b.relic === t) - Number(a.type === 'tile' && a.relic === t)))
       if (at === 'whip') game.bags[2] = [{ type: 'power', kind: 'whip' }]
@@ -1448,7 +1451,7 @@ async function relicSet(page, at, board) {
       if (at === 'second') game.build = { ...game.build, go: 2, results: [{ team: 0, go: 1, done: false, time: 600, limit: 600, correct: 3, pieces: [piece(1), piece(4), piece(3), piece(2), piece(5)] }] }
     }
     const pick = at === 'board' ? JSON.parse(sessionStorage.getItem(key)).pick : null // the same builder as before
-    sessionStorage.setItem(key, JSON.stringify({ v: 1, game, who: true, pick, introDone: true, seen: { build: true, second: true } }))
+    sessionStorage.setItem(key, JSON.stringify({ v: 1, game, who: true, pick, introDone: true, seen: { build: true, second: true, market: true } }))
   }, [RELIC_KEY, at, board])
   await page.reload()
   await page.waitForSelector('.rr #stage > *')
@@ -1481,6 +1484,36 @@ async function tool(p, name) {
   await wait(p, 500)
 }
 const RELIC_DEMOS = {
+  deal: relicDemo('market', async (p) => {
+    await tap(p, rr('m-clock'))
+    await wait(p, 900)
+    await tap(p, rr('m-deal'))
+    await tap(p, rr('m-pick', '[data-t="0"]'))
+    await tap(p, rr('m-pick', '[data-t="1"]'))
+    await wait(p, 600)
+    await tap(p, rr('m-tile', '[data-o="1"][data-n="2"]'))
+    await tap(p, rr('m-next'))
+    await wait(p, 600)
+    await tap(p, rr('m-tile', '[data-o="0"][data-n="2"]'))
+    await tap(p, rr('m-next'))
+    await wait(p, 1500)
+    await tap(p, rr('m-make'))
+    await wait(p, 1500)
+  }),
+  duel: relicDemo('market', async (p) => {
+    await tap(p, rr('m-duel'))
+    await wait(p, 500)
+    await tap(p, rr('m-challenger', '[data-t="0"]'))
+    await tap(p, rr('m-holder', '[data-t="1"]'))
+    await tap(p, rr('m-number', '[data-n="2"]'))
+    await wait(p, 500)
+    await tap(p, rr('m-challenge'))
+    await wait(p, 2200)
+    await tap(p, rr('m-won'))
+    await wait(p, 2200)
+    await tap(p, rr('m-home'))
+    await wait(p, 900)
+  }),
   dig: relicDemo('dig', async (p) => {
     await tap(p, rr('right'))
     await wait(p, 900)

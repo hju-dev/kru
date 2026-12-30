@@ -383,9 +383,9 @@ describe('Relic Raiders: rule clips (Henry, Dec 31)', () => {
     const at = (path: string) => new URL(`../public/games/relic-raiders/${path}`, import.meta.url)
     const intro = JSON.parse(readFileSync(at('content.json'), 'utf8')).intro as { clip?: string; later?: string }[]
     const clips = intro.filter((s) => s.clip)
-    expect(clips.map((s) => s.clip)).toEqual(['dig', 'steal', 'whip', 'build', 'second'].map((n) => `demos/${n}.mp4`))
+    expect(clips.map((s) => s.clip)).toEqual(['dig', 'steal', 'whip', 'deal', 'duel', 'build', 'second'].map((n) => `demos/${n}.mp4`))
     for (const s of clips) expect(existsSync(at(s.clip!)), s.clip).toBe(true)
-    expect(clips.filter((s) => s.later).map((s) => s.later)).toEqual(['build', 'second'])
+    expect(clips.filter((s) => s.later).map((s) => s.later)).toEqual(['market', 'market', 'build', 'second'])
     const app = readFileSync(at('app.js'), 'utf8')
     expect(app).toContain("teach((g.build.go || 1) > 1 ? 'second' : 'build')")
     expect(app).toContain('!s.later')

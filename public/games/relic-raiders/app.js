@@ -12,7 +12,7 @@
     whip: ['Whip', 'Take a steal before the next team does.'],
   };
 
-  var players = [], INTRO = [], S = null, KEEP = { went: {} }, audio = null, tool = null, first = null, flipped = null, lastTick = Date.now(), owed = 0;
+  var players = [], INTRO = [], PHRASES = {}, level = 'M.1', S = null, KEEP = { went: {} }, audio = null, tool = null, first = null, flipped = null, lastTick = Date.now(), owed = 0;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function relic(i) { return L.RELICS[i]; }
   function save() { Kru.saveState(S); }
@@ -60,13 +60,14 @@
   }
   function askHtml() {
     var g = S.game, t = L.answering(g), m = student(), steal = g.step === 'steal';
+    var bought = !steal && t !== L.asker(g) ? '<div class="hint gold">Turn Token: ' + esc(players[t].name) + ' plays ' + esc(players[L.asker(g)].name) + '\'s turn.</div>' : '';
     var whips = L.whippers(g).map(function (w) {
       return '<button class="btn" data-act="whip" data-team="' + w + '" aria-label="' + esc(players[w].name) + ' uses a Whip">' + Kru.badge(players[w], relic(w).color) + '</button>';
     }).join('');
     var others = m && players[t].members.some(function (x) { return x !== m && !KEEP.went[uid(x)]; });
     return teamCard(t) + '<div class="main">' +
       '<div class="head' + (steal ? ' steal' : '') + '">' + (steal ? 'Steal! ' + esc(players[t].name) + '\'s chance' : esc(players[t].name) + '\'s question') + '</div>' +
-      (m ? '<div class="student"><strong>' + esc(m.nick) + '</strong>' + (others ? '<button class="again" data-act="again" aria-label="Pick another student">' + AGAIN + '</button>' : '') + '</div>' : '') +
+      (m ? '<div class="student"><strong>' + esc(m.nick) + '</strong>' + (others ? '<button class="again" data-act="again" aria-label="Pick another student">' + AGAIN + '</button>' : '') + '</div>' : '') + bought +
       (whips ? '<div class="whips">' + A.power('whip') + '<span>Use a Whip:</span>' + whips + '</div>' : '') +
       '<div class="judge"><button class="btn no" data-act="wrong">✗ Wrong</button><button class="btn yes" data-act="right">✓ Correct</button></div></div>';
   }
@@ -114,6 +115,7 @@
     if (b.stage === 'ready') {
       var m = builder(), extra = [];
       if (L.lookTime(g, t) > 150) extra.push('Compass: ' + clock(L.lookTime(g, t)) + ' s to look');
+      if (g.lost && g.lost[t]) extra.push('Curse: ' + g.lost[t] + ' s shorter');
       if (L.buildTime(g, t) !== 600) extra.push(clock(L.buildTime(g, t)) + ' s to build');
       var others = m && players[t].members.some(function (x) { return x !== m && !KEEP.went[uid(x)]; });
       var again = (b.go || 1) > 1, kept = again ? b.results.filter(function (x) { return x.team === t; })[0].correct : 0;
@@ -169,35 +171,41 @@
       '<button class="btn go" data-act="nextteam">' + label + '</button></div></div>';
   }
   function rankingHtml() {
-    var rows = L.ranking((S.game.build && S.game.build.results) || []).map(function (r) {
-      return '<li style="--tc:' + relic(r.team).color + '"><b>' + r.rank + '</b>' + A.symbol(relic(r.team)) + '<span>' + esc(players[r.team].name) + '</span><em>' +
-        (r.done ? clock(r.time) + ' s of ' + clock(r.limit) + (r.go > 1 ? ' · 2nd go' : '') : r.correct + ' of 5 pieces') + '</em></li>';
+    var all = L.scores(S.game).sort(function (a, b) { return b.total - a.total; });
+    var rows = all.map(function (s) {
+      var rank = all.filter(function (x) { return x.total > s.total; }).length + 1;
+      return '<li style="--tc:' + relic(s.team).color + '"><b>' + rank + '</b>' + A.symbol(relic(s.team)) + '<span>' + esc(players[s.team].name) + '</span>' +
+        '<em>build ' + s.build + ' · coins ' + s.coins + (s.curse ? ' · curse −' + s.curse : '') + '</em><em class="pts">' + s.total + ' points</em></li>';
     }).join('');
-    return '<div class="wide-msg"><div class="head">The fastest builders</div><ol class="ranks">' + rows + '</ol></div>';
+    return '<div class="wide-msg"><div class="head">Final score</div><ol class="ranks">' + rows + '</ol></div>';
   }
 
-  function messageHtml() {
-    var p = S.game.phase;
-    if (p === 'end') return rankingHtml();
-    return '<div class="wide-msg"><div class="head">' + PHASES[p] + '</div><p>Trading on this screen is coming next. Teams can trade out loud now.</p>' +
-      '<button class="btn go" data-act="next">Continue ▶</button></div>';
-  }
+  var market = window.RelicMarket({
+    S: function () { return S; }, players: function () { return players; }, relic: relic, move: function (g) { if (g !== S.game) { S.game = g; save(); } render(); },
+    save: save, render: render, tones: tones, keep: function () { return KEEP; },
+    took: function (id) { if (!KEEP.went[id]) { KruPicker.took(KEEP.went, id); Kru.saveKeep(KEEP); } },
+    levelPhrases: function () { return PHRASES[level] || PHRASES['M.1'] || []; },
+  });
   function view() {
     var g = S.game;
     if (g.phase === 'build') return 'build';
-    if (g.phase === 'market1' || g.phase === 'market2' || g.phase === 'end') return 'message';
+    if (L.marketing(g)) return 'market';
+    if (g.phase === 'end') return 'message';
     return g.step === 'open' ? 'open' : g.step === 'shown' ? 'prize' : 'ask';
   }
   function render() {
     var g = S.game, v = view();
-    if (v !== 'build') choose();
-    $('stage').innerHTML = v === 'build' ? buildHtml() : v === 'message' ? messageHtml() : v === 'open' ? openHtml() : v === 'prize' ? prizeHtml() : askHtml();
+    if (v !== 'build' && v !== 'market') choose();
+    if (v !== 'market') market.reset();
+    $('stage').innerHTML = v === 'build' ? buildHtml() : v === 'market' ? market.html() : v === 'message' ? rankingHtml() : v === 'open' ? openHtml() : v === 'prize' ? prizeHtml() : askHtml();
+    document.querySelector('.rr').classList.toggle('full', v === 'market' && market.full());
     var dig = g.phase === 'dig1' || g.phase === 'dig2';
     $('phase').textContent = PHASES[g.phase] + (dig ? ' · turn ' + (g.turn + 1) + '/' + g.turnsPer * g.teams : v === 'build' ? ((g.build.go || 1) > 1 ? ' · second go · team ' + (g.build.team + 1) : ' · team ' + (g.build.team + 1) + '/' + g.teams) : '');
     $('teams').hidden = v === 'build' || g.phase === 'end';
     $('undo').disabled = !g.history.length;
     renderTeams(v);
     if (v === 'build' && g.build.stage === 'ready') teach((g.build.go || 1) > 1 ? 'second' : 'build');
+    if (v === 'market') teach('market');
   }
   /** A rule that is not in the walk-through before the game, shown the first time it happens. */
   function teach(key) {
@@ -222,7 +230,7 @@
   }
   var shown = []; // the counts on the team tiles last time, so a change can be seen
   function renderTeams(v) {
-    var g = S.game, on = v === 'message' || v === 'build' ? -1 : g.step === 'open' || g.step === 'shown' ? g.opener : L.answering(g);
+    var g = S.game, on = v === 'message' || v === 'build' || v === 'market' ? -1 : g.step === 'open' || g.step === 'shown' ? g.opener : L.answering(g);
     $('teams').innerHTML = players.map(function (t, i) {
       var c = L.counts(g, i), r = relic(i);
       return '<button class="rr-team' + (i === on ? ' on' : '') + '" style="--tc:' + r.color + '" data-team="' + i + '" aria-label="' + esc(t.name) + ': ' + c.tiles + ' pieces, ' + c.coins + ' coins, ' + c.powers + ' power-ups">' +
@@ -256,7 +264,8 @@
     if (!b) return;
     unlock();
     var act = b.dataset.act;
-    if (act === 'right') judge(true);
+    if (act.indexOf('m-') === 0) market.tap(b);
+    else if (act === 'right') judge(true);
     else if (act === 'wrong') judge(false);
     else if (act === 'open') {
       move(L.open(S.game)); tones(S.game.item ? [392, 523, 784, 1047] : [196]);
@@ -305,6 +314,7 @@
   setInterval(function () {
     var now = Date.now(), passed = now - lastTick;
     lastTick = now;
+    if (S && L.marketing(S.game) && !paused()) { market.tick(passed); return; }
     if (!S || S.game.phase !== 'build' || paused()) return;
     var b = S.game.build;
     if (b.stage === 'done' && reveal && reveal.at < reveal.steps.length) {
@@ -346,7 +356,7 @@
       onChange: render,
     });
   });
-  $('undo').addEventListener('click', function () { reveal = null; move(L.undo(S.game)); });
+  $('undo').addEventListener('click', function () { reveal = null; market.reset(); move(L.undo(S.game)); });
 
   // ---------- settings ----------
   var armed = 0;
@@ -368,7 +378,8 @@
   $('newGame').addEventListener('click', function () {
     if (!armed) { this.textContent = 'Tap again'; armed = setTimeout(disarm, 3000); return; }
     var turns = S.game.turnsPer;
-    reveal = null; marked = false;
+    reveal = null; marked = false; market.reset();
+    S.envoys = null; S.duelists = null; S.seen = {};
     S.game = L.newGame(players.length, Date.now());
     S.game.turnsPer = turns;
     S.pick = null;
@@ -390,6 +401,7 @@
       return;
     }
     var saved = session.resume;
+    level = session.level || 'M.1';
     if (session.keep && session.keep.went) KEEP = session.keep;
     S = saved && saved.v === 1 && saved.game && saved.game.teams === players.length ? saved
       : { v: 1, game: L.newGame(players.length, Date.now()), who: true, pick: null, introDone: false };
@@ -404,6 +416,7 @@
     Kru.onTeams(render);
     fetch('content.json').then(function (r) { return r.json(); }).then(function (c) {
       INTRO = c.intro || [];
+      PHRASES = c.phrases || {};
       if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleRR(A, L.RELICS), { slides: INTRO.filter(function (s) { return !s.later; }) })).then(function () { S.introDone = true; save(); render(); });
       else render(); // the slides have arrived: a building rule may be due
     });

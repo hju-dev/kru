@@ -97,8 +97,10 @@
   function digging(g) { return g.phase === 'dig1' || g.phase === 'dig2'; }
   /** The team whose turn it is (team order = the order they sit in). */
   function asker(g) { return g.turn % g.teams; }
-  /** The team that answers now: the asker, or the team stealing. */
-  function answering(g) { return g.step === 'steal' ? g.opener : asker(g); }
+  /** Who answers this turn: the asker, or the team that bought the asker's Turn Token. */
+  function owner(g) { var t = g.tokens && g.tokens[asker(g)]; return typeof t === 'number' ? t : asker(g); }
+  /** The team that answers now: this turn's team, or the team stealing. */
+  function answering(g) { return g.step === 'steal' ? g.opener : owner(g); }
   function remember(g, next) {
     var before = copy(g, { history: [] });
     return copy(next, { history: g.history.concat([before]).slice(-HISTORY) });
@@ -107,11 +109,17 @@
     if (!g.history.length) return null;
     var last = g.history[g.history.length - 1];
     // the settings are not part of the move being undone
-    return copy(last, { turnsPer: g.turnsPer, history: g.history.slice(0, -1) });
+    var keep = { turnsPer: g.turnsPer, history: g.history.slice(0, -1) };
+    if (last.phase === g.phase && marketing(g)) keep.left = g.left; // nor is the Market clock
+    return copy(last, keep);
   }
 
   function nextTurn(g) {
     var turn = g.turn + 1, clear = { turn: turn, step: 'ask', opener: null, item: null, whipped: false };
+    if (g.tokens && typeof g.tokens[asker(g)] === 'number') { // the sold turn has been played
+      clear.tokens = copy(g.tokens, {});
+      delete clear.tokens[asker(g)];
+    }
     if (turn >= g.turnsPer * g.teams) clear.phase = g.phase === 'dig1' ? 'market1' : 'lastdig';
     var n = copy(g, clear);
     return n.phase === 'lastdig' ? lastDig(n, 0) : n;
@@ -130,7 +138,11 @@
     if (!digging(g) || (g.step !== 'ask' && g.step !== 'steal')) return g;
     var next;
     if (correct) next = copy(g, { step: 'open', opener: answering(g) });
-    else if (g.step === 'ask') next = copy(g, { step: 'steal', opener: (asker(g) + 1) % g.teams });
+    else if (g.step === 'ask') {
+      var steal = (asker(g) + 1) % g.teams;
+      if (steal === owner(g)) steal = (steal + 1) % g.teams; // nobody steals from themselves
+      next = copy(g, { step: 'steal', opener: steal });
+    }
     else next = nextTurn(g);
     return remember(g, next);
   }
@@ -139,7 +151,7 @@
   function whippers(g) {
     if (g.step !== 'steal' || g.whipped) return [];
     var out = [];
-    for (var t = 0; t < g.teams; t++) if (t !== asker(g) && t !== g.opener && holds(g, t, 'whip')) out.push(t);
+    for (var t = 0; t < g.teams; t++) if (t !== asker(g) && t !== owner(g) && t !== g.opener && holds(g, t, 'whip')) out.push(t);
     return out;
   }
   function whip(g, team) {
@@ -158,13 +170,14 @@
   }
   /** Past the item on screen, or past a Market screen. Not undoable on its own: undo goes back to before the draw. */
   function next(g) {
-    if (g.phase === 'market1') return copy(g, { phase: 'dig2', turn: 0, step: 'ask', opener: null, item: null, whipped: false });
-    if (g.phase === 'market2') return startBuild(g);
+    if (marketing(g) && g.duel) return g; // a duel on screen is settled first
+    if (g.phase === 'market1') return copy(g, { phase: 'dig2', turn: 0, step: 'ask', opener: null, item: null, whipped: false, left: null });
+    if (g.phase === 'market2') return startBuild(copy(g, { lost: curse(g), left: null }));
     if (g.step !== 'shown') return g;
     return g.phase === 'lastdig' ? lastDig(g, g.opener + 1) : nextTurn(g);
   }
   function coins(g, team) {
-    return g.bags[team].reduce(function (sum, i) { return sum + (i.type === 'coins' ? i.n : 0); }, START_COINS);
+    return g.bags[team].reduce(function (sum, i) { return sum + (i.type === 'coins' ? i.n : 0); }, START_COINS + ((g.paid && g.paid[team]) || 0));
   }
   function counts(g, team) {
     var bag = g.bags[team];
@@ -285,6 +298,110 @@
     });
   }
 
+  // ---------- the Market (phase 3) ----------
+  // In a Market teams trade pieces, coins and (Market 1 only) a Turn Token, and may fight one Temple Duel a game.
+  // g.paid[team] = coins won or lost by trading; g.tokens[giver] = the team that answers the giver's next turn;
+  // g.sold[team] / g.dueled[team] = already used; g.left = tenths of a second left in this Market.
+  var MARKET_TIME = 2400, ENVOY_TIME = 600, STAKE = 3, CURSE = 3, CURSE_SECONDS = 15, PLACE_POINTS = [10, 7, 5, 3, 3];
+  function marketing(g) { return g.phase === 'market1' || g.phase === 'market2'; }
+  function marketLeft(g) { return typeof g.left === 'number' ? g.left : MARKET_TIME; }
+  /** Which envoy round (0-3) the clock is in: a new student goes every minute. */
+  function envoyRound(g) { return Math.min(MARKET_TIME / ENVOY_TIME - 1, Math.floor((MARKET_TIME - marketLeft(g)) / ENVOY_TIME)); }
+  function marketTick(g, tenths) {
+    if (!marketing(g) || tenths <= 0 || !marketLeft(g)) return g;
+    return copy(g, { left: Math.max(0, marketLeft(g) - tenths) });
+  }
+  function tileAt(bag, tile) {
+    for (var i = 0; i < bag.length; i++) if (bag[i].type === 'tile' && bag[i].relic === tile.relic && bag[i].n === tile.n) return i;
+    return -1;
+  }
+  function pay(paid, team, amount) { paid[team] = (paid[team] || 0) + amount; }
+  function side(s) { return { team: s.team, tiles: s.tiles || [], coins: s.coins || 0, turn: !!s.turn }; }
+  /** Why a deal cannot happen, or null. Each side = { team, tiles: [{ relic, n }], coins, turn }. */
+  function dealProblem(g, one, two) {
+    if (!marketing(g)) return { why: 'closed' };
+    var sides = [side(one), side(two)];
+    if (sides[0].team === sides[1].team) return { why: 'same' };
+    if (!sides.some(function (s) { return s.tiles.length || s.coins || s.turn; })) return { why: 'empty' };
+    for (var k = 0; k < 2; k++) {
+      var s = sides[k];
+      for (var i = 0; i < s.tiles.length; i++) {
+        if (tileAt(g.bags[s.team], s.tiles[i]) < 0) return { why: 'tile', team: s.team, tile: s.tiles[i] };
+      }
+      if (s.coins < 0 || s.coins > coins(g, s.team)) return { why: 'coins', team: s.team };
+      if (s.turn && (g.phase !== 'market1' || (g.sold && g.sold[s.team]))) return { why: 'turn', team: s.team };
+    }
+    return null;
+  }
+  function trade(g, one, two) {
+    if (dealProblem(g, one, two)) return g;
+    var sides = [side(one), side(two)];
+    var bags = g.bags.map(function (bag) { return bag.slice(); }), paid = copy(g.paid || {}, {}), tokens = copy(g.tokens || {}, {}), sold = copy(g.sold || {}, {});
+    sides.forEach(function (s, k) {
+      var to = sides[1 - k].team;
+      s.tiles.forEach(function (tile) { bags[to].push(bags[s.team].splice(tileAt(bags[s.team], tile), 1)[0]); });
+      pay(paid, s.team, -s.coins);
+      pay(paid, to, s.coins);
+      if (s.turn) { tokens[s.team] = to; sold[s.team] = true; }
+    });
+    return remember(g, copy(g, { bags: bags, paid: paid, tokens: tokens, sold: sold }));
+  }
+  /** May this team start a Temple Duel? Once a game, and it must be able to pay if it loses. */
+  function canDuel(g, team) { return marketing(g) && !(g.dueled && g.dueled[team]) && coins(g, team) >= STAKE; }
+  /** The challenger names a team and one of its OWN relic's numbers.
+   *  -> { game, outcome: 'refused' | 'missing' (not there: the duel is used up) | 'shield' (blocked) | 'fight' } */
+  function challenge(g, team, holder, n) {
+    if (!canDuel(g, team) || team === holder) return { game: g, outcome: 'refused' };
+    var dueled = copy(g.dueled || {}, {});
+    dueled[team] = true;
+    var next = copy(g, { dueled: dueled });
+    if (tileAt(g.bags[holder], { relic: team, n: n }) < 0) return { game: remember(g, next), outcome: 'missing' };
+    if (holds(g, holder, 'shield')) {
+      var bags = g.bags.slice(), bag = bags[holder].slice();
+      for (var i = 0; i < bag.length; i++) if (bag[i].kind === 'shield') { bag.splice(i, 1); break; }
+      bags[holder] = bag;
+      return { game: remember(g, copy(next, { bags: bags })), outcome: 'shield' };
+    }
+    return { game: remember(g, copy(next, { duel: { team: team, holder: holder, n: n } })), outcome: 'fight' };
+  }
+  /** The duel's result: the challenger takes the piece, or pays the holder. */
+  function duelResult(g, won) {
+    var d = g.duel;
+    if (!d) return g;
+    var changes = { duel: null };
+    if (won) {
+      var bags = g.bags.map(function (bag) { return bag.slice(); });
+      bags[d.team].push(bags[d.holder].splice(tileAt(bags[d.holder], { relic: d.team, n: d.n }), 1)[0]);
+      changes.bags = bags;
+    } else {
+      var paid = copy(g.paid || {}, {});
+      pay(paid, d.team, -STAKE);
+      pay(paid, d.holder, STAKE);
+      changes.paid = paid;
+    }
+    return copy(g, changes); // Undo goes back to before the challenge
+  }
+  /** How many other teams' pieces a team is still holding. */
+  function rivals(g, team) { return g.bags[team].filter(function (i) { return i.type === 'tile' && i.relic !== team; }).length; }
+  /** Seconds each team builds shorter: 15 for every one of its pieces another team kept. */
+  function curse(g) {
+    var lost = {};
+    g.bags.forEach(function (bag, holder) {
+      bag.forEach(function (i) { if (i.type === 'tile' && i.relic !== holder) lost[i.relic] = (lost[i.relic] || 0) + CURSE_SECONDS; });
+    });
+    return lost;
+  }
+  /** Final points: place (finished) or right pieces, +1 per 3 coins, -3 per kept piece, never below 0. */
+  function scores(g) {
+    var places = {};
+    ranking((g.build && g.build.results) || []).forEach(function (r) { places[r.team] = r; });
+    return g.bags.map(function (_, t) {
+      var r = places[t];
+      var build = !r ? 0 : r.done ? PLACE_POINTS[r.rank - 1] : r.correct;
+      var money = Math.floor(coins(g, t) / 3), kept = rivals(g, t) * CURSE;
+      return { team: t, build: build, coins: money, curse: kept, total: Math.max(0, build + money - kept) };
+    });
+  }
   /** The moves that solve a board, one tap at a time, each with the board it leaves. Pieces already right never move. */
   function fix(pieces) {
     var now = pieces.map(function (p) { return { n: p.n, turn: p.turn, back: p.back }; });
@@ -301,6 +418,8 @@
   }
   var api = {
     fix: fix, inPlace: inPlace,
+    MARKET_TIME: MARKET_TIME, STAKE: STAKE, marketing: marketing, marketLeft: marketLeft, envoyRound: envoyRound, marketTick: marketTick,
+    dealProblem: dealProblem, trade: trade, canDuel: canDuel, challenge: challenge, duelResult: duelResult, rivals: rivals, curse: curse, scores: scores, owner: owner,
     startBuild: startBuild, skipToBuild: skipToBuild, lookTime: lookTime, buildTime: buildTime, look: look, begin: begin,
     scramble: scramble, solved: solved, correct: correct, rotate: rotate, flip: flip, swap: swap, check: check, tick: tick,
     nextTeam: nextTeam, ranking: ranking,
