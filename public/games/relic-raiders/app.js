@@ -197,6 +197,16 @@
     $('teams').hidden = v === 'build' || g.phase === 'end';
     $('undo').disabled = !g.history.length;
     renderTeams(v);
+    if (v === 'build' && g.build.stage === 'ready') teach((g.build.go || 1) > 1 ? 'second' : 'build');
+  }
+  /** A rule that is not in the walk-through before the game, shown the first time it happens. */
+  function teach(key) {
+    var slides = INTRO.filter(function (s) { return s.later === key; });
+    S.seen = S.seen || {};
+    if (!slides.length || S.seen[key] || KruTitle.isOpen() || KruIntro.isOpen()) return;
+    S.seen[key] = true;
+    save();
+    KruIntro.show(slides, { title: 'Relic Raiders', done: 'Got it ▶' });
   }
   function one(sel) { return document.querySelector(sel); }
   function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
@@ -394,7 +404,8 @@
     Kru.onTeams(render);
     fetch('content.json').then(function (r) { return r.json(); }).then(function (c) {
       INTRO = c.intro || [];
-      if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleRR(A, L.RELICS), { slides: INTRO })).then(function () { S.introDone = true; save(); });
+      if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleRR(A, L.RELICS), { slides: INTRO.filter(function (s) { return !s.later; }) })).then(function () { S.introDone = true; save(); render(); });
+      else render(); // the slides have arrived: a building rule may be due
     });
   });
 })();

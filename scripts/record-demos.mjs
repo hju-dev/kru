@@ -139,7 +139,7 @@ async function tap(page, selector) {
     ring.animate([{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.4 }, { transform: 'scale(.8)', opacity: 0 }], { duration: 900 }).onfinish = () => ring.remove()
   }, [box.x + box.width / 2, box.y + box.height / 2])
   await wait(page, 450)
-  await target.click({ force: selector.startsWith('[data-c') || selector.startsWith('.base') || selector.startsWith('.km') }) // bobbing islands and pulsing bases never count as still
+  await target.click({ force: selector.startsWith('[data-c') || selector.startsWith('.base') || selector.startsWith('.km') || selector.startsWith('.rr') }) // bobbing islands and pulsing bases never count as still
 }
 
 /** Each demo: `board` = where things start; `run(page, cam)` plays it, and cam.on() starts filming. */
@@ -1428,8 +1428,118 @@ const MINI_DEMOS = {
 }
 
 
+// ---------- Relic Raiders: digging, stealing, the Whip and building (the Market is not built yet) ----------
+const RELIC_URL = '/games/relic-raiders/index.html?mock=1&teams=3&teacher=0'
+const RELIC_KEY = 'kru-mock-state:/games/relic-raiders/index.html'
+const rr = (act, more = '') => `.rr [data-act="${act}"]${more}`
+/** Puts the game where a clip starts: `at` = 'dig', 'whip', 'build' (before the blueprint) or 'second'. */
+async function relicSet(page, at, board) {
+  await page.evaluate(([key, at, board]) => {
+    const L = window.RelicLogic
+    let game = L.newGame(3, 7)
+    if (at === 'dig' || at === 'whip') {
+      // the first item out of each chest is a good one to look at
+      game.chests = game.chests.map((chest, t) => [...chest].sort((a, b) => Number(b.type === 'tile' && b.relic === t) - Number(a.type === 'tile' && a.relic === t)))
+      if (at === 'whip') game.bags[2] = [{ type: 'power', kind: 'whip' }]
+    } else {
+      game = L.skipToBuild(game)
+      const piece = (n, turn = 0, back = false) => ({ n, turn, back })
+      if (at === 'board') game.build = { ...game.build, stage: 'build', pieces: board.pieces, locked: board.locked, left: board.left, limit: 600, go: board.go, results: board.results }
+      if (at === 'second') game.build = { ...game.build, go: 2, results: [{ team: 0, go: 1, done: false, time: 600, limit: 600, correct: 3, pieces: [piece(1), piece(4), piece(3), piece(2), piece(5)] }] }
+    }
+    const pick = at === 'board' ? JSON.parse(sessionStorage.getItem(key)).pick : null // the same builder as before
+    sessionStorage.setItem(key, JSON.stringify({ v: 1, game, who: true, pick, introDone: true, seen: { build: true, second: true } }))
+  }, [RELIC_KEY, at, board])
+  await page.reload()
+  await page.waitForSelector('.rr #stage > *')
+}
+async function relic(browser, { at }) {
+  const page = await newPage(browser, 'relic-raiders', '**/__no-bank__')
+  await page.goto(base + RELIC_URL)
+  await page.waitForFunction(() => window.RelicLogic && document.querySelector('.kt, #stage > *'))
+  await relicSet(page, at)
+  await slowAnimations(page)
+  await wait(page, 400)
+  return page
+}
+/** Tap the chest, see what came out, move on. */
+async function openChest(p) {
+  await tap(p, rr('open'))
+  await wait(p, 2200)
+  await tap(p, rr('next'))
+  await wait(p, 900)
+}
+const relicDemo = (at, run) => ({ board: { at }, run: async (p, cam) => { cam.on(); await wait(p, 800); await run(p, cam) } })
+/** Swap the 2nd and 4th, check too early, then turn and mirror the rest. */
+const RELIC_BUILD = { go: 1, left: 420, locked: [], results: [], pieces: [{ n: 1, turn: 0, back: false }, { n: 4, turn: 0, back: false }, { n: 3, turn: 3, back: false }, { n: 2, turn: 0, back: false }, { n: 5, turn: 0, back: true }] }
+async function slot(p, i) {
+  await tap(p, rr('slot', `[data-i="${i}"]`))
+  await wait(p, 700)
+}
+async function tool(p, name) {
+  await tap(p, rr('tool', `[data-tool="${name}"]`))
+  await wait(p, 500)
+}
+const RELIC_DEMOS = {
+  dig: relicDemo('dig', async (p) => {
+    await tap(p, rr('right'))
+    await wait(p, 900)
+    await openChest(p)
+  }),
+  steal: relicDemo('dig', async (p) => {
+    await tap(p, rr('wrong'))
+    await wait(p, 1600)
+    await tap(p, rr('right'))
+    await wait(p, 900)
+    await openChest(p)
+  }),
+  whip: relicDemo('whip', async (p) => {
+    await tap(p, rr('wrong'))
+    await wait(p, 1600)
+    await tap(p, rr('whip', '[data-team="2"]'))
+    await wait(p, 1600)
+    await tap(p, rr('right'))
+    await wait(p, 900)
+    await openChest(p)
+  }),
+  build: relicDemo('build', async (p, cam) => {
+    await tap(p, rr('look'))
+    await wait(p, 1800)
+    cam.off() // the rest of the 15 seconds is skipped
+    await relicSet(p, 'board', RELIC_BUILD)
+    await wait(p, 300)
+    cam.on()
+    await wait(p, 600)
+    await tool(p, 'swap')
+    await slot(p, 1)
+    await slot(p, 3)
+    await tap(p, rr('check'))
+    await wait(p, 1800)
+    await tool(p, 'rotate')
+    await slot(p, 2)
+    await tool(p, 'mirror')
+    await slot(p, 4)
+    await tap(p, rr('check'))
+    await wait(p, 2500)
+  }),
+  second: relicDemo('second', async (p, cam) => {
+    cam.off()
+    const pieces = [1, 4, 3, 2, 5].map((n) => ({ n, turn: 0, back: false }))
+    await relicSet(p, 'board', { go: 2, left: 600, locked: [0, 2, 4], pieces, results: [{ team: 0, go: 1, done: false, time: 600, limit: 600, correct: 3, pieces }] })
+    await wait(p, 300)
+    cam.on()
+    await wait(p, 2000)
+    await tool(p, 'swap')
+    await slot(p, 1)
+    await slot(p, 3)
+    await tap(p, rr('check'))
+    await wait(p, 2500)
+  }),
+}
+
+
 /** Smaller files where 24 is bigger than it needs to be (Quiz Island's moving sea doubles the size). */
-const CRF = { 'quiz-island': '31', typhoon: '29', fortress: '29', 'quiz-battle': '29', 'battle-of-readers': '29', 'think-tank-showdown': '29', shared: '29' }
+const CRF = { 'quiz-island': '31', typhoon: '29', fortress: '29', 'quiz-battle': '29', 'battle-of-readers': '29', 'think-tank-showdown': '29', shared: '29', 'relic-raiders': '29' }
 
 const GAMES = {
   'race-board': { demos: DEMOS, open: (browser, board) => grandPrix(browser, 'race-board', board) },
@@ -1438,6 +1548,7 @@ const GAMES = {
   typhoon: { demos: TYPHOON_DEMOS, open: typhoon },
   fortress: { demos: REDPOINT_DEMOS, open: redPoint },
   shared: { demos: MINI_DEMOS, open: miniGame },
+  'relic-raiders': { demos: RELIC_DEMOS, open: relic },
   'think-tank-showdown': { demos: TT_DEMOS, open: thinkTank },
   chainlink: { demos: CHAIN_DEMOS, open: chainlink },
   'quiz-battle': { demos: BATTLE_DEMOS, open: (browser, board) => battle(browser, 'quiz-battle', board) },
