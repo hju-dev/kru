@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import { mergeNotes } from '../src/lib/results'
@@ -97,5 +97,23 @@ describe('Chainlink around the game', () => {
   it('does not double its board note when a game is finished twice', () => {
     const once = mergeNotes('Good class', 'Chainlink: M.2-01')
     expect(mergeNotes(once, 'Chainlink: M.2-01, M.2-02')).toBe('Good class · Chainlink: M.2-01, M.2-02')
+  })
+})
+
+describe('Chainlink and Think Tank: How to play clips (Henry, Dec 31)', () => {
+  const read = (p: string) => readFileSync(new URL(`../public/games/${p}`, import.meta.url), 'utf8')
+  const intro = (g: string) => (JSON.parse(read(`${g}/content.json`)) as { intro: { title: string; clip?: string; later?: string }[] }).intro
+
+  it('every clip is recorded and Settings lists them', () => {
+    for (const g of ['chainlink', 'think-tank-showdown']) {
+      const clips = intro(g).filter((s) => s.clip)
+      for (const s of clips) expect(existsSync(new URL(`../public/games/${g}/${s.clip}`, import.meta.url)), `${g} ${s.title}`).toBe(true)
+      expect(read(`${g}/app.js`)).toContain('KruIntro.menu(INTRO')
+    }
+  })
+
+  it('Think Tank shows each round type the first time it comes up', () => {
+    expect(intro('think-tank-showdown').filter((s) => s.later).map((s) => s.later)).toEqual(['answer', 'rebus', 'logic', 'wager'])
+    expect(read('think-tank-showdown/app.js')).toContain('then: function () { teach(kind); }')
   })
 })

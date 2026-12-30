@@ -238,7 +238,8 @@
     load();
     if (newRound) {
       var ra = ROUND_ART[round().kind] || ['brain', ''];
-      fx({ art: ra[0], title: 'ROUND ' + (r + 1) + ': ' + String(round().name || '').toUpperCase() + '!', sub: ra[1], mood: round().kind === 'wager' ? 'magic' : 'good', sound: 'fanfare' });
+      var kind = round().kind;
+      fx({ art: ra[0], title: 'ROUND ' + (r + 1) + ': ' + String(round().name || '').toUpperCase() + '!', sub: ra[1], mood: kind === 'wager' ? 'magic' : 'good', sound: 'fanfare', then: function () { teach(kind); } });
     }
   }
   /** A round's first question (fresh answer key). */
@@ -534,10 +535,18 @@
     });
   }
 
-  // How to play slides: before the game starts, and from the ⋯ menu
+  // How to play slides: before the game starts; ⚙ → How to play lists the rules (each a clip)
   var INTRO = [];
-  function showIntro() { return KruIntro.show(INTRO, { title: 'Think Tank Showdown' }); }
-  $('howTo').addEventListener('click', function () { $('menuBack').hidden = true; showIntro(); });
+  function walkSlides() { return INTRO.filter(function (s) { return !s.later; }); }
+  /** A round type's rule, the first time that round comes up. */
+  function teach(kind) {
+    var slides = INTRO.filter(function (s) { return s.later === kind; });
+    S.seenRules = S.seenRules || {};
+    if (!S.introDone || !slides.length || S.seenRules[kind]) return;
+    S.seenRules[kind] = true; save();
+    KruIntro.show(slides, { title: 'Think Tank Showdown', done: 'Got it ▶' });
+  }
+  $('howTo').addEventListener('click', function () { $('menuBack').hidden = true; KruIntro.menu(INTRO, { title: 'Think Tank Showdown' }); });
 
   var contentReady = fetch('content.json').then(function (r) { return r.json(); });
   Kru.ready(function (session) {
@@ -565,7 +574,7 @@
         enterRound(0);
       }
       startMini(session, level);
-      if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleTT(), { slides: INTRO })).then(function () { S.introDone = true; save(); });
+      if (!S.introDone) KruTitle.run(Object.assign(window.KruTitleTT(), { slides: walkSlides() })).then(function () { S.introDone = true; save(); teach(round().kind); });
     }).catch(function () {
       $('q').textContent = 'Could not load the questions. Close the game and open it again.';
     });

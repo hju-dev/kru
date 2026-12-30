@@ -346,7 +346,7 @@
   $('more').addEventListener('click', function () { stopSpin(); $('chainsBtn').hidden = duel; $('skipBtn').hidden = !canSkip(); $('menuBack').hidden = false; });
   $('menuClose').addEventListener('click', closeMenu);
   $('menuBack').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
-  $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.show(INTRO, { title: 'Chainlink' }); });
+  $('howTo').addEventListener('click', function () { closeMenu(); KruIntro.menu(INTRO, { title: 'Chainlink' }); });
   $('chainsBtn').addEventListener('click', function () { closeMenu(); showList(); });
   $('skipBtn').addEventListener('click', function () {
     if (!arm(this)) return;
