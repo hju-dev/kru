@@ -43,14 +43,28 @@
       }
     },
     {
+      "title": "Open your chest",
+      "text": [
+        "Answer correctly, then tap your chest.",
+        "You get one item each time."
+      ],
+      "clip": "demos/dig.mp4"
+    },
+    {
       "title": "Wrong answer? Steal!",
       "text": [
         "The next team can answer. Right: they open their chest.",
-        "A team with a Whip can take the steal instead."
+        "Only one steal."
       ],
-      "example": {
-        "note": "Only one steal. A Whip works once."
-      }
+      "clip": "demos/steal.mp4"
+    },
+    {
+      "title": "Use a Whip",
+      "text": [
+        "A team with a Whip can take the steal instead.",
+        "A Whip works once."
+      ],
+      "clip": "demos/whip.mp4"
     },
     {
       "title": "Power-ups in your chest",
@@ -96,6 +110,24 @@
           ]
         ]
       }
+    },
+    {
+      "title": "Build your relic",
+      "text": [
+        "Look, remember, then fix the pieces.",
+        "Pick a color, tap a piece, Check. Wrong costs 5 seconds."
+      ],
+      "clip": "demos/build.mp4",
+      "later": "build"
+    },
+    {
+      "title": "Second go",
+      "text": [
+        "Not finished? You get one more go.",
+        "Your right pieces stay, locked in gold."
+      ],
+      "clip": "demos/second.mp4",
+      "later": "second"
     },
     {
       "title": "Build and score",
