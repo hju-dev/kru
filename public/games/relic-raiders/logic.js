@@ -302,7 +302,7 @@
   // In a Market teams trade pieces, coins and (Market 1 only) a Turn Token, and may fight one Temple Duel a game.
   // g.paid[team] = coins won or lost by trading; g.tokens[giver] = the team that answers the giver's next turn;
   // g.sold[team] / g.dueled[team] = already used; g.left = tenths of a second left in this Market.
-  var MARKET_TIME = 2400, ENVOY_TIME = 600, STAKE = 3, CURSE = 3, CURSE_SECONDS = 15, PLACE_POINTS = [10, 7, 5, 3, 3];
+  var MARKET_TIME = 2400, ENVOY_TIME = 600, STAKE = 3, CURSE = 3, CURSE_SECONDS = 15, PLACE_POINTS = [10, 7, 5, 3, 3], PLACE_SHEET = [5, 3, 2, 1];
   function marketing(g) { return g.phase === 'market1' || g.phase === 'market2'; }
   function marketLeft(g) { return typeof g.left === 'number' ? g.left : MARKET_TIME; }
   /** Which envoy round (0-3) the clock is in: a new student goes every minute. */
@@ -392,6 +392,18 @@
     return lost;
   }
   /** Final points: place (finished) or right pieces, +1 per 3 coins, -3 per kept piece, never below 0. */
+  /** What the Sheet gets: 5/3/2/1 by final place (ties share it). Nothing before the end, or if nobody scored. */
+  function placePoints(g, teamIds) {
+    var all = g.phase === 'end' ? scores(g) : [];
+    var best = Math.max.apply(null, [0].concat(all.map(function (s) { return s.total; })));
+    return teamIds.map(function (id, t) {
+      var mine = all.filter(function (x) { return x.team === t; })[0];
+      if (!mine || !best) return { teamId: id, points: 0 };
+      var above = all.filter(function (x) { return x.total > mine.total; }).length;
+      return { teamId: id, points: PLACE_SHEET[Math.min(above, PLACE_SHEET.length - 1)] };
+    });
+  }
+
   function scores(g) {
     var places = {};
     ranking((g.build && g.build.results) || []).forEach(function (r) { places[r.team] = r; });
@@ -419,7 +431,7 @@
   var api = {
     fix: fix, inPlace: inPlace,
     MARKET_TIME: MARKET_TIME, STAKE: STAKE, marketing: marketing, marketLeft: marketLeft, envoyRound: envoyRound, marketTick: marketTick,
-    dealProblem: dealProblem, trade: trade, canDuel: canDuel, challenge: challenge, duelResult: duelResult, rivals: rivals, curse: curse, scores: scores, owner: owner,
+    dealProblem: dealProblem, trade: trade, canDuel: canDuel, challenge: challenge, duelResult: duelResult, rivals: rivals, curse: curse, scores: scores, placePoints: placePoints, owner: owner,
     startBuild: startBuild, skipToBuild: skipToBuild, lookTime: lookTime, buildTime: buildTime, look: look, begin: begin,
     scramble: scramble, solved: solved, correct: correct, rotate: rotate, flip: flip, swap: swap, check: check, tick: tick,
     nextTeam: nextTeam, ranking: ranking,

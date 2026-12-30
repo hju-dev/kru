@@ -177,7 +177,7 @@
       return '<li style="--tc:' + relic(s.team).color + '"><b>' + rank + '</b>' + A.symbol(relic(s.team)) + '<span>' + esc(players[s.team].name) + '</span>' +
         '<em>build ' + s.build + ' · coins ' + s.coins + (s.curse ? ' · curse −' + s.curse : '') + '</em><em class="pts">' + s.total + ' points</em></li>';
     }).join('');
-    return '<div class="wide-msg"><div class="head">Final score</div><ol class="ranks">' + rows + '</ol></div>';
+    return '<div class="wide-msg"><div class="head end">Final score <button class="btn go" data-act="finish">Finish ▶</button></div><ol class="ranks">' + rows + '</ol></div>';
   }
 
   var market = window.RelicMarket({
@@ -265,6 +265,7 @@
     unlock();
     var act = b.dataset.act;
     if (act.indexOf('m-') === 0) market.tap(b);
+    else if (act === 'finish') KruEnd.show();
     else if (act === 'right') judge(true);
     else if (act === 'wrong') judge(false);
     else if (act === 'open') {
@@ -387,7 +388,16 @@
     closeMenu(); save(); render();
   });
 
-  Kru.onFinishRequest(function () { Kru.finish([], '', S && S.game.stats); });
+  // ---------- the end: the Sheet gets place points 5/3/2/1 ----------
+  /** The game's own final score per team (0 for everyone until the game has finished). */
+  function totals() {
+    var done = !!S && S.game.phase === 'end', all = done ? L.scores(S.game) : [];
+    return players.map(function (p, t) {
+      var s = all.filter(function (x) { return x.team === t; })[0];
+      return { name: p.name, points: s ? s.total : 0 };
+    });
+  }
+  Kru.onFinishRequest(function () { Kru.finish(S ? L.placePoints(S.game, players.map(function (p) { return p.id; })) : [], ''); });
 
   document.querySelector('.rr').insertAdjacentHTML('afterbegin', A.scene());
 
@@ -413,6 +423,7 @@
     }
     lastTick = Date.now();
     render();
+    KruEnd.setup({ standings: totals });
     Kru.onTeams(render);
     fetch('content.json').then(function (r) { return r.json(); }).then(function (c) {
       INTRO = c.intro || [];
