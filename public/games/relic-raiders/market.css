@@ -1,0 +1,59 @@
+/* Relic Raiders: the Market. 812 x 375 and as short as 712 x 325. */
+.rr.full .bar, .rr.full .rr-teams { display: none; }
+.rr .market { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; text-align: center; }
+.rr .m-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rr .m-envoys { display: flex; gap: 6px; width: 100%; }
+.rr .m-envoy, .rr .m-duelist { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--panel); border: 3px solid var(--tc); border-radius: 12px; padding: 3px 6px; }
+.rr .m-envoy b { font: 800 22px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rr .m-phrases { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+.rr .m-phrases p { margin: 0; padding: 2px 10px; border-radius: 10px; background: #fff; color: #14161f; font: 700 18px/1.25 var(--body); }
+.rr .m-foot { display: flex; justify-content: center; gap: 8px; width: 100%; }
+.rr .m-foot .btn { flex: 1 1 0; min-width: 0; max-width: 240px; min-height: 48px; padding: 0 6px; font-size: 19px; font-weight: 800; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.rr .m-foot .btn.go { min-width: 0; min-height: 48px; font-size: 19px; }
+.rr .m-full .head { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 24px; }
+.rr .m-full { justify-content: center; }
+.rr .m-full .m-foot { margin-top: auto; }
+.rr .m-full .head { margin-bottom: auto; }
+.rr .m-teams { display: flex; gap: 8px; width: 100%; }
+.rr .m-team { flex: 1 1 0; min-width: 0; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px solid var(--tc); font-weight: 800; font-size: 18px; padding: 4px; }
+.rr .m-team .art { width: 30px; height: 30px; }
+.rr .m-team.on { background: #fff; color: #14161f; }
+.rr .m-team:disabled { opacity: .35; }
+.rr .m-give { display: flex; gap: 10px; width: 100%; min-height: 0; }
+.rr .m-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.rr .m-cell { min-width: 0; height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 2px solid var(--tc); border-radius: 10px; background: var(--panel); color: var(--fg); padding: 0; }
+.rr .m-cell .art { width: 26px; height: 26px; }
+.rr .m-cell b { font: 800 22px var(--display); }
+.rr .m-cell.on { background: #fff; color: #14161f; box-shadow: 0 0 10px var(--tc); }
+.rr .m-extra { flex: 0 0 170px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.rr .m-extra .btn { min-height: 48px; font-size: 18px; font-weight: 800; padding: 0 4px; }
+.rr .m-coins { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.rr .m-coins .btn { width: 52px; min-width: 52px; font-size: 26px; }
+.rr .m-coins span { display: inline-flex; align-items: center; gap: 4px; font: 800 24px var(--mono); }
+.rr .m-coins .ic, .rr .m-thing .ic { width: 22px; height: 22px; }
+.rr .m-numbers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; }
+.rr .m-numbers .m-cell { height: 64px; }
+.rr .m-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; width: 100%; font-weight: 700; font-size: 18px; }
+.rr .m-piece, .rr .m-thing { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 2px 10px; border-radius: 10px; background: var(--panel); border: 2px solid var(--tc, var(--line)); font-weight: 800; font-size: 18px; }
+.rr .m-piece .art { width: 26px; height: 26px; }
+.rr .m-thing > .art { width: 30px; height: 30px; }
+.rr .m-vs { display: flex; align-items: center; gap: 14px; width: 100%; font: 800 24px var(--display); }
+.rr .m-duelist { flex-direction: column; min-height: 110px; }
+.rr .m-duelist b { font: 800 34px/1.1 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.rr .m-note { margin: 0; font-size: 22px; max-width: 560px; }
+.rr .ranks em.pts { font-style: normal; font-weight: 800; color: var(--gold); }
+.rr .market { overflow: hidden; }
+
+/* a home-screen iPhone leaves only 325 px: the clock moves up into the header and everything closes up */
+@media (max-height: 365px) {
+  .rr .m-top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); width: auto; z-index: 2; }
+  .rr .m-top .head { display: none; }
+  .rr .m-top .timer { font-size: 30px; line-height: 40px; }
+  .rr .market { gap: 4px; }
+  .rr .m-phrases { gap: 2px; }
+  .rr .m-phrases p { padding: 0 10px; line-height: 22px; }
+  .rr .m-foot .btn, .rr .m-foot .btn.go { min-height: 44px; }
+  .rr .m-full .head { font-size: 22px; line-height: 26px; }
+  .rr .m-giving { gap: 2px; }
+  .rr .m-grid { gap: 2px; }
+}

@@ -112,6 +112,24 @@
       }
     },
     {
+      "title": "Make a deal",
+      "text": [
+        "Say the deal in English. Then tap Deal.",
+        "Keep their piece: you lose 3 points."
+      ],
+      "clip": "demos/deal.mp4",
+      "later": "market"
+    },
+    {
+      "title": "Temple Duel",
+      "text": [
+        "Once a game: fight for your piece.",
+        "Lose the duel: pay them 3 coins."
+      ],
+      "clip": "demos/duel.mp4",
+      "later": "market"
+    },
+    {
       "title": "Build your relic",
       "text": [
         "Look, remember, then fix the pieces.",
@@ -152,5 +170,22 @@
         ]
       }
     }
-  ]
+  ],
+  "phrases": {
+    "M.1": [
+      "Do you have Sun number 2?",
+      "I’ll give you ___ if you give me ___.",
+      "No. I want ___.  /  OK, deal!"
+    ],
+    "M.2": [
+      "Could you tell me if you have ___?",
+      "I’d give you ___ if you gave me ___.",
+      "I’m afraid not. How about ___ instead?"
+    ],
+    "M.3": [
+      "Could you tell me if you have ___?",
+      "I’d give you ___ if you gave me ___.",
+      "I’m afraid not. How about ___ instead?"
+    ]
+  }
 }
