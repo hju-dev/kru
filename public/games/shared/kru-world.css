@@ -1,0 +1,69 @@
+/* KruWorld, with kru-world.js: the "video game" paint. No rule here changes a size or a position, so every button
+ * stays where it was. Rules inside :where() are deliberately weak, so a game's own styles still win over them.
+ * Everything that moves stops with Reduce Motion. */
+
+/* ---------- the world behind the game ---------- */
+html.kw { background-color: var(--bg); }
+html.kw body { isolation: isolate; }
+.kw-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.kw-bg::before {
+  content: ''; position: absolute; inset: -3%; background: var(--kw-plate) center bottom / cover no-repeat;
+  animation: kw-drift 26s ease-in-out infinite alternate;
+}
+/* the game's own color washes over the middle, where the words are */
+.kw-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 66%, transparent), transparent 70px, transparent calc(100% - 90px), color-mix(in srgb, var(--bg) 70%, transparent)), radial-gradient(ellipse 72% 70% at 50% 48%, color-mix(in srgb, var(--bg) 74%, transparent), color-mix(in srgb, var(--bg) 46%, transparent) 62%, color-mix(in srgb, var(--bg) 14%, transparent) 100%);
+}
+@keyframes kw-drift { from { transform: scale(1) translate3d(-0.8%, 0, 0); } to { transform: scale(1.05) translate3d(0.8%, -0.6%, 0); } }
+/* the flat drawn scenery gives way to the rendered world (the characters stay) */
+html.kw .ka-scene { display: none; }
+
+/* the 3D effects canvas: over everything, never tappable */
+.kw-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.kw-fx.kw-up { z-index: 90; }
+
+/* full screens that used to be a flat color stand in the world too */
+html.kw .kt, html.kw .kp, html.kw .ki, html.kw .ke {
+  background-image: radial-gradient(ellipse 80% 75% at 50% 50%, color-mix(in srgb, var(--bg) 66%, transparent), color-mix(in srgb, var(--bg) 24%, transparent)), var(--kw-plate);
+  background-size: cover; background-position: center bottom;
+}
+
+/* ---------- the boards: glass with a lit top edge ---------- */
+html.kw .stage, html.kw .team, html.kw .topicbox, html.kw .promptbox, html.kw .clockbox {
+  background-color: color-mix(in srgb, var(--stage) 80%, transparent);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 0 0 2px color-mix(in srgb, var(--gold) 34%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -5px 0 rgb(0 0 0 / 0.22), 0 14px 22px -10px rgb(0 0 0 / 0.75);
+}
+:where(html.kw) :where(.stage) { background-image: linear-gradient(158deg, rgb(255 255 255 / 0.11), transparent 38%, rgb(0 0 0 / 0.22)); }
+
+/* switches at the top keep a solid bed, so the choice that is off still reads */
+html.kw .seg { background-color: color-mix(in srgb, var(--bg) 84%, transparent); }
+
+/* ---------- pop-up cards: deep shadow, a rim of light, and they spring in ---------- */
+:where(html.kw) :where(.panel, .menu, .ke-card, .ki-card, .up-card, .chance-box) {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55), inset 0 2px 0 rgb(255 255 255 / 0.16), inset 0 -6px 0 rgb(0 0 0 / 0.22), 0 0 34px color-mix(in srgb, var(--gold) 22%, transparent), 0 22px 44px rgb(0 0 0 / 0.6);
+}
+:where(html.kw) :where(.backdrop:not([hidden]) > *, .ke-card) { animation: kw-in 0.36s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+@keyframes kw-in { from { opacity: 0; scale: 0.86; translate: 0 18px; } }
+
+/* ---------- buttons: a glossy top, a thick lip, a squash on the press ---------- */
+:where(html.kw) :where(button:not(:disabled)) {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -3px 0 rgb(0 0 0 / 0.28), 0 5px 0 -1px rgb(0 0 0 / 0.4), 0 9px 14px -6px rgb(0 0 0 / 0.7);
+}
+html.kw .btn:not(:disabled), html.kw .ke-btn, html.kw .ki-btn, html.kw button.tile {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04) 46%, rgb(0 0 0 / 0.16));
+}
+html.kw button:not(:disabled):active { translate: 0 2px; filter: brightness(1.12); }
+html.kw button.kw-hit { animation: kw-hit 0.45s ease-out; }
+@keyframes kw-hit { 0% { filter: brightness(1.7) saturate(1.3); } 100% { filter: none; } }
+
+/* ---------- headings and numbers stand up off the screen ---------- */
+html.kw .logo, html.kw .bar h1, html.kw .round, html.kw .kp-title, html.kw .ke-title, html.kw .chance-title, html.kw .kfx-title {
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.55), 0 3px 0 rgb(0 0 0 / 0.45), 0 0 18px color-mix(in srgb, var(--gold) 40%, transparent);
+}
+html.kw .pts, html.kw .tile .tp, html.kw .digits { text-shadow: 0 2px 0 rgb(0 0 0 / 0.55), 0 0 14px rgb(255 255 255 / 0.18); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-bg::before { animation: none; }
+  html.kw .backdrop > *, html.kw .ke-card, html.kw button.kw-hit { animation: none !important; }
+}

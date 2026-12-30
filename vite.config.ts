@@ -39,7 +39,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json,mp4}'], // mp4 = the How to play demo clips
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json,mp4,webp}'], // mp4 = the How to play demo clips, webp = the worlds
         navigateFallback: '/index.html',
         // games and the SDK are their own pages, never the app shell
         navigateFallbackDenylist: [/^\/games\//, /^\/sdk\//],

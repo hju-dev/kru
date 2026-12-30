@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { GameArt, SECTION_ART } from '../components/AppArt'
+import { GameArt } from '../components/AppArt'
 import { SyncPill } from '../components/SyncPill'
 import { findGame, gameTitle, librarySections, SECTIONS, type GameInfo, type SectionId } from '../lib/games'
 import { useLibrary } from '../store/library'
@@ -106,7 +106,7 @@ export function Home() {
       <nav className="cat-grid" aria-label="Game types">
         {cats.map((c) => (
           <button key={c.id} className="cat-btn" style={{ '--sec': c.color } as React.CSSProperties} onClick={() => navigate(`/library/${c.id}`)}>
-            <GameArt slug={SECTION_ART[c.id]} className="cat-art" />
+            <img className="cat-art" src={`/world/emblem-${c.id}.webp`} alt="" draggable={false} />
             <span className="cat-title">{c.title}</span>
             <span className="cat-count">{c.count} {c.count === 1 ? 'game' : 'games'}</span>
           </button>

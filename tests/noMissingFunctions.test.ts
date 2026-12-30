@@ -14,7 +14,7 @@ for (const d of readdirSync(root)) {
 const BUILT = new Set(
   ('if for while switch catch function return typeof parseInt parseFloat isNaN isFinite Number String Boolean Array Object JSON Math Date ' +
     'setTimeout clearTimeout setInterval clearInterval requestAnimationFrame cancelAnimationFrame encodeURIComponent decodeURIComponent fetch ' +
-    'Promise Error RegExp Map Set Float32Array Uint8Array MutationObserver ResizeObserver getComputedStyle Event CustomEvent URLSearchParams Symbol structuredClone queueMicrotask matchMedia new delete void in of').split(' '),
+    'Promise Error RegExp Map Set WeakSet import Float32Array Uint8Array MutationObserver ResizeObserver getComputedStyle Event CustomEvent URLSearchParams Symbol structuredClone queueMicrotask matchMedia new delete void in of').split(' '),
 )
 
 function strip(src: string) {

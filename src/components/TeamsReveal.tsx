@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { displayTeams } from '../lib/mix'
 import { findGame } from '../lib/games'
+import { screenWorld } from '../lib/worlds'
 import './Christmas.css'
 import type { Session } from '../lib/session'
 import './TeamsReveal.css'
@@ -74,7 +75,10 @@ export function TeamsReveal({ session, title, onStart, onChange }: { session: Se
   }, [fit])
 
   return (
-    <main className={`teams-reveal${xmas ? ' xmas-theme' : ''}`}>
+    <main
+      className={`teams-reveal${xmas ? ' xmas-theme' : ''}`}
+      style={{ '--plate': `url("/world/${screenWorld(`/setup/${session.game}`)}.webp")` } as React.CSSProperties}
+    >
       {xmas && <div className="xmas-snow" aria-hidden />}
       <header className="tr-bar">
         <button className="btn small ghost" onClick={onChange}>

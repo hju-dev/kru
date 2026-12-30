@@ -92,3 +92,28 @@
   font-size: 14px;
   text-align: center;
 }
+
+/* the game's 3D world behind the teams, and each team pops in with its own glow (fade and grow only:
+   a slide would change the scroll size while the text is being fitted) */
+.teams-reveal:not(.xmas-theme) {
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 45%, color-mix(in srgb, var(--bg) 68%, transparent), color-mix(in srgb, var(--bg) 28%, transparent)),
+    var(--plate) center bottom / cover no-repeat,
+    var(--bg);
+}
+.teams-reveal:not(.xmas-theme) .tr-team {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--c) 30%, transparent), transparent 55%), color-mix(in srgb, var(--surface) 90%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -4px 0 rgb(0 0 0 / 0.28), 0 0 18px -4px var(--c);
+}
+.tr-team h2 {
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tr-team { animation: tr-pop 0.45s ease-out backwards; }
+  .tr-team:nth-child(2) { animation-delay: 0.1s; }
+  .tr-team:nth-child(3) { animation-delay: 0.2s; }
+  .tr-team:nth-child(4) { animation-delay: 0.3s; }
+  .tr-team:nth-child(5) { animation-delay: 0.4s; }
+  .tr-team:nth-child(n + 6) { animation-delay: 0.5s; }
+}
+@keyframes tr-pop { from { opacity: 0; scale: 0.6; } }
