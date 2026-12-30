@@ -641,5 +641,30 @@
     "duel": true,
     "noTeacher": true,
     "keepAs": "word-bank"
+  },
+  {
+    "slug": "relic-raiders",
+    "title": "Relic Raiders",
+    "file": "public/games/relic-raiders/index.html",
+    "description": "A trading game: teams dig for relic pieces, bargain in English for the ones they need, then race to build their relic. You ask the questions.",
+    "levels": [
+      "M.1",
+      "M.2",
+      "M.3"
+    ],
+    "type": "speaking game",
+    "minutes": 35,
+    "phoneLandscape": true,
+    "modes": [
+      "group"
+    ],
+    "teamChoices": [
+      3,
+      4,
+      5
+    ],
+    "status": "ready",
+    "section": "quizzes",
+    "noTeacher": true
   }
 ]

@@ -83,6 +83,24 @@ describe('Relic Raiders: the Market', () => {
   })
 })
 
+describe('Relic Raiders: what goes to the Sheet', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e']
+  const finished = (times: (number | null)[], coins: number[] = []) => ({
+    ...L.newGame(times.length, 1), phase: 'end', bags: times.map(() => []), paid: Object.fromEntries(times.map((_, t) => [t, (coins[t] ?? 0) - 5])),
+    build: { results: times.map((time, team) => ({ team, go: 1, done: time !== null, time: time ?? 600, limit: 600, correct: 0 })) },
+  })
+  const points = (g: Game, n: number) => L.placePoints(g, ids.slice(0, n)).map((p: Game) => p.points)
+
+  it('gives 5, 3, 2, 1 by final place, ties sharing the place', () => {
+    expect(points(finished([100, 200, 300, 400, 500]), 5)).toEqual([5, 3, 2, 1, 1])
+    expect(points(finished([null, null, null], [6, 6, 3]), 3)).toEqual([5, 5, 2])
+  })
+  it('gives nothing when nobody scored or the game is not finished', () => {
+    expect(points(finished([null, null, null]), 3)).toEqual([0, 0, 0])
+    expect(points(L.newGame(3, 1), 3)).toEqual([0, 0, 0])
+  })
+})
+
 /** Whole games by computer players: every legal kind of move, at random, through the real rules. */
 function play(seed: number) {
   const random = L.rng(seed), teams = 3 + (seed % 3)
