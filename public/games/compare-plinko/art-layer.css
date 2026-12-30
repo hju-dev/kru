@@ -1,0 +1,37 @@
+/* Compare Plinko art (Henry's three-pass art plan, Dec 30): a night fair, brass pegs, a glossy ball and prize slots.
+   Used by the game and the projector window. Paint only: nothing changes size or place. */
+
+/* pass 2: the fair behind the stage */
+.pk .stage { isolation: isolate; background: linear-gradient(rgb(36 6 48 / 0.5), rgb(36 6 48 / 0.5)), url('fair.svg') center bottom / cover no-repeat; box-shadow: inset 0 0 44px 10px rgb(0 0 0 / 0.5), 0 8px 16px -10px #000; }
+.pk .stage::after { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(ellipse 30% 80% at 20% 0%, rgb(255 210 94 / 0.18), transparent), radial-gradient(ellipse 30% 80% at 80% 0%, rgb(76 201 240 / 0.18), transparent); animation: pka-lights 4s ease-in-out infinite alternate; }
+.pk-big h1, .pk-who, .pk-say, .pk-answer, .pk-hint, .pk-droptop, .pk-picked, .pk-big p { text-shadow: 0 2px 4px rgb(0 0 0 / 0.85); }
+.pk .logo b { text-shadow: 0 0 12px rgb(255 111 208 / 0.8); }
+
+/* pass 1: cards, score plates, buttons, the board and the wheel */
+.pk-card { box-shadow: inset 0 3px 0 #fff, inset 0 -6px 0 rgb(0 0 0 / 0.14), 0 8px 12px -6px #000; background-image: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(0 0 0 / 0.08)); text-shadow: none; }
+.pk-score { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.28)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), inset 0 -4px 0 rgb(0 0 0 / 0.3), 0 4px 7px -3px #000; }
+.pk-score.on { box-shadow: 0 0 0 2px var(--tc) inset, 0 0 14px -1px var(--tc); }
+.pk .controls .btn:not(:disabled) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -4px 0 rgb(0 0 0 / 0.25), 0 5px 8px -3px #000; }
+.pk .btn:active { translate: 0 2px; scale: 1.03 0.93; }
+.pk-peg { fill: url(#pka-brass); stroke: #3a2308; stroke-width: 1.5; }
+.pk-ball { fill: url(#pka-ball); stroke: #6b3d00; stroke-width: 2; filter: drop-shadow(0 0 12px #ffd25e) drop-shadow(0 8px 4px rgb(0 0 0 / 0.55)); }
+.pk-slot rect { stroke-width: 4; filter: drop-shadow(0 6px 4px rgb(0 0 0 / 0.55)); }
+.pk-slot text { paint-order: stroke; stroke: rgb(0 0 0 / 0.55); stroke-width: 7px; }
+.pk-board .pka-shine { fill: url(#pka-gloss); pointer-events: none; }
+.pk-slot.hit rect { filter: drop-shadow(0 0 16px #ffd25e); animation: pka-hit 0.8s ease-in-out 3; }
+.pk-wheel { filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.6)); }
+.pk-wheel .pka-rim { fill: none; stroke: #7a4d05; stroke-width: 9; }
+.pk-wheel .pka-bulbs { fill: none; stroke: #fff2b0; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.1 52.3; filter: drop-shadow(0 0 4px #ffd25e); animation: pka-bulbs 0.5s steps(1) infinite; }
+.pka-defs { position: absolute; width: 0; height: 0; }
+
+/* pass 3 */
+.pk .pka-deal .pk-card { animation: pka-deal 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+.pk .pka-deal .pk-card.adj { animation-delay: 0.1s; }
+.pk .pka-deal .pk-card:last-child { animation-delay: 0.2s; }
+.kj-shake { animation: kj-shake 0.36s linear; }
+@keyframes kj-shake { 0%, 34% { translate: 0 7px; } 52% { translate: -6px -4px; } 70% { translate: 4px 3px; } 86% { translate: -2px -1px; } 100% { translate: 0 0; } }
+@keyframes pka-lights { from { transform: translateX(-3%); opacity: 0.6; } to { transform: translateX(3%); opacity: 1; } }
+@keyframes pka-hit { 50% { filter: brightness(1.7) drop-shadow(0 0 22px #ffd25e); } }
+@keyframes pka-bulbs { 50% { stroke-dashoffset: 26.2; } }
+@keyframes pka-deal { from { transform: translateY(14px) scale(0.85, 1.1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pk .stage::after, .pk-slot.hit rect, .pka-bulbs, .pk .pka-deal .pk-card, .kj-shake { animation: none !important; } }

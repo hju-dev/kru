@@ -1,0 +1,69 @@
+/* Battle games' art (Henry's three-pass art plan, Dec 30), for <body data-bt="wits | readers">.
+   Paint only: nothing here changes a size the engine measures (its fit() shrinks text to the stage). */
+
+/* pass 2: the scene behind the stage, shaded so the words stay in front; a slow sweep of light; a vignette */
+body[data-bt='wits'] { --scene: url('art/battle-wits.svg'); --lit: #9b7bff; }
+body[data-bt='readers'] { --scene: url('art/battle-readers.svg'); --lit: #f2c14e; }
+body[data-bt] .kbt-stage {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 75% 80% at 50% 45%, color-mix(in srgb, var(--stage) 80%, transparent), color-mix(in srgb, var(--stage) 30%, transparent) 75%, transparent),
+    var(--scene) center bottom / cover no-repeat,
+    var(--stage);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--lit) 55%, transparent), inset 0 0 36px 6px rgb(0 0 0 / 0.55);
+}
+body[data-bt] .kbt-stage::after {
+  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: 26%; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--lit) 30%, transparent), transparent);
+  transform: translateX(-120%) skewX(-18deg); animation: bta-sweep 9s ease-in-out infinite;
+}
+
+/* pass 1: layered cards, tiles and buttons; text over the scene gets a dark edge */
+body[data-bt] .kbt-big, body[data-bt] .kbt-ttitle, body[data-bt] .kbt-btitle { text-shadow: 0 3px 0 rgb(0 0 0 / 0.55), 0 0 18px rgb(0 0 0 / 0.8); }
+body[data-bt] .kbt-sub, body[data-bt] .kbt-mark, body[data-bt] .kbt-hint { text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+body[data-bt] .kbt-sub { color: var(--fg); }
+body[data-bt] :is(.kbt-choice, .kbt-mat, .kbt-quote, .kbt-story p) { box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.14), 0 6px 12px -5px #000; }
+body[data-bt] :is(.kbt-why, .kbt-brow, .kbt-trow) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 6px 12px -6px #000; }
+body[data-bt] .kbt-trow { background: rgb(0 0 0 / 0.5); border-radius: 12px; }
+body[data-bt] .kbt-brow { background: color-mix(in srgb, #000 35%, var(--panel)); }
+body[data-bt] .kbt-choice b { box-shadow: inset 0 3px 3px rgb(255 255 255 / 0.55), inset 0 -3px 3px rgb(0 0 0 / 0.22); }
+body[data-bt] .kbt .strip .tile { background: linear-gradient(180deg, color-mix(in srgb, var(--c, var(--gold)) 26%, var(--panel)), var(--panel) 60%, color-mix(in srgb, #000 30%, var(--panel))); }
+body[data-bt] .kbt-controls .btn:not(:disabled) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -4px 0 rgb(0 0 0 / 0.24), 0 5px 8px -3px #000; }
+body[data-bt] .kbt-controls .btn:active { translate: 0 2px; scale: 1.03 0.93; }
+body[data-bt] .kbt-controls .progress { box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.6); }
+body[data-bt] .kbt-controls .progress i { box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.35), inset 0 -3px 0 rgb(0 0 0 / 0.25); }
+body[data-bt] .kbt-controls .digits { text-shadow: 0 0 12px color-mix(in srgb, var(--lit) 70%, transparent); }
+body[data-bt] .kbt-controls .digits.warn { text-shadow: 0 0 14px var(--coral); animation: bta-beat 1s ease-in-out infinite; }
+
+/* the two characters on the waiting screens */
+.bta-hero { position: absolute; bottom: 4px; width: 88px; height: 100px; pointer-events: none; }
+.bta-hero.left { left: 8px; }
+.bta-hero.right { right: 8px; }
+.bta-hero svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 100%; animation: bta-idle 2.2s ease-in-out infinite; }
+.bta-hero.right svg { animation-delay: -1.1s; }
+.bta-hero::before { content: ''; position: absolute; z-index: -1; left: 8%; right: 8%; bottom: -3px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.65), transparent); }
+@media (max-height: 340px) { .bta-hero { width: 70px; height: 80px; } }
+@media (max-width: 760px) { .bta-hero { width: 60px; height: 68px; } .bta-hero.left { left: 4px; } .bta-hero.right { right: 4px; } body[data-bt] .kbt-stage:has(.bta-hero) .kbt-sub { font-size: 19px; } }
+
+.bta-hero.small { width: 50px; height: 56px; bottom: 2px; }
+
+/* pass 3: movement */
+body[data-bt] .kbt-stage .kbt-big { animation: bta-land 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
+body[data-bt] .kbt-brow { animation: bta-slide 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+body[data-bt] .kbt-brow:nth-child(2) { animation-delay: 0.08s; }
+body[data-bt] .kbt-brow:nth-child(3) { animation-delay: 0.16s; }
+body[data-bt] .kbt-brow:nth-child(4) { animation-delay: 0.24s; }
+body[data-bt] .kbt-brow:nth-child(n + 5) { animation-delay: 0.32s; }
+body[data-bt] .strip .tp.bta-pop { animation: bta-pop 0.5s ease-out; }
+body[data-bt] .kj-shake { animation: kj-shake 0.36s linear; }
+@keyframes kj-shake { 0%, 34% { translate: 0 6px; } 52% { translate: -5px -4px; } 70% { translate: 4px 2px; } 86% { translate: -2px -1px; } 100% { translate: 0 0; } }
+@keyframes bta-sweep { 0%, 55% { transform: translateX(-120%) skewX(-18deg); } 90%, 100% { transform: translateX(480%) skewX(-18deg); } }
+@keyframes bta-beat { 50% { scale: 1.14; } }
+@keyframes bta-idle { 50% { transform: translateY(-4px) scale(1.02, 0.98); } }
+@keyframes bta-land { 0% { transform: scale(1.25); opacity: 0; } 60% { transform: scale(0.96, 1.03); opacity: 1; } 100% { transform: none; } }
+@keyframes bta-slide { from { transform: translateX(-40px); opacity: 0; } }
+@keyframes bta-pop { 40% { scale: 1.45; color: var(--gold); } }
+@media (prefers-reduced-motion: reduce) {
+  body[data-bt] .kbt-stage::after { display: none; }
+  body[data-bt] :is(.kbt-big, .kbt-brow, .digits, .tp), .bta-hero svg { animation: none !important; }
+}
