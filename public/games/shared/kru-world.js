@@ -84,11 +84,15 @@
   var seen = new WeakSet();
   function visible(el) { return !el.closest('[hidden]') && el.getClientRects().length > 0; }
   var queued = false;
+  var crowned = 0;
   function look() {
     queued = false;
     Array.prototype.forEach.call(document.querySelectorAll(WIN), function (el) {
       if (seen.has(el) || !visible(el)) return;
       seen.add(el);
+      // one trophy per finish: opening the full score list right after the podium must not cover it
+      if (Date.now() - crowned < 60000) return;
+      crowned = Date.now();
       if (fx) fx.trophy();
       fireworks();
       window.setTimeout(fireworks, 1600);
