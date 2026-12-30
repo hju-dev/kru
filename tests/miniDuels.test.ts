@@ -361,3 +361,13 @@ describe('Odd One Out: one student at a time against the clock', () => {
     expect([active(g).phase, active(g).i]).toEqual(['ready', 0])
   })
 })
+
+describe('Mini Games: a clip beside the rules (Henry, Dec 31)', () => {
+  it('each of the six games has a recorded clip and the rules screen shows it', async () => {
+    const { existsSync, readFileSync } = await import('node:fs')
+    for (const id of ['lucky', 'rps', 'highlow', 'odd', 'quick', 'clock']) expect(existsSync(new URL(`../public/games/shared/demos/${id}.mp4`, import.meta.url)), id).toBe(true)
+    const engine = readFileSync(new URL('../public/games/shared/kru-mini.js', import.meta.url), 'utf8')
+    expect(engine).toContain("/games/shared/demos/' + esc(a.game) + '.mp4")
+    expect(engine).toContain('KruIntro.clip(film, film.dataset.src)')
+  })
+})

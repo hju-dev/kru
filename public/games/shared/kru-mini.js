@@ -272,9 +272,11 @@
     if (a.step === 'who') return { main: '<div class="km-stage"><div class="km-banner">' + (ids.length > 1 ? 'Your players!' : 'Your player!') + '</div>' + cards(a, ids, true) + '</div>', side: head + go('rules', 'How to play ▶') + '<p class="km-hint">Tap a name to pick again.</p>' };
     var lines = g.rules ? g.rules(a, req) : [];
     var aside = g.rulesAside ? g.rulesAside(a, req) : '';
+    // a short clip of the real game beside the rules (recorded by `npm run demos -- shared`)
+    var clip = '<video class="km-clip" muted autoplay loop playsinline disableremoteplayback x-webkit-airplay="deny" aria-hidden="true" data-src="/games/shared/demos/' + esc(a.game) + '.mp4"></video>';
     return {
-      main: (aside ? '<div class="km-rules-row">' + aside : '') + '<div class="km-stage"><div class="km-banner">How to play</div><ol class="km-rules">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>' +
-        (ids.length ? cards(a, ids, true, 'small') : '') + '</div>' + (aside ? '</div>' : ''),
+      main: '<div class="km-stage"><div class="km-banner">How to play</div><div class="km-rules-row">' + clip + aside + '<ol class="km-rules">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol></div>' +
+        (ids.length ? cards(a, ids, true, 'small') : '') + '</div>',
       side: head + (g.practice ? go('practice', 'Practice round ▶') + '<button type="button" class="btn km-go" data-a="go">Start the game</button>' : go('go', (g.goLabel && g.goLabel(a)) || 'Start ▶')),
     };
   }
@@ -316,6 +318,8 @@
     box.querySelector('.km-skip').hidden = !!v.over;
     box.dataset.step = a.step;
     box.dataset.game = a.game;
+    var film = box.querySelector('video[data-src]');
+    if (film && window.KruIntro && KruIntro.clip) { film.muted = true; KruIntro.clip(film, film.dataset.src); }
     if (v.fit) v.fit(box);
     fitNames();
     var wait = calm() ? 0 : v.anim ? v.anim(box) : acted === 'draw' ? drumroll(box) : 0;

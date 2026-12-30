@@ -384,7 +384,12 @@
 .km-stop { position: relative; font-size: 44px; }
 @keyframes km-beat { 50% { transform: scale(1.15); opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .km-ring { animation: none; } }
-.km-rules-row { flex: 1; min-width: 0; min-height: 0; display: flex; gap: 8px; }
+.km-rules-row { flex: 1; min-width: 0; min-height: 0; width: 100%; display: flex; align-items: center; gap: 8px; }
+.km-rules-row .km-rules { flex: 1; min-width: 0; width: auto; }
+.km-rules-row .km-ladder { align-self: stretch; }
+.km-clip { flex: 0 0 52%; min-width: 0; max-height: 100%; aspect-ratio: 680 / 450; object-fit: contain; border-radius: 12px; background: #000; }
+.km[data-game="highlow"] .km-clip { flex-basis: 44%; }
+@media (max-width: 760px) { .km[data-game="rps"] .km-clip { flex-basis: 42%; } } /* its three rules are long */
 
 /* Rock-Paper-Scissors: the whole knockout at once (Dec 23) */
 .km-bracket { flex: 1; min-width: 0; min-height: 0; display: flex; gap: 10px; align-items: stretch; }

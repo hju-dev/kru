@@ -208,5 +208,5 @@
     return (sec && sec.intro) || content.intro || [];
   }
 
-  window.KruIntro = { show: show, menu: menu, forLevel: forLevel, isOpen: function () { return !!box; } };
+  window.KruIntro = { show: show, menu: menu, clip: showClip, forLevel: forLevel, isOpen: function () { return !!box; } };
 })();
