@@ -121,7 +121,7 @@ describe('Point 1-4: ties and the whole-base target menu (Nov 25)', () => {
   const js2 = readFileSync(new URL('../public/games/fortress/app.js', import.meta.url), 'utf8')
   const css = readFileSync(new URL('../public/games/fortress/style.css', import.meta.url), 'utf8')
   it('equal health: the most gold left decides, then the most weapons; still equal = a shared place with shared points', () => {
-    expect(js2).toContain('return [totalHp(id), T(id).gold, T(id).bombs.length]')
+    expect(js2).toContain('return [hpShare(id), T(id).gold, T(id).bombs.length]')
     expect(js2).toContain('cmp(survivors[i - 1], id) === 0 ? out[i - 1].rank')
     expect(js2).toContain('return Math.floor(sum / same)')
     expect(js2).toContain('Nobody won a fight!')
