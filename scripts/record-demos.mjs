@@ -139,7 +139,7 @@ async function tap(page, selector) {
     ring.animate([{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.4 }, { transform: 'scale(.8)', opacity: 0 }], { duration: 900 }).onfinish = () => ring.remove()
   }, [box.x + box.width / 2, box.y + box.height / 2])
   await wait(page, 450)
-  await target.click({ force: selector.startsWith('[data-c') || selector.startsWith('.base') }) // bobbing islands and pulsing bases never count as still
+  await target.click({ force: selector.startsWith('[data-c') || selector.startsWith('.base') || selector.startsWith('.km') }) // bobbing islands and pulsing bases never count as still
 }
 
 /** Each demo: `board` = where things start; `run(page, cam)` plays it, and cam.on() starts filming. */
@@ -1326,8 +1326,110 @@ const CHAIN_DEMOS = {
 }
 
 
+// ---------- Mini Games: one clip each, shown beside its rules in all seven host games ----------
+/** A host page with one Mini Game open at its first playing screen, two teams. */
+async function miniGame(browser, { game, random = 0.5 }) {
+  const page = await newPage(browser, 'shared', '**/__no-bank__')
+  await page.goto(`${base}/games/quiz-battle/index.html?mock=1&teams=2&teacher=0`)
+  await page.waitForFunction(() => window.KruMini && window.Kru && window.KruMiniFx && document.querySelector('.kt, .ki, .kbt-big'))
+  await slowAnimations(page)
+  await page.evaluate(([game, random]) => {
+    const teams = window.Kru.allTeams().filter((t) => !t.teacher)
+    const off = Object.fromEntries(window.KruMini.games().filter((id) => id !== game).map((id) => [id, true]))
+    const store = window.KruMini.fix({ set: { off } }, { bonus: 3 })
+    window.__mini = store
+    window.__random = random
+    document.querySelector('.kt')?.remove()
+    window.KruMini.start({ teams, order: teams.map((t) => t.id), store, content: {}, color: (id) => (id === 't1' ? '#FFB703' : '#FF6B6B'), save() {}, onAward() {}, onDone() {}, sessionId: 'demo' })
+  }, [game, random])
+  const press = (a) => page.locator(`.km:not(.km-busy) [data-a="${a}"]`).first().click({ force: true }) // a pulsing button is never "still"
+  await press('players')
+  await press('rules')
+  await press('go')
+  await page.addStyleTag({ content: '.km-skip { visibility: hidden }' }) // not part of the rule
+  await wait(page, 600)
+  return page
+}
+const km = (a, v) => `.km:not(.km-busy) [data-a="${a}"]${v === undefined ? '' : `[data-v="${v}"]`}`
+const set = (p, value) => p.evaluate((v) => { window.__random = v }, value)
+const mini = (game, run, random) => ({ board: { game, random }, run: async (p, cam) => { cam.on(); await wait(p, 700); await run(p) } })
+
+/** One Odd One Out turn: start, find the different shape. */
+async function oddTurn(p, think = 900) {
+  await tap(p, km('run'))
+  await wait(p, think)
+  await tap(p, km('shape', await p.evaluate(() => window.__mini.active.odd)))
+  await wait(p, 1100)
+  await tap(p, km('next'))
+}
+const MINI_DEMOS = {
+  lucky: mini('lucky', async (p) => {
+    for (const n of ['37', '72']) {
+      for (const d of n) await tap(p, km('key', d))
+      await tap(p, km('ok'))
+    }
+    await set(p, 0.4)
+    await tap(p, km('draw'))
+    await wait(p, 6500)
+  }),
+  rps: mini('rps', async (p) => {
+    await wait(p, 900)
+    await tap(p, km('won', 0))
+    await wait(p, 2600)
+    await tap(p, km('tie'))
+    await wait(p, 900)
+    await tap(p, km('won', 0))
+    await wait(p, 4000)
+  }),
+  highlow: mini('highlow', async (p) => {
+    await wait(p, 800)
+    await set(p, 0.7)
+    await tap(p, km('call', 'high'))
+    await wait(p, 2800)
+    await set(p, 0.8)
+    await tap(p, km('call', 'low'))
+    await wait(p, 4500)
+  }, 0.4),
+  odd: mini('odd', async (p) => {
+    await oddTurn(p)
+    await wait(p, 500)
+    await oddTurn(p, 2600)
+    await wait(p, 4000)
+  }),
+  quick: mini('quick', async (p) => {
+    await set(p, 0.2)
+    await tap(p, km('run'))
+    await wait(p, 3300)
+    await tap(p, km('tap'))
+    await wait(p, 1500)
+    await tap(p, km('next'))
+    await wait(p, 600)
+    await tap(p, km('run'))
+    await wait(p, 1000)
+    await tap(p, km('tap')) // too early
+    await wait(p, 1500)
+    await tap(p, km('next'))
+    await wait(p, 3500)
+  }),
+  clock: mini('clock', async (p) => {
+    await tap(p, km('run'))
+    await wait(p, 4300)
+    await tap(p, km('stop'))
+    await wait(p, 1600)
+    await tap(p, km('next'))
+    await wait(p, 600)
+    await tap(p, km('run'))
+    await wait(p, 2600)
+    await tap(p, km('stop'))
+    await wait(p, 1600)
+    await tap(p, km('next'))
+    await wait(p, 3500)
+  }),
+}
+
+
 /** Smaller files where 24 is bigger than it needs to be (Quiz Island's moving sea doubles the size). */
-const CRF = { 'quiz-island': '31', typhoon: '29', fortress: '29', 'quiz-battle': '29', 'battle-of-readers': '29', 'think-tank-showdown': '29' }
+const CRF = { 'quiz-island': '31', typhoon: '29', fortress: '29', 'quiz-battle': '29', 'battle-of-readers': '29', 'think-tank-showdown': '29', shared: '29' }
 
 const GAMES = {
   'race-board': { demos: DEMOS, open: (browser, board) => grandPrix(browser, 'race-board', board) },
@@ -1335,6 +1437,7 @@ const GAMES = {
   'quiz-island': { demos: ISLAND_DEMOS, open: island },
   typhoon: { demos: TYPHOON_DEMOS, open: typhoon },
   fortress: { demos: REDPOINT_DEMOS, open: redPoint },
+  shared: { demos: MINI_DEMOS, open: miniGame },
   'think-tank-showdown': { demos: TT_DEMOS, open: thinkTank },
   chainlink: { demos: CHAIN_DEMOS, open: chainlink },
   'quiz-battle': { demos: BATTLE_DEMOS, open: (browser, board) => battle(browser, 'quiz-battle', board) },
