@@ -2,14 +2,23 @@ import { useEffect, useMemo, useState } from 'react'
 import { Sheet } from '../../components/Sheet'
 import * as api from '../../lib/api'
 import { drafts } from '../../lib/prefs'
+import { matchStudent } from '../../lib/stats'
 import { mergeRoster, parsePasted, replaceRoster, sharedNumbers, type PastedRow, type RosterRow } from '../../lib/rosterImport'
 import { adminErrorText } from '../../store/admin'
 import { useApp } from '../../store/app'
+import { ClassSelect } from './ClassSelect'
 
 type Row = RosterRow & { key: string }
 let keySeq = 0
 const withKeys = (rows: RosterRow[]): Row[] => rows.map((r) => ({ ...r, key: `r${keySeq++}` }))
 const strip = (rows: Row[]): RosterRow[] => rows.map(({ no, nick, active }) => ({ no, nick, active }))
+
+interface View {
+  search: string
+  sort: 'list' | 'no' | 'name'
+  show: 'all' | 'active' | 'inactive'
+}
+const allStudents: View = { search: '', sort: 'list', show: 'all' }
 
 export function Rosters() {
   const { data, lastClass } = useApp()
@@ -17,6 +26,9 @@ export function Rosters() {
   const [cls, setCls] = useState<string | null>(null)
   const [sheet, setSheet] = useState<'add' | 'rename' | null>(null)
   const current = classes.find((c) => c.name === cls) ?? classes.find((c) => c.name === lastClass) ?? classes[0] ?? null
+  const [view, setView] = useState<View>(allStudents)
+  const [showFilters, setShowFilters] = useState(false)
+  const changed = (view.search.trim() ? 1 : 0) + (view.sort !== 'list' ? 1 : 0) + (view.show !== 'all' ? 1 : 0)
 
   return (
     <main className="admin-page">
@@ -27,16 +39,43 @@ export function Rosters() {
         </button>
       </div>
 
-      <div className="class-chips" role="list">
-        {classes.map((c) => (
-          <button key={c.name} role="listitem" className={`class-chip${c.name === current?.name ? ' selected' : ''}${c.archived ? ' archived' : ''}`} onClick={() => setCls(c.name)}>
-            {c.name}
-            {c.archived && <span className="pill-tag">Archived</span>}
+      <div className="side-layout">
+        <aside className={`side${showFilters ? ' open' : ''}`}>
+          {current && <ClassSelect classes={classes} value={current.name} onChange={setCls} />}
+          <button className="btn side-toggle" aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)}>
+            Search and sort{changed ? ` (${changed})` : ''} {showFilters ? '▲' : '▼'}
           </button>
-        ))}
+          <div className="side-body filters">
+            <label>
+              Nickname or number
+              <input type="search" value={view.search} onChange={(e) => setView({ ...view, search: e.target.value })} />
+            </label>
+            <label>
+              Sort by
+              <select value={view.sort} onChange={(e) => setView({ ...view, sort: e.target.value as View['sort'] })}>
+                <option value="list">List order</option>
+                <option value="no">Number</option>
+                <option value="name">Nickname</option>
+              </select>
+            </label>
+            <label>
+              Show
+              <select value={view.show} onChange={(e) => setView({ ...view, show: e.target.value as View['show'] })}>
+                <option value="all">All students</option>
+                <option value="active">Active only</option>
+                <option value="inactive">Inactive only</option>
+              </select>
+            </label>
+          </div>
+        </aside>
+        <div className="side-main">
+          {current ? (
+            <RosterEditor key={current.name} cls={current.name} archived={current.archived} view={view} onShowAll={() => setView(allStudents)} onRename={() => setSheet('rename')} />
+          ) : (
+            <p className="muted">No classes yet. Tap “Add class”.</p>
+          )}
+        </div>
       </div>
-
-      {current ? <RosterEditor key={current.name} cls={current.name} archived={current.archived} onRename={() => setSheet('rename')} /> : <p className="muted">No classes yet. Tap “Add class”.</p>}
 
       {sheet === 'add' && <ClassNameSheet title="Add a class" onClose={() => setSheet(null)} onDone={(name) => setCls(name)} />}
       {sheet === 'rename' && current && <ClassNameSheet title={`Rename ${current.name}`} from={current.name} onClose={() => setSheet(null)} onDone={(name) => setCls(name)} />}
@@ -44,7 +83,7 @@ export function Rosters() {
   )
 }
 
-function RosterEditor({ cls, archived, onRename }: { cls: string; archived: boolean; onRename: () => void }) {
+function RosterEditor({ cls, archived, view, onShowAll, onRename }: { cls: string; archived: boolean; view: View; onShowAll: () => void; onRename: () => void }) {
   const { data, conn, sync } = useApp()
   const saved = useMemo(() => strip(withKeys((data?.rosters[cls] ?? []).map((s) => ({ no: s.no, nick: s.nick, active: s.active })))), [data, cls])
   const [rows, setRows] = useState<Row[]>(() => withKeys(saved))
@@ -74,7 +113,21 @@ function RosterEditor({ cls, archived, onRename }: { cls: string; archived: bool
 
   const edit = (key: string, change: Partial<RosterRow>) => update(rows.map((r) => (r.key === key ? { ...r, ...change } : r)))
 
+  // Which rows show, and in what order. Worked out again only when the search, sort or number of rows changes, so a row
+  // never jumps away while its name is being typed.
+  const layout = `${view.search}|${view.sort}|${view.show}|${rows.length}|${rows[0]?.key}`
+  const order = useMemo(() => {
+    const list = rows.filter((r) => matchStudent(r.no, r.nick, view.search) && (view.show === 'all' || r.active === (view.show === 'active')))
+    if (view.sort === 'no') list.sort((a, b) => a.no - b.no)
+    if (view.sort === 'name') list.sort((a, b) => a.nick.localeCompare(b.nick, 'en', { numeric: true }))
+    return list.map((r) => r.key)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layout])
+  const byKey = new Map(rows.map((r) => [r.key, r]))
+  const shown = order.map((k) => byKey.get(k)).filter((r): r is Row => !!r)
+
   function addRow() {
+    onShowAll() // a new row must be visible
     const next = Math.max(0, ...rows.map((r) => r.no)) + 1
     update([...rows, ...withKeys([{ no: next, nick: '', active: true }])])
   }
@@ -145,7 +198,7 @@ function RosterEditor({ cls, archived, onRename }: { cls: string; archived: bool
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {shown.map((r) => (
               <tr key={r.key} className={r.active ? '' : 'inactive'}>
                 <td>
                   <input
@@ -169,6 +222,7 @@ function RosterEditor({ cls, archived, onRename }: { cls: string; archived: bool
           </tbody>
         </table>
         {rows.length === 0 && <p className="muted pad">No students yet. Add rows or paste a list.</p>}
+        {rows.length > 0 && shown.length === 0 && <p className="muted pad">No student matches this search.</p>}
       </div>
 
       {shared.length > 0 && <p className="warn-text small">Number{shared.length > 1 ? 's' : ''} {shared.join(', ')} used more than once. That's fine for a mixed class; otherwise fix the typo.</p>}

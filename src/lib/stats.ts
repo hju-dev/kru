@@ -84,3 +84,55 @@ export function toCsv(header: string[], lines: (string | number | null)[][]): st
   }
   return '﻿' + [header, ...lines].map((l) => l.map(cell).join(',')).join('\r\n')
 }
+
+/** True when a search box text matches this student: a number matches the student number, text matches part of the nickname. */
+export function matchStudent(no: number | null, nick: string, query: string): boolean {
+  const q = query.trim().toLowerCase()
+  if (!q) return true
+  return /^\d+$/.test(q) ? no === Number(q) : nick.toLowerCase().includes(q)
+}
+
+const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** The Monday of the week a date is in, as YYYY-MM-DD. */
+export function weekStart(day: Date | string): string {
+  const d = typeof day === 'string' ? new Date(`${day}T12:00:00`) : new Date(day)
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return isoDay(d)
+}
+
+export const today = (now = new Date()) => isoDay(now)
+
+export interface Bar {
+  label: string
+  value: number
+}
+
+/** Games played in each of the last `weeks` weeks (Monday to Sunday), oldest first. Deleted games don't count. */
+export function gamesPerWeek(sessions: ResultSession[], weeks = 8, now = new Date()): Bar[] {
+  const out: (Bar & { key: string })[] = []
+  for (let i = weeks - 1; i >= 0; i--) {
+    const d = new Date(now)
+    d.setDate(d.getDate() - i * 7)
+    const key = weekStart(d)
+    const monday = new Date(`${key}T12:00:00`)
+    out.push({ key, label: monday.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), value: 0 })
+  }
+  const byKey = new Map(out.map((w) => [w.key, w]))
+  for (const s of sessions) {
+    if (s.deleted || !s.date) continue
+    const w = byKey.get(weekStart(s.date))
+    if (w) w.value += 1
+  }
+  return out.map(({ label, value }) => ({ label, value }))
+}
+
+/** How many games per game title or per class, most first. Deleted games don't count. */
+export function countSessions(sessions: ResultSession[], field: 'game' | 'class', limit = 8): Bar[] {
+  const counts = new Map<string, number>()
+  for (const s of sessions) if (!s.deleted) counts.set(s[field], (counts.get(s[field]) ?? 0) + 1)
+  return [...counts]
+    .map(([label, value]) => ({ label, value }))
+    .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label, 'en', { numeric: true }))
+    .slice(0, limit)
+}

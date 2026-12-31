@@ -4,6 +4,7 @@ import { binCountFor, binsFromTeamSet, clearBins, moveTo, resizeBins, shuffleTea
 import { adminErrorText } from '../../store/admin'
 import { useApp } from '../../store/app'
 import type { Student, TeamSet } from '../../types'
+import { ClassSelect } from './ClassSelect'
 import '../Setup.css' // shares chip / team-box styles with the classroom setup screen
 
 export function TeamsAdmin() {
@@ -25,15 +26,7 @@ export function TeamsAdmin() {
         )}
       </div>
 
-      {!editing && (
-        <div className="class-chips" role="list">
-          {classes.map((c) => (
-            <button key={c.name} role="listitem" className={`class-chip${c.name === current?.name ? ' selected' : ''}`} onClick={() => setCls(c.name)}>
-              {c.name}
-            </button>
-          ))}
-        </div>
-      )}
+      {!editing && current && <ClassSelect classes={classes} value={current.name} onChange={setCls} />}
 
       {current && !editing && <SetList cls={current.name} sets={sets} onEdit={setEditing} />}
       {current && editing && (

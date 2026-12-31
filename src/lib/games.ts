@@ -32,6 +32,8 @@ export interface GameInfo {
   units?: boolean
   /** true = Group mode is exactly two teams, and the modes read "Whole class" / "Two teams" (20 Questions) */
   twoTeams?: boolean
+  /** Recommended number of teams, shown under the game's picture in the library */
+  teams: string
   /** Group mode offers a choice of team counts, e.g. [2, 3, 4] (Secret Message); like fixedTeams, no team size or add/remove buttons */
   teamChoices?: number[]
   /** a fixed number of teams in Group mode (Fortress: 4); no team size, add or remove buttons */
@@ -96,3 +98,14 @@ export const gameTitle = (slug: string) => findGame(slug)?.title ?? RETIRED_GAME
 
 /** Every game is its own page, loaded in a same-origin frame. */
 export const gameUrl = (slug: string) => `/games/${currentSlug(slug)}/index.html`
+
+/** Home search: ready games whose name or game type holds every typed word. Names that start with the text come first. */
+export function searchGames(games: GameInfo[], query: string): GameInfo[] {
+  const text = query.trim().toLowerCase()
+  if (!text) return []
+  const words = text.split(/\s+/)
+  const starts = (g: GameInfo) => (g.title.toLowerCase().startsWith(text) ? 0 : 1)
+  return games
+    .filter((g) => g.status === 'ready' && words.every((w) => `${g.title} ${SECTIONS.find((s) => s.id === g.section)?.title ?? ''}`.toLowerCase().includes(w)))
+    .sort((a, b) => starts(a) - starts(b) || a.title.localeCompare(b.title, 'en'))
+}

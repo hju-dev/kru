@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { GameArt } from '../components/AppArt'
+import { Sheet } from '../components/Sheet'
 import { SyncPill } from '../components/SyncPill'
-import { findGame, gameTitle, librarySections, SECTIONS, type GameInfo, type SectionId } from '../lib/games'
+import { findGame, GAMES, gameTitle, librarySections, searchGames, SECTIONS, type GameInfo, type SectionId } from '../lib/games'
 import { useLibrary } from '../store/library'
 import { useApp } from '../store/app'
 import { useSessions } from '../store/sessions'
@@ -24,6 +25,7 @@ export function Home() {
   const sessions = useSessions((s) => s.sessions)
   const navigate = useNavigate()
   const [showOpen, setShowOpen] = useState(false)
+  const [query, setQuery] = useState('')
   const classes = (data?.classes ?? []).filter((c) => !c.archived)
 
   useEffect(() => void useSessions.getState().load(), [])
@@ -33,6 +35,7 @@ export function Home() {
   // only games that still exist and are ready (a renamed or removed game just drops out)
   const favGames = useMemo(() => favorites.map(findGame).filter((g): g is GameInfo => !!g && g.status === 'ready'), [favorites])
   const recentGames = useMemo(() => recent.map(findGame).filter((g): g is GameInfo => !!g && g.status === 'ready'), [recent])
+  const found = useMemo(() => searchGames(GAMES, query), [query])
 
   // games left open (played but not reviewed) — "Back to library (keep game)"
   const open = Object.values(sessions)
@@ -48,14 +51,16 @@ export function Home() {
   return (
     <main className="screen home">
       <header className="topbar">
-        <div className="brand">
-          <GameArt slug="panda" className="brand-mascot lively" />
-          <div className="logo">
-            K<span>ru</span>
-          </div>
+        <div className="logo">
+          K<span>ru</span>
         </div>
         <div className="topbar-right">
           <SyncPill />
+          {open.length > 0 && (
+            <button className="btn small open-btn" aria-haspopup="dialog" aria-expanded={showOpen} onClick={() => setShowOpen(true)}>
+              In progress <span className="badge">{open.length}</span>
+            </button>
+          )}
           <Link className="btn small" to="/admin">
             Dashboard
             {outbox.length > 0 && <span className="badge">{outbox.length}</span>}
@@ -63,25 +68,29 @@ export function Home() {
         </div>
       </header>
 
-      {open.length > 0 && (
-        <section className="inprogress" aria-label="Games in progress">
-          <button className="inprogress-btn" aria-expanded={showOpen} onClick={() => setShowOpen((v) => !v)}>
-            <span>
-              Games in progress <b>({open.length})</b>
-            </span>
-            <span aria-hidden="true">{showOpen ? '▲' : '▼'}</span>
-          </button>
-          {showOpen &&
-            open.map((s) => (
-              <Link key={s.id} className="resume" to={s.status === 'review' ? `/results/${s.id}` : `/play/${s.id}`}>
-                <span>
-                  {s.status === 'review' ? 'Scores to review' : 'In progress'}: <b>{gameTitle(s.game)}</b> · {s.class}
-                </span>
-                <span className="resume-go">{s.status === 'review' ? 'Review ▶' : 'Continue ▶'}</span>
-              </Link>
-            ))}
-        </section>
+      {showOpen && (
+        <Sheet title="Games in progress" onClose={() => setShowOpen(false)}>
+          {open.map((s) => (
+            <Link key={s.id} className="resume" to={s.status === 'review' ? `/results/${s.id}` : `/play/${s.id}`}>
+              <span>
+                {s.status === 'review' ? 'Scores to review' : 'In progress'}: <b>{gameTitle(s.game)}</b> · {s.class}
+              </span>
+              <span className="resume-go">{s.status === 'review' ? 'Review ▶' : 'Continue ▶'}</span>
+            </Link>
+          ))}
+        </Sheet>
       )}
+
+      <form
+        className="search"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (found[0]) openGame(found[0], navigate)
+        }}
+      >
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search games" aria-label="Search games" enterKeyHint="go" />
+      </form>
 
       {!data && (
         <div className="card">
@@ -103,15 +112,28 @@ export function Home() {
         </div>
       )}
 
-      <nav className="cat-grid" aria-label="Game types">
-        {cats.map((c) => (
-          <button key={c.id} className="cat-btn" style={{ '--sec': c.color } as React.CSSProperties} onClick={() => navigate(`/library/${c.id}`)}>
-            <img className="cat-art" src={`/world/emblem-${c.id}.webp`} alt="" draggable={false} />
-            <span className="cat-title">{c.title}</span>
-            <span className="cat-count">{c.count} {c.count === 1 ? 'game' : 'games'}</span>
-          </button>
-        ))}
-      </nav>
+      {query.trim() ? (
+        <div className="found" aria-live="polite">
+          {found.length === 0 && <p className="muted">No game matches “{query.trim()}”.</p>}
+          {found.map((g) => (
+            <button key={g.slug} className="found-item" onClick={() => openGame(g, navigate)}>
+              <GameArt slug={g.slug} className="found-art" />
+              <span className="found-title">{g.title}</span>
+              <span className="muted">{SECTIONS.find((x) => x.id === g.section)?.title}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <nav className="cat-grid" aria-label="Game types">
+          {cats.map((c) => (
+            <button key={c.id} className="cat-btn" style={{ '--sec': c.color } as React.CSSProperties} onClick={() => navigate(`/library/${c.id}`)}>
+              <img className="cat-art" src={`/world/emblem-${c.id}.webp`} alt="" draggable={false} />
+              <span className="cat-title">{c.title}</span>
+              <span className="cat-count">{c.count} {c.count === 1 ? 'game' : 'games'}</span>
+            </button>
+          ))}
+        </nav>
+      )}
     </main>
   )
 }
@@ -120,20 +142,13 @@ export function GameCard({ game: g, fav, onPick, onTry }: { game: GameInfo; fav:
   return (
     <div className="game-card-wrap" style={{ '--sec': SECTIONS.find((x) => x.id === g.section)?.color } as React.CSSProperties}>
       <button className={`game-card${g.status === 'ready' ? '' : ' soon'}`} onClick={() => onPick(g)} disabled={g.status !== 'ready'}>
-        <GameArt slug={g.slug} className="card-art" />
+        {/* the game's own title screen (scripts/capture-covers.mjs) */}
+        <img className="cover-art" src={`/covers/${g.slug}.webp`} alt="" loading="lazy" draggable={false} />
         <span className="game-title">{g.title}</span>
         <span className="game-meta">
-          {g.modes.includes('group') && <span className="tag">Group</span>}
-          {g.modes.includes('solo') && !g.classTool && <span className="tag">Solo</span>}
           {g.minutes ? <span>{g.minutes} min</span> : null}
+          <span>{g.teams}</span>
           {g.status !== 'ready' && <span className="soon-label">Coming soon</span>}
-          {g.levels.length > 0 && (
-            <span className="dots" aria-label={`Levels ${g.levels.join(', ')}`}>
-              {['M.1', 'M.2', 'M.3'].map((l) => (
-                <i key={l} className={g.levels.includes(l as never) ? 'on' : ''} />
-              ))}
-            </span>
-          )}
         </span>
       </button>
       {g.status === 'ready' && (

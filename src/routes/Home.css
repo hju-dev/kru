@@ -117,16 +117,19 @@
   color: var(--sec);
   letter-spacing: 0.02em;
 }
+/* a game type's page: two columns of title screens (Henry, Dec 31) */
 .library {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
 }
 .game-card {
   position: relative;
-  min-height: 84px;
   text-align: left;
-  padding: 10px 12px;
+  padding: 0 0 8px;
   border-radius: 16px;
   border: 2px solid var(--line);
   border-left: 5px solid var(--sec, var(--line));
@@ -134,9 +137,16 @@
   color: var(--fg);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
+  justify-content: flex-start;
+  gap: 3px;
   cursor: pointer;
+}
+.cover-art {
+  width: 100%;
+  aspect-ratio: 812 / 375;
+  object-fit: cover;
+  margin-bottom: 3px;
+  background: var(--surface);
 }
 .game-card:not(.soon):active {
   border-color: var(--sec, var(--gold));
@@ -148,34 +158,18 @@
 .game-title {
   font-family: var(--display);
   font-weight: 800;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.1;
+  padding: 0 8px;
 }
 .game-meta {
+  padding: 0 8px;
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
   font-size: 12px;
   color: var(--muted);
-}
-.tag {
-  border: 1.5px solid var(--line);
-  border-radius: 6px;
-  padding: 0 6px;
-}
-.dots {
-  display: inline-flex;
-  gap: 3px;
-}
-.dots i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--line);
-}
-.dots i.on {
-  background: var(--teal);
 }
 .soon-label {
   font-size: 11px;
@@ -187,9 +181,6 @@
   position: relative;
   display: grid;
 }
-.game-card-wrap .game-card {
-  padding-right: 40px;
-}
 .fav-btn {
   position: absolute;
   top: 0;
@@ -199,8 +190,8 @@
   display: grid;
   place-items: center;
   border: 0;
-  background: transparent;
-  color: var(--muted);
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.72) 62%, transparent 68%);
+  color: var(--fg);
   cursor: pointer;
 }
 .fav-btn.on {
@@ -209,15 +200,15 @@
 /* ? = How to play: try the game with made-up teams before setting up (under the star) */
 .try-btn {
   position: absolute;
-  top: 44px;
-  right: 0;
+  top: 0;
+  left: 0;
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
   border: 0;
-  background: transparent;
-  color: var(--muted);
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.72) 62%, transparent 68%);
+  color: var(--fg);
   font: 800 20px/1 var(--display);
   cursor: pointer;
 }
@@ -238,20 +229,56 @@
   white-space: normal;
 }
 
-/* Home: one button per game type (Henry, Nov 23) */
-.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 10px; }
+/* Home: search and one button per game type, always exactly one screen (Henry, Dec 31) */
+.home.screen { height: var(--app-h, 100dvh); overflow: hidden; gap: 10px; }
+.home .topbar { flex-wrap: nowrap; }
+.home .topbar-right { flex-wrap: nowrap; min-width: 0; }
+.home .topbar-right .btn { white-space: nowrap; }
+.home .badge { margin-left: 6px; }
+/* an upright phone has no room for the sync words: the colored dot alone, words only when something is wrong */
+@media (max-width: 430px) {
+  .home .pill:not(.warn):not(.bad) { font-size: 0; gap: 0; width: 24px; min-height: var(--tap); padding: 0; border: 0; justify-content: center; }
+  .home .topbar-right { gap: 6px; }
+  .home .topbar-right .btn { padding-left: 10px; padding-right: 10px; font-size: 13px; }
+  .home .pill.warn,
+  .home .pill.bad { min-width: 0; font-size: 11px; line-height: 1.1; }
+}
+.search { display: flex; width: 100%; max-width: 640px; margin: 0 auto; flex: none; }
+.search input {
+  width: 100%; min-height: var(--tap); padding: 6px 14px; border-radius: var(--radius); border: 2px solid var(--line);
+  background: var(--surface); color: var(--fg); font: 700 17px var(--body); -webkit-appearance: none; appearance: none;
+}
+.search input:focus { border-color: var(--gold); outline: none; }
+.found { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 640px; margin: 0 auto; }
+.found-item {
+  display: flex; align-items: center; gap: 10px; flex: none; min-height: 56px; padding: 4px 12px; text-align: left;
+  border-radius: var(--radius); border: 2px solid var(--line); background: var(--surface); color: var(--fg);
+}
+.found-art { width: 44px; height: 44px; flex: none; }
+.found-title { flex: 1; min-width: 0; font: 800 18px var(--display); }
+
+.cat-grid {
+  flex: 1; min-height: 0; width: 100%; max-width: 900px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 210px); align-content: start; gap: 10px;
+}
 .cat-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-height: 112px; padding: 12px 8px; border-radius: var(--radius);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 0; min-width: 0; padding: 8px; border-radius: var(--radius);
   border: 2px solid color-mix(in srgb, var(--sec) 55%, var(--line)); background: color-mix(in srgb, var(--sec) 14%, var(--surface)); color: var(--fg);
 }
-.cat-art { width: 72px; height: 72px; }
-.cat-title { font: 800 20px var(--display); }
-.cat-count { font-size: 14px; color: var(--muted); }
-.inprogress { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.inprogress-btn {
-  display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 16px;
-  border-radius: var(--radius); border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface)); color: var(--fg); font-weight: 700; font-size: 17px;
+/* the picture takes whatever height the words leave */
+.cat-art { flex: 1 1 0; min-height: 0; width: 100%; max-height: 124px; object-fit: contain; }
+.cat-title { font: 800 19px/1.15 var(--display); }
+.cat-count { font-size: 13px; line-height: 1.2; color: var(--muted); }
+@media (orientation: landscape) {
+  .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* a sideways phone is short: tighter space between the rows */
+@media (orientation: landscape) and (max-height: 430px) {
+  .home.screen { padding-top: calc(var(--sa-top) + 8px); gap: 8px; }
+  .cat-grid { gap: 8px; }
+  .cat-btn { padding: 4px 8px; }
+  .cat-title { font-size: 17px; }
 }
 .lib-title { display: flex; align-items: center; gap: 8px; margin: 0; font: 800 24px var(--display); color: var(--sec); }
 .lib-page { margin-top: 12px; }
@@ -278,26 +305,22 @@
 .set-opt small { color: var(--muted); font-size: 14px; }
 .set-opt.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface)); }
 
-/* art (Dec 29): the red panda by the logo, a character on every game card and above each step */
-.brand { display: flex; align-items: center; gap: 8px; }
-.brand-mascot { width: 44px; height: 48px; }
-.card-art { width: 58px; height: 58px; object-position: left bottom; }
-.game-card.soon .card-art { filter: grayscale(1); }
+/* art (Dec 29): a character above each step (the game cards show title screens) */
+.game-card.soon .cover-art { filter: grayscale(1); }
 .step-hero { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
 .step-hero .step-title { margin: 0; }
 .step-art { width: 68px; height: 68px; flex: none; }
 /* a sideways phone is short: smaller characters, so the buttons stay on the first screen */
 @media (max-height: 430px) {
-  .cat-art { width: 52px; height: 52px; }
   .step-art { width: 46px; height: 46px; }
   .step-hero { margin-top: 0; }
 }
 
 /* a laptop has the room: the game types are big doors, not small buttons */
 @media (min-width: 1024px) and (min-height: 600px) {
-  .cat-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 8vh; }
-  .cat-btn { min-height: 250px; }
-  .cat-art { width: 120px; height: 120px; }
+  .cat-grid { max-width: 1100px; grid-auto-rows: minmax(0, 270px); gap: 18px; align-content: center; }
+  .cat-art { max-height: 160px; }
+  .library { gap: 16px; }
 }
 
 /* Choose a class on a sideways phone: every choice on one screen (Henry, Dec 29) */

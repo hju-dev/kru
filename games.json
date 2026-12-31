@@ -1,6 +1,7 @@
 [
   {
     "slug": "scoreboard",
+    "teams": "Any number of teams",
     "title": "Team Builder & Scoreboard",
     "file": "public/games/scoreboard/index.html",
     "description": "Make teams for a spontaneous activity and keep score: +1 / +2 / -1 per team. Tap a team's name to see who is in it. Add a note at the end saying what the points were for.",
@@ -16,6 +17,7 @@
   },
   {
     "slug": "tag-team",
+    "teams": "4-6 teams",
     "title": "Tag-Team Talk",
     "file": "public/games/tag-team/index.html",
     "description": "Relay talk at M.1, M.2 and M.3: one team at the front takes turns on a topic, TAG! at each chime. 100 topics per level, each with 3 hints, a Pick a team spinner, huddle and turn timer, speaking-order lane with your teams, +3 Win / +1 Challenge scoring.",
@@ -35,6 +37,7 @@
   },
   {
     "slug": "tag-team-debate",
+    "teams": "4-6 teams",
     "title": "Tag-Team Debate",
     "file": "public/games/tag-team-debate/index.html",
     "description": "FOR vs AGAINST team debate at M.1, M.2 and M.3: speakers take turns, answer the last point, then add a new one. Motion spinner, huddle and turn timer, speaking-order lane, +3 Win / +1 Challenge scoring.",
@@ -55,6 +58,7 @@
   },
   {
     "slug": "word-rush",
+    "teams": "4-6 teams",
     "title": "Word Rush",
     "file": "public/games/word-rush/index.html",
     "description": "Teams write as many words as they can for a prompt before the timer ends. Bonus cards change the scoring each round. Prompts for M.1, M.2 and M.3.",
@@ -74,6 +78,7 @@
   },
   {
     "slug": "think-tank-showdown",
+    "teams": "3-6 teams",
     "title": "Think Tank Showdown",
     "file": "public/games/think-tank-showdown/index.html",
     "description": "Critical-thinking game show: Riddle Rush, Rebus Round, Logic Puzzles, Final Wager (bet any points or ALL IN). M.3 adds red herrings. Questions for M.1, M.2 and M.3.",
@@ -93,6 +98,7 @@
   },
   {
     "slug": "talk-timer",
+    "teams": "Whole class",
     "title": "Talk Timer",
     "file": "public/games/talk-timer/index.html",
     "description": "Big classroom timer. Presets with one or more phases (for example 1:00 talk + 0:10 change over), a chime at zero. Edit your own presets.",
@@ -106,6 +112,7 @@
   },
   {
     "slug": "name-picker",
+    "teams": "Whole class",
     "title": "Name Picker",
     "file": "public/games/name-picker/index.html",
     "levels": [],
@@ -123,6 +130,7 @@
   },
   {
     "slug": "quiz-battle",
+    "teams": "4-6 teams",
     "title": "Battle of Wits",
     "file": "public/games/quiz-battle/index.html",
     "levels": [
@@ -144,6 +152,7 @@
   },
   {
     "slug": "battle-of-readers",
+    "teams": "4-6 teams",
     "title": "Battle of Readers",
     "file": "public/games/battle-of-readers/index.html",
     "description": "Each round: read a short story together, then 5 questions (true or false, short answers, find the mistake) written on one board per team. Then the class checks the answers, hidden bonuses are revealed, and each team adds up its points.",
@@ -163,6 +172,7 @@
   },
   {
     "slug": "race-board",
+    "teams": "3-5 teams",
     "title": "Quiz Grand Prix",
     "file": "public/games/race-board/index.html",
     "description": "A racing-themed quiz: every team drives its own vehicle round a 60-square track. Easy, regular, hard and impossible questions: harder ones roll 2 dice; a wrong answer rolls the back die. Chance cards, secret squares, exact roll to finish. Its own questions for M.1, M.2 and M.3 (plus your Questions tab or a unit).",
@@ -184,6 +194,7 @@
   },
   {
     "slug": "christmas-race-board",
+    "teams": "3-5 teams",
     "title": "North Pole Grand Prix",
     "file": "public/games/christmas-race-board/index.html",
     "description": "The North Pole version of Quiz Grand Prix: every team rides its own sleigh, sled or snowmobile, with Christmas pop-ups and cards, and a Christmas question bank: 100 general-knowledge questions (multiple choice and spoken) for every level. 🎄 squares draw a Challenge card; after a wrong answer a team can do a Forfeit and stay put instead of rolling back.",
@@ -201,6 +212,7 @@
   },
   {
     "slug": "quiz-island",
+    "teams": "3-5 teams",
     "title": "Quiz Island",
     "file": "public/games/quiz-island/index.html",
     "description": "One team at a time answers a quiz question and claims an island: harder questions are worth more. Hidden volcanoes, pirates and treasure chests, steals, power-ups, an optional random-student spinner and an all-in Final Wager. Use Race Board's questions, Quiz Battle's sets or a unit.",
@@ -227,6 +239,7 @@
   },
   {
     "slug": "board-race",
+    "teams": "2-4 teams",
     "title": "Board Race",
     "file": "public/games/board-race/index.html",
     "levels": [
@@ -246,6 +259,7 @@
   },
   {
     "slug": "hot-seat-vocab",
+    "teams": "2-4 teams",
     "title": "Hot Seat Vocab",
     "file": "public/games/hot-seat-vocab/index.html",
     "levels": [
@@ -266,6 +280,7 @@
   },
   {
     "slug": "secret-message",
+    "teams": "2-4 teams",
     "title": "Secret Message",
     "file": "public/games/secret-message/index.html",
     "description": "Whisper down the line for two teams. The first student of each line sees a secret sentence, whispers it along, and the last student says it the other way: direct becomes reported and the reverse, for statements and questions. +1 for each correct team. M.1, M.2 and M.3.",
@@ -291,6 +306,7 @@
   },
   {
     "slug": "twenty-questions",
+    "teams": "2 teams or class",
     "title": "20 Questions",
     "file": "public/games/twenty-questions/index.html",
     "description": "You think of a person, place, thing or idea; the class shows only the category. The whole class or two teams ask yes/no questions, with a countdown of questions left. The winner gets a point for each question left.",
@@ -311,6 +327,7 @@
   },
   {
     "slug": "class-order",
+    "teams": "Whole class",
     "title": "Class Order",
     "file": "public/games/class-order/index.html",
     "description": "A tool: go down the class list (by number or in a random order). Shows who is now and who is on deck; absent students keep their place. Remembers where you stopped for next lesson.",
@@ -328,6 +345,7 @@
   },
   {
     "slug": "dice-spinner",
+    "teams": "Whole class",
     "title": "Dice, Spinner, Coin",
     "file": "public/games/dice-spinner/index.html",
     "description": "Roll 1-3 dice, spin a wheel with your own options (numbers, teams, topics, rewards), or flip a coin. Don't-repeat option.",
@@ -341,6 +359,7 @@
   },
   {
     "slug": "noise-light",
+    "teams": "Whole class",
     "title": "Noise Light",
     "file": "public/games/noise-light/index.html",
     "description": "A full-screen traffic light for noise: tap green / yellow / red, or let the microphone measure how loud the class is.",
@@ -354,6 +373,7 @@
   },
   {
     "slug": "would-you-rather",
+    "teams": "Whole class",
     "title": "Would You Rather?",
     "file": "public/games/would-you-rather/index.html",
     "description": "Silly Would You Rather choices for the whole class, no teams and no points. Show the prompt, spin to pick a student, and they say their choice and why. M.1, M.2 and M.3 sets.",
@@ -374,6 +394,7 @@
   },
   {
     "slug": "one-word-story",
+    "teams": "4-6 teams",
     "title": "One-Word Story",
     "file": "public/games/one-word-story/index.html",
     "description": "A writing relay for teams. Each round one student per team runs to the board and has 5 seconds to write ONE word, building the team's story from an opener. The class reads the stories, you pick the best (+3). M.1, M.2 and M.3.",
@@ -394,6 +415,7 @@
   },
   {
     "slug": "category-grid",
+    "teams": "4-6 teams",
     "title": "Scattergories",
     "file": "public/games/category-grid/index.html",
     "description": "A letter and five categories (Animals, Food, Jobs...). Teams write a word for each before the timer ends. Words no other team has score extra.",
@@ -413,6 +435,7 @@
   },
   {
     "slug": "fortress",
+    "teams": "4 teams",
     "title": "RedPoint",
     "file": "public/games/fortress/index.html",
     "description": "Four teams defend a military base (HQ, Depot, two Towers) and attack each other. Answer questions to win weapons, repairs or gold; shop, fire, form alliances. Last base standing wins. Made with SomeoneWithAJob.",
@@ -434,6 +457,7 @@
   },
   {
     "slug": "group-maker",
+    "teams": "Groups of 3",
     "title": "Gossip Circle",
     "file": "public/games/group-maker/index.html",
     "description": "A tool: makes groups of 3 for the Gossip Circle (ask, report, check). Every round is new groups: nobody sits together twice until it can't be avoided. Teacher can join. No points.",
@@ -452,6 +476,7 @@
   },
   {
     "slug": "let-me-explain",
+    "teams": "Groups of 2-3",
     "title": "Let Me Explain Workshop",
     "file": "public/games/let-me-explain/index.html",
     "description": "A tool that leads the presentation workshop (Let Me Explain, Deliverable 2): desks ready, warm-up, groups and roles, five skill rounds with timed turns (focus students first), a focus replay and a reflection. Groups and weaknesses are pasted on your phone. No points.",
@@ -470,6 +495,7 @@
   },
   {
     "slug": "typhoon",
+    "teams": "2-6 teams",
     "title": "Typhoon",
     "file": "public/games/typhoon/index.html",
     "description": "A team review quiz on a 5×5 or 6×6 grid, answered out loud. Right = call a square: points, or a trap or lucky square. Works with every question pack, easy to impossible.",
@@ -493,6 +519,7 @@
   },
   {
     "slug": "in-auction",
+    "teams": "2-4 teams",
     "title": "InAuction",
     "file": "public/games/in-auction/index.html",
     "description": "A fast auction: the wheel picks a team, a right answer bids. Win the item and find out if it is treasure or a sock. Add your own items.",
@@ -514,6 +541,7 @@
   },
   {
     "slug": "message-relay",
+    "teams": "Whole class",
     "title": "Message Relay",
     "file": "public/games/message-relay/index.html",
     "description": "The whole class works together to report requests and commands (asked / told ... to ...). One card at a time: a Messenger says the reported sentence, the teacher taps Correct, Almost or Miss. Class points toward a goal of 24. Needs the Unit 8 pack (M.3/2 and M.3/3).",
@@ -531,6 +559,7 @@
   },
   {
     "slug": "compare-plinko",
+    "teams": "2 teams",
     "title": "Compare Plinko",
     "file": "public/games/compare-plinko/index.html",
     "description": "A graded speaking game for two teams: a wheel picks a student, who compares two subjects with one adjective (bigger than, more careful than). You grade 2 / 1 / 0, the team drops a Plinko ball for points. Keeps a gradebook per class on this device, with CSV export.",
@@ -547,6 +576,7 @@
   },
   {
     "slug": "chainlink",
+    "teams": "2-4 teams",
     "title": "Chainlink",
     "file": "public/games/chainlink/index.html",
     "description": "A chain of 10 words: each neighboring pair makes a word or phrase. Guess words 2 to 9 from the first letter. Teams take turns in class, or two players 1-on-1. Chains for M.1, M.2 and M.3, never repeated until all are used.",
@@ -563,6 +593,7 @@
   },
   {
       "slug": "match-me",
+      "teams": "2-6 teams",
       "title": "Match Me",
       "file": "public/games/match-me/index.html",
       "description": "Two people answer the same question in private on one phone, then compare: match or no match. 10 questions. Teams in class or two players 1-on-1.",
@@ -579,6 +610,7 @@
     },
     {
       "slug": "same-wavelength",
+      "teams": "2-4 teams",
       "title": "Same Wavelength",
       "file": "public/games/same-wavelength/index.html",
       "description": "A scale with two ends and a secret spot. One gives a clue, the other drags a marker: the closer, the more points. Teams in class or two players 1-on-1.",
@@ -595,6 +627,7 @@
     },
     {
       "slug": "category-blitz",
+      "teams": "2-4 teams",
       "title": "Category Blitz",
       "file": "public/games/category-blitz/index.html",
       "description": "Say a word for the category and letter, then tap. A hidden timer of 20 to 45 seconds: get caught and the others score. First to 5. Teams pass the phone; 1-on-1 uses one giant button.",
@@ -612,6 +645,7 @@
     },
     {
     "slug": "forehead",
+    "teams": "2-4 teams",
     "title": "Forehead",
     "file": "public/games/forehead/index.html",
     "description": "Hold the phone on your forehead and guess the word from clues: tilt down for correct, up to skip. 60 seconds per turn. Teams in class or two players 1-on-1.",
@@ -628,6 +662,7 @@
   },
   {
     "slug": "off-limits",
+    "teams": "2-4 teams",
     "title": "Off Limits",
     "file": "public/games/off-limits/index.html",
     "description": "Give clues for a word without saying the 3 forbidden words. 60 seconds per turn. Teams in class or two players 1-on-1.",
@@ -644,6 +679,7 @@
   },
   {
     "slug": "relic-raiders",
+    "teams": "3-5 teams",
     "title": "Relic Raiders",
     "file": "public/games/relic-raiders/index.html",
     "description": "A trading game: teams dig for relic pieces, bargain in English for the ones they need, then race to build their relic. You ask the questions.",

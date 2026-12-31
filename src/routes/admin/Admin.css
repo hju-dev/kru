@@ -364,15 +364,6 @@
   gap: 12px;
   align-items: start;
 }
-@media (min-width: 1024px) {
-  .split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  }
-  .split .sticky {
-    position: sticky;
-    top: 20px;
-  }
-}
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
@@ -511,45 +502,12 @@
 .points-edit span.changed {
   color: var(--gold);
 }
-/* phone: the list and the detail take turns; laptop: side by side */
+/* narrow: the list and the detail take turns (the wide layout is in the container query above) */
 .show-on-phone {
   display: inline-flex;
 }
-@media (max-width: 1023px) {
-  .hide-on-phone {
-    display: none !important;
-  }
-}
-@media (min-width: 1024px) {
-  .show-on-phone {
-    display: none;
-  }
-}
-.class-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.class-chip {
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 12px;
-  border: 2px solid var(--line);
-  background: var(--surface);
-  font-weight: 800;
-  font-family: var(--display);
-  font-size: 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-.class-chip.selected {
-  border-color: var(--gold);
-  background: color-mix(in srgb, var(--gold) 14%, var(--surface));
-}
-.class-chip.archived {
-  opacity: 0.6;
+.hide-on-phone {
+  display: none !important;
 }
 .roster-card {
   display: flex;
@@ -637,3 +595,228 @@
 }
 
 .admin-mascot { width: 48px; height: 52px; }
+
+/* side by side only when the results column itself is wide enough for both */
+@container results (min-width: 760px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .split .sticky {
+    position: sticky;
+    top: 20px;
+  }
+  .split .hide-on-phone {
+    display: revert !important;
+  }
+  .split .list.hide-on-phone {
+    display: flex !important;
+  }
+  .split .show-on-phone {
+    display: none;
+  }
+}
+
+/* ---------- filters in a left column, results on the right (Results, Rosters) ---------- */
+.side-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.side-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  container: results / inline-size;
+}
+.side-toggle {
+  width: 100%;
+}
+.side .side-body {
+  display: none;
+}
+.side.open .side-body {
+  display: flex;
+}
+.side .side-body,
+.side .class-select {
+  flex-direction: column;
+  align-items: stretch;
+}
+.class-select {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  max-width: 320px;
+}
+.class-select select {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fg);
+}
+.side .class-select {
+  max-width: none;
+}
+/* iPhone date fields have their own width and overflow their box unless told not to */
+.admin input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+}
+.side .filters input:not([type='checkbox']),
+.side .filters select {
+  width: 100%;
+  min-width: 0;
+  color: var(--fg);
+}
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.quick .btn[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--bg);
+}
+@media (min-width: 640px) {
+  .side-layout {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .side-toggle {
+    display: none;
+  }
+  .side .side-body {
+    display: flex;
+  }
+}
+@media (min-width: 1024px) {
+  .side-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+
+/* ---------- Overview graphs: one color, values written on the bars ---------- */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.chart-grid .wide {
+  grid-column: 1 / -1;
+}
+.cols,
+.rows {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.cols {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.cols li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.col-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 120px;
+  border-bottom: 1px solid var(--line);
+}
+.col-track i {
+  width: 100%;
+  max-width: 44px;
+  background: var(--gold);
+  border-radius: 4px 4px 0 0;
+}
+.col-n {
+  font: 700 13px var(--mono);
+}
+.col-l {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.2;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 2.6em;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.row-l {
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.row-track {
+  height: 14px;
+}
+.row-track i {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  background: var(--gold);
+  border-radius: 0 4px 4px 0;
+}
+.row-n {
+  font: 700 13px var(--mono);
+  text-align: right;
+}
+
+/* a narrow phone gives the nickname the room: slimmer number and Active columns */
+@media (max-width: 480px) {
+  .roster-card.card {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .roster-table th:first-child {
+    width: 62px !important;
+  }
+  .roster-table th:last-child {
+    width: 58px !important;
+  }
+  .roster-table th,
+  .roster-table td {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  .num-input {
+    width: 50px;
+  }
+}
+
+/* nothing picked yet: the list or table gets the whole column */
+@container results (min-width: 760px) {
+  .split:not(:has(.detail)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
