@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 const read = (p: string) => readFileSync(p, 'utf8')
 
 describe('Home and the steps before the team builder (Henry, Nov 23)', () => {
-  it('Home has one button per game type and a collapsed Games in progress; no class buttons', () => {
+  it('Home has one button per game type and Games in progress in a pop-up; no class buttons', () => {
     const home = read('src/routes/Home.tsx')
     expect(home).toContain('className="cat-grid"')
     expect(home).toContain('navigate(`/library/${c.id}`)')

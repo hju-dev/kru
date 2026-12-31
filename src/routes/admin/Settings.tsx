@@ -54,8 +54,8 @@ export function Settings() {
       <h1>Settings</h1>
 
       <div className="settings-grid">
-        <section className="card">
-          <h2>Google Sheet</h2>
+        <section className="card station">
+          <h2>Sheet station</h2>
           <dl>
             <dt>Script</dt>
             <dd className="mono">{conn ? shortUrl(conn.url) : '—'}</dd>
@@ -81,13 +81,27 @@ export function Settings() {
               </a>
             )}
           </div>
+          <Outbox />
         </section>
 
-        <Outbox />
-
-        <RosterCheck />
-
         <ClassDefaults />
+
+        <section className="card tips">
+          <h2>Tips for class</h2>
+          <ul>
+            <li>
+              Open Kru from the <b>home-screen icon</b>, not Safari, so there's no address bar.
+            </li>
+            <li>
+              Turn off <b>Portrait Orientation Lock</b> in Control Center so the app turns sideways.
+            </li>
+            <li>
+              Set <b>Settings → Display &amp; Brightness → Auto-Lock → Never</b> during lessons, and keep a charger at
+              the board.
+            </li>
+            <li>Chimes may be silent when the ring/silent switch is on silent.</li>
+          </ul>
+        </section>
 
         <RecentTopics />
 
@@ -115,23 +129,6 @@ export function Settings() {
             Signing out removes the key and saved rosters from this device. Results waiting to send are kept. Your Sheet
             is not changed.
           </p>
-        </section>
-
-        <section className="card tips">
-          <h2>Tips for class</h2>
-          <ul>
-            <li>
-              Open Kru from the <b>home-screen icon</b>, not Safari, so there's no address bar.
-            </li>
-            <li>
-              Turn off <b>Portrait Orientation Lock</b> in Control Center so the app turns sideways.
-            </li>
-            <li>
-              Set <b>Settings → Display &amp; Brightness → Auto-Lock → Never</b> during lessons, and keep a charger at
-              the board.
-            </li>
-            <li>Chimes may be silent when the ring/silent switch is on silent.</li>
-          </ul>
         </section>
       </div>
     </main>
@@ -194,15 +191,15 @@ export function Outbox() {
   const [armed, setArmed] = useState<string | null>(null)
 
   return (
-    <section className="card">
-      <h2>
+    <div className="outbox-part">
+      <h3>
         Outbox{' '}
         {outbox.length > 0 && (
           <span className="error">
             · {outbox.length} waiting to send
           </span>
         )}
-      </h2>
+      </h3>
       {outbox.length === 0 ? (
         <p className="muted">All results have reached your Sheet.</p>
       ) : (
@@ -233,29 +230,6 @@ export function Outbox() {
           <p className="muted small">Kru retries by itself when the phone is back online and every minute while open.</p>
         </>
       )}
-    </section>
-  )
-}
-
-/** Rows in the Rosters tab that look wrong, so Henry can tidy the Sheet. Kru copes either way. */
-function RosterCheck() {
-  const stored = useApp((s) => s.data?.rosterIssues)
-  const issues = stored ?? []
-  if (issues.length === 0) return null
-  return (
-    <section className="card">
-      <h2>Roster check</h2>
-      <p className="muted small">Kru handles these, but you may want to tidy the Rosters tab in your Sheet:</p>
-      <ul className="issues">
-        {issues.map((i) => (
-          <li key={`${i.class}-${i.kind}-${i.no}`}>
-            <b>{i.class}</b> No. {i.no}:{' '}
-            {i.kind === 'duplicate-row'
-              ? `“${i.nicks[0]}” is typed twice. Kru treats it as one student; you can delete the extra row.`
-              : `${i.nicks.map((n) => `“${n}”`).join(' and ')} share this number. Kru keeps them separate; give one a different number if that's a typo.`}
-          </li>
-        ))}
-      </ul>
-    </section>
+    </div>
   )
 }

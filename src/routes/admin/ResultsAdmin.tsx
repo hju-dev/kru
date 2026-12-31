@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { ResultSession, ResultsData } from '../../lib/api'
 import { classKeyOf } from '../../lib/bootstrap'
-import { emptyFilter, filterSessions, studentTotals, teamsOf, toCsv, type Filter, type StudentTotal } from '../../lib/stats'
+import { emptyFilter, filterSessions, matchStudent, studentTotals, teamsOf, toCsv, today, weekStart, type Filter, type StudentTotal } from '../../lib/stats'
+import { loadPrefs } from '../../lib/prefs'
 import { timeAgo } from '../../lib/time'
 import { adminErrorText, useAdmin } from '../../store/admin'
 import { useApp } from '../../store/app'
+import { ClassSelect } from './ClassSelect'
 
 /**
  * On a phone, hand the file to the share sheet (Save to Files, AirDrop, Mail…), because a
@@ -44,12 +46,26 @@ export function ResultsAdmin() {
   const [filter, setFilter] = useState<Filter>(emptyFilter)
   const [view, setView] = useState<'sessions' | 'students'>('sessions')
   const [student, setStudent] = useState<StudentTotal | null>(null)
+  const [search, setSearch] = useState('')
+  const [termStart, setTermStart] = useState('')
+  const [showFilters, setShowFilters] = useState(false)
   const selectedId = params.get('session')
 
   useEffect(() => void loadResults(), [loadResults])
+  useEffect(() => void loadPrefs().then((p) => setTermStart(p.termStart)), [])
 
-  const sessions = useMemo(() => (results ? filterSessions(results.sessions, filter) : []), [results, filter])
-  const totals = useMemo(() => (results ? studentTotals(results, sessions.filter((s) => !s.deleted)) : []), [results, sessions])
+  // with a student search, only the games that student was in
+  const sessions = useMemo(() => {
+    if (!results) return []
+    const list = filterSessions(results.sessions, filter)
+    if (!search.trim()) return list
+    const hit = new Set(results.rows.filter((r) => matchStudent(r.no, r.nick, search)).map((r) => r.s))
+    return list.filter((s) => hit.has(s.id))
+  }, [results, filter, search])
+  const totals = useMemo(
+    () => (results ? studentTotals(results, sessions.filter((s) => !s.deleted)).filter((t) => matchStudent(t.no, t.nick, search)) : []),
+    [results, sessions, search],
+  )
   const games = useMemo(() => [...new Set(results?.sessions.map((s) => s.game) ?? [])].sort(), [results])
   const classes = useMemo(() => {
     const keys = new Map<string, string>()
@@ -61,6 +77,17 @@ export function ResultsAdmin() {
   const set = (p: Partial<Filter>) => setFilter((f) => ({ ...f, ...p }))
   const select = (id: string | null) => setParams(id ? { session: id } : {}, { replace: true })
 
+  const ranges = [
+    { label: 'Today', from: today(), to: today() },
+    { label: 'This week', from: weekStart(new Date()), to: '' },
+    ...(termStart ? [{ label: 'This term', from: termStart, to: '' }] : []),
+  ]
+  const changed = (Object.keys(emptyFilter) as (keyof Filter)[]).filter((k) => filter[k] !== emptyFilter[k]).length + (search.trim() ? 1 : 0)
+  const clear = () => {
+    setFilter(emptyFilter)
+    setSearch('')
+  }
+
   function exportCsv() {
     if (!results) return
     const stamp = new Date().toISOString().slice(0, 10)
@@ -69,7 +96,7 @@ export function ResultsAdmin() {
     } else {
       const byId = new Map(sessions.map((s) => [s.id, s]))
       const lines = results.rows
-        .filter((r) => byId.has(r.s))
+        .filter((r) => byId.has(r.s) && matchStudent(r.no, r.nick, search))
         .map((r) => {
           const s = byId.get(r.s)!
           return [s.date, s.time, s.class, s.game, s.level, r.team, r.no, r.nick, r.points, r.rank, s.deleted ? 'deleted' : '']
@@ -100,53 +127,65 @@ export function ResultsAdmin() {
         </p>
       )}
 
-      <div className="filters">
-        <label>
-          Class
-          <select value={filter.class} onChange={(e) => set({ class: e.target.value })}>
-            <option value="">All classes</option>
-            {classes.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Game
-          <select value={filter.game} onChange={(e) => set({ game: e.target.value })}>
-            <option value="">All games</option>
-            {games.map((g) => (
-              <option key={g}>{g}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Level
-          <select value={filter.level} onChange={(e) => set({ level: e.target.value })}>
-            <option value="">All</option>
-            <option>M.1</option>
-            <option>M.2</option>
-            <option>M.3</option>
-          </select>
-        </label>
-        <label>
-          From
-          <input type="date" value={filter.from} onChange={(e) => set({ from: e.target.value })} />
-        </label>
-        <label>
-          To
-          <input type="date" value={filter.to} onChange={(e) => set({ to: e.target.value })} />
-        </label>
-        <label className="check-inline">
-          <input type="checkbox" checked={filter.showDeleted} onChange={(e) => set({ showDeleted: e.target.checked })} />
-          Show deleted
-        </label>
-        {JSON.stringify(filter) !== JSON.stringify(emptyFilter) && (
-          <button className="btn small ghost" onClick={() => setFilter(emptyFilter)}>
-            Clear filters
-          </button>
-        )}
-      </div>
-
+      <div className="side-layout">
+      <aside className={`side${showFilters ? ' open' : ''}`}>
+        <button className="btn side-toggle" aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)}>
+          Filters{changed ? ` (${changed})` : ''} {showFilters ? '▲' : '▼'}
+        </button>
+        <div className="side-body filters">
+          <label>
+            Student (nickname or number)
+            <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setStudent(null) }} />
+          </label>
+          <ClassSelect classes={classes.map((name) => ({ name }))} value={filter.class} onChange={(c) => set({ class: c })} all="All classes" />
+          <label>
+            Game
+            <select value={filter.game} onChange={(e) => set({ game: e.target.value })}>
+              <option value="">All games</option>
+              {games.map((g) => (
+                <option key={g}>{g}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Level
+            <select value={filter.level} onChange={(e) => set({ level: e.target.value })}>
+              <option value="">All</option>
+              <option>M.1</option>
+              <option>M.2</option>
+              <option>M.3</option>
+            </select>
+          </label>
+          <div className="quick" role="group" aria-label="Quick dates">
+            {ranges.map((r) => {
+              const on = filter.from === r.from && filter.to === r.to
+              return (
+                <button key={r.label} className="btn small" aria-pressed={on} onClick={() => set(on ? { from: '', to: '' } : { from: r.from, to: r.to })}>
+                  {r.label}
+                </button>
+              )
+            })}
+          </div>
+          <label>
+            From
+            <input type="date" value={filter.from} onChange={(e) => set({ from: e.target.value })} />
+          </label>
+          <label>
+            To
+            <input type="date" value={filter.to} onChange={(e) => set({ to: e.target.value })} />
+          </label>
+          <label className="check-inline">
+            <input type="checkbox" checked={filter.showDeleted} onChange={(e) => set({ showDeleted: e.target.checked })} />
+            Show deleted
+          </label>
+          {changed > 0 && (
+            <button className="btn small ghost" onClick={clear}>
+              Clear filters
+            </button>
+          )}
+        </div>
+      </aside>
+      <div className="side-main">
       <div className="tabs" role="group" aria-label="View">
         <button aria-pressed={view === 'sessions'} onClick={() => setView('sessions')}>
           By game ({sessions.length})
@@ -227,6 +266,8 @@ export function ResultsAdmin() {
           {student && <StudentHistory student={student} data={results} sessions={sessions} onClose={() => setStudent(null)} />}
         </div>
       )}
+      </div>
+      </div>
     </main>
   )
 }

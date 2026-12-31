@@ -49,6 +49,19 @@
 .settings .small {
   font-size: 13px;
 }
+.settings-grid .tips {
+  grid-column: 1 / -1;
+}
+.settings h3 {
+  font-size: 16px;
+}
+.outbox-part {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 2px solid var(--line);
+  padding-top: 10px;
+}
 .tips ul {
   margin: 0;
   padding-left: 18px;
@@ -85,14 +98,6 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-.issues {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
 }
 .check-row {
   display: flex;
@@ -148,4 +153,18 @@
   display: flex;
   flex-direction: column;
   overflow-wrap: anywhere;
+}
+/* wide enough for two: the tips read across, not as one long column */
+@media (min-width: 700px) {
+  .tips ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 36px;
+  }
+}
+/* two even columns once there is room, so the full-width tips line up with them and no third column hangs empty */
+@media (min-width: 700px) {
+  .settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

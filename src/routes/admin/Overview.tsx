@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { loadPrefs } from '../../lib/prefs'
-import { emptyFilter, filterSessions, studentTotals, teamsOf } from '../../lib/stats'
+import { countSessions, emptyFilter, filterSessions, gamesPerWeek, studentTotals, teamsOf } from '../../lib/stats'
 import { timeAgo } from '../../lib/time'
 import { useAdmin } from '../../store/admin'
 import { useApp } from '../../store/app'
+import { ColumnChart, RowChart } from './Charts'
 
 export function Overview() {
   const { results, loading, error, loadResults, fetchedAt } = useAdmin()
@@ -89,6 +90,23 @@ export function Overview() {
           </div>
         </section>
       </div>
+
+      {sessions.length > 0 && (
+        <div className="chart-grid">
+          <section className="card wide">
+            <h2>Games per week</h2>
+            <ColumnChart bars={gamesPerWeek(sessions)} label="Games per week, last 8 weeks" />
+          </section>
+          <section className="card">
+            <h2>Most played games</h2>
+            <RowChart bars={countSessions(sessions, 'game')} label="Most played games" />
+          </section>
+          <section className="card">
+            <h2>Games per class</h2>
+            <RowChart bars={countSessions(sessions, 'class', 12)} label="Games per class" />
+          </section>
+        </div>
+      )}
 
       <section className="card">
         <h2>Top students this term</h2>
