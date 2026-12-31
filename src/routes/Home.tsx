@@ -49,7 +49,7 @@ export function Home() {
   ]
 
   return (
-    <main className="screen home">
+    <main className="screen home one-screen">
       <header className="topbar">
         <div className="logo">
           K<span>ru</span>
@@ -128,8 +128,10 @@ export function Home() {
           {cats.map((c) => (
             <button key={c.id} className="cat-btn" style={{ '--sec': c.color } as React.CSSProperties} onClick={() => navigate(`/library/${c.id}`)}>
               <img className="cat-art" src={`/world/emblem-${c.id}.webp`} alt="" draggable={false} />
-              <span className="cat-title">{c.title}</span>
-              <span className="cat-count">{c.count} {c.count === 1 ? 'game' : 'games'}</span>
+              <span className="cat-text">
+                <span className="cat-title">{c.title}</span>
+                <span className="cat-count">{c.count} {c.count === 1 ? 'game' : 'games'}</span>
+              </span>
             </button>
           ))}
         </nav>
