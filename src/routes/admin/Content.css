@@ -17,7 +17,7 @@
 .content-list li > button { flex-direction: column; align-items: flex-start; gap: 2px; }
 .content-list li.on > button { border-color: var(--gold); }
 .content-list .fix-row > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.content-list b { overflow-wrap: anywhere; }
+.content-list b { overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .content-list span.muted { font-size: 13px; }
 .content-detail, .fix-editor, .set-editor { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .content-detail > p { overflow-wrap: anywhere; }
