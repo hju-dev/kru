@@ -26,6 +26,14 @@ describe('game cards', () => {
   })
 })
 
+describe('scrolling', () => {
+  it('only Home is locked to one screen; the game type pages scroll', () => {
+    expect(readFileSync('src/routes/Home.tsx', 'utf8')).toContain('one-screen')
+    expect(readFileSync('src/routes/Library.tsx', 'utf8')).not.toContain('one-screen')
+    expect(readFileSync('src/routes/Home.css', 'utf8')).not.toMatch(/\.home\.screen \{[^}]*overflow: hidden/)
+  })
+})
+
 describe('dashboard search and graphs', () => {
   it('a number matches the student number exactly, text matches part of a nickname', () => {
     expect(matchStudent(7, 'S7', '7')).toBe(true)
