@@ -6,6 +6,7 @@ import { findGame } from '../lib/games'
 import { SetPreviewSheet } from '../components/SetPreviewSheet'
 import { loadBankPreview, loadSets, loadUnitPreview, type SetOption, type SetPreview } from '../lib/sets'
 import { unitsFor } from '../lib/units'
+import { useContent } from '../store/content'
 import { useApp } from '../store/app'
 import type { Level } from '../types'
 import './Home.css'
@@ -29,7 +30,9 @@ export function Sets() {
   const [unit, setUnit] = useState(query.get('unit') ?? '')
   // the (i) button: a summary and the list of questions of one set
   const [peek, setPeek] = useState<{ title: string; source: SetPreview | (() => Promise<SetPreview>) } | null>(null)
-  const sheet = useMemo(() => (data?.questions ?? []).filter((q) => q.level === level), [data, level])
+  const mine = useContent((s) => s.mine)
+  useEffect(() => void useContent.getState().load(), [])
+  const sheet = useMemo(() => [...(data?.questions ?? []), ...mine].filter((q) => q.level === level), [data, mine, level])
   // the sets for the current game + level; 'loading' until they arrive
   const askKey = `${slug}|${level}|${cls?.name ?? ''}|${sheet.length}`
   const [result, setResult] = useState<{ key: string; options: SetOption[] | null } | null>(null)

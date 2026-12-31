@@ -37,7 +37,152 @@
     if (!mock) window.parent.postMessage(msg, location.origin);
   }
 
+  // ── Henry's fixes and flags (Dec 31). Both live on the phone in IndexedDB 'kru-content', shared with the app,
+  //    which keeps them in step with the Sheet. Fixes are applied to every question file a game loads. ──
+  var FIX_KEYS = ['q', 'prompt', 'topic', 'text', 'say', 'sentence', 'w', 'word', 'clue', 'a', 'c'];
+  function norm(s) { return String(s).replace(/<[^>]*>/g, ' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); }
+
+  /** A copy of `data` with the fixes made: { key, match, set, hidden }. key '' = a plain string in a list. */
+  function applyFixes(data, fixes) {
+    if (!fixes || !fixes.length) return data;
+    var by = {};
+    fixes.forEach(function (f) { by[f.key + '|' + f.match] = f; });
+    function find(o) {
+      for (var i = 0; i < FIX_KEYS.length; i++) {
+        var v = o[FIX_KEYS[i]], f = typeof v === 'string' && by[FIX_KEYS[i] + '|' + norm(v)];
+        if (f) return f;
+      }
+      return null;
+    }
+    function walk(node) {
+      if (Array.isArray(node)) {
+        var out = [];
+        node.forEach(function (x) {
+          if (typeof x === 'string') {
+            var s = by['|' + norm(x)];
+            if (!s) out.push(x); else if (!s.hidden) out.push(s.set.value);
+            return;
+          }
+          var f = x && typeof x === 'object' && !Array.isArray(x) && find(x);
+          if (!f || !f.hidden) out.push(walk(x));
+        });
+        return out;
+      }
+      if (!node || typeof node !== 'object') return node;
+      var res = {}, fix = find(node);
+      Object.keys(node).forEach(function (k) { res[k] = k === 'choices' || k === 'chips' ? node[k] : walk(node[k]); });
+      // a question bank that states its own size (Typhoon) stays true after one is hidden
+      if (Array.isArray(node.questions) && node.count === node.questions.length) res.count = res.questions.length;
+      if (fix && !fix.hidden) Object.keys(fix.set).forEach(function (k) { res[k] = fix.set[k]; });
+      return res;
+    }
+    return walk(data);
+  }
+
+  /** read-and-change the list of flags and fixes in one go; resolves [] where there is no IndexedDB */
+  function items(change) {
+    return new Promise(function (resolve) {
+      if (!window.indexedDB) return resolve([]);
+      var fail = function () { resolve([]); };
+      try {
+        var open = window.indexedDB.open('kru-content');
+        open.onupgradeneeded = function () { open.result.createObjectStore('kv'); };
+        open.onerror = fail;
+        open.onsuccess = function () {
+          try {
+            var db = open.result, tx = db.transaction('kv', change ? 'readwrite' : 'readonly'), store = tx.objectStore('kv'), get = store.get('items'), list = [];
+            get.onsuccess = function () {
+              list = get.result || [];
+              if (change) { list = change(list); store.put(list, 'items'); }
+            };
+            tx.oncomplete = function () { db.close(); resolve(list); };
+            tx.onerror = tx.onabort = fail;
+          } catch (e) { fail(); }
+        };
+      } catch (e) { fail(); }
+    });
+  }
+  var fixesReady = items().then(function (list) {
+    return list.filter(function (x) { return x.type === 'fix' && !x.deleted; }).map(function (x) { return x.data; });
+  });
+
+  if (window.fetch && window.indexedDB) {
+    var realFetch = window.fetch.bind(window);
+    window.fetch = function (url, opts) {
+      return realFetch(url, opts).then(function (res) {
+        if (!/\.json(\?|$)/.test(String(url))) return res;
+        var json = res.json.bind(res);
+        res.json = function () { return Promise.all([json(), fixesReady]).then(function (got) { return applyFixes(got[0], got[1]); }); };
+        return res;
+      });
+    };
+  }
+
+  // The flag button: shows while a question or prompt is on screen; one tap marks it for Content, a second takes it back.
+  var FLAG_AT = '[data-kq=q],.kbt-q,.rebus,.direct,.pk-card,.kbt-mat,.kbt-quote,.kbt-rq,.au-q,.rb-line,#q,.q,.prompt,#prompt,.topic-text,.opener,#word,#cat,.wyr,.cg,.phrase,.secret,.scale';
+  var flagged = {};
+  function onScreen() {
+    var parts = [];
+    [].forEach.call(document.querySelectorAll(FLAG_AT), function (el) {
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      var text = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      if (hit && (el === hit || el.contains(hit)) && text && parts.indexOf(text) < 0) parts.push(text);
+    });
+    return parts.join(' / ').slice(0, 600);
+  }
+  function flagButton() {
+    var slug = (/\/games\/([a-z0-9-]+)\//.exec(location.pathname) || [])[1];
+    if (!slug || !window.indexedDB || !document.body) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'kruFlag';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 21V4h11l-1 4 4 1v6H8v6z" fill="currentColor"/></svg>';
+    // a narrow tab on the left edge: questions start further in than this, so it covers no words
+    b.style.cssText = 'position:fixed;left:env(safe-area-inset-left,0px);top:50%;margin-top:-30px;width:24px;height:60px;z-index:2147483000;' +
+      'display:none;align-items:center;justify-content:center;padding:0;border-radius:0 10px 10px 0;border:1px solid rgba(255,255,255,.35);border-left:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer';
+    document.body.appendChild(b);
+    var now = '';
+    function paint() {
+      now = onScreen();
+      var on = !!(now && flagged[now]);
+      b.style.display = now ? 'flex' : 'none';
+      b.style.color = on ? '#ffb703' : '#fff';
+      b.style.opacity = on ? '1' : '.6';
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Flagged for fixing. Tap to take back' : 'Flag this question for fixing');
+    }
+    ['pointerdown', 'pointerup', 'touchstart'].forEach(function (t) { b.addEventListener(t, function (e) { e.stopPropagation(); }); });
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!now) return;
+      var text = now, had = flagged[text], at = Date.now();
+      var id = had || 'f' + at.toString(36) + Math.random().toString(36).slice(2, 6);
+      if (had) delete flagged[text]; else flagged[text] = id;
+      items(function (list) {
+        var rest = list.filter(function (x) { return x.id !== id; });
+        rest.push({ id: id, type: 'flag', updated: at, deleted: !!had, data: { game: slug, level: (session && session.level) || '', unit: (session && session.unit) || '', text: text } });
+        return rest;
+      });
+      paint();
+    });
+    items().then(function (list) {
+      list.forEach(function (x) { if (x.type === 'flag' && !x.deleted && x.data.game === slug) flagged[x.data.text] = x.id; });
+      paint();
+    });
+    setInterval(paint, 700);
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', flagButton);
+    else flagButton();
+  }
+
   function start(s) {
+    if (s && s.questions && window.indexedDB && !s.fixed) {
+      fixesReady.then(function (fixes) { s.questions = applyFixes(s.questions, fixes); s.fixed = true; start(s); });
+      return;
+    }
     session = s;
     Kru.session = s;
     readyCallbacks.splice(0).forEach(function (cb) { cb(s); });
@@ -110,6 +255,9 @@
   });
 
   var Kru = {
+    applyFixes: applyFixes,
+    norm: norm,
+
     /** true when running on its own for development */
     mock: mock,
     session: null,

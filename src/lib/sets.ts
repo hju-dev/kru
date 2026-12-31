@@ -144,7 +144,7 @@ export async function loadSets(slug: string, level: Level, className: string, sh
     }
     out.push({ key: 'w:mixed', group: 'Writing', label: '✍ All writing tasks, mixed', sub: 'a bit of every task', preview: { items: [], note: 'A mix of all six writing tasks: put the words in order, build a sentence, fix the mistake, punctuate it, join two sentences and describe it. Up to 12 of each kind per game.' } })
     for (const [k, name] of WRITER_KINDS) out.push({ key: `w:${k}`, group: 'Writing', label: name, sub: 'one kind of writing task', preview: { items: [], note: 'Only this kind of writing task, taken from the built-in tasks for the level.' } })
-    sheetSets.forEach((s, i) => out.push({ key: `s:${i}`, group: 'From your Sheet', label: s.name, sub: `${s.questions.length} questions`, preview: prev([s]) }))
+    sheetSets.forEach((s, i) => out.push({ key: `s:${i}`, group: 'Your questions', label: s.name, sub: `${s.questions.length} questions`, preview: prev([s]) }))
     return out
   }
 
@@ -166,7 +166,7 @@ export async function loadSets(slug: string, level: Level, className: string, sh
   if (bank.length) out.push({ key: 'bank', group: 'Built in', label: 'Quiz Grand Prix questions', sub: `${bank.length} questions, easy to impossible`, preview: { items: bank as PreviewItem[] } })
   if (witsAll) out.push({ key: 'qb-all', group: 'Built in', label: 'Battle of Wits: all topics', sub: `${witsAll} questions`, preview: prev(witsSets) })
   witsSets.forEach((s) => out.push({ key: `qb:${s.name}`, group: 'Built in', label: `Battle of Wits: ${s.name}`, sub: `${s.questions?.length ?? 0} questions`, preview: prev([s]) }))
-  sheetSets.forEach((s) => out.push({ key: `sheet:${s.name}`, group: 'From your Sheet', label: `Your Sheet: ${s.name}`, sub: `${s.questions.length} questions`, preview: prev([s]) }))
+  sheetSets.forEach((s) => out.push({ key: `sheet:${s.name}`, group: 'Your questions', label: `Yours: ${s.name}`, sub: `${s.questions.length} questions`, preview: prev([s]) }))
   return out
 }
 

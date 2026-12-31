@@ -212,6 +212,7 @@
   },
   {
     "slug": "quiz-island",
+    "sheetQuestions": true,
     "teams": "3-5 teams",
     "title": "Quiz Island",
     "file": "public/games/quiz-island/index.html",
@@ -435,6 +436,7 @@
   },
   {
     "slug": "fortress",
+    "sheetQuestions": true,
     "teams": "4 teams",
     "title": "RedPoint",
     "file": "public/games/fortress/index.html",
@@ -495,6 +497,7 @@
   },
   {
     "slug": "typhoon",
+    "sheetQuestions": true,
     "teams": "2-6 teams",
     "title": "Typhoon",
     "file": "public/games/typhoon/index.html",
@@ -519,6 +522,7 @@
   },
   {
     "slug": "in-auction",
+    "sheetQuestions": true,
     "teams": "2-4 teams",
     "title": "InAuction",
     "file": "public/games/in-auction/index.html",
