@@ -11,7 +11,7 @@
  * No student data lives in this file. It only reads and writes the Sheet.
  */
 
-var KRU_SCRIPT_VERSION = 12;
+var KRU_SCRIPT_VERSION = 13;
 
 /** Tabs and their header rows. The script finds columns by header name, so you can reorder columns. */
 var TABS = {
@@ -27,6 +27,7 @@ var TABS = {
     'SubmittedAt', 'Deleted', 'EditedAt'],
   // Quiz Battle question sets Henry types in (v6). A-D filled = multiple choice; A-D empty = short answer.
   Questions: ['Level', 'Set', 'Question', 'A', 'B', 'C', 'D', 'Answer', 'Double'],
+  Content: ['Id', 'Type', 'Updated', 'Deleted', 'Data'],
   // Solo study page (v10, public /study/M32): one row per student. Practice only: scores come from the
   // student's own device, so they are not trustworthy for marks. Delete a row to remove a student.
   Study: ['Class', 'No', 'Nickname', 'Best', 'Runs', 'Correct', 'Answered', 'LastPlayed', 'Badges', 'LastRunId'],
@@ -41,6 +42,7 @@ var ACTIONS = {
   deleteTeamSet: actionDeleteTeamSet_,
   // admin dashboard
   results: actionResults_,
+  syncContent: actionSyncContent_,
   updateSession: actionUpdateSession_,
   deleteSession: actionDeleteSession_,
   saveRoster: actionSaveRoster_,
@@ -69,6 +71,51 @@ var STUDY_BADGES = ['first-run', 'streak-5', 'streak-10', 'perfect', 'all-tiers'
 
 /** Columns written as plain text so Sheets doesn't turn "1/2" or a nickname into a date or number. */
 var TEXT_COLUMNS = ['LastPlayed', 'Badges', 'LastRunId', 'SessionID', 'SetID', 'Class', 'Game', 'Level', 'Mode', 'Team', 'Name', 'Nickname', 'Teammates', 'Notes', 'QuestionSet'];
+
+// ───────────────────────────── Content (flags, fixes, own question sets) ─────────────────────────────
+
+var CONTENT_TYPES = ['flag', 'fix', 'set'];
+var CONTENT_MAX_CHARS = 45000; // a Sheet cell holds 50,000
+
+/** Pure: the newest of each id from the saved rows and the items just sent. Bad items are left out. */
+function mergeContent_(saved, sent) {
+  var byId = {};
+  var order = [];
+  saved.concat(sent).forEach(function (x) {
+    if (!x || !/^[a-z0-9]{2,40}$/.test(String(x.id)) || CONTENT_TYPES.indexOf(x.type) < 0 || !x.data) return;
+    var had = byId[x.id];
+    if (!had) order.push(x.id);
+    if (!had || Number(x.updated) >= Number(had.updated)) {
+      byId[x.id] = { id: String(x.id), type: x.type, updated: Number(x.updated) || 0, deleted: !!x.deleted, data: x.data };
+    }
+  });
+  return order.map(function (id) { return byId[id]; });
+}
+
+function actionSyncContent_(req) {
+  var sent = Array.isArray(req.items) ? req.items : [];
+  var tooBig = sent.filter(function (x) { return JSON.stringify((x && x.data) || '').length > CONTENT_MAX_CHARS; });
+  if (tooBig.length) throw new Error('One question set is too big for the Sheet. Split it into two sets.');
+  return withLock_(function () {
+    var ss = SpreadsheetApp.getActive();
+    var sh = ss.getSheetByName('Content') || ensureTab_(ss, 'Content', TABS.Content);
+    var saved = readTable_(ss, 'Content').map(function (r) {
+      var data = null;
+      try { data = JSON.parse(r.Data); } catch (e) {}
+      return { id: r.Id, type: r.Type, updated: r.Updated, deleted: r.Deleted === true || r.Deleted === 'TRUE', data: data };
+    });
+    var items = mergeContent_(saved, sent);
+    var headers = headers_(sh);
+    var rows = items.map(function (x) {
+      var o = { Id: x.id, Type: x.type, Updated: x.updated, Deleted: x.deleted, Data: JSON.stringify(x.data) };
+      return headers.map(function (h) { return h in o ? o[h] : ''; });
+    });
+    if (sent.length && rows.length) {
+      sh.getRange(2, 1, rows.length, headers.length).setNumberFormat('@').setValues(rows);
+    }
+    return { ok: true, items: items };
+  });
+}
 
 // ───────────────────────────── Web app entry points ─────────────────────────────
 
