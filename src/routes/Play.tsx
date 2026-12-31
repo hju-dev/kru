@@ -6,6 +6,7 @@ import { classKeyOf } from '../lib/bootstrap'
 import { mergeNotes } from '../lib/results'
 import { storage } from '../lib/storage'
 import { useWakeLock } from '../lib/useWakeLock'
+import { useContent } from '../store/content'
 import { useApp } from '../store/app'
 import { useSessions } from '../store/sessions'
 import { FrameStuck } from '../components/FrameStuck'
@@ -120,13 +121,14 @@ function PlayFrame({ session }: { session: Session }) {
             storage.getKeepState(findGame(current.game)?.keepAs ?? current.game, ck).catch(() => undefined),
             findGame(current.game)?.sharedCounts ? storage.getOtherKeepStates(current.game, ck).catch(() => []) : [],
             storage.getSharedState(current.game).catch(() => undefined),
+            useContent.getState().load(),
           ]).then(([day, keep, others, shared]) => {
               const msg = initMessage(current, benchFor(current, useApp.getState().data?.rosters[current.class]))
               const extra: Record<string, unknown> = { day: day ?? null, keep: keep ?? null, others, shared: shared ?? null }
               if (findGame(current.game)?.sheetQuestions) {
                 // Quiz Battle: the Questions tab sets for this level (from the last Sync)
                 const data = useApp.getState().data
-                extra.questions = (data?.questions ?? []).filter((q) => q.level === current.level)
+                extra.questions = [...(data?.questions ?? []), ...useContent.getState().mine].filter((q) => q.level === current.level)
                 extra.questionProblems = data?.questionProblems ?? []
               }
               target?.postMessage({ ...msg, session: { ...msg.session, ...extra } }, location.origin)

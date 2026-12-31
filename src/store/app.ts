@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import * as api from '../lib/api'
+import { useContent } from './content'
 import { ApiError, fetchBootstrap, ping } from '../lib/api'
 import { upgradeCachedBootstrap } from '../lib/bootstrap'
 import { outboxLabel, type OutboxEntry } from '../lib/outbox'
@@ -116,6 +117,8 @@ export const useApp = create<AppState>((setState, getState) => {
         const syncedAt = Date.now()
         await storage.setBootstrap({ data, syncedAt })
         setState({ data, syncedAt, syncError: null })
+        // flags, fixes and Henry's own question sets (Content)
+        await useContent.getState().sync(conn)
       } catch (err) {
         setState({ syncError: errorText(err) })
       } finally {
