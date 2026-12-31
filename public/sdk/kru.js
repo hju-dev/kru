@@ -118,18 +118,29 @@
     };
   }
 
-  // The flag button: shows while a question or prompt is on screen; one tap marks it for Content, a second takes it back.
+  // The flag button, on every screen of every game (except the title screen): one tap marks what is on screen for
+  // Content, a second takes it back. It takes the question or prompt when it knows the element (FLAG_AT), and
+  // otherwise all the words of the layer in front, so no game is left out.
   var FLAG_AT = '[data-kq=q],.kbt-q,.rebus,.direct,.pk-card,.kbt-mat,.kbt-quote,.kbt-rq,.au-q,.rb-line,#q,.q,.prompt,#prompt,.topic-text,.opener,#word,#cat,.wyr,.cg,.phrase,.secret,.scale';
   var flagged = {};
+  /** what makes two flags the same: the words, not the clocks and scores */
+  function flagKey(text) { return String(text).replace(/\d+/g, '').replace(/\s+/g, ' ').trim(); }
+  function visibleText(el) { return (el.innerText || '').replace(/\s+/g, ' ').trim(); }
   function onScreen() {
+    if (document.body.classList.contains('kt-on')) return '';
     var parts = [];
     [].forEach.call(document.querySelectorAll(FLAG_AT), function (el) {
       var r = el.getBoundingClientRect();
       if (!r.width || !r.height) return;
       var hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      var text = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      var text = visibleText(el);
       if (hit && (el === hit || el.contains(hit)) && text && parts.indexOf(text) < 0) parts.push(text);
     });
+    if (!parts.length) {
+      var top = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+      while (top && top.parentElement && top.parentElement !== document.body) top = top.parentElement;
+      parts = [visibleText(top || document.body) || visibleText(document.body)];
+    }
     return parts.join(' / ').slice(0, 600);
   }
   function flagButton() {
@@ -146,20 +157,20 @@
     var now = '';
     function paint() {
       now = onScreen();
-      var on = !!(now && flagged[now]);
+      var on = !!(now && flagged[flagKey(now)]);
       b.style.display = now ? 'flex' : 'none';
       b.style.color = on ? '#ffb703' : '#fff';
       b.style.opacity = on ? '1' : '.6';
       b.setAttribute('aria-pressed', String(on));
-      b.setAttribute('aria-label', on ? 'Flagged for fixing. Tap to take back' : 'Flag this question for fixing');
+      b.setAttribute('aria-label', on ? 'Flagged for fixing. Tap to take back' : 'Flag what is on screen for fixing');
     }
     ['pointerdown', 'pointerup', 'touchstart'].forEach(function (t) { b.addEventListener(t, function (e) { e.stopPropagation(); }); });
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       if (!now) return;
-      var text = now, had = flagged[text], at = Date.now();
+      var text = now, key = flagKey(text), had = flagged[key], at = Date.now();
       var id = had || 'f' + at.toString(36) + Math.random().toString(36).slice(2, 6);
-      if (had) delete flagged[text]; else flagged[text] = id;
+      if (had) delete flagged[key]; else flagged[key] = id;
       items(function (list) {
         var rest = list.filter(function (x) { return x.id !== id; });
         rest.push({ id: id, type: 'flag', updated: at, deleted: !!had, data: { game: slug, level: (session && session.level) || '', unit: (session && session.unit) || '', text: text } });
@@ -168,7 +179,7 @@
       paint();
     });
     items().then(function (list) {
-      list.forEach(function (x) { if (x.type === 'flag' && !x.deleted && x.data.game === slug) flagged[x.data.text] = x.id; });
+      list.forEach(function (x) { if (x.type === 'flag' && !x.deleted && x.data.game === slug) flagged[flagKey(x.data.text)] = x.id; });
       paint();
     });
     setInterval(paint, 700);
