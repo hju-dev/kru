@@ -42,6 +42,12 @@
 .ip-teams { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .ip-team { min-height: 56px; border-color: var(--c); background: color-mix(in srgb, var(--c) 30%, #141d26); }
 
+.ip-spin { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.ip-spin .ip-team { flex: 1; max-width: 190px; height: 120px; max-height: 100%; display: grid; place-items: center; font-size: 26px; opacity: 0.4; }
+.ip-spin .ip-team.on { opacity: 1; background: var(--c); color: #fff; transform: scale(1.06); }
+.ip-spin .ip-team.won { box-shadow: 0 0 0 4px #fff, 0 0 30px var(--c); }
+.ip-go:disabled { opacity: 0.3; }
+
 .idetail {
   flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px;
   border-radius: 16px; border: 3px solid var(--i); background: linear-gradient(180deg, color-mix(in srgb, var(--i) 18%, #101820), #101820 55%);

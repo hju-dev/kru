@@ -4,6 +4,7 @@
     { "title": "The wheel picks a team", "text": ["On your turn: BID or PASS.", "To bid, answer a question."], "example": { "big": "BID 400", "tag": "RIGHT ANSWER = YOURS" } },
     { "title": "The price goes up", "text": ["Harder questions push the price up more."], "example": { "rows": [["Easy", "+100"], ["Regular", "+200"], ["Hard", "+400"], ["Impossible", "+800"]] } },
     { "title": "SOLD!", "text": ["The holder pays the price and gets the real value.", "It might be treasure. It might be a sock."], "example": { "rows": [["Pay 600, worth 4,200", "+3,600"], ["Pay 600, worth 0", "-600"]] } },
-    { "title": "Last seconds and jumping in", "text": ["A late bid puts the clock back to 10 seconds.", "Once per item, tap your team card to bid without the wheel."] }
+    { "title": "Last seconds and jumping in", "text": ["A late bid puts the clock back to 10 seconds.", "Once per item, tap your team card to bid without the wheel."] },
+    { "title": "Made with SomeoneWithoutAJob", "text": ["InAuction was created with SomeoneWithoutAJob.", "Thank you!"], "example": { "rows": [["Made with", "SomeoneWithoutAJob"]] } }
   ]
 }

@@ -44,7 +44,7 @@
   var GOLD_EARLY = 4.5, GOLD_LATE = 7.5, LATE_FROM = 3, RISK_GOLD = 5; // x4.5 in rounds 1-2, x7.5 from round 3; Risk It pays 5x
   function goldBoost() { return S.round >= LATE_FROM ? GOLD_LATE : GOLD_EARLY; }
   var HEAL = { easy: 1500, regular: 2500, hard: 4000, impossible: 6000 };
-  var KIT = 400, KIT_RISE = 200, KIT_HP = 1350; // the price rises every round, so buy kits early
+  var KIT = 400, KIT_MAX = 1600, KIT_HP = 1350; // the price doubles every round (400, 800, 1,600) and stops there
   var ROUND_HEAL = 450, RES = 0.05, RES_CAP = 0.17, ALLY_HQ = 0.1, NO_DEPOT_GOLD = 0.5, NO_DEPOT_PRICE = 1.6, CURSE_CHANCE = 0.4;
   var DEFAULT_ROUNDS = 6; // a round takes about 6-8 minutes with four teams (⚙ changes it)
   var PLACE_PTS = [5, 3, 2, 1];
@@ -114,7 +114,7 @@
   /** the chance the towers shoot this item down: the full class chance with both towers, half with one, none with none */
   function shootChance(it, id) { return (it.chance != null ? it.chance : SHOOT[it.cls]) * Math.min(1, towers(id) / 2); }
   function priceOf(id, key) { var it = ITEMS[key]; return Math.round(it.price * FtInit.price(T(id)) * (it.cls !== 'LQ' && !depotOk(id) ? NO_DEPOT_PRICE : 1)); }
-  function kitPrice() { return KIT + KIT_RISE * (S.round - 1); }
+  function kitPrice() { return Math.min(KIT_MAX, KIT * Math.pow(2, S.round - 1)); }
   function totalHp(id) { return KEYS.reduce(function (n, k) { return n + Math.max(0, T(id).hp[k]); }, 0); }
   /** How healthy a base is: HP left as a share of its own maximum (initiatives change the maximum). */
   function hpShare(id) { return totalHp(id) / KEYS.reduce(function (n, k) { return n + maxHp(id, k); }, 0); }
@@ -225,7 +225,7 @@
   function fresh(deck) {
     S = { v: 4, rules: 'lm2', started: false, level: S ? S.level : '', deck: deck || '', t: newTeams(), phase: 'turn', round: 1, queue: [], cur: 0, skip: {}, elim: [], over: false,
       maxRounds: S ? S.maxRounds : DEFAULT_ROUNDS, joined: {}, hitBy: {}, allyLog: [], stats: { t: {}, m: {} }, byHp: false, bonusNote: '', tieNote: '',
-      aim: null, mini: KruMini.fresh(S && S.mini, MINI), secs: S ? S.secs : 30, hist: [], introDone: S ? S.introDone : false, order: {}, qi: {}, drafted: false, asked: false, tyrant: '', seenRules: (S && S.seenRules) || {} };
+      aim: null, mini: KruMini.fresh(S && S.mini, MINI), secs: S ? S.secs : 30, hist: [], introDone: S ? S.introDone : false, order: {}, qi: {}, drafted: false, asked: false, tyrant: '', picking: '', noTyrant: false, seenRules: (S && S.seenRules) || {} };
     S.queue = living();
     buildPool();
   }
@@ -297,6 +297,7 @@
       ] });
   }
   function nextRound(healed) {
+    markPlayed();
     if (host) host.round(S.round); // saved with the new round: a reload cannot lose the break
     S.round++;
     startTurns();
@@ -886,6 +887,10 @@
   function pickQuestion(id, forceTier) {
     var tiers = ORDER;
     var avail = tiers.filter(function (t) { return POOL[t].length; });
+    if (T(id).init === 'officer') { // Hard and above only
+      var top = avail.filter(function (t) { return t === 'hard' || t === 'impossible'; });
+      if (top.length) avail = top;
+    }
     if (!avail.length) return null;
     if (forceTier && !POOL[forceTier].length) return null;
     var tier = forceTier || avail[weighted(avail.map(function (t) { return TIERS[t].share; }))];
@@ -919,10 +924,15 @@
     KEYS.forEach(function (k) { T(id).hp[k] = maxHp(id, k); });
     if (init === 'tyrant') S.tyrant = id;
   }
-  /** First the Tyrant question, then each other team in turn. A reload carries on with the next team. */
+  /** a class has played once its first round is over: only then may a team be the Tyrant */
+  var PLAYED = false;
+  function markPlayed() { if (!PLAYED) { PLAYED = true; Kru.saveKeep({ played: true }); } }
+  /** First the Tyrant question, then the other teams in an order drawn by luck; no two teams get the same initiative.
+   *  A reload carries on with the team that was drawn. */
   function draft() {
     if (S.drafted || !S.deck) return;
     if (!S.asked) {
+      if (!PLAYED) { S.asked = true; S.noTyrant = true; S.picked = {}; save(); draft(); return; }
       FtPick.tyrant({ teams: players.map(function (t) { return { id: t.id, name: t.name, color: color(t.id) }; }), done: function (id) {
         unlockAudio(); S.asked = true; S.picked = {};
         if (id) { setInit(id, 'tyrant'); S.picked[id] = true; }
@@ -930,10 +940,23 @@
       } });
       return;
     }
-    var next = players.filter(function (t) { return !S.picked[t.id]; })[0];
-    if (next) {
-      FtPick.cards({ team: next.name, color: color(next.id), locked: { tyrant: S.tyrant ? 'taken' : 'chosen first' }, done: function (init) {
-        unlockAudio(); setInit(next.id, init); S.picked[next.id] = true; save(); render(); draft();
+    var waiting = players.filter(function (t) { return !S.picked[t.id]; });
+    if (waiting.length) {
+      var next = waiting.filter(function (t) { return t.id === S.picking; })[0];
+      if (!next) {
+        next = waiting[Math.floor(Math.random() * waiting.length)];
+        S.picking = next.id; save();
+        if (waiting.length > 1) {
+          FtPick.spin({ teams: waiting.map(function (t) { return { id: t.id, name: t.name, color: color(t.id) }; }), winner: next.id,
+            tick: function (won) { tone(won ? [523, 659, 784] : [440], 0.08, won ? 0.25 : 0.08); }, done: function () { unlockAudio(); draft(); } });
+          return;
+        }
+      }
+      var locked = {};
+      players.forEach(function (t) { if (T(t.id).init) locked[T(t.id).init] = 'taken'; });
+      locked.tyrant = S.tyrant ? 'taken' : S.noTyrant ? 'not in your first game' : 'chosen first';
+      FtPick.cards({ team: next.name, color: color(next.id), locked: locked, done: function (init) {
+        unlockAudio(); setInit(next.id, init); S.picked[next.id] = true; S.picking = ''; save(); render(); draft();
       } });
       return;
     }
@@ -1022,58 +1045,14 @@
     tone([523, 659, 784], 0.08);
     banner({ art: ART.sc('orders', ART.orders()), title: 'NEW ORDERS!', sub: tname(id) + ' gets a ' + TIERS[tier].label + ' question. More gold if you win it!', mood: 'magic', wait: 1500 });
   }
-  // ---------- Nov 26: the team chooses its challenge (no more luck of the draw) ----------
-  var TP_ART = {
-    easy: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l20 8v15c0 14-9 24-20 29C21 53 12 43 12 29V14z" fill="#2fbf71" stroke="#0e5a33" stroke-width="3"/><path d="M22 30l8 8 13-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    regular: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 38c0-15 10-26 22-26s22 11 22 26z" fill="#3a86ff" stroke="#123a7a" stroke-width="3"/><rect x="6" y="37" width="52" height="8" rx="4" fill="#2a64c4" stroke="#123a7a" stroke-width="3"/><path d="M24 22h16" stroke="#cfe0ff" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="30" r="4" fill="#ffd23f"/></svg>',
-    hard: '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="tp-flame" d="M32 4c4 10 16 16 16 32a16 16 0 0 1-32 0c0-9 5-13 7-20 3 6 5 8 8 9-2-8-1-14 1-21z" fill="#ff7a1a" stroke="#7a2a00" stroke-width="3"/><path d="M32 30c3 6 8 8 8 15a8 8 0 0 1-16 0c0-5 4-8 8-15z" fill="#ffd23f"/></svg>',
-    impossible: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c14 0 24 9 24 22 0 8-4 13-9 16v8H17v-8c-5-3-9-8-9-16C8 15 18 6 32 6z" fill="#e9e3f5" stroke="#1a0f24" stroke-width="3"/><circle cx="23" cy="29" r="6" fill="#1a0f24"/><circle cx="41" cy="29" r="6" fill="#1a0f24"/><path d="M32 36l-4 6h8z" fill="#1a0f24"/><path d="M24 52v-6M32 52v-6M40 52v-6" stroke="#1a0f24" stroke-width="3"/><circle cx="23" cy="29" r="2" fill="#ff2d55"/><circle cx="41" cy="29" r="2" fill="#ff2d55"/></svg>',
-  };
-  var TP_RANK = { easy: 'Recruit', regular: 'Soldier', hard: 'Commando', impossible: 'Legend' };
-  var TP_LINE = { easy: 'Safe and steady', regular: 'A fair fight', hard: 'High risk, high reward', impossible: 'Only for heroes' };
-  function tierPickEl() {
-    var el = $('tierPick');
-    if (el) return el;
-    el = document.createElement('div');
-    el.id = 'tierPick'; el.className = 'tpick-back'; el.hidden = true;
-    el.innerHTML = '<div class="tpick" role="dialog" aria-label="Choose your challenge"><div class="tpick-head"><b id="tpWho"></b><span>choose your challenge</span></div><div class="tpick-grid" id="tpGrid"></div></div>';
-    document.body.appendChild(el);
-    el.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-tier]');
-      if (!b || b.disabled) return;
-      unlockAudio();
-      el.hidden = true;
-      askTier(b.dataset.tier);
-    });
-    return el;
-  }
-  function openTierPick(id) {
-    var el = tierPickEl();
-    $('tpWho').textContent = 'TEAM ' + Kru.teamNo(team(id));
-    $('tpWho').style.color = color(id);
-    var officer = T(id).init === 'officer' && !!((POOL.hard || []).length + (POOL.impossible || []).length); // Hard and above only
-    $('tpGrid').innerHTML = ORDER.map(function (t) {
-      var locked = officer && (t === 'easy' || t === 'regular');
-      var n = locked ? 0 : (POOL[t] || []).length, gold = Math.round(GOLD[t] * goldTimes(id) * goldMult(id));
-      return '<button class="tp tp-' + t + '" data-tier="' + t + '"' + (n ? '' : ' disabled') + '><span class="tp-wear"></span><span class="tp-ico">' + TP_ART[t] + '</span>' +
-        '<b class="tp-name">' + TIERS[t].label.toUpperCase() + '</b><span class="tp-rank">' + TP_RANK[t] + '</span>' +
-        '<span class="tp-gold">' + coinHtml() + money(gold) + '</span><small>' + (n ? TP_LINE[t] : locked ? 'locked for the Officer' : 'no questions in this deck') + '</small></button>';
-    }).join('');
-    el.hidden = false;
-    tone([392, 523], 0.1);
-  }
+  /** The level is luck (Regular is the most common): the prices are balanced around that. */
   function ask() {
     if (miniFirst()) return;
     var id = curId();
     if (!id || S.phase !== 'turn' || fxOn || !$('choiceBack').hidden) return;
     if (!S.deck) { openDecks(); return; }
     if (!S.drafted) { draft(); return; }
-    openTierPick(id);
-  }
-  function askTier(tier) {
-    var id = curId();
-    if (!id || S.phase !== 'turn') return;
-    var q = pickQuestion(id, tier);
+    var q = pickQuestion(id);
     if (!q) { toast('This deck has no questions. Choose another deck.'); openDecks(); return; }
     snap(); unlockAudio(); S.started = true;
     Q = Object.assign({}, q); shown = false; risk = false;
@@ -1259,7 +1238,7 @@
   $('menuClose').addEventListener('click', closeMenu);
   $('menuBack').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
   $('deckBtn').addEventListener('click', function () { closeMenu(); openDecks(); });
-  $('skip').addEventListener('click', function () { closeMenu(); if ($('tierPick')) $('tierPick').hidden = true; snap(); closeChoice(); closeShop(); closeAim(); advance(); });
+  $('skip').addEventListener('click', function () { closeMenu(); snap(); closeChoice(); closeShop(); closeAim(); advance(); });
   $('undoMove').addEventListener('click', function () { closeMenu(); if (undo()) toast('Back one step.'); });
   var MINE = {};
   function introSlides() { return KruIntro.forLevel(MINE, S.level); }
@@ -1293,6 +1272,7 @@
     Promise.all([contentReady, KruQuiz.load(session.level, session), ownReady]).then(function (all) {
       var c = all[0], QZ = all[1], mine = all[2], lv = c.questions && c.questions[QZ.level] ? QZ.level : 'M.2';
       DECKS = buildDecks(c, QZ, lv);
+      PLAYED = !!(session.keep && session.keep.played);
       teams = Kru.allTeams();
       players = teams.filter(function (t) { return !t.teacher; }).slice(0, 4);
       KruEnd.setup({ standings: function () { return players.map(function (t) { return { name: t.name, points: finalPts(t.id) }; }); } });
