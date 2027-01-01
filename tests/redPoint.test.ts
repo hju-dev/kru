@@ -51,13 +51,11 @@ describe('RedPoint fixes (Henry, Nov 26, round 2)', () => {
     expect(js2).toContain('One more round')
     expect(js2).toContain('Math.min(30,')
   })
-  it('the team chooses its question level on four different-looking cards; no level switches in the settings', () => {
-    expect(js2).toContain('function openTierPick(id)')
-    expect(js2).toContain('askTier(b.dataset.tier)')
+  it('the question level is random again (Jan 2): nobody picks it, and no level switches in the settings', () => {
+    expect(js2).toContain('var q = pickQuestion(id);')
+    expect(js2).not.toContain('openTierPick')
     expect(js2).not.toContain('tiersOff')
     expect(read('public/games/fortress/index.html')).not.toContain('tierRow')
-    const css = read('public/games/fortress/style.css')
-    for (const t of ['easy', 'regular', 'hard', 'impossible']) expect(css).toContain(`.tp-${t} {`)
   })
 })
 
@@ -139,5 +137,19 @@ describe('RedPoint time-up ranking', () => {
     const src = readFileSync(new URL('../public/games/fortress/app.js', import.meta.url), 'utf8')
     expect(src).toContain('function hpShare(id) { return totalHp(id) / KEYS.reduce(function (n, k) { return n + maxHp(id, k); }, 0); }')
     expect(src).toContain('var key = function (id) { return [hpShare(id), T(id).gold, T(id).bombs.length]; };')
+  })
+})
+
+describe('RedPoint, Jan 2: initiatives', () => {
+  const app = read('public/games/fortress/app.js')
+  it('one team each, and luck says who chooses next', () => {
+    expect(app).toContain("if (T(t.id).init) locked[T(t.id).init] = 'taken'")
+    expect(app).toContain('FtPick.spin(')
+    expect(read('public/games/fortress/pick.js')).toContain('function spin(o)')
+  })
+  it('no Tyrant until the class has finished a round once', () => {
+    expect(app).toContain('if (!PLAYED) { S.asked = true; S.noTyrant = true;')
+    expect(app).toContain('Kru.saveKeep({ played: true })')
+    expect(app).toContain("'not in your first game'")
   })
 })

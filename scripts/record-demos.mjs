@@ -750,13 +750,12 @@ async function redPoint(browser, { phase = 'turn', teams = {}, round = 2 } = {})
   return page
 }
 
-/** Question ▶ -> the challenge cards -> the question. */
+/** Question ▶ -> the question. The level is luck, so the dice are fixed: 0.1 = easy, 0.5 = regular. */
 async function challenge(p, tier = 'regular') {
+  await roll(p, tier === 'easy' ? 0.1 : 0.5)
   await tap(p, '#act')
-  await p.locator('#tierPick:not([hidden])').waitFor()
-  await wait(p, 1200)
-  await tap(p, `[data-tier="${tier}"]`)
   await p.locator('#qBack:not([hidden])').waitFor()
+  await roll(p, undefined)
   await wait(p, 700)
 }
 async function rewardUp(p) {

@@ -30,8 +30,9 @@ describe('Point 1-4, id fortress (Henry, Nov 23-24): modern military theme', () 
     expect(js).toContain('* Math.min(1, towers(id) / 2)')
     expect(js).toContain('RES = 0.05, RES_CAP = 0.17, ALLY_HQ = 0.1')
   })
-  it('repair kits: 400 base (+200 per round), +1,350 HP, and usable any number of times at the end of every round', () => {
-    expect(js).toContain('var KIT = 400, KIT_RISE = 200, KIT_HP = 1350;')
+  it('repair kits: the price doubles each round (400, 800, 1,600 at most), +1,350 HP, and usable any number of times at the end of every round', () => {
+    expect(js).toContain('var KIT = 400, KIT_MAX = 1600, KIT_HP = 1350;')
+    expect(js).toContain('return Math.min(KIT_MAX, KIT * Math.pow(2, S.round - 1));')
     expect(js).toContain("startPhase('repair', 'END OF ROUND!'")
     expect(js).toContain('function openRepair()')
     expect(js).toContain("if (S.phase === 'repair' && !canRepair(id))")

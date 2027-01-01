@@ -27,8 +27,8 @@
   {
    "title": "Your turn",
    "text": [
-    "Pick a level. Right answer?",
-    "Choose your reward!"
+    "A random level: harder pays more.",
+    "Right answer? Choose your reward!"
    ],
    "clip": "demos/turn.mp4"
   },
@@ -81,7 +81,8 @@
   {
    "title": "🧰 Repair kit",
    "text": [
-    "It rebuilds a destroyed building."
+    "It rebuilds a destroyed building.",
+    "Price doubles each round (max 1,600)."
    ],
    "clip": "demos/kit.mp4"
   },

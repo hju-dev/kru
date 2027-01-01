@@ -35,10 +35,34 @@
     var r = root();
     r.innerHTML = html; r.hidden = false; onTap = tap;
   }
-  function close() { if (el) el.hidden = true; onTap = null; }
+  var timer = 0;
+  function close() { clearTimeout(timer); if (el) el.hidden = true; onTap = null; }
 
   function head(o, line) {
     return '<div class="ip-head"><b style="color:' + o.color + '">' + esc(o.team) + '</b><span>' + line + '</span></div>';
+  }
+  /** Luck says who chooses next: the light hops over the teams and stops. o: { teams: [{ id, name, color }], winner, tick(won), done() } */
+  function spin(o) {
+    clearTimeout(timer);
+    show('<div class="ip-head"><span id="ipSpinLine">Who chooses next?</span></div><div class="ip-spin">' + o.teams.map(function (t) {
+      return '<div class="ip-team" style="--c:' + t.color + '">' + esc(t.name) + '</div>';
+    }).join('') + '</div><button class="ip-none ip-go" data-act="go" disabled>Choose ▶</button>', function (act) { if (act === 'go') o.done(); });
+    var tiles = el.querySelectorAll('.ip-spin .ip-team'), n = tiles.length;
+    var win = o.teams.map(function (t) { return t.id; }).indexOf(o.winner);
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var steps = still ? win : n * 4 + win, i = still ? win : 0;
+    (function hop() {
+      for (var j = 0; j < n; j++) tiles[j].classList.toggle('on', j === i % n);
+      if (i >= steps) {
+        tiles[win].classList.add('won');
+        el.querySelector('#ipSpinLine').textContent = o.teams[win].name + ' chooses!';
+        el.querySelector('.ip-go').disabled = false;
+        o.tick(true);
+        return;
+      }
+      i++; o.tick(false);
+      timer = setTimeout(hop, 70 + 260 * Math.pow(i / steps, 3));
+    })();
   }
   /** o: { team, color, locked: { id: reason }, done(id or '') } */
   function cards(o) {
@@ -95,5 +119,5 @@
     ask();
   }
 
-  window.FtPick = { cards: cards, detail: detail, tyrant: tyrant, close: close, emblem: emblem };
+  window.FtPick = { spin: spin, cards: cards, detail: detail, tyrant: tyrant, close: close, emblem: emblem };
 })();
